@@ -436,6 +436,12 @@ void ABattleController::Click()
 			MoveUndo = Chapter.Battle;
 			TArray<FBattleEvent> Events;
 			Chapter.Battle.MoveUnit(Selected, Hovered, Events);
+			if (B.Outcome != EOutcome::Ongoing)
+			{
+				// Arriving won the battle, so the move is final. A rewind can still take it back.
+				SaveHistory();
+				Selected = INDEX_NONE;
+			}
 			Play(MoveTemp(Events));
 			return;
 		}
@@ -740,6 +746,23 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		return false;
 	}
 
+	case EEvent::Arrive:
+	{
+		if (bFirst)
+		{
+			Float(Event.Unit, TEXT("Safe"), Mend);
+		}
+		const float T = EventTime / RetreatTime;
+		Figure->Root->SetRelativeScale3D(FVector(FMath::Clamp(1.4f - T, 0.05f, 1.f)));
+		if (T >= 1.f)
+		{
+			Figure->bVisible = false;
+			Figure->Root->SetVisibility(false, true);
+			return true;
+		}
+		return false;
+	}
+
 	case EEvent::Heal:
 		if (bFirst)
 		{
@@ -924,6 +947,7 @@ void ABattleController::RefreshMarks()
 	Stage->SetMarks(EMark::Move, Move);
 	Stage->SetMarks(EMark::Attack, Attack);
 	Stage->SetMarks(EMark::Heal, Heal);
+	Stage->SetMarks(EMark::Goal, B.Goal.Tiles);
 	Stage->SetMarks(EMark::Toll, Toll);
 	Stage->SetMarks(EMark::Cursor, B.Grid.Contains(Hovered) ? TArray<FIntPoint>{ Hovered } : TArray<FIntPoint>());
 }
@@ -1174,6 +1198,33 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		break;
 	case 18:
 		if (ShotClock > 3.f) { Shot(TEXT("10_camp_spent")); Next(); }
+		break;
+	case 19: // an escort: goal tiles, progress and an ally's panel
+		if (ShotClock > 0.5f)
+		{
+			Check(TEXT("escort loads"), StartChapter(TEXT("Test/Escort")) && Battle().Units[3].bAlly);
+			Hovered = Battle().Units[3].Pos;
+			RefreshMarks();
+			Next();
+		}
+		break;
+	case 20:
+		if (ShotClock > 3.f) { Shot(TEXT("11_goal")); Next(); }
+		break;
+	case 21:
+		if (ShotClock > 0.5f && Screen == EScreen::Choosing && !bAuto)
+		{
+			Hovered = FIntPoint(-1, -1);
+			bAuto = true;
+		}
+		if (Screen == EScreen::Finished)
+		{
+			Check(TEXT("escort plays to an end"), Battle().Outcome != EOutcome::Ongoing);
+			Next();
+		}
+		break;
+	case 22:
+		if (ShotClock > 1.f) { Shot(TEXT("12_goal_result")); Next(); }
 		break;
 	default:
 		if (ShotClock > 1.5f) { QuitGame(); }
