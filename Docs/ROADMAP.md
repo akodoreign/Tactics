@@ -13,7 +13,7 @@ Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the scr
 
 ## Next
 - [ ] **8. Chapters 5 to 7.** Jinpachi, Suzu and Tsuzura join. Beacons and item objectives.
-- [ ] **9. Chapters 8 to 10.** Orie and Kanbei Roku join. The ending.
+- [ ] **9. Chapters 8 to 10.** Done: the ending, and heroes who join on a win. Left: the three chapters and their goals. Orie and Kanbei Roku join.
 - [ ] **10. Finish.** Done: settings, difficulty, gamepad. Left, once all ten chapters are in: balance pass, packaged release.
 
 ## Team
@@ -30,6 +30,7 @@ Any other session: if a `team/*` branch has a commit from the last 5 hours, or t
 - Gamepad control has only been tried with simulated key presses, and full screen never in a visible window. A person with a real pad should try both.
 - Harsh is probably too hard: auto-battle wins chapter 1 only 4 times in 20. Gentle and Harsh are first guesses until the balance pass.
 - Nobody has listened to the sound yet. It was only measured, and the music may be too quiet at the default volumes. The console command `FiveBells.WriteSounds` writes every clip to `Saved/Sounds`.
+- The ending has only been reached through a stand-in chapter, not by winning chapter 10. The new bell still uses the cracked bell's sound.
 
 ## Rules for the work
 - Everything stays original: no names, characters, places, plots, art or music from any existing game or setting.
