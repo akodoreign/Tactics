@@ -411,6 +411,7 @@ void SBattleHud::Construct(const FArguments& Args)
 				}
 			}
 			return S + (X.Battle().Outcome != EOutcome::Victory ? TEXT("\nThe company regroups and can try again")
+				: X.IsLastBattle() ? TEXT("\nThe metal is ready")
 				: X.Battle().EarnedReward() ? TEXT("\nBonus earned: one more action at camp") : TEXT("\nBonus missed: two actions at camp"));
 		})]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
@@ -418,7 +419,10 @@ void SBattleHud::Construct(const FArguments& Args)
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth()
 			[
-				SNew(SBox).Visibility(ShowIf([](C X) { return X.Battle().Outcome == EOutcome::Victory; }))[Button(TEXT("Make camp"), Always, &ABattleController::MakeCamp)]
+				SNew(SBox).Visibility(ShowIf([](C X) { return X.Battle().Outcome == EOutcome::Victory; }))
+				[
+					Button([](C X) { return FString(X.IsLastBattle() ? TEXT("Ring the bell") : TEXT("Make camp")); }, Always, [](ABattleController& X) { X.MakeCamp(); })
+				]
 			]
 			+ SHorizontalBox::Slot().AutoWidth()
 			[
@@ -426,6 +430,18 @@ void SBattleHud::Construct(const FArguments& Args)
 			]
 			+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Rewind"), [](C X) { return X.CanRewind(); }, &ABattleController::Rewind)]
 		], [](C X) { return X.Screen == EScreen::Finished; });
+
+	const TSharedRef<SWidget> EndingPanel = Panel(
+		SNew(SBox).WidthOverride(620.f)
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[Label(28, Gold, [](C X) { return X.Pages.Num() > 0 ? X.Pages[0].Heading : FString(); }, true)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 12)[Label(15, Paper, [](C X) { return X.Pages.Num() > 0 ? FString::Join(X.Pages[0].Lines, TEXT("\n\n")) : FString(); }, false, 610.f)]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
+			[
+				Button([](C X) { return FString(X.Pages.Num() > 1 ? TEXT("Next (Enter)") : TEXT("Title screen (Enter)")); }, Always, [](ABattleController& X) { X.NextPage(); })
+			]
+		], [](C X) { return X.Screen == EScreen::Ending; });
 
 	const FCheck TitleMenu = [](C X) { return !X.bAskNewGame; };
 	const TSharedRef<SWidget> TitlePanel =
@@ -463,6 +479,7 @@ void SBattleHud::Construct(const FArguments& Args)
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(22.f)[StoryPanel]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Result]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(90.f, 0.f)[TitlePanel]
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(40.f, 0.f)[EndingPanel]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Fill).Padding(22.f)[SAssignNew(CampBox, SBox).Visibility(EVisibility::SelfHitTestInvisible)]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(22.f)
 		[

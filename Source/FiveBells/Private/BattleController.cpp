@@ -130,6 +130,7 @@ bool ABattleController::StartChapter(const FString& Name)
 	RewindsLeft = DifficultyInfo(Campaign.Difficulty).Rewinds;
 	bResultStoryShown = false;
 	bAtCamp = false;
+	bAtEnding = false;
 	ShowStage();
 	Story = Chapter.Intro;
 	Screen = Story.Num() > 0 ? EScreen::Story : EScreen::Choosing;
@@ -155,13 +156,14 @@ bool ABattleController::Save()
 void ABattleController::GoToTitle()
 {
 	bAtCamp = false;
+	bAtEnding = false;
 	bAskNewGame = false;
 	FString Problem;
 	const ELoad Found = ReadSave(SavePath, Campaign, Problem);
 	bHasSave = Found == ELoad::Loaded;
 	const int32 Won = Campaign.Completed.Num();
 	TitleNote = Found == ELoad::Unreadable ? Problem + TEXT(" A new game will keep the old file beside it.")
-		: bHasSave ? FString::Printf(TEXT("%s, %d chapter%s won, %s"), DifficultyInfo(Campaign.Difficulty).Name, Won, Won == 1 ? TEXT("") : TEXT("s"), Campaign.bCamping ? TEXT("the company is at camp") : TEXT("on the road"))
+		: bHasSave ? FString::Printf(TEXT("%s, %d chapter%s won, %s"), DifficultyInfo(Campaign.Difficulty).Name, Won, Won == 1 ? TEXT("") : TEXT("s"), Campaign.HasEnded(Data) ? TEXT("the bell is cast") : Campaign.bCamping ? TEXT("the company is at camp") : TEXT("on the road"))
 		: FString();
 
 	FCampaign Alone;
@@ -188,8 +190,13 @@ void ABattleController::ContinueGame()
 	{
 		return;
 	}
+	bAskNewGame = false;
 	const FString Next = Campaign.NextChapter(Data);
-	if (Campaign.bCamping || Next.IsEmpty())
+	if (Campaign.HasEnded(Data))
+	{
+		PlayEnding();
+	}
+	else if (Campaign.bCamping || Next.IsEmpty())
 	{
 		OpenCamp();
 	}
@@ -229,13 +236,35 @@ void ABattleController::QuitGame()
 
 void ABattleController::MakeCamp()
 {
-	if (Screen == EScreen::Finished && Campaign.CompleteChapter(ChapterName, Battle()))
+	if (Screen == EScreen::Finished && Campaign.CompleteChapter(ChapterName, Battle(), Chapter.Joins))
 	{
 		const bool bSaved = Save();
-		OpenCamp();
+		FString Joined;
+		for (const FUnit& U : Chapter.Joins)
+		{
+			Joined += (Joined.IsEmpty() ? TEXT("") : TEXT(" and ")) + U.Name;
+		}
+		const int32 Many = Chapter.Joins.Num();
+		if (Campaign.HasEnded(Data))
+		{
+			PlayEnding();
+			if (!bSaved && Pages.Num() > 0)
+			{
+				// A banner would pass unseen behind the closing scene.
+				Pages.Last().Lines.Add(TEXT("Your progress could not be saved."));
+			}
+		}
+		else
+		{
+			OpenCamp();
+		}
 		if (!bSaved)
 		{
 			Announce(TEXT("Your progress could not be saved"));
+		}
+		else if (Many > 0)
+		{
+			Announce(Joined + (Many > 1 ? TEXT(" join the company") : TEXT(" joins the company")));
 		}
 	}
 }
@@ -372,8 +401,16 @@ void ABattleController::NextLine()
 	{
 		Story.RemoveAt(0);
 		UGameSound::Play(this, ESound::Page);
+		if (bAtEnding)
+		{
+			RingNewBell();
+		}
 	}
-	if (Story.IsEmpty() && bAtCamp)
+	if (Story.IsEmpty() && bAtEnding)
+	{
+		Screen = EScreen::Ending;
+	}
+	else if (Story.IsEmpty() && bAtCamp)
 	{
 		Screen = EScreen::Camp;
 		Announce(AfterStory);
@@ -546,6 +583,11 @@ void ABattleController::Confirm()
 		NextLine();
 		return;
 	}
+	if (Screen == EScreen::Ending)
+	{
+		NextPage();
+		return;
+	}
 	if (Screen == EScreen::Title && bAskNewGame)
 	{
 		StartNewGame(EDifficulty::Steady);
@@ -575,7 +617,7 @@ void ABattleController::Confirm()
 
 void ABattleController::Escape()
 {
-	if (Screen == EScreen::Choosing || Screen == EScreen::Camp || (Screen == EScreen::Title && !bAskNewGame))
+	if (Screen == EScreen::Choosing || Screen == EScreen::Camp || bAtEnding || (Screen == EScreen::Title && !bAskNewGame))
 	{
 		OpenSettings();
 		return;
@@ -1328,6 +1370,26 @@ void ABattleController::TakeShots(float DeltaSeconds)
 			Shot(TEXT("14_camp_nine"));
 			Next();
 		}
+		break;
+	case 30: // the ending, as if the escort were the last chapter: win it again with this company
+		if (ShotClock > 0.5f)
+		{
+			Check(TEXT("escort loads again"), StartChapter(TEXT("Test/Escort")));
+			Next();
+		}
+		break;
+	case 31:
+		if (ShotClock > 0.5f && Screen == EScreen::Choosing) { bAuto = true; }
+		if (Screen == EScreen::Finished && ShotClock > 1.f) { Next(); }
+		break;
+	case 32:
+		if (TourRing()) { Next(); }
+		break;
+	case 33:
+		if (ShotClock > 3.f) { Shot(TEXT("16_ending")); Next(); }
+		break;
+	case 34:
+		if (TourEnding()) { Next(); }
 		break;
 	default:
 		if (ShotClock > 1.5f) { QuitGame(); }

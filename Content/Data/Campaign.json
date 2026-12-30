@@ -85,6 +85,92 @@
       { "who": "Ishigane Hatsu", "text": "It is a shoulder. I have another." },
       { "who": "Tomoshibi Fumi", "text": "I have used that excuse on better healers than me. Sit." },
       { "who": "Ishigane Hatsu", "text": "Hm. You and I are going to get along, or there will be shouting." }
+    ] },
+    { "pair": ["sayo", "orie"], "lines": [
+      { "who": "Naruko Orie", "text": "You hum while you work. Three notes, then you stop." },
+      { "who": "Arai Sayo", "text": "My father's tune. He never finished it. I thought he had forgotten the end." },
+      { "who": "Naruko Orie", "text": "It has a fourth note. My grandmother sang it to call us in for supper." },
+      { "who": "Arai Sayo", "text": "Sing it again. Slowly. I want to cast it." }
+    ] },
+    { "pair": ["fumi", "orie"], "lines": [
+      { "who": "Tomoshibi Fumi", "text": "You were awake all night again, muttering." },
+      { "who": "Naruko Orie", "text": "Four hundred and twelve names. If I skip a night, I am afraid one will slip out." },
+      { "who": "Tomoshibi Fumi", "text": "Then say them to me. Two heads leak less than one." },
+      { "who": "Naruko Orie", "text": "It takes until dawn." },
+      { "who": "Tomoshibi Fumi", "text": "I am a lantern-keeper. Dawn is when I finish work." }
+    ] },
+    { "pair": ["nagi", "orie"], "lines": [
+      { "who": "Shiomi Nagi", "text": "All those names in your head. You know mine?" },
+      { "who": "Naruko Orie", "text": "Shiomi Nagi. You also answered to Minnow, until you were nine." },
+      { "who": "Shiomi Nagi", "text": "Who told you that?" },
+      { "who": "Naruko Orie", "text": "You talk in your sleep. I keep everything. I am sorry." },
+      { "who": "Shiomi Nagi", "text": "Keep it, then. Just keep it quietly." }
+    ] },
+    { "pair": ["sayo", "orie"], "lines": [
+      { "who": "Arai Sayo", "text": "When the new bell is cast, you can stop carrying them all." },
+      { "who": "Naruko Orie", "text": "I have thought about that. I do not know what I would do with so much room." },
+      { "who": "Arai Sayo", "text": "What did you want to do, before?" },
+      { "who": "Naruko Orie", "text": "Learn a song with no names in it. A silly one." },
+      { "who": "Arai Sayo", "text": "Gorou knows eleven. Do not ask him for the one about the goat." }
+    ] },
+    { "pair": ["gorou", "kanbei"], "lines": [
+      { "who": "Kanbei Roku", "text": "You left the mountain guard before I took command. They still tell stories about you." },
+      { "who": "Ishigane Gorou", "text": "Kind ones, I hope, Captain." },
+      { "who": "Kanbei Roku", "text": "They say you once refused an order, very politely, for six hours." },
+      { "who": "Ishigane Gorou", "text": "It was a poor order. It improved around the fifth hour." },
+      { "who": "Kanbei Roku", "text": "I wish you had been standing beside me when that letter came." }
+    ] },
+    { "pair": ["sayo", "kanbei"], "lines": [
+      { "who": "Kanbei Roku", "text": "I called you a liar in front of three houses. I will apologise in front of three houses." },
+      { "who": "Arai Sayo", "text": "You could just help me shovel charcoal." },
+      { "who": "Kanbei Roku", "text": "That seems too small." },
+      { "who": "Arai Sayo", "text": "You have not seen the charcoal." }
+    ] },
+    { "pair": ["orie", "kanbei"], "lines": [
+      { "who": "Kanbei Roku", "text": "Is there a name on your stair that my house scraped off?" },
+      { "who": "Naruko Orie", "text": "Your house lent the chisels. It is on the wall beside the names. We wrote down everything." },
+      { "who": "Kanbei Roku", "text": "Then I will carry the first stone when that tower is mended." },
+      { "who": "Naruko Orie", "text": "Bring a cushion for your shoulder. It is a long stair." }
     ] }
-  ]
+  ],
+  "ending": {
+    "after": "Chapter10",
+    "title": "Six Bells",
+    "lines": [
+      { "who": "Arai Sayo", "text": "It is only metal until somebody rings it. Orie, you first." },
+      { "who": "Naruko Orie", "text": "Naruko. There. That is the first time in ninety years anyone has said it that loudly." },
+      { "who": "Tomoshibi Fumi", "text": "Listen. The graves have gone quiet. Not empty. Just asleep." },
+      { "who": "Chancellor Uzen", "text": "I can hear the difference. I always could. That was the worst of it." },
+      { "who": "Arai Sayo", "text": "You kept the list of what was cut. So you will read it out, in every town with a bell, until they know it as well as you do." },
+      { "who": "Chancellor Uzen", "text": "That will take the rest of my life." },
+      { "who": "Arai Sayo", "text": "Yes. We will make sure somebody walks with you." },
+      { "who": "Ishigane Gorou", "text": "Tea is ready, miss. I have made it for everyone. It took some arithmetic." }
+    ],
+    "metals": [
+      { "house": "Arai", "given": "Bell bronze from a founder's own workshop. It holds all the others." },
+      { "house": "Ishigane", "given": "Ishigane gave iron from the ridge, for a voice that carries.", "kept": "No Ishigane iron. The bell speaks a little softly on the mountain." },
+      { "house": "Shiomi", "given": "Shiomi gave anchor tin, so that it rings true in wet air.", "kept": "No Shiomi tin. On foggy days the boats still ring back to be sure." },
+      { "house": "Kurehana", "given": "Kurehana gave copper from the dye vats, and the bell came out faintly red.", "kept": "No Kurehana copper. The dyers send a ribbon for it every spring instead." },
+      { "house": "Tomoshibi", "given": "Tomoshibi gave the brass of old lanterns, so that it is warm to the touch.", "kept": "No Tomoshibi brass. Somebody hangs a lantern beside it every night." },
+      { "house": "Nobori", "given": "Nobori gave stirrup steel, and the note seems to lean forward.", "kept": "No Nobori steel. The riders say they will outrun the sound anyway." },
+      { "house": "Naruko", "given": "Naruko gave one small chime, the last they had. It is the note you hear at the end.", "kept": "Orie kept her chime. She rings it herself, just after the bell." }
+    ],
+    "epilogues": [
+      { "hero": "sayo", "text": "Arai Sayo reopened the foundry. Above the door she wrote her father's name, and what he did, and why." },
+      { "hero": "gorou", "text": "Ishigane Gorou retired. He now stands politely in front of the foundry instead, with a teapot." },
+      { "hero": "nagi", "text": "Shiomi Nagi went home to the ferries, and charges nobody from Naruko a fare." },
+      { "hero": "itsuki", "text": "Kurehana Itsuki became the realm's strictest judge of seals. Forgers complain about the standard." },
+      { "hero": "fumi", "text": "Tomoshibi Fumi learned all four hundred and twelve names. She corrects Orie once a year, and is right." },
+      { "hero": "haruka", "text": "Nobori Haruka carried the news of the bell to every plain, and arrived before the sound did." },
+      { "hero": "rokuta", "text": "Rokuta sold the same boat to three houses, then taught all three to share it." },
+      { "hero": "sumire", "text": "Sumire burned her list of grudges. She kept a copy, but it is a very short copy." },
+      { "hero": "hatsu", "text": "Hatsu went back to the mine and opened a kitchen at the mouth of it. Nobody there eats alone." },
+      { "hero": "jinpachi", "text": "Jinpachi predicted that the bell would crack within the week. He visits every year to say so again." },
+      { "hero": "suzu", "text": "Suzu keeps the three beacons. She lights them for weddings, birthdays, and once for a very good soup." },
+      { "hero": "tsuzura", "text": "Tsuzura put the sixth line back in the registry, and signed it, so that somebody can be blamed." },
+      { "hero": "orie", "text": "Naruko Orie mended the drowned stair. In the evenings she sings a silly song with no names in it." },
+      { "hero": "kanbei", "text": "Kanbei Roku carried the first stone, and apologised in front of three houses, and then of all six." }
+    ],
+    "last": "Five Bells was the old name for the realm. The children, who have only ever counted six, find that very funny."
+  }
 }

@@ -150,3 +150,63 @@ bool ABattleController::TourCamp()
 		[this]() { TourCheck(TEXT("pad spends a camp action"), Screen == EScreen::Camp && Campaign.Actions == TourActions - 1); },
 	});
 }
+
+/** Starts on the result of a won battle, takes it for the last one, and rings the bell. */
+bool ABattleController::TourRing()
+{
+	return RunTour({
+		[this]()
+		{
+			Data.Ending.After = ChapterName;
+			for (const FLine& Epilogue : Data.Ending.Epilogues) // with everyone there, to see if they fit
+			{
+				if (!Campaign.Hero(Epilogue.Who)) { Campaign.Heroes.AddDefaulted_GetRef().Key = Epilogue.Who; }
+			}
+			TourPress(EKeys::Gamepad_DPad_Right);
+		},
+		[this]() { TourPress(EKeys::Gamepad_DPad_Left); },
+		[this]() { TourCheck(TEXT("the last battle offers the bell"), Screen == EScreen::Finished && IsLastBattle() && Hud->HasPadFocus()); Shot(TEXT("15_ring_the_bell")); },
+		[this]() { TourPress(EKeys::Gamepad_FaceButton_Bottom); },
+		[this]() { TourCheck(TEXT("pad rings the bell"), Screen == EScreen::Story && bAtEnding && Campaign.HasEnded(Data)); },
+	});
+}
+
+/** From the closing scene through every page to the title, then from the finished save to the closing scene again. */
+bool ABattleController::TourEnding()
+{
+	return RunTour({
+		[this]() { TourPlace = Story.Num(); TourPress(EKeys::Escape); },
+		[this]() { TourCheck(TEXT("settings open in the closing scene"), bSettingsOpen); TourPress(EKeys::SpaceBar); TourPress(EKeys::Gamepad_FaceButton_Left); },
+		[this]() { TourCheck(TEXT("and hold the scene still"), bSettingsOpen && Story.Num() == TourPlace); TourPress(EKeys::Escape); },
+		[this]() { TourCheck(TEXT("back to the same line"), !bSettingsOpen && Screen == EScreen::Story && bAtEnding && Story.Num() == TourPlace && BellRings == 0); TourPress(EKeys::Gamepad_FaceButton_Bottom); },
+		[this]()
+		{
+			TourCheck(TEXT("pad reads on"), Story.Num() == TourPlace - 1);
+			TourCheck(TEXT("the new bell rings, over the warm piece"), BellRings == 1 && PieceNow() == EMusic::Camp);
+			while (Story.Num() > 1) { NextLine(); }
+			TourPress(EKeys::Gamepad_FaceButton_Bottom);
+		},
+		[this]()
+		{
+			TourPlace = Pages.Num();
+			TourCheck(TEXT("and only once"), BellRings == 1 && PieceNow() == EMusic::Camp);
+			TourCheck(TEXT("ending pages"), Screen == EScreen::Ending && Pages.Num() >= 3 && Hud->HasPadFocus());
+			Shot(TEXT("17_ending_metals"));
+		},
+		[this]() { TourPress(EKeys::Escape); },
+		[this]() { TourCheck(TEXT("settings open over a page"), bSettingsOpen); TourPress(EKeys::Escape); },
+		[this]() { TourPress(EKeys::Gamepad_Special_Right); },
+		[this]() { TourCheck(TEXT("from the pad too"), bSettingsOpen && bPad); TourPress(EKeys::Gamepad_DPad_Down); },
+		[this]() { TourPress(EKeys::Gamepad_FaceButton_Right); },
+		[this]() { TourCheck(TEXT("back to the same page"), !bSettingsOpen && Screen == EScreen::Ending && Pages.Num() == TourPlace); TourPress(EKeys::Gamepad_FaceButton_Bottom); },
+		[this]() { TourCheck(TEXT("pad turns the page"), Screen == EScreen::Ending && Pages.Num() == TourPlace - 1); Shot(TEXT("18_ending_heroes")); },
+		[this]()
+		{
+			while (Pages.Num() > 1) { NextPage(); }
+			TourSave = CampaignToJson(Campaign);
+			TourPress(EKeys::Gamepad_FaceButton_Bottom);
+		},
+		[this]() { TourCheck(TEXT("the last page leads to the title"), Screen == EScreen::Title && CanContinue() && Hud->HasPadFocus()); TourPress(EKeys::Gamepad_FaceButton_Bottom); },
+		[this]() { TourCheck(TEXT("Continue tells the ending again"), Screen == EScreen::Story && bAtEnding && CampaignToJson(Campaign) == TourSave); },
+	});
+}

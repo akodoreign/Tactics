@@ -10,6 +10,8 @@
   "rokuta":   { "name": "Shiomi Rokuta",   "role": "Harpooner",    "house": "Shiomi",    "stats": [22,8,6,6,5,2,5], "growth": [80,50,40,40,40,20],  "wader": true, "weapon": { "name": "Barbed harpoon", "might": 5, "hit": 80, "crit": 5, "range": [1,2] } },
   "sumire":   { "name": "Kurehana Sumire", "role": "Twin-blade",   "house": "Kurehana",  "stats": [19,6,9,10,4,4,6], "growth": [65,40,60,60,25,30], "weapon": { "name": "Paired dye-knives", "might": 4, "hit": 90, "crit": 15 } },
   "hatsu":    { "name": "Ishigane Hatsu",  "role": "Shieldbearer", "house": "Ishigane",  "stats": [27,7,6,4,9,5,4], "growth": [105,45,40,20,50,40], "weapon": { "name": "Mine-door shield", "might": 6, "hit": 80, "crit": 0 } },
+  "orie":     { "name": "Naruko Orie",     "role": "Chime-blade",  "house": "Naruko",    "stats": [20,6,9,9,4,6,6], "growth": [65,45,55,55,25,50],  "weapon": { "name": "Chime blade", "might": 4, "hit": 90, "crit": 10, "ritual": true } },
+  "kanbei":   { "name": "Kanbei Roku",     "role": "Captain",      "house": "Ishigane",  "stats": [26,8,7,5,7,3,5], "growth": [95,50,45,30,45,25],  "weapon": { "name": "Ridge glaive", "might": 6, "hit": 80, "crit": 0, "range": [1,2] } },
 
   "ferry_heron": { "name": "The Heron", "role": "Boat", "house": "Shiomi", "stats": [28,4,4,5,7,4,4], "growth": [80,20,20,15,40,30], "wader": true, "weapon": { "name": "Boat hook", "might": 4, "hit": 70, "crit": 0 } },
   "ferry_otter": { "name": "The Otter", "role": "Boat", "house": "Shiomi", "stats": [28,4,4,5,7,4,4], "growth": [80,20,20,15,40,30], "wader": true, "weapon": { "name": "Boat hook", "might": 4, "hit": 70, "crit": 0 } },
@@ -20,5 +22,17 @@
   "warden":   { "name": "Warden",   "role": "Maul",   "house": "Raiders", "stats": [24,7,4,3,6,0,4], "growth": [100,50,25,15,45,10], "weapon": { "name": "Maul", "might": 8, "hit": 70, "crit": 0 } },
   "outrider": { "name": "Outrider", "role": "Rider",  "house": "Raiders", "stats": [21,6,5,7,4,2,7], "growth": [75,40,35,45,30,15], "mounted": true, "weapon": { "name": "Lance", "might": 7, "hit": 75, "crit": 0 } },
   "wrecker":  { "name": "Wrecker",  "role": "Spear",  "house": "Raiders", "stats": [20,6,5,5,4,2,5], "growth": [70,40,35,35,30,20], "wader": true, "weapon": { "name": "Wrecking hook", "might": 7, "hit": 75, "crit": 0 } },
+
+  "sealguard": { "name": "Registry Guard", "role": "Halberd", "house": "Registry", "stats": [22,7,5,5,5,2,5], "growth": [75,45,35,30,35,20], "weapon": { "name": "Halberd", "might": 7, "hit": 80, "crit": 0 } },
+  "sealbow":   { "name": "Registry Bow",   "role": "Bow",     "house": "Registry", "stats": [18,6,6,6,3,3,5], "growth": [60,40,45,40,20,25], "weapon": { "name": "Long bow", "might": 7, "hit": 80, "crit": 0, "range": [2,2] } },
+  "uzen":      { "name": "Chancellor Uzen", "role": "Keeper of the registry", "house": "Registry", "stats": [27,7,8,6,4,8,4], "growth": [100,45,50,35,30,50], "weapon": { "name": "Seal and ink", "might": 6, "hit": 90, "crit": 5, "range": [1,2], "ritual": true } },
+
+  "ridge_captain": { "name": "Ishigane Captain", "role": "Captain", "house": "Ishigane", "stats": [27,8,6,4,7,2,4], "growth": [100,50,40,25,45,20], "weapon": { "name": "Ridge glaive", "might": 7, "hit": 80, "crit": 0, "range": [1,2] } },
+  "ridge_guard":   { "name": "Ishigane Guard",   "role": "Maul",    "house": "Ishigane", "stats": [24,7,4,3,6,0,4], "growth": [90,45,30,15,45,10], "weapon": { "name": "Maul", "might": 8, "hit": 75, "crit": 0 } },
+  "tide_captain":  { "name": "Shiomi Captain",   "role": "Captain", "house": "Shiomi",   "stats": [24,7,7,7,5,3,5], "growth": [85,45,45,45,35,25], "wader": true, "weapon": { "name": "Boathook", "might": 7, "hit": 85, "crit": 0 } },
+  "tide_spear":    { "name": "Shiomi Spear",     "role": "Spear",   "house": "Shiomi",   "stats": [21,6,5,6,4,2,5], "growth": [75,40,35,40,30,20], "wader": true, "weapon": { "name": "Tide spear", "might": 7, "hit": 80, "crit": 0 } },
+  "silk_captain":  { "name": "Kurehana Captain", "role": "Captain", "house": "Kurehana", "stats": [22,7,9,8,4,4,5], "growth": [75,45,55,50,25,30], "weapon": { "name": "Dyer's sabre", "might": 7, "hit": 90, "crit": 10 } },
+  "silk_bow":      { "name": "Kurehana Bow",     "role": "Bow",     "house": "Kurehana", "stats": [17,6,7,7,3,3,5], "growth": [60,40,50,45,20,25], "weapon": { "name": "Lacquered bow", "might": 6, "hit": 85, "crit": 5, "range": [2,2] } },
+
   "unrested": { "name": "Unrested", "role": "Restless dead", "house": "Unrested", "stats": [22,7,3,4,3,6,4], "growth": [80,45,20,25,20,40], "weapon": { "name": "Claws", "might": 6, "hit": 75, "crit": 0 } }
 }

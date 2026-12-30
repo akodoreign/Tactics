@@ -71,6 +71,15 @@ Chosen at New game and kept for the whole campaign. Chapters are written and bal
 | Steady | as written | as written | 3 |
 | Harsh | 115% | +10 | 1 |
 
+**Joining:** a hero in a chapter's `heroes` is in the company from then on. One who did not fight there can still join when it is won, through `joins`:
+
+    "joins": [ { "unit": "kanbei", "level": 8 } ]
+
+## Ending
+The `ending` in `Campaign.json` plays when the chapter named in `after` is won, and again whenever that finished save is continued. It changes nothing in the save. The new bell sounds once, after the first line of the closing scene.
+- **Metals:** a house gives its metal if one of its heroes has a bond of rank 2 or more with a hero of another house. Sayo's bronze is always there. It is worked out from the saved bonds.
+- **Epilogues:** one line for each hero in the company.
+
 ## The Toll
 Takes effect at the start of the player phase in rounds 3, 6, 9 and so on.
 1. **Rising Tide:** marked tiles go one step wetter for 3 rounds.
@@ -132,7 +141,7 @@ Painted wooden figures on a diorama board: simple turned shapes, one strong colo
 ## Sound
 Everything is computed when the game starts, from decaying sines, filtered noise and plucked-string loops. No recordings and no downloads. Tunes are written by a random walk over a five-note scale with a fixed seed.
 
-- **Music:** a slow piece for the title and story, a warm one for camp and after a win, a drummed one for battle. Each loops without a seam and steps back while the bell rings.
+- **Music:** a slow piece for the title and story, a warm one for camp, after a win and through the ending, a drummed one for battle. Each loops without a seam and steps back while the bell rings.
 - **The great bell** is the one sound allowed to be loud. Rewind plays a higher one backward.
 - **Levels:** the loudest effect and any piece of music together stay below full scale. Several effects at once can still add up past it.
 

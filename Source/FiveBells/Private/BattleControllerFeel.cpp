@@ -35,30 +35,28 @@ void ABattleController::HearSetting(ESetting Which)
 void ABattleController::TickSound()
 {
 	SetVolumes();
-	UGameSound* Sound = UGameSound::Get(this);
-	if (!Sound)
+	if (UGameSound* Sound = UGameSound::Get(this))
 	{
-		return;
+		Sound->Follow(PieceNow());
 	}
+}
+
+EMusic ABattleController::PieceNow() const
+{
 	const EOutcome Outcome = Battle().Outcome;
-	EMusic Piece = EMusic::Battle;
 	if (Screen == EScreen::Title)
 	{
-		Piece = EMusic::Title;
+		return EMusic::Title;
 	}
-	else if (!IsBattle())
+	if (!IsBattle())
 	{
-		Piece = EMusic::Camp;
+		return EMusic::Camp; // and the ending, from the closing scene to the last page
 	}
-	else if (Outcome != EOutcome::Ongoing && Screen != EScreen::Watching)
+	if (Outcome != EOutcome::Ongoing && Screen != EScreen::Watching)
 	{
-		Piece = Outcome == EOutcome::Victory ? EMusic::Camp : EMusic::Title;
+		return Outcome == EOutcome::Victory ? EMusic::Camp : EMusic::Title;
 	}
-	else if (Screen == EScreen::Story)
-	{
-		Piece = EMusic::Title; // before the first move
-	}
-	Sound->Follow(Piece);
+	return Screen == EScreen::Story ? EMusic::Title : EMusic::Battle; // the title piece before the first move
 }
 
 void ABattleController::LookAtToll()

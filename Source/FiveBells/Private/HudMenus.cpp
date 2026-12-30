@@ -187,10 +187,11 @@ TSharedRef<SWidget> SBattleHud::PadHelp() const
 	using C = const ABattleController&;
 	return Panel(Label(12, HudMenus::Faint, [](C X)
 	{
-		return FString(X.bPadBar ? TEXT("A press     B back to the board")
+		return FString(X.Screen == EScreen::Ending ? TEXT("A turn the page     Menu settings")
+			: X.bPadBar ? TEXT("A press     B back to the board")
 			: X.IsAuto() ? TEXT("B stop auto-battle     RT faster")
 			: X.Screen == EScreen::Aiming ? TEXT("Left and right change stance     A attack     B back")
 			: X.Screen == EScreen::Selected ? TEXT("A go or strike     X wait     B back     Y buttons")
 			: TEXT("A choose     LB RB next hero     Y buttons     RT faster     Menu settings"));
-	}), [](C X) { return X.IsPad() && X.IsBattle() && X.Screen != EScreen::Story && X.Screen != EScreen::Finished; });
+	}), [](C X) { return X.IsPad() && (X.Screen == EScreen::Ending || (X.IsBattle() && X.Screen != EScreen::Story && X.Screen != EScreen::Finished)); });
 }

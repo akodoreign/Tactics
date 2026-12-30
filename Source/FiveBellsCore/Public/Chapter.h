@@ -18,6 +18,8 @@ namespace FiveBells
 		TArray<FLine> Intro;
 		TArray<FLine> Victory;
 		TArray<FLine> Defeat;
+		/** Heroes who did not fight here but are in the company once the chapter is won. */
+		TArray<FUnit> Joins;
 	};
 
 	/**

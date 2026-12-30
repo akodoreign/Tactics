@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include "Settings.h"
+#include "Synth.h"
 #include "BattleController.generated.h"
 
 class SBattleHud;
@@ -22,7 +23,8 @@ enum class EScreen : uint8
 	Watching,  // events are playing, or the enemy is moving
 	Finished,  // the result panel
 	Title,
-	Camp       // between chapters
+	Camp,      // between chapters
+	Ending     // the pages after the closing scene
 };
 
 struct FFloater
@@ -65,6 +67,7 @@ public:
 	FString NextTitle;               // of the chapter after this camp; empty when there is none yet
 	FString TitleNote;
 	bool bAskNewGame = false; // New game was pressed and the difficulty is being chosen
+	TArray<FiveBells::FEndingPage> Pages; // of the ending, the one on screen first
 	int32 CampRevision = 0;   // changes whenever the camp panel must be drawn again
 	FiveBells::FSettings Settings;
 	bool bSettingsOpen = false; // over whatever screen is showing, which waits
@@ -77,8 +80,10 @@ public:
 	bool CanUndo() const { return Screen == EScreen::Selected && MoveUndo.IsSet(); }
 	bool CanRewind() const { return RewindsLeft > 0 && History.Num() > 0 && (Screen == EScreen::Choosing || Screen == EScreen::Finished); }
 	/** The board shows a battle, not the title or the camp. */
-	bool IsBattle() const { return Screen != EScreen::Title && Screen != EScreen::Camp && !bAtCamp; }
+	bool IsBattle() const { return Screen != EScreen::Title && Screen != EScreen::Camp && !bAtCamp && !bAtEnding; }
 	bool CanContinue() const { return bHasSave; }
+	/** Winning this battle finishes the story. */
+	bool IsLastBattle() const { return !Data.Ending.After.IsEmpty() && ChapterName == Data.Ending.After; }
 	bool CanEndTurn() const { return Screen == EScreen::Choosing || Screen == EScreen::Selected; }
 
 	// Commands, from keys or HUD buttons
@@ -95,7 +100,9 @@ public:
 	void StartNewGame(FiveBells::EDifficulty Difficulty);
 	void QuitGame();
 	void GoToTitle();
+	/** Banks the won battle, then makes camp, or after the last one rings the bell. */
 	void MakeCamp();
+	void NextPage();
 	void Rest();
 	void Train(const FString& Hero);
 	void Talk(int32 Index);
@@ -137,6 +144,8 @@ private:
 	bool bAuto = false;
 	bool bResultStoryShown = false;
 	bool bAtCamp = false;
+	bool bAtEnding = false;
+	int32 BellRings = 0; // of the new bell, in this telling of the ending
 	bool bHasSave = false;
 	FString ChapterName;
 	FString SavePath;
@@ -182,6 +191,8 @@ private:
 	// The gamepad's part of the tour below, in PadTour.cpp. Each returns true when it is over.
 	int32 TourAt = 0;
 	int32 TourActions = 0;
+	int32 TourPlace = 0;
+	FString TourSave;
 	FiveBells::EStance TourStance = FiveBells::EStance::Stone;
 	bool bTouredToll = false;
 	bool bTouredBattle = false;
@@ -191,6 +202,8 @@ private:
 	bool TourBattle();
 	bool TourAim();
 	bool TourCamp();
+	bool TourRing();
+	bool TourEnding();
 	bool RunTour(const TArray<TFunction<void()>>& Steps);
 	void TourPress(const FKey& Key);
 	void TourPutDownPad();
@@ -219,6 +232,10 @@ private:
 	/** Shows a small scene of its own instead of a battle. */
 	void ShowScene(const TArray<FString>& Map, const TArray<FiveBells::FUnit>& Units);
 	void OpenCamp();
+	/** The closing scene and the pages after it. Changes nothing in the save, so it can be seen again. */
+	void PlayEnding();
+	/** Once, when the first line of the closing scene has been read. */
+	void RingNewBell();
 	void CampChanged(const FString& What);
 	bool Save();
 	void Select(int32 Unit);
@@ -236,6 +253,8 @@ private:
 	void StartEventSound(const FiveBells::FBattleEvent& Event);
 	void StepSound(int32 Leg);
 	void TickSound();
+	/** The music that belongs to this screen. */
+	FiveBells::EMusic PieceNow() const;
 	void SetVolumes();
 	/** A sample of the effects at their new volume. The music needs none: it is playing. */
 	void HearSetting(FiveBells::ESetting Which);

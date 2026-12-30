@@ -12,11 +12,36 @@ namespace FiveBells
 		TArray<FLine> Lines;
 	};
 
+	/** One house's part in the new bell. */
+	struct FMetal
+	{
+		FString House;
+		FString Given;
+		FString Kept; // empty for the founder's own bronze, which is always there
+	};
+
+	struct FEnding
+	{
+		FString After; // the chapter that closes the story; empty while there is no ending
+		FString Title;
+		TArray<FLine> Lines; // the closing scene
+		TArray<FMetal> Metals;
+		TArray<FLine> Epilogues; // Who is a hero's key; read only for heroes in the company
+		FString Last;
+	};
+
+	struct FEndingPage
+	{
+		FString Heading;
+		TArray<FString> Lines;
+	};
+
 	/** Campaign.json: what the whole game is made of. */
 	struct FCampaignData
 	{
 		TArray<FString> Chapters; // file names in playing order
 		TArray<FTalk> Talks;
+		FEnding Ending;
 	};
 
 	/** What a hero keeps between chapters. Stats are not stored: growth has no luck, so the level gives them. */
@@ -67,6 +92,8 @@ namespace FiveBells
 		// Queries
 		/** The first chapter not yet won, or empty when there is none. */
 		FString NextChapter(const FCampaignData& Data) const;
+		/** The last chapter is won: from here the save shows the ending, not a camp. */
+		bool HasEnded(const FCampaignData& Data) const;
 		const FHeroRecord* Hero(const FString& Key) const;
 		int32 BondPoints(const FString& A, const FString& B) const;
 		bool CanRest() const;
@@ -77,8 +104,8 @@ namespace FiveBells
 		TArray<int32> OpenTalks(const FCampaignData& Data) const;
 
 		// Commands. Each returns false and changes nothing if it is not allowed.
-		/** Banks a won battle and makes camp. A lost battle changes nothing: the chapter is simply tried again. */
-		bool CompleteChapter(const FString& Name, const FBattle& Battle);
+		/** Banks a won battle, takes in anyone who joins, and makes camp. A lost battle changes nothing: the chapter is simply tried again. */
+		bool CompleteChapter(const FString& Name, const FBattle& Battle, const TArray<FUnit>& Joins = {});
 		bool Rest();
 		bool Train(const FString& Key);
 		bool Talk(const FCampaignData& Data, int32 Index);
@@ -87,6 +114,11 @@ namespace FiveBells
 		/** Gives a freshly loaded battle's heroes their level, XP, bruises and bonds, and its foes the strength of the difficulty. */
 		void Prepare(FBattle& Battle) const;
 	};
+
+	/** Houses with a hero who shares a bond of rank 2 or more with a hero of another house. Bonds index into Company. */
+	FIVEBELLSCORE_API TArray<FString> HousesBound(const TArray<FUnit>& Company, const TArray<FBond>& Bonds);
+	/** What is read after the closing scene: the metals, the epilogues, the last line. Roster comes from LoadRoster. */
+	FIVEBELLSCORE_API TArray<FEndingPage> EndingPages(const FCampaign& Campaign, const FEnding& Ending, const TArray<FUnit>& Roster);
 
 	/** Max HP lost while bruised. */
 	FIVEBELLSCORE_API int32 BruisePenalty(int32 MaxHP);

@@ -24,6 +24,8 @@ namespace
 		if (House == TEXT("Kurehana"))  { return FColor(168, 44, 72); }   // safflower red
 		if (House == TEXT("Tomoshibi")) { return FColor(232, 186, 92); }  // lantern light
 		if (House == TEXT("Nobori"))    { return FColor(92, 140, 66); }   // grassland
+		if (House == TEXT("Naruko"))    { return FColor(118, 92, 156); }  // dusk violet
+		if (House == TEXT("Registry"))  { return FColor(52, 50, 58); }    // ink
 		if (House == TEXT("Unrested"))  { return FColor(150, 176, 168); } // grave pale
 		return FColor(92, 60, 48);                                        // raiders
 	}
@@ -464,7 +466,7 @@ void ABattleStage::DressCamp(FIntPoint Fire)
 	LookAt(At + FVector(0, 130, 0), 1500.f, -46.f);
 }
 
-void ABattleStage::DressTitle(FIntPoint Bell)
+void ABattleStage::DressTitle(FIntPoint Bell, bool bCracked)
 {
 	const FVector At = TileTop(Bell);
 	const FColor Bronze(150, 112, 52);
@@ -482,9 +484,12 @@ void ABattleStage::DressTitle(FIntPoint Bell)
 	Piece(Cylinder, FColor(120, 88, 40), At + FVector(0, 0, 176), FVector(134, 134, 6));
 	// The crack: three thin dark slivers down the face the camera sees.
 	const FColor Dark(18, 12, 10);
-	Piece(Cube, Dark, At + FVector(-65, 14, 92), FVector(6, 6, 40), FRotator(0.f, 0.f, 16.f));
-	Piece(Cube, Dark, At + FVector(-65, 14, 124), FVector(6, 5, 36), FRotator(0.f, 0.f, -20.f));
-	Piece(Cube, Dark, At + FVector(-65, 12, 152), FVector(6, 4, 30), FRotator(0.f, 0.f, 14.f));
+	if (bCracked)
+	{
+		Piece(Cube, Dark, At + FVector(-65, 14, 92), FVector(6, 6, 40), FRotator(0.f, 0.f, 16.f));
+		Piece(Cube, Dark, At + FVector(-65, 14, 124), FVector(6, 5, 36), FRotator(0.f, 0.f, -20.f));
+		Piece(Cube, Dark, At + FVector(-65, 12, 152), FVector(6, 4, 30), FRotator(0.f, 0.f, 14.f));
+	}
 	Glow(At + FVector(-190, -110, 60), 2500.f, 700.f);
 	for (FFigure& Figure : Figures)
 	{
@@ -492,7 +497,14 @@ void ABattleStage::DressTitle(FIntPoint Bell)
 	}
 	Sun->SetIntensity(2.2f);
 	Sun->SetLightColor(FLinearColor(1.f, 0.7f, 0.5f));
-	LookAt(At + FVector(0, -200, 130), 1150.f, -20.f);
+	if (bCracked)
+	{
+		LookAt(At + FVector(0, -200, 130), 1150.f, -20.f);
+	}
+	else
+	{
+		LookAt(At + FVector(-60, -190, 90), 1600.f, -26.f); // far enough back for the whole company
+	}
 }
 
 void ABattleStage::Sync(const FBattle& Battle)

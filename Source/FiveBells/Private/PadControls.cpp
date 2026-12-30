@@ -72,7 +72,7 @@ void ABattleController::UsePad(bool bUse)
 
 bool ABattleController::IsPadMenu() const
 {
-	return bPad && !bSettingsOpen && (Screen == EScreen::Title || Screen == EScreen::Camp || Screen == EScreen::Finished
+	return bPad && !bSettingsOpen && (Screen == EScreen::Title || Screen == EScreen::Camp || Screen == EScreen::Finished || Screen == EScreen::Ending
 		|| (bPadBar && (Screen == EScreen::Choosing || Screen == EScreen::Selected)));
 }
 
