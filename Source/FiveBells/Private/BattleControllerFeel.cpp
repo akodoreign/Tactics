@@ -206,7 +206,7 @@ bool ABattleController::TourGoal()
 		[]() {},
 		[]() {},
 		[]() {},
-		[this, Seen]() { TourCheck(TEXT("item and exits are out of view"), !Seen(Battle().ItemAt) && !Seen(Battle().Goal.Tiles[0])); Shot(TEXT("16_goal_pointers")); },
+		[this, Seen]() { TourCheck(TEXT("item and exits are out of view"), !Seen(Battle().ItemAt) && !Seen(Battle().Goal.Tiles[0])); Shot(TEXT("14c_goal_pointers")); },
 		[this]() { TourPress(EKeys::G); },
 		[]() {},
 		[]() {},
@@ -215,7 +215,7 @@ bool ABattleController::TourGoal()
 		[]() {},
 		[]() {},
 		[]() {},
-		[this, Seen]() { TourCheck(TEXT("the pad's LT shows the exits"), bPad && Seen(Battle().Goal.Tiles[0])); Shot(TEXT("17_exits")); },
+		[this, Seen]() { TourCheck(TEXT("the pad's LT shows the exits"), bPad && Seen(Battle().Goal.Tiles[0])); Shot(TEXT("14d_exits")); },
 		[this]()
 		{
 			Chapter.Battle.Units[0].Pos = Battle().ItemAt + FIntPoint(0, 1);

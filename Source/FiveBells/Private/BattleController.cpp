@@ -1079,6 +1079,27 @@ void ABattleController::PlayerTick(float DeltaSeconds)
 		RefreshMarks();
 	}
 
+	// The tour marches through whole battles, too many to show one event a frame. It slows down for its pictures.
+	const bool bMarch = !ShotFolder.IsEmpty() && ShotStep >= 23 && bAuto && !(ShotStep == 27 && Battle().Round >= 4);
+	for (int32 Pass = 0; Pass < (bMarch ? 8 : 1); ++Pass)
+	{
+		StepPlayback(DeltaSeconds);
+	}
+	if (bMarch)
+	{
+		Floaters.Reset(); // they would pile up
+	}
+
+	TickSound();
+	if (!ShotFolder.IsEmpty())
+	{
+		TakeShots(DeltaSeconds);
+	}
+}
+
+/** Shows a little more of what is happening, or lets auto-battle choose what happens next. */
+void ABattleController::StepPlayback(float DeltaSeconds)
+{
 	if (bSettingsOpen)
 	{
 		// The battle waits.
@@ -1112,19 +1133,13 @@ void ABattleController::PlayerTick(float DeltaSeconds)
 		Chapter.Battle.StepAutoPlay(Events);
 		Play(MoveTemp(Events));
 	}
-
-	TickSound();
-	if (!ShotFolder.IsEmpty())
-	{
-		TakeShots(DeltaSeconds);
-	}
 }
 
 float ABattleController::PlaySpeed() const
 {
 	const bool bTour = !ShotFolder.IsEmpty() && ShotStep >= 5 && ShotStep != 7;
-	// The march through the later chapters is long, so its battles run faster still.
-	return bTour ? (ShotStep == 27 || ShotStep == 28 ? 14.f : 5.f) : IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::Gamepad_RightTrigger) ? 3.f : Settings.PlaySpeed();
+	// From the march on, whole battles are played, so they run faster still.
+	return bTour ? (ShotStep >= 23 ? 14.f : 5.f) : IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::Gamepad_RightTrigger) ? 3.f : Settings.PlaySpeed();
 }
 
 void ABattleController::Shot(const TCHAR* Name)
@@ -1344,7 +1359,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		}
 		break;
 	case 26:
-		if (ShotClock > 3.f)
+		if (ShotClock > 2.f)
 		{
 			if (ShotTries == 0) { Shot(*FString::Printf(TEXT("13_%s_start"), *ChapterName)); }
 			bAuto = true;
@@ -1422,7 +1437,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		}
 		break;
 	case 31:
-		if (ShotClock > 3.f) { Shot(TEXT("15_beacon")); Next(); }
+		if (ShotClock > 3.f) { Shot(TEXT("14b_beacon")); Next(); }
 		break;
 	case 32: // the way to an item and the exits, then taking it, all with a pad
 		if (ShotClock > 0.5f)
@@ -1438,8 +1453,6 @@ void ABattleController::TakeShots(float DeltaSeconds)
 	case 34: // the ending, as if the escort were the last chapter: win it again with this company
 		if (ShotClock > 0.5f)
 		{
-			GoToTitle();
-			ContinueGame();
 			Check(TEXT("escort loads again"), StartChapter(TEXT("Test/Escort")));
 			Next();
 		}

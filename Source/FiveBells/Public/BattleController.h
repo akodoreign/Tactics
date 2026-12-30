@@ -262,6 +262,7 @@ private:
 	void SetVolumes();
 	/** A sample of the effects at their new volume. The music needs none: it is playing. */
 	void HearSetting(FiveBells::ESetting Which);
+	void StepPlayback(float DeltaSeconds);
 	void AfterPlayback();
 	void RefreshMarks();
 	void Float(int32 Unit, const FString& Text, FLinearColor Color);
