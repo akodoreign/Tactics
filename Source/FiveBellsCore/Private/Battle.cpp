@@ -38,7 +38,7 @@ namespace FiveBells
 	int32 FBattle::MoveOf(const FUnit& U) const
 	{
 		const int32 Penalty = (U.bCarrying ? 2 : 0) + (IsDeepRing() ? 2 : 0);
-		return Penalty > 0 ? FMath::Max(2, U.Move - Penalty) : U.Move;
+		return FMath::Max(FMath::Min(2, U.Move), U.Move - Penalty);
 	}
 
 	FReach FBattle::ReachOf(int32 Id) const
@@ -63,7 +63,7 @@ namespace FiveBells
 			return false;
 		}
 		const FUnit& U = Units[Id];
-		return U.IsActive() && !U.bActed && (U.Team == ETeam::Player) == (Phase == ETeam::Player);
+		return U.IsActive() && !U.bAlly && !U.bActed && (U.Team == ETeam::Player) == (Phase == ETeam::Player);
 	}
 
 	int32 FBattle::HealAmount(int32 Id) const
@@ -170,32 +170,76 @@ namespace FiveBells
 	bool FBattle::EarnedReward() const
 	{
 		return Outcome == EOutcome::Victory && Round <= RewardRounds
-			&& !Units.ContainsByPredicate([](const FUnit& U) { return U.Team == ETeam::Player && U.bRetreated; });
+			&& !Units.ContainsByPredicate([](const FUnit& U) { return U.IsHero() && U.bRetreated; });
 	}
 
-	bool FBattle::MoveUnit(int32 Id, FIntPoint Goal, TArray<FBattleEvent>& Out)
+	int32 FBattle::GoalNeed() const
+	{
+		int32 All = 0;
+		for (const FUnit& U : Units)
+		{
+			All += (Goal.Type == EGoal::DefeatLeader ? U.Team == ETeam::Enemy && U.bLeader : U.bInGoal) ? 1 : 0;
+		}
+		return Goal.Need > 0 ? Goal.Need : All;
+	}
+
+	FString FBattle::GoalProgress() const
+	{
+		int32 LeadersOut = 0;
+		int32 Safe = 0;
+		int32 Standing = 0;
+		FString Name;
+		for (const FUnit& U : Units)
+		{
+			LeadersOut += U.Team == ETeam::Enemy && U.bLeader && U.bRetreated ? 1 : 0;
+			Safe += U.bInGoal && U.bArrived ? 1 : 0;
+			Standing += U.bInGoal && U.IsActive() ? 1 : 0;
+			Name = U.bInGoal ? U.Name : Name;
+		}
+		// The current round only counts once its enemy phase is over, which is when these goals are won.
+		const int32 Held = Outcome == EOutcome::Victory ? Goal.Rounds : Round - 1;
+		switch (Goal.Type)
+		{
+		case EGoal::Escort:  return FString::Printf(TEXT("Safe: %d of %d needed     Still on the field: %d"), Safe, GoalNeed(), Standing);
+		case EGoal::Reach:   return Name + (Outcome == EOutcome::Victory ? TEXT(" is there") : TEXT(" must end a move on a goal tile"));
+		case EGoal::Survive: return FString::Printf(TEXT("Rounds held: %d of %d"), Held, Goal.Rounds);
+		case EGoal::Protect: return FString::Printf(TEXT("Rounds held: %d of %d     Standing: %d, at least %d needed"), Held, Goal.Rounds, Standing, GoalNeed());
+		default:             return FString::Printf(TEXT("Enemy leaders forced out: %d of %d"), LeadersOut, GoalNeed());
+		}
+	}
+
+	bool FBattle::MoveUnit(int32 Id, FIntPoint To, TArray<FBattleEvent>& Out)
 	{
 		if (!CanAct(Id) || Units[Id].bMoved)
 		{
 			return false;
 		}
 		const FReach Reach = ReachOf(Id);
-		if (!CanStop(Id, Reach, Goal))
+		if (!CanStop(Id, Reach, To))
 		{
 			return false;
 		}
 		FUnit& U = Units[Id];
-		if (Goal == U.Pos)
+		if (To == U.Pos)
 		{
 			return true;
 		}
+		Walk(U, Reach, To, Out);
+		if (Goal.Type == EGoal::Reach)
+		{
+			CheckOutcome(Out);
+		}
+		return true;
+	}
+
+	void FBattle::Walk(FUnit& U, const FReach& Reach, FIntPoint To, TArray<FBattleEvent>& Out)
+	{
 		FBattleEvent& E = Out.AddDefaulted_GetRef();
 		E.Type = EEvent::Move;
-		E.Unit = Id;
-		E.Path = Grid.PathTo(Reach, Goal);
-		U.Pos = Goal;
+		E.Unit = U.Id;
+		E.Path = Grid.PathTo(Reach, To);
+		U.Pos = To;
 		U.bMoved = true;
-		return true;
 	}
 
 	void FBattle::Strike(FUnit& From, FUnit& To, const FStrikeLine& L, TArray<FBattleEvent>& Out)
@@ -231,7 +275,7 @@ namespace FiveBells
 		FUnit* Carrier = nullptr;
 		for (FUnit& Ally : Units)
 		{
-			if (!Ally.IsActive() || Ally.Team != U.Team || U.Team == ETeam::Unrested)
+			if (!Ally.IsActive() || Ally.Team != U.Team || U.Team == ETeam::Unrested || Ally.Move == 0)
 			{
 				continue;
 			}
@@ -257,7 +301,7 @@ namespace FiveBells
 
 	void FBattle::GainXP(FUnit& U, int32 Amount, TArray<FBattleEvent>& Out)
 	{
-		if (U.Team != ETeam::Player)
+		if (!U.IsHero())
 		{
 			return;
 		}
@@ -324,7 +368,7 @@ namespace FiveBells
 				GainXP(U, XP, Out);
 				for (const FUnit& Ally : Units)
 				{
-					if (Ally.IsActive() && Ally.Team == ETeam::Player && U.Team == ETeam::Player && Distance(Ally.Pos, U.Pos) == 1)
+					if (Ally.IsActive() && Ally.IsHero() && U.IsHero() && Distance(Ally.Pos, U.Pos) == 1)
 					{
 						GainBond(U.Id, Ally.Id, 2);
 					}
@@ -358,7 +402,7 @@ namespace FiveBells
 		E.Target = Target;
 		E.Amount = Amount;
 		GainXP(U, 12, Out);
-		if (U.Team == ETeam::Player)
+		if (U.IsHero() && T.IsHero())
 		{
 			GainBond(Id, Target, 3);
 		}
@@ -449,6 +493,11 @@ namespace FiveBells
 		{
 			return false;
 		}
+		StepAllies(Out);
+		if (Outcome != EOutcome::Ongoing)
+		{
+			return true;
+		}
 		EndPhaseFor(ETeam::Player);
 		BeginPhase(ETeam::Enemy, Out);
 		return true;
@@ -532,26 +581,62 @@ namespace FiveBells
 		}
 	}
 
-	void FBattle::CheckOutcome(TArray<FBattleEvent>& Out)
+	void FBattle::CheckOutcome(TArray<FBattleEvent>& Out, bool bHeld)
 	{
 		if (Outcome != EOutcome::Ongoing)
 		{
 			return;
 		}
-		const bool bHeroesLeft = Units.ContainsByPredicate([](const FUnit& U) { return U.Team == ETeam::Player && U.IsActive(); });
-		const bool bLeaderLeft = Units.ContainsByPredicate([](const FUnit& U) { return U.Team == ETeam::Enemy && U.bLeader && U.IsActive(); });
-		if (!bHeroesLeft)
+		const bool bHeroesLeft = Units.ContainsByPredicate([](const FUnit& U) { return U.IsHero() && U.IsActive(); });
+		int32 LeadersOut = 0;
+		int32 Safe = 0;
+		int32 Standing = 0;
+		bool bThere = false;
+		for (const FUnit& U : Units)
+		{
+			LeadersOut += U.Team == ETeam::Enemy && U.bLeader && U.bRetreated ? 1 : 0;
+			Safe += U.bInGoal && U.bArrived ? 1 : 0;
+			Standing += U.bInGoal && U.IsActive() ? 1 : 0;
+			bThere |= U.bInGoal && U.IsActive() && Goal.Tiles.Contains(U.Pos);
+		}
+
+		const int32 Need = GoalNeed();
+		bool bWon = false;
+		bool bFailed = false;
+		switch (Goal.Type)
+		{
+		case EGoal::DefeatLeader:
+			bWon = LeadersOut >= Need;
+			break;
+		case EGoal::Escort:
+			bWon = Safe >= Need;
+			bFailed = Safe + Standing < Need;
+			break;
+		case EGoal::Reach:
+			bWon = bThere;
+			bFailed = Standing == 0;
+			break;
+		case EGoal::Survive:
+			bWon = bHeld && Round >= Goal.Rounds;
+			break;
+		case EGoal::Protect:
+			bWon = bHeld && Round >= Goal.Rounds;
+			bFailed = Standing < Need;
+			break;
+		}
+
+		if (!bHeroesLeft || bFailed)
 		{
 			Outcome = EOutcome::Defeat;
 			Out.AddDefaulted_GetRef().Type = EEvent::Defeat;
 		}
-		else if (!bLeaderLeft)
+		else if (bWon)
 		{
 			Outcome = EOutcome::Victory;
 			Out.AddDefaulted_GetRef().Type = EEvent::Victory;
 			for (FUnit& U : Units)
 			{
-				if (U.Team == ETeam::Player && U.IsActive())
+				if (U.IsHero() && U.IsActive())
 				{
 					GainXP(U, 20, Out);
 				}
