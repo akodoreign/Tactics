@@ -73,6 +73,9 @@ public:
 	bool bSettingsOpen = false; // over whatever screen is showing, which waits
 	int32 SettingsRow = 0;      // an ESetting, or one past the last for Done
 	FString SettingsNote;
+	bool bDanger = false;     // every tile the foes could strike next is marked
+	bool bAskEndTurn = false; // End turn was pressed while heroes could still act
+	bool bAskLeave = false;   // Leave battle was pressed once
 	bool bPadBar = false; // in battle, the pad is on the row of buttons and not the board
 
 	const FiveBells::FBattle& Battle() const { return Chapter.Battle; }
@@ -84,13 +87,24 @@ public:
 	bool CanContinue() const { return bHasSave; }
 	/** Winning this battle finishes the story. */
 	bool IsLastBattle() const { return !Data.Ending.After.IsEmpty() && ChapterName == Data.Ending.After; }
+	/** Heroes who could still do something this turn. */
+	int32 HeroesReady() const;
+	/** What a new player should know right now, or nothing. In Lessons.cpp. */
+	FString Lesson() const;
 	bool CanEndTurn() const { return Screen == EScreen::Choosing || Screen == EScreen::Selected; }
 
 	// Commands, from keys or HUD buttons
 	void Confirm();
 	void Cancel();
 	void WaitHere();
+	/** Ends the turn, but asks first if heroes could still act. */
+	void AskEndTurn();
 	void EndTurn();
+	void ToggleDanger();
+	void TurnLeft() { Turn(-1); }
+	void TurnRight() { Turn(1); }
+	/** Asks once, then goes back to the title. The battle is lost, the campaign is not. */
+	void LeaveBattle();
 	void Rewind();
 	void ToggleAuto();
 	void Retry();
@@ -198,6 +212,8 @@ private:
 	FString TourSave;
 	FiveBells::EStance TourStance = FiveBells::EStance::Stone;
 	bool bTouredToll = false;
+	bool bTouredLook = false;
+	bool TourLook();
 	bool bTouredBattle = false;
 	bool bTouredAim = false;
 	bool TourTitle();
@@ -229,6 +245,8 @@ private:
 	void ZoomIn() { Zoom(1.f); }
 	void ZoomOut() { Zoom(-1.f); }
 	void Zoom(float Steps);
+	void Turn(int32 Quarters);
+	void CycleZoom();
 	void Stance1() { PickStance(FiveBells::EStance::Stone); }
 	void Stance2() { PickStance(FiveBells::EStance::Wind); }
 	void Stance3() { PickStance(FiveBells::EStance::Tide); }

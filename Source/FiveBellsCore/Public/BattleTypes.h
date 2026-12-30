@@ -154,7 +154,7 @@ namespace FiveBells
 
 	enum class EEvent : uint8
 	{
-		Move, Strike, Miss, Retreat, Heal, XP, LevelUp, Stance, Toll, TilesChanged, Spawn, PhaseStart, Arrive, Beacon, ItemTaken, ItemDropped, Gate, Enter, Stage, Metals, Victory, Defeat
+		Move, Strike, Miss, Retreat, Heal, XP, LevelUp, Stance, Toll, TilesChanged, Spawn, PhaseStart, Arrive, Beacon, ItemTaken, ItemDropped, Gate, Enter, Stage, Metals, BondRank, Victory, Defeat
 	};
 
 	/** What happened, in order, for the presentation layer to play back. */

@@ -60,7 +60,13 @@ A chapter's `level` and `bonds` are minimums for heroes who arrive with less.
 
 **Save file:** `Saved/SaveGames/Campaign.json`. It stores the difficulty, and levels rather than stats, so changing `Units.json` also changes old saves. Damaged files are refused whole, with the previous save as a fallback. A new game keeps the old file as `.old`. Version 1 saves, from before there was a difficulty, load as Steady.
 
-**Settings file:** `Saved/Settings.json`: battle speed, window and volumes, the same for every campaign. Anything damaged goes back to its default.
+**Settings file:** `Saved/Settings.json`: battle speed, window, volumes and lessons, the same for every campaign. Anything damaged goes back to its default.
+
+## Help for new players
+- **Lessons:** one short tip at a time in chapters 1 and 2 and at the first camp, each when it is of use. They can be turned off in Settings.
+- **Danger:** marks every tile a foe could strike in its next phase. Foes under orders to hold count only from where they stand.
+- **End turn** asks once if heroes could still act. **Leave battle**, in Settings, asks once too; the battle is lost, the campaign is not.
+- A new bond rank is announced when it happens.
 
 ## Difficulty
 Chosen at New game and kept for the whole campaign. Chapters are written and balanced for Steady. Heroes and allies are the same on every difficulty.
@@ -146,6 +152,10 @@ The optional `goal` object in a chapter file says how it is won. Without one, ev
 
 ## Look
 Painted wooden figures on a diorama board: simple turned shapes, one strong colour per house, a banner on each back. Enemy archers break the rule so they can be told from levies at a distance: pale cloth, a hood, a bow as tall as they are, and a quiver instead of the banner.
+
+- **Surfaces** are four materials of our own, computed in the shader with no textures: paint with a little grain, water with moving ripples, lamplight that glows, and soft rounded tile marks. `SkinOf` in `BattleStage.cpp` decides by colour what shines and what glows.
+- **The scene** is a lacquered tray with a gilt lip on a dark plank table, seen through a long lens, so the far edges go soft. Leaves drift past, blows throw sparks, steps raise dust.
+- **Decoration** keeps to the corners of a tile, clear of figures, and never says anything about the rules.
 
 - **Blows** stop the board for 0.05 to 0.2 seconds, longer for a critical hit or one that forces a retreat.
 - **Retreat:** the charm rings and the figure rocks back, a comrade comes over, then it hops off the field.

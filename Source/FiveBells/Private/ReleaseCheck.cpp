@@ -154,8 +154,25 @@ void UReleaseCheck::Tick(float DeltaTime)
 			{
 				bBattleSeen = true;
 				Check(TEXT("the battle is on"), Game->IsBattle() && Game->Battle().Units.Num() > 0);
-				Shot(TEXT("battle.png"));
+				Shot(TEXT("battle_opens.png")); // is everything there from the first moment?
+				BattleSince = FPlatformTime::Seconds();
 				break;
+			}
+			if (FPlatformTime::Seconds() - BattleSince < 4.0)
+			{
+				break;
+			}
+			if (!bBattleShot)
+			{
+				bBattleShot = true;
+				Game->ToggleDanger(); // to see the marked tiles too
+				Shot(TEXT("battle.png"));
+				BattleSince = FPlatformTime::Seconds() - 3.0;
+				break;
+			}
+			if (Game->bDanger)
+			{
+				Game->ToggleDanger();
 			}
 			Game->ToggleAuto();
 		}

@@ -31,6 +31,26 @@ namespace FiveBells
 		return Threat;
 	}
 
+	TArray<bool> FBattle::DangerZone() const
+	{
+		TArray<bool> Danger;
+		Danger.Init(false, Grid.Tiles.Num());
+		for (const FUnit& Foe : Units)
+		{
+			if (!Foe.IsActive() || Foe.Team == ETeam::Player)
+			{
+				continue;
+			}
+			const bool bStays = Foe.Mode == EMode::Hold && (Foe.ChargeRound == 0 || Round < Foe.ChargeRound);
+			const TArray<bool> Threat = bStays ? TArray<bool>() : ThreatOf(Foe);
+			for (int32 I = 0; I < Danger.Num(); ++I)
+			{
+				Danger[I] |= bStays ? Foe.Weapon.Reaches(Distance(Foe.Pos, Grid.Point(I))) : Threat[I];
+			}
+		}
+		return Danger;
+	}
+
 	void FBattle::UpdateModes()
 	{
 		TArray<int32> Woken;

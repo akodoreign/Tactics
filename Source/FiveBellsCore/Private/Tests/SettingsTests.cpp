@@ -59,6 +59,7 @@ bool FSettingsFileTest::RunTest(const FString&)
 	S.Master = 1;
 	S.Music = 0;
 	S.Effects = 10;
+	S.bLessons = false;
 	TestTrue(TEXT("Write"), WriteSettings(Path, S) && WriteSettings(Path, S));
 	TestTrue(TEXT("Read back"), ReadSettings(Path) == S);
 	TestFalse(TEXT("No half-written file stays"), IFileManager::Get().FileExists(*(Path + TEXT(".tmp"))));

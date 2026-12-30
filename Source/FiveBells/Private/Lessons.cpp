@@ -1,0 +1,56 @@
+// Short explanations shown while the first chapters are played, each when it is of use.
+#include "BattleController.h"
+
+using namespace FiveBells;
+
+FString ABattleController::Lesson() const
+{
+	const int32 Won = Campaign.Completed.Num();
+	if (!Settings.bLessons || bAuto || bSettingsOpen || Won > 2)
+	{
+		return FString();
+	}
+	const auto Key = [this](const TCHAR* Keyboard, const TCHAR* Pad) { return FString(bPad ? Pad : Keyboard); };
+	const FString Pick = Key(TEXT("Click"), TEXT("Press A on"));
+
+	if (Screen == EScreen::Camp && Won == 1)
+	{
+		return TEXT("Every action is saved at once. Rest heals all bruises together. Train helps one hero, most of all one who has fallen behind. Talk brings two heroes closer: from bond rank 1 they aim and dodge better side by side.");
+	}
+	if (!IsBattle() || Won > 1)
+	{
+		return FString();
+	}
+	const FBattle& B = Battle();
+	if (Screen == EScreen::Aiming)
+	{
+		return FString::Printf(TEXT("Stone beats Wind, Wind beats Tide, Tide beats Stone. The edge is worth 2 damage and 10 hit. Choose with %s. The hero keeps this stance until their next attack, so think of who will strike back."), *Key(TEXT("1, 2 or 3"), TEXT("left and right")));
+	}
+	if (Screen == EScreen::Selected)
+	{
+		return CanUndo() ? FString::Printf(TEXT("Moved. Now %s a foe in red to attack, or wait with %s. %s takes the move back."), *Key(TEXT("click"), TEXT("choose")), *Key(TEXT("Space"), TEXT("X")), *Key(TEXT("Esc"), TEXT("B")))
+			: FString::Printf(TEXT("Blue tiles are in reach, red ones could be struck. %s a blue tile to walk, or a foe to attack: the best tile to strike from is chosen for you."), *Pick);
+	}
+	if (Screen != EScreen::Choosing)
+	{
+		return FString();
+	}
+	if (Won == 1)
+	{
+		return B.Round == 1 ? FString::Printf(TEXT("%s goes to what the goal needs. Ferries follow by themselves when you end the turn, if a hero is near."), *Key(TEXT("G"), TEXT("LT")))
+			: B.Round == 2 ? FString(TEXT("Heroes who fight side by side grow closer. A close bond adds hit, avoid and later damage while they stand together.")) : FString();
+	}
+	switch (B.Round)
+	{
+	case 1:
+		return FString::Printf(TEXT("%s a hero to begin. When everyone has acted, the turn ends by itself. Nobody dies here: a hero at 0 HP is carried off, and is bruised for a while."), *Pick);
+	case 2:
+		return FString::Printf(TEXT("%s shows every tile the foes could strike next. Forests and hills make a hero harder to hurt."), *Key(TEXT("V"), TEXT("Y, then Danger,")));
+	case 3:
+		return FString::Printf(TEXT("Every third round the cracked bell tolls and changes the field. The panel at the top right says what is next, and %s goes to the marked tiles."), *Key(TEXT("T"), TEXT("View")));
+	case 4:
+		return FString::Printf(TEXT("%s takes back your last action, a few times in each battle. %s the camera."), *Key(TEXT("R"), TEXT("Y, then Rewind,")), *Key(TEXT("Q and C turn"), TEXT("Pressing the left stick turns")));
+	default:
+		return FString();
+	}
+}

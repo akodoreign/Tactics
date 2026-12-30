@@ -91,7 +91,7 @@ namespace FiveBells
 		return Best;
 	}
 
-	void FBattle::GainBond(int32 A, int32 B, int32 Points)
+	void FBattle::GainBond(int32 A, int32 B, int32 Points, TArray<FBattleEvent>& Out)
 	{
 		FBond* Bond = Bonds.FindByPredicate([A, B](const FBond& X) { return (X.A == A && X.B == B) || (X.A == B && X.B == A); });
 		if (!Bond)
@@ -101,8 +101,17 @@ namespace FiveBells
 			Bond->B = B;
 		}
 		const int32 Gain = FMath::Min(Points, MaxBondPerBattle - Bond->GainedThisBattle);
+		const int32 Before = Bond->Rank();
 		Bond->Points += Gain;
 		Bond->GainedThisBattle += Gain;
+		if (Bond->Rank() > Before)
+		{
+			FBattleEvent& E = Out.AddDefaulted_GetRef();
+			E.Type = EEvent::BondRank;
+			E.Unit = A;
+			E.Target = B;
+			E.Amount = Bond->Rank();
+		}
 	}
 
 	FStrikeLine FBattle::Line(const FUnit& From, FIntPoint FromPos, const FUnit& To, FIntPoint ToPos, int32 Edge) const
@@ -458,7 +467,7 @@ namespace FiveBells
 				{
 					if (Ally.IsActive() && Ally.IsHero() && U.IsHero() && Distance(Ally.Pos, U.Pos) == 1)
 					{
-						GainBond(U.Id, Ally.Id, 2);
+						GainBond(U.Id, Ally.Id, 2, Out);
 					}
 				}
 			}
@@ -492,7 +501,7 @@ namespace FiveBells
 		GainXP(U, 12, Out);
 		if (U.IsHero() && T.IsHero())
 		{
-			GainBond(Id, Target, 3);
+			GainBond(Id, Target, 3, Out);
 		}
 		return true;
 	}

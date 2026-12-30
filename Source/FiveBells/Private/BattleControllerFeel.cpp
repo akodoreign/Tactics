@@ -118,6 +118,10 @@ void ABattleController::LandBlow(const FBattleEvent& Blow)
 		&& !Queue.ContainsByPredicate([&](const FBattleEvent& E) { return &E > &Blow && E.Type == EEvent::Strike && E.Target == Blow.Target; });
 	HoldTime = HitPause(Blow, bLast);
 	Stage->Kick(HoldTime * 60.f);
+	if (Blow.Type == EEvent::Strike)
+	{
+		Stage->Burst(EMote::Spark, Stage->Figures[Blow.Target].Home + FVector(0, 0, 48), Blow.bCrit ? 30 : 13);
+	}
 	const float Pitch = 0.94f + 0.03f * (Blow.Amount % 5);
 	UGameSound::Play(this, Blow.Type == EEvent::Miss ? ESound::Miss : Blow.bCrit ? ESound::Critical : ESound::Strike, 1.f, Pitch);
 }
@@ -134,6 +138,7 @@ bool ABattleController::ShowRetreat(const FBattleEvent& Event, bool bFirst)
 	if (bFirst)
 	{
 		Stage->FocusOn(Stage->TileAt(Figure.Home));
+		Stage->Burst(EMote::Dust, Figure.Home + FVector(0, 0, 8), 12);
 		Float(Event.Unit, bRooted ? TEXT("Goes dark") : TEXT("Retreats"), FLinearColor(1.f, 0.9f, 0.6f));
 		Figure.HP = 0;
 	}
@@ -228,6 +233,29 @@ bool ABattleController::TourGoal()
 		[this]() { TourCheck(TEXT("pad takes the item"), Battle().Holder == 0 && CanUndo()); TourPress(EKeys::Gamepad_FaceButton_Right); },
 		[this]() { TourCheck(TEXT("pad puts it back"), Battle().Holder == INDEX_NONE && Screen == EScreen::Selected); TourPress(EKeys::Gamepad_FaceButton_Bottom); },
 		[this]() { TourCheck(TEXT("and takes it again"), Battle().Holder == 0); },
+	});
+}
+
+/** The camera turns with the pad's directions, danger is marked, and End turn asks before it wastes anyone's turn. */
+bool ABattleController::TourLook()
+{
+	return RunTour({
+		[this]() { BannerTime = 0.f; TourPress(EKeys::V); TourPress(EKeys::C); },
+		[]() {},
+		[]() {},
+		[]() {},
+		[this]()
+		{
+			TourCheck(TEXT("the camera turns"), Stage->OnBoard(FIntPoint(0, -1)) == FIntPoint(1, 0));
+			TourCheck(TEXT("danger is shown"), bDanger && Battle().DangerZone().Contains(true));
+			TourCheck(TEXT("a lesson is shown"), !Lesson().IsEmpty());
+			Shot(TEXT("2f_turned_danger"));
+		},
+		[this]() { TourPress(EKeys::E); },
+		[this]() { TourCheck(TEXT("End turn asks first"), bAskEndTurn && Battle().Phase == ETeam::Player && Battle().Round == 1 && Screen == EScreen::Selected); TourPress(EKeys::Q); TourPress(EKeys::V); },
+		[]() {},
+		[]() {},
+		[this]() { TourCheck(TEXT("and all is as it was"), !bDanger && Stage->OnBoard(FIntPoint(0, -1)) == FIntPoint(0, -1)); bAskEndTurn = false; BannerTime = 0.f; },
 	});
 }
 

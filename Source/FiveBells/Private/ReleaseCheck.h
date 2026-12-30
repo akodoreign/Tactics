@@ -27,6 +27,8 @@ private:
 	int32 Step = 0;
 	int32 Tries = 0;
 	bool bBattleSeen = false;
+	bool bBattleShot = false;
+	double BattleSince = 0.0;
 	double Since = 0.0;
 	FString File;
 	TSharedPtr<FPeakListener, ESPMode::ThreadSafe> Listener;

@@ -19,6 +19,7 @@ Needs Windows, Unreal Engine 5.9 and MSVC 14.44.35211 or newer. In PowerShell:
     Scripts\Test.ps1       # run the rules tests without a window
     Scripts\Play.ps1       # play
     Scripts\Check.ps1      # all of it: build, tests and a scripted play-through with screenshots
+    Scripts\MakeMaterials.ps1  # rebuild Content\Art, only after changing MakeMaterials.py
     Scripts\Package.ps1    # a version that runs without the editor, into Packaged\Windows, started and checked
 
 The scripts find the engine from the registry. Set `UE_ROOT` to override that.
@@ -38,7 +39,9 @@ The packaged game needs only the `Packaged\Windows` folder. It keeps its save an
 | E, R, F | Y, then pick the button | End turn, rewind one action, auto-battle on or off (B stops it) |
 | O, or Esc with nothing selected | Menu | Settings |
 | Hold left Shift | Hold RT | Fast-forward |
-| WASD or arrows, wheel | Right stick, press either stick | Move and zoom the camera |
+| WASD or arrows, wheel | Right stick, press it to zoom | Move and zoom the camera |
+| Q, C | Press left stick | Turn the camera a quarter |
+| V | Y, then Danger | Show every tile the foes could strike next |
 | T | View | Look at the tiles the next Toll has marked |
 | G | LT | Look at what the goal needs: a beacon, an item, an exit |
 
@@ -52,5 +55,6 @@ Whichever was used last is in charge, and the hints on screen follow it.
 | `Source/FiveBells` | Board, figures, camera, input and HUD. |
 | `Source/FiveBells/Private/Synth.cpp` | Every sound and piece of music, computed at run time. The console command `FiveBells.WriteSounds` saves them as .wav files in `Saved/Sounds`. |
 | `Content/Data` | Units, chapters, chapter order and camp talks as JSON. |
+| `Content/Art` | Materials, built by `Scripts/MakeMaterials.py`. |
 | `Docs/DESIGN.md` | Rules, formulas, story. |
 | `Docs/ROADMAP.md` | What is done and what is next. |

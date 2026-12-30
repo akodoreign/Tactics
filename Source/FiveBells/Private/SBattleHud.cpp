@@ -377,7 +377,8 @@ void SBattleHud::Construct(const FArguments& Args)
 		+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Rewind (R)"), [](C X) { return X.CanRewind(); }, &ABattleController::Rewind)]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6, 0)[Label(12, Paper, [](C X) { return FString(X.IsAuto() ? TEXT("Auto-battle on") : TEXT("")); })]
 		+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Auto (F)"), Always, &ABattleController::ToggleAuto)]
-		+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("End turn (E)"), [](C X) { return X.CanEndTurn(); }, &ABattleController::EndTurn)]
+		+ SHorizontalBox::Slot().AutoWidth()[Button([](C X) { return FString(X.bDanger ? TEXT("Hide danger (V)") : TEXT("Danger (V)")); }, Always, [](ABattleController& X) { X.ToggleDanger(); })]
+		+ SHorizontalBox::Slot().AutoWidth()[Button([](C X) { return FString(X.bAskEndTurn ? TEXT("End anyway (E)") : TEXT("End turn (E)")); }, [](C X) { return X.CanEndTurn(); }, [](ABattleController& X) { X.AskEndTurn(); })]
 		+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Settings (O)"), Always, &ABattleController::OpenSettings)];
 
 	const TSharedRef<SWidget> StoryPanel = Panel(
@@ -468,7 +469,16 @@ void SBattleHud::Construct(const FArguments& Args)
 	[
 		SNew(SOverlay)
 		.Visibility(EVisibility::SelfHitTestInvisible)
-		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(22.f)[Header]
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(22.f)
+		[
+			SNew(SVerticalBox)
+			.Visibility(EVisibility::SelfHitTestInvisible)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[Header]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0, 8, 0, 0)
+			[
+				Panel(Label(13, FLinearColor(0.72f, 0.9f, 1.f), [](C X) { return X.Lesson(); }, false, 400.f), [](C X) { return !X.Lesson().IsEmpty(); })
+			]
+		]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(22.f)[TollPanel]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(22.f)[UnitPanel]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(22.f)[Forecast]
@@ -520,7 +530,7 @@ int32 SBattleHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, con
 		for (int32 I = 0; C->Screen == EScreen::Camp && I < FMath::Min(Figures.Num(), C->Roster.Num()); ++I)
 		{
 			FVector2D At;
-			if (ToHud(Figures[I].Root->GetComponentLocation() + FVector(-34, 0, 0), At))
+			if (ToHud(Figures[I].Root->GetComponentLocation() + C->GetStage()->Nearer(34.f), At))
 			{
 				Text(Layer + 1, C->Roster[I].Short + (C->Roster[I].bBruised ? TEXT(" (bruised)") : TEXT("")), At + FVector2D(0, 8), 12,
 					C->Roster[I].bBruised ? FLinearColor(1.f, 0.55f, 0.45f) : Paper);
@@ -543,7 +553,7 @@ int32 SBattleHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, con
 				break;
 			}
 			FVector2D At;
-			if (!Figure.bVisible || Figure.HP <= 0 || !ToHud(Figure.Root->GetComponentLocation() + FVector(-34, 0, 0), At))
+			if (!Figure.bVisible || Figure.HP <= 0 || !ToHud(Figure.Root->GetComponentLocation() + C->GetStage()->Nearer(34.f), At))
 			{
 				continue;
 			}

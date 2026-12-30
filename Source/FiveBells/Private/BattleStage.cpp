@@ -2,6 +2,7 @@
 
 #include "Camera/CameraComponent.h"
 #include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
@@ -41,28 +42,6 @@ namespace
 		default:                  return 0.f;
 		}
 	}
-
-	FColor GroundColor(ETerrain T, bool bOdd)
-	{
-		const auto Shade = [bOdd](uint8 R, uint8 G, uint8 B)
-		{
-			const float K = bOdd ? 0.92f : 1.f;
-			return FColor(uint8(R * K), uint8(G * K), uint8(B * K));
-		};
-		switch (T)
-		{
-		case ETerrain::Road:      return Shade(186, 160, 118);
-		case ETerrain::Bridge:    return Shade(140, 92, 54);
-		case ETerrain::Forest:    return Shade(82, 116, 62);
-		case ETerrain::Hill:      return Shade(150, 142, 96);
-		case ETerrain::Shallows:  return Shade(110, 172, 178);
-		case ETerrain::Shrine:    return Shade(200, 190, 170);
-		case ETerrain::Grave:     return Shade(104, 112, 92);
-		case ETerrain::Wall:      return Shade(120, 112, 104);
-		case ETerrain::DeepWater: return Shade(34, 78, 112);
-		default:                  return Shade(126, 156, 84);
-		}
-	}
 }
 
 ABattleStage::ABattleStage()
@@ -74,12 +53,21 @@ ABattleStage::ABattleStage()
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> ConeAsset(TEXT("/Engine/BasicShapes/Cone.Cone"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderAsset(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereAsset(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
-	static ConstructorHelpers::FObjectFinder<UMaterialInterface> MaterialAsset(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> PlaneAsset(TEXT("/Engine/BasicShapes/Plane.Plane"));
+	// Our own materials, built by Scripts\MakeMaterials.py.
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> PaintedAsset(TEXT("/Game/Art/M_Painted.M_Painted"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> WaterAsset(TEXT("/Game/Art/M_Water.M_Water"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> GlowAsset(TEXT("/Game/Art/M_Glow.M_Glow"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> MarkAsset(TEXT("/Game/Art/M_Mark.M_Mark"));
 	Cube = CubeAsset.Object;
 	Cone = ConeAsset.Object;
 	Cylinder = CylinderAsset.Object;
 	Sphere = SphereAsset.Object;
-	BaseMaterial = MaterialAsset.Object;
+	Plane = PlaneAsset.Object;
+	PaintedMaterial = PaintedAsset.Object;
+	WaterMaterial = WaterAsset.Object;
+	GlowMaterial = GlowAsset.Object;
+	MarkMaterial = MarkAsset.Object;
 
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(RootComponent);
@@ -91,7 +79,19 @@ ABattleStage::ABattleStage()
 	Camera->PostProcessSettings.bOverride_AutoExposureBias = true;
 	Camera->PostProcessSettings.AutoExposureBias = 0.f;
 	Camera->PostProcessSettings.bOverride_VignetteIntensity = true;
-	Camera->PostProcessSettings.VignetteIntensity = 0.35f;
+	Camera->PostProcessSettings.VignetteIntensity = 0.45f;
+	Camera->PostProcessSettings.bOverride_BloomIntensity = true;
+	Camera->PostProcessSettings.BloomIntensity = 0.7f;
+	Camera->PostProcessSettings.bOverride_ColorSaturation = true;
+	Camera->PostProcessSettings.ColorSaturation = FVector4(0.94f, 0.94f, 0.94f, 1.f);
+	Camera->PostProcessSettings.bOverride_ColorContrast = true;
+	Camera->PostProcessSettings.ColorContrast = FVector4(1.02f, 1.02f, 1.02f, 1.f);
+	// A long lens close to a small thing: the far edge of the table goes soft, as in a photograph of a model.
+	Camera->PostProcessSettings.bOverride_DepthOfFieldFstop = true;
+	Camera->PostProcessSettings.DepthOfFieldFstop = 2.2f;
+	Camera->PostProcessSettings.bOverride_DepthOfFieldSensorWidth = true;
+	Camera->PostProcessSettings.DepthOfFieldSensorWidth = 180.f;
+	Camera->PostProcessSettings.bOverride_DepthOfFieldFocalDistance = true;
 
 	// Late afternoon sun from behind the player's left shoulder.
 	Sun = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Sun"));
@@ -109,28 +109,65 @@ ABattleStage::ABattleStage()
 
 	USkyAtmosphereComponent* Air = CreateDefaultSubobject<USkyAtmosphereComponent>(TEXT("Air"));
 	Air->SetupAttachment(RootComponent);
+
+	UExponentialHeightFogComponent* Haze = CreateDefaultSubobject<UExponentialHeightFogComponent>(TEXT("Haze"));
+	Haze->SetupAttachment(RootComponent);
+	Haze->SetFogDensity(0.012f);
+	Haze->SetStartDistance(2200.f);
+	Haze->SetFogInscatteringColor(FLinearColor(0.34f, 0.2f, 0.13f));
 }
 
-UMaterialInstanceDynamic* ABattleStage::Paint(FColor Color)
+/** The palette decides the surface: lamplight glows, steel and brass shine, and everything else is paint. */
+ESkin ABattleStage::SkinOf(FColor Color, ESkin Otherwise)
 {
-	TObjectPtr<UMaterialInstanceDynamic>& Found = Paints.FindOrAdd(Color);
+	static const TSet<FColor> Lights = { FColor(255, 206, 110), FColor(255, 214, 130), FColor(255, 214, 120), FColor(255, 120, 30), FColor(255, 214, 90) };
+	static const TSet<FColor> Metals = { FColor(188, 194, 204), FColor(214, 170, 70), FColor(150, 112, 52), FColor(120, 88, 40), FColor(166, 122, 54), FColor(124, 90, 40), FColor(70, 72, 80) };
+	return Lights.Contains(Color) ? ESkin::Glow : Metals.Contains(Color) ? ESkin::Metal : Otherwise;
+}
+
+UMaterialInstanceDynamic* ABattleStage::Paint(FColor Color, ESkin Skin)
+{
+	const FName Key(*FString::Printf(TEXT("%s_%d"), *Color.ToHex(), static_cast<int32>(Skin)));
+	TObjectPtr<UMaterialInstanceDynamic>& Found = Paints.FindOrAdd(Key);
 	if (!Found)
 	{
-		Found = UMaterialInstanceDynamic::Create(BaseMaterial, this);
+		UMaterialInterface* Base = Skin == ESkin::Water ? WaterMaterial : Skin == ESkin::Glow ? GlowMaterial : Skin == ESkin::Mark ? MarkMaterial : PaintedMaterial;
+		Found = UMaterialInstanceDynamic::Create(Base, this);
 		Found->SetVectorParameterValue(TEXT("Color"), FLinearColor(Color));
+		if (Skin == ESkin::Satin || Skin == ESkin::Metal)
+		{
+			// Figures move, and the grain is fixed in the world, so theirs is left out.
+			Found->SetScalarParameterValue(TEXT("Grain"), 0.f);
+			Found->SetScalarParameterValue(TEXT("Roughness"), Skin == ESkin::Metal ? 0.34f : 0.46f);
+			Found->SetScalarParameterValue(TEXT("Metallic"), Skin == ESkin::Metal ? 0.75f : 0.f);
+		}
+		else if (Skin == ESkin::Glow)
+		{
+			Found->SetScalarParameterValue(TEXT("Strength"), 1.25f); // enough to bloom, not so much that the colour is lost
+		}
+		else if (Skin == ESkin::Timber)
+		{
+			Found->SetVectorParameterValue(TEXT("Stretch"), FLinearColor(2.6f, 0.16f, 1.f));
+			Found->SetScalarParameterValue(TEXT("Grain"), 1.1f);
+			Found->SetScalarParameterValue(TEXT("Roughness"), 0.5f);
+		}
 	}
 	return Found;
 }
 
-void ABattleStage::Piece(UStaticMesh* Mesh, FColor Color, const FVector& Centre, const FVector& Size, const FRotator& Rotation)
+void ABattleStage::Piece(UStaticMesh* Mesh, FColor Color, const FVector& Centre, const FVector& Size, const FRotator& Rotation, ESkin Skin)
 {
-	const FName Key(*FString::Printf(TEXT("%s_%s"), *Mesh->GetName(), *Color.ToHex()));
+	Skin = SkinOf(Color, Skin);
+	// Blades and pebbles are too small for their shadows to be missed, and there are a great many of them.
+	const bool bShadow = Skin != ESkin::Glow && Skin != ESkin::Water && Skin != ESkin::Timber && FMath::Max(FMath::Min(Size.X, Size.Y), Size.Z * 0.3f) > 5.5f;
+	const FName Key(*FString::Printf(TEXT("%s_%s_%d_%d"), *Mesh->GetName(), *Color.ToHex(), static_cast<int32>(Skin), bShadow));
 	TObjectPtr<UInstancedStaticMeshComponent>& Group = Pieces.FindOrAdd(Key);
 	if (!Group)
 	{
 		Group = NewObject<UInstancedStaticMeshComponent>(this);
 		Group->SetStaticMesh(Mesh);
-		Group->SetMaterial(0, Paint(Color));
+		Group->SetMaterial(0, Paint(Color, Skin));
+		Group->SetCastShadow(bShadow);
 		Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Group->SetupAttachment(RootComponent);
 		Group->RegisterComponent();
@@ -143,7 +180,9 @@ void ABattleStage::Part(USceneComponent* Parent, UStaticMesh* Mesh, FColor Color
 {
 	UStaticMeshComponent* Component = NewObject<UStaticMeshComponent>(this);
 	Component->SetStaticMesh(Mesh);
-	Component->SetMaterial(0, Paint(Color));
+	const ESkin Skin = SkinOf(Color, ESkin::Satin);
+	Component->SetMaterial(0, Paint(Color, Skin));
+	Component->SetCastShadow(Skin != ESkin::Glow);
 	Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Component->SetupAttachment(Parent);
 	Component->SetRelativeTransform(FTransform(Rotation, Centre, Size / 100.f));
@@ -163,12 +202,15 @@ FIntPoint ABattleStage::TileAt(const FVector& World) const
 
 void ABattleStage::Build(const FBattle& Battle)
 {
-	const FColor MarkColors[] = { FColor(70, 130, 220), FColor(214, 60, 50), FColor(80, 190, 110), FColor(255, 140, 20), FColor(140, 80, 190), FColor(250, 220, 120) };
+	const FColor MarkColors[] = { FColor(70, 130, 220), FColor(214, 60, 50), FColor(80, 190, 110), FColor(255, 140, 20), FColor(226, 60, 104), FColor(140, 80, 190), FColor(250, 220, 120) };
 	for (int32 I = 0; I < static_cast<int32>(EMark::Num); ++I)
 	{
 		UInstancedStaticMeshComponent* Mark = NewObject<UInstancedStaticMeshComponent>(this);
-		Mark->SetStaticMesh(Cube);
-		Mark->SetMaterial(0, Paint(MarkColors[I]));
+		Mark->SetStaticMesh(Plane);
+		UMaterialInstanceDynamic* Skin = Paint(MarkColors[I], ESkin::Mark);
+		Skin->SetScalarParameterValue(TEXT("Fill"), I == static_cast<int32>(EMark::Danger) ? 0.16f : I == static_cast<int32>(EMark::Attack) ? 0.62f : I == static_cast<int32>(EMark::Cursor) ? 0.1f : 0.42f);
+		Mark->SetMaterial(0, Skin);
+		Mark->SetTranslucentSortPriority(I);
 		Mark->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Mark->SetCastShadow(false);
 		Mark->SetupAttachment(RootComponent);
@@ -197,84 +239,6 @@ void ABattleStage::Build(const FBattle& Battle)
 	Tick(0.f);
 }
 
-void ABattleStage::RebuildTerrain(const FGrid& Grid)
-{
-	Shown = Grid;
-	for (const TPair<FName, TObjectPtr<UInstancedStaticMeshComponent>>& Group : Pieces)
-	{
-		Group.Value->ClearInstances();
-	}
-
-	const FColor Bark(96, 66, 42);
-	const FColor Stone(140, 136, 128);
-	const FColor Vermilion(190, 70, 44);
-	for (int32 I = 0; I < Grid.Tiles.Num(); ++I)
-	{
-		const FIntPoint P = Grid.Point(I);
-		const ETerrain T = Grid.Tiles[I];
-		const FVector Top = TileTop(P);
-		const bool bOdd = (P.X + P.Y) % 2 != 0;
-		const FColor Ground = GroundColor(T, bOdd);
-		Piece(Cube, Ground, FVector(Top.X, Top.Y, (Top.Z - 60.f) / 2.f), FVector(98.f, 98.f, Top.Z + 60.f));
-
-		// Small fixed offsets per tile keep the scenery from lining up like wallpaper.
-		const FRandomStream Vary(I * 7919 + 13);
-		switch (T)
-		{
-		case ETerrain::Forest:
-			for (int32 Tree = 0; Tree < 3; ++Tree)
-			{
-				const float Angle = Tree * 120.f + Vary.FRandRange(-25.f, 25.f);
-				const FVector At = Top + FRotator(0.f, Angle, 0.f).Vector() * 32.f;
-				const float Tall = Vary.FRandRange(50.f, 78.f);
-				Piece(Cylinder, Bark, At + FVector(0, 0, 8), FVector(8, 8, 18));
-				Piece(Cone, Tree % 2 ? FColor(48, 88, 54) : FColor(64, 104, 56), At + FVector(0, 0, 14 + Tall / 2), FVector(36, 36, Tall));
-			}
-			break;
-		case ETerrain::Hill:
-			Piece(Sphere, FColor(160, 152, 108), Top + FVector(26, -24, 0), FVector(34, 30, 22));
-			Piece(Sphere, Stone, Top + FVector(-30, 28, 0), FVector(22, 26, 18));
-			break;
-		case ETerrain::Bridge:
-			for (const float Side : { -44.f, 44.f })
-			{
-				Piece(Cube, Vermilion, Top + FVector(Side, 0, 22), FVector(6, 100, 6));
-				Piece(Cylinder, Vermilion, Top + FVector(Side, -44, 12), FVector(8, 8, 26));
-				Piece(Cylinder, Vermilion, Top + FVector(Side, 44, 12), FVector(8, 8, 26));
-			}
-			break;
-		case ETerrain::Shrine:
-			// A roadside lantern house at the back of the tile, leaving room to stand.
-			Piece(Cylinder, Stone, Top + FVector(34, 0, 18), FVector(14, 14, 36));
-			Piece(Cube, FColor(255, 214, 130), Top + FVector(34, 0, 46), FVector(22, 22, 20));
-			Piece(Cone, Bark, Top + FVector(34, 0, 66), FVector(48, 48, 20));
-			break;
-		case ETerrain::Grave:
-			Piece(Cube, Stone, Top + FVector(32, -18, 14), FVector(10, 18, 30), FRotator(0, 8, 0));
-			Piece(Cube, Stone, Top + FVector(32, 18, 10), FVector(10, 16, 22), FRotator(0, -10, 4));
-			break;
-		case ETerrain::Wall:
-			Piece(Cube, FColor(206, 196, 178), Top + FVector(0, 0, 33), FVector(90, 90, 66));
-			// Low stepped roof, so a building never hides the figures behind it.
-			Piece(Cube, FColor(66, 70, 82), Top + FVector(0, 0, 72), FVector(104, 104, 10));
-			Piece(Cube, FColor(82, 86, 98), Top + FVector(0, 0, 82), FVector(66, 104, 10));
-			break;
-		default:
-			if (T == ETerrain::Plain && Vary.FRand() < 0.3f)
-			{
-				Piece(Cone, FColor(104, 136, 68), Top + FVector(Vary.FRandRange(20, 40), Vary.FRandRange(-40, 40), 5), FVector(8, 8, 12));
-			}
-			break;
-		}
-	}
-
-	// The lacquered tray the diorama sits in.
-	const FVector Middle((1 - Grid.Height) * TileSize / 2.f, (Grid.Width - 1) * TileSize / 2.f, -75.f);
-	Piece(Cube, FColor(48, 26, 24), Middle, FVector(Grid.Height * TileSize + 60.f, Grid.Width * TileSize + 60.f, 40.f));
-	// and the table under it
-	Piece(Cube, FColor(112, 74, 50), Middle - FVector(0, 0, 40), FVector(12000.f, 12000.f, 40.f));
-}
-
 void ABattleStage::AddFigure(const FUnit& Unit)
 {
 	FFigure& Figure = Figures.AddDefaulted_GetRef();
@@ -298,7 +262,8 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 	const FColor Team = Unit.bAlly ? FColor(60, 180, 160) : Unit.Team == ETeam::Player ? FColor(70, 120, 210) : Unit.Team == ETeam::Enemy ? FColor(190, 50, 44) : FColor(130, 80, 180);
 	const FColor Skin = Unit.Team == ETeam::Unrested ? FColor(190, 210, 200) : Wood;
 
-	Part(R, Cylinder, Team, FVector(0, 0, 4), FVector(66, 66, 8));
+	Part(R, Cylinder, FColor(40, 28, 24), FVector(0, 0, 2), FVector(72, 72, 4)); // a turned base
+	Part(R, Cylinder, Team, FVector(0, 0, 5), FVector(66, 66, 6));
 	if (Unit.Move == 0)
 	{
 		// Rooted: a tall stone lantern with a lit window, under a wide cap.
@@ -351,7 +316,21 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 	const bool bPlainArcher = bBow && Unit.Team == ETeam::Enemy && !Unit.bLeader;
 	Part(R, Cone, bPlainArcher ? FColor(196, 176, 128) : House, FVector(0, 0, Seat + 30), FVector(46 * Bulk, 46 * Bulk, 62));
 	Part(R, Cylinder, Dark, FVector(0, 0, Seat + 22), FVector(37 * Bulk, 37 * Bulk, 7));
+	Part(R, Cylinder, FColor(244, 236, 216), FVector(0, 0, Seat + 49), FVector(19, 19, 4)); // collar
 	Part(R, Sphere, Skin, FVector(0, 0, Seat + 62), FVector(27, 27, 27));
+	for (const float Side : { -1.f, 1.f })
+	{
+		Part(R, Sphere, Unit.Team == ETeam::Unrested ? FColor(255, 214, 120) : FColor(30, 22, 24), FVector(12.6f, Side * 4.8f, Seat + 62), FVector(3, 3, 4.4f)); // eyes
+	}
+	// Sleeves, from the shoulder to whatever the hands are holding.
+	const FColor Sleeve = bPlainArcher ? FColor(170, 150, 104) : FColor(uint8(House.R * 0.8f), uint8(House.G * 0.8f), uint8(House.B * 0.8f));
+	for (const float Side : { -1.f, 1.f })
+	{
+		const FVector Shoulder(1, Side * 9 * Bulk, Seat + 46);
+		const FVector Wrist = Side > 0.f ? FVector(10, 21 * Bulk, Seat + 32) : FVector(13, -16 * Bulk, Seat + 33);
+		Part(R, Cylinder, Sleeve, (Shoulder + Wrist) / 2, FVector(10, 10, (Wrist - Shoulder).Size() + 4), FRotationMatrix::MakeFromZ(Wrist - Shoulder).Rotator());
+		Part(R, Sphere, Skin, Wrist, FVector(9, 9, 9));
+	}
 	if (Unit.Role == TEXT("Lantern-keeper"))
 	{
 		Part(R, Sphere, FColor(244, 240, 230), FVector(-3, 0, Seat + 66), FVector(29, 31, 27)); // hood
@@ -458,7 +437,7 @@ UPointLightComponent* ABattleStage::Glow(const FVector& At, float Strength, floa
 void ABattleStage::LookAt(const FVector& At, float Distance, float Tilt)
 {
 	Focus = FocusGoal = At;
-	Zoom = Distance;
+	Zoom = ZoomGoal = Distance;
 	Pitch = Tilt;
 	Tick(0.f);
 }
@@ -477,7 +456,8 @@ void ABattleStage::DressCamp(FIntPoint Fire)
 	}
 	Piece(Cone, FColor(255, 120, 30), At + FVector(0, 0, 30), FVector(26, 26, 46));
 	Piece(Cone, FColor(255, 214, 90), At + FVector(-4, 2, 24), FVector(15, 15, 32));
-	Glow(At + FVector(-20, 0, 80), 6000.f, 900.f);
+	Flicker = Glow(At + FVector(-20, 0, 80), 6000.f, 900.f);
+	FireAt = At + FVector(0, 0, 40);
 
 	// Two tents at the back of the clearing.
 	for (const int32 Side : { -1, 1 })
@@ -524,6 +504,12 @@ void ABattleStage::DressTitle(FIntPoint Bell, bool bCracked)
 		Piece(Cube, Dark, At + FVector(-65, 12, 152), FVector(6, 4, 30), FRotator(0.f, 0.f, 14.f));
 	}
 	Glow(At + FVector(-190, -110, 60), 2500.f, 700.f);
+
+	// A packaged game draws a surface only once the driver has it ready. The title has no water and no marked tiles,
+	// so one of each waits under the table, and the first battle does not open on a dry river.
+	const FVector Hidden = At - FVector(0, 0, 400);
+	Piece(Cube, FColor(20, 62, 96), Hidden, FVector(10, 10, 10), FRotator::ZeroRotator, ESkin::Water);
+	Piece(Plane, FColor(70, 130, 220), Hidden, FVector(10, 10, 100), FRotator::ZeroRotator, ESkin::Mark);
 	for (FFigure& Figure : Figures)
 	{
 		Figure.Root->SetRelativeRotation(FRotator(0.f, (At - Figure.Home).Rotation().Yaw, 0.f));
@@ -647,11 +633,11 @@ void ABattleStage::SetMarks(EMark Mark, const TArray<FIntPoint>& Tiles)
 {
 	UInstancedStaticMeshComponent* Group = Marks[static_cast<int32>(Mark)];
 	Group->ClearInstances();
-	const float Size = Mark == EMark::Cursor || Mark == EMark::Goal ? 98.f : Mark == EMark::Toll ? 94.f : 84.f;
-	const float Lift = Mark == EMark::Goal ? 0.3f : Mark == EMark::Toll ? 0.5f : Mark == EMark::Cursor ? 1.f : 2.f;
+	const float Size = Mark == EMark::Move || Mark == EMark::Attack || Mark == EMark::Heal ? 90.f : 97.f;
+	const float Lift = 0.8f + 0.25f * static_cast<int32>(Mark);
 	for (const FIntPoint& P : Tiles)
 	{
-		Group->AddInstance(FTransform(FRotator::ZeroRotator, TileTop(P) + FVector(0, 0, Lift), FVector(Size, Size, 2.f) / 100.f));
+		Group->AddInstance(FTransform(FRotator::ZeroRotator, TileTop(P) + FVector(0, 0, Lift), FVector(Size, Size, 100.f) / 100.f));
 	}
 	if (Mark == EMark::Toll)
 	{
@@ -661,14 +647,39 @@ void ABattleStage::SetMarks(EMark Mark, const TArray<FIntPoint>& Tiles)
 
 void ABattleStage::PanCamera(FVector2D Direction, float DeltaSeconds)
 {
-	FocusGoal += FVector(Direction.Y, Direction.X, 0.f) * Zoom * 0.7f * DeltaSeconds;
+	FocusGoal += FRotator(0.f, YawGoal, 0.f).RotateVector(FVector(Direction.Y, Direction.X, 0.f)) * Zoom * 0.7f * DeltaSeconds;
 	FocusGoal.X = FMath::Clamp(FocusGoal.X, -Shown.Height * TileSize, 0.f);
 	FocusGoal.Y = FMath::Clamp(FocusGoal.Y, 0.f, Shown.Width * TileSize);
 }
 
 void ABattleStage::ZoomCamera(float Steps)
 {
-	Zoom = FMath::Clamp(Zoom - Steps * 150.f, 800.f, 2600.f);
+	ZoomGoal = FMath::Clamp(ZoomGoal - Steps * 150.f, 800.f, 2600.f);
+}
+
+void ABattleStage::CycleZoom()
+{
+	ZoomGoal = ZoomGoal <= 1000.f ? 2300.f : ZoomGoal - 450.f;
+}
+
+void ABattleStage::TurnCamera(int32 Quarters)
+{
+	YawGoal += 90.f * Quarters;
+}
+
+FIntPoint ABattleStage::OnBoard(FIntPoint Direction) const
+{
+	const int32 Quarters = ((FMath::RoundToInt32(YawGoal / 90.f) % 4) + 4) % 4;
+	for (int32 I = 0; I < Quarters; ++I)
+	{
+		Direction = FIntPoint(-Direction.Y, Direction.X);
+	}
+	return Direction;
+}
+
+FVector ABattleStage::Nearer(float Amount) const
+{
+	return FRotator(0.f, Yaw, 0.f).RotateVector(FVector(-Amount, 0.f, 0.f));
 }
 
 void ABattleStage::FocusOn(FIntPoint P)
@@ -680,6 +691,10 @@ void ABattleStage::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	Focus = FMath::VInterpTo(Focus, FocusGoal, DeltaSeconds, 6.f);
-	const FRotator Look(Pitch, 0.f, 0.f);
+	Yaw = FMath::FInterpTo(Yaw, YawGoal, DeltaSeconds, 7.f);
+	Zoom = FMath::FInterpTo(Zoom, ZoomGoal, DeltaSeconds, 9.f);
+	const FRotator Look(Pitch, Yaw, 0.f);
+	Camera->PostProcessSettings.DepthOfFieldFocalDistance = Zoom;
 	Camera->SetWorldLocationAndRotation(Focus - Look.Vector() * Zoom + TickFeel(DeltaSeconds), Look);
+	TickMotes(DeltaSeconds);
 }

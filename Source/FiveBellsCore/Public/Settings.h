@@ -5,7 +5,7 @@
 namespace FiveBells
 {
 	/** The rows of the settings screen, in order. */
-	enum class ESetting : uint8 { Speed, Window, Master, Music, Effects, Num };
+	enum class ESetting : uint8 { Speed, Window, Master, Music, Effects, Lessons, Num };
 
 	/** What the player prefers, whatever campaign is being played. Kept in its own file, never in a campaign save. */
 	struct FIVEBELLSCORE_API FSettings
@@ -18,6 +18,7 @@ namespace FiveBells
 		int32 Master = 8; // volumes run from 0 to FullVolume
 		int32 Music = 7;
 		int32 Effects = 8;
+		bool bLessons = true; // short explanations during the first chapters
 
 		/** How many times faster than normal a battle plays back. */
 		float PlaySpeed() const { return 1.f + 0.5f * Speed; }

@@ -40,7 +40,7 @@ void ABattleStage::BuildTollBell()
 
 	TollRing = NewObject<UInstancedStaticMeshComponent>(this);
 	TollRing->SetStaticMesh(Cube);
-	TollRing->SetMaterial(0, Paint(FColor(255, 214, 120)));
+	TollRing->SetMaterial(0, Paint(FColor(255, 214, 120), ESkin::Glow));
 	TollRing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	TollRing->SetCastShadow(false);
 	TollRing->SetupAttachment(RootComponent);
@@ -130,7 +130,7 @@ void ABattleStage::PlantTollFlags(const TArray<FIntPoint>& Tiles)
 		{
 			UInstancedStaticMeshComponent* Group = NewObject<UInstancedStaticMeshComponent>(this);
 			Group->SetStaticMesh(Mesh);
-			Group->SetMaterial(0, Paint(Color));
+			Group->SetMaterial(0, Paint(Color, ESkin::Satin));
 			Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			Group->SetupAttachment(RootComponent);
 			Group->RegisterComponent();

@@ -29,7 +29,24 @@ struct FFigure
 	bool bVisible = true;
 };
 
-enum class EMark : uint8 { Move, Attack, Heal, Goal, Toll, Cursor, Num };
+enum class EMark : uint8 { Move, Attack, Heal, Goal, Danger, Toll, Cursor, Num };
+
+/** What a surface is made of. */
+enum class ESkin : uint8 { Ground, Satin, Metal, Timber, Water, Glow, Mark };
+
+/** Small things that drift or fly for a moment. */
+enum class EMote : uint8 { Leaf, Spark, Dust, Mend, Num };
+
+struct FMote
+{
+	EMote Kind = EMote::Leaf;
+	FVector At = FVector::ZeroVector;
+	FVector Speed = FVector::ZeroVector;
+	FRotator Turn = FRotator::ZeroRotator;
+	float Age = 0.f;
+	float Life = 1.f;
+	float Size = 5.f;
+};
 
 /** The diorama: board, scenery, figures, lights and camera. It shows a battle and decides nothing. */
 UCLASS()
@@ -59,6 +76,16 @@ public:
 	void PanCamera(FVector2D Direction, float DeltaSeconds);
 	void ZoomCamera(float Steps);
 	void FocusOn(FIntPoint P);
+	/** Turns the view by quarters: 1 is to the right. */
+	void TurnCamera(int32 Quarters);
+	/** Closer in steps, then far out again, for a pad with one button to spare. */
+	void CycleZoom();
+	/** Which way on the board a direction on the screen is, as the camera now stands. */
+	FIntPoint OnBoard(FIntPoint Direction) const;
+	/** An offset towards the camera along the ground. */
+	FVector Nearer(float Amount) const;
+	/** Throws a handful of motes from a point, in BattleStageMotes.cpp. */
+	void Burst(EMote Kind, const FVector& At, int32 Count);
 
 	// Implemented in BattleStageFeel.cpp
 	/** The great bell swings in over the marked tiles, or over the middle of the view. Then pose it with T from 0 to 1. */
@@ -93,9 +120,21 @@ private:
 	UPROPERTY()
 	TObjectPtr<UStaticMesh> Sphere;
 	UPROPERTY()
-	TObjectPtr<UMaterialInterface> BaseMaterial;
+	TObjectPtr<UStaticMesh> Plane;
 	UPROPERTY()
-	TMap<FColor, TObjectPtr<UMaterialInstanceDynamic>> Paints;
+	TObjectPtr<UMaterialInterface> PaintedMaterial;
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> WaterMaterial;
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> GlowMaterial;
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> MarkMaterial;
+	UPROPERTY()
+	TMap<FName, TObjectPtr<UMaterialInstanceDynamic>> Paints;
+	UPROPERTY()
+	TArray<TObjectPtr<UInstancedStaticMeshComponent>> MoteGroups;
+	UPROPERTY()
+	TObjectPtr<UPointLightComponent> Flicker; // the camp fire
 	UPROPERTY()
 	TMap<FName, TObjectPtr<UInstancedStaticMeshComponent>> Pieces;
 	UPROPERTY()
@@ -139,12 +178,22 @@ private:
 	FVector Focus = FVector::ZeroVector;
 	FVector FocusGoal = FVector::ZeroVector;
 	float Zoom = 1750.f;
+	float ZoomGoal = 1750.f;
+	float Yaw = 0.f;
+	float YawGoal = 0.f;
+	TArray<FMote> Motes;
+	TOptional<FVector> FireAt; // sparks rise from here
+	float SparkDue = 0.f;
+	FRandomStream MoteDice = FRandomStream(41);
+	void TickMotes(float DeltaSeconds);
 	float Pitch = -52.f;
 
 	UPointLightComponent* Glow(const FVector& At, float Strength, float Reach);
 	void LookAt(const FVector& At, float Distance, float Tilt);
-	UMaterialInstanceDynamic* Paint(FColor Color);
+	static ESkin SkinOf(FColor Color, ESkin Otherwise);
+	UMaterialInstanceDynamic* Paint(FColor Color, ESkin Skin);
+	void BuildTile(const FiveBells::FGrid& Grid, FIntPoint P);
 	/** Adds one scenery piece. Pieces that share a shape and colour are drawn together. */
-	void Piece(UStaticMesh* Mesh, FColor Color, const FVector& Centre, const FVector& Size, const FRotator& Rotation = FRotator::ZeroRotator);
+	void Piece(UStaticMesh* Mesh, FColor Color, const FVector& Centre, const FVector& Size, const FRotator& Rotation = FRotator::ZeroRotator, ESkin Skin = ESkin::Ground);
 	void Part(USceneComponent* Parent, UStaticMesh* Mesh, FColor Color, const FVector& Centre, const FVector& Size, const FRotator& Rotation = FRotator::ZeroRotator);
 };

@@ -62,6 +62,9 @@ namespace FiveBells
 		/** Which of these houses give metal: Sayo's own, and any with a hero bound to another house. */
 		TArray<FString> MetalsGiven(const TArray<FString>& Houses) const;
 
+		/** By tile: a foe could strike here in its next phase. Foes under orders to hold only count from where they stand. */
+		TArray<bool> DangerZone() const;
+
 		// Commands. Each returns false and changes nothing if it is not allowed.
 		bool MoveUnit(int32 Id, FIntPoint Goal, TArray<FBattleEvent>& Out);
 		bool Attack(int32 Id, int32 Target, EStance Stance, TArray<FBattleEvent>& Out);
@@ -98,7 +101,7 @@ namespace FiveBells
 
 		FStrikeLine Line(const FUnit& From, FIntPoint FromPos, const FUnit& To, FIntPoint ToPos, int32 Edge) const;
 		int32 BestBondRank(const FUnit& U, FIntPoint At) const;
-		void GainBond(int32 A, int32 B, int32 Points);
+		void GainBond(int32 A, int32 B, int32 Points, TArray<FBattleEvent>& Out);
 		void Strike(FUnit& From, FUnit& To, const FStrikeLine& L, TArray<FBattleEvent>& Out);
 		void Retreat(FUnit& U, TArray<FBattleEvent>& Out);
 		void GainXP(FUnit& U, int32 Amount, TArray<FBattleEvent>& Out);

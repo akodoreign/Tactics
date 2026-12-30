@@ -297,6 +297,43 @@ bool FAITest::RunTest(const FString&)
 	return true;
 }
 
+FB_TEST(FDangerTest, "Rules.DangerZone")
+bool FDangerTest::RunTest(const FString&)
+{
+	FBattle B = Duel(16, 3);
+	B.Units[1].Pos = B.Units[1].Post = FIntPoint(12, 1);
+	const auto In = [&B](int32 X) { return static_cast<bool>(B.DangerZone()[B.Grid.Index(FIntPoint(X, 1))]); };
+	TestTrue(TEXT("Five steps and a strike"), In(6));
+	TestFalse(TEXT("but no further"), In(5));
+	B.Units[1].Mode = EMode::Hold;
+	TestTrue(TEXT("One who holds strikes from where they stand"), In(11));
+	TestFalse(TEXT("and nowhere else"), In(10));
+	B.Units[1].ChargeRound = 2;
+	TestFalse(TEXT("until their round comes"), In(6));
+	B.Round = 2;
+	TestTrue(TEXT("when they may charge"), In(6));
+	B.Units[1].bRetreated = true;
+	TestFalse(TEXT("The gone are no danger, and heroes never are"), B.DangerZone().Contains(true));
+	return true;
+}
+
+FB_TEST(FBondRankTest, "Rules.BondRanksAreAnnounced")
+bool FBondRankTest::RunTest(const FString&)
+{
+	FBattle B = Duel();
+	AddAlly(B, FIntPoint(0, 2));
+	B.Bonds.Add({ 0, 2, 9, 0 });
+	TArray<FBattleEvent> Out;
+	B.Attack(0, 1, EStance::Stone, Out);
+	const FBattleEvent* Up = Out.FindByPredicate([](const FBattleEvent& E) { return E.Type == EEvent::BondRank; });
+	TestTrue(TEXT("9 + 2 is rank 1, and says so"), Up && Up->Amount == 1 && Up->Unit == 0 && Up->Target == 2);
+	B.Units[0].bActed = false;
+	Out.Reset();
+	B.Attack(0, 1, EStance::Stone, Out);
+	TestFalse(TEXT("Points within a rank are not news"), Out.ContainsByPredicate([](const FBattleEvent& E) { return E.Type == EEvent::BondRank; }));
+	return true;
+}
+
 FB_TEST(FDataTest, "Data.Chapter01")
 bool FDataTest::RunTest(const FString&)
 {

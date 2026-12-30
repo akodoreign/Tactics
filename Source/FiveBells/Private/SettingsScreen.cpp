@@ -25,6 +25,7 @@ void ABattleController::OpenSettings()
 	bSettingsOpen = true;
 	bPadBar = false;
 	SettingsRow = 0;
+	bAskLeave = false;
 	SettingsNote.Reset();
 	// Alt+Enter and F11 change the window too.
 	Settings.bFullScreen = GSystemResolution.WindowMode != EWindowMode::Windowed;
@@ -74,7 +75,8 @@ void ABattleController::CloseSettings()
 
 void ABattleController::MoveSettingsRow(int32 Step)
 {
-	constexpr int32 Rows = static_cast<int32>(ESetting::Num) + 1; // the last is Done
+	bAskLeave = false;
+	const int32 Rows = static_cast<int32>(ESetting::Num) + (IsBattle() ? 2 : 1); // then Done, and Leave battle if there is one
 	SettingsRow = (SettingsRow + Step + Rows) % Rows;
 }
 
@@ -91,7 +93,12 @@ void ABattleController::StepSetting(ESetting Which, int32 Direction)
 void ABattleController::PressSetting()
 {
 	const ESetting Which = static_cast<ESetting>(SettingsRow);
-	if (Which >= ESetting::Num)
+	if (Which > ESetting::Num)
+	{
+		LeaveBattle();
+		return;
+	}
+	if (Which == ESetting::Num)
 	{
 		CloseSettings();
 		return;

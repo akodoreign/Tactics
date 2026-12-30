@@ -10,12 +10,12 @@ namespace FiveBells
 	{
 		int32 HighestOf(ESetting Which)
 		{
-			return Which == ESetting::Speed ? FSettings::FastestSpeed : Which == ESetting::Window ? 1 : FSettings::FullVolume;
+			return Which == ESetting::Speed ? FSettings::FastestSpeed : Which == ESetting::Window || Which == ESetting::Lessons ? 1 : FSettings::FullVolume;
 		}
 
 		const TCHAR* FieldOf(ESetting Which)
 		{
-			static const TCHAR* const Fields[] = { TEXT("speed"), TEXT("full_screen"), TEXT("master_volume"), TEXT("music_volume"), TEXT("effects_volume") };
+			static const TCHAR* const Fields[] = { TEXT("speed"), TEXT("full_screen"), TEXT("master_volume"), TEXT("music_volume"), TEXT("effects_volume"), TEXT("lessons") };
 			static_assert(UE_ARRAY_COUNT(Fields) == static_cast<int32>(ESetting::Num));
 			return Fields[static_cast<int32>(Which)];
 		}
@@ -23,7 +23,7 @@ namespace FiveBells
 
 	const TCHAR* SettingName(ESetting Which)
 	{
-		static const TCHAR* const Names[] = { TEXT("Battle speed"), TEXT("Window"), TEXT("Master volume"), TEXT("Music"), TEXT("Effects") };
+		static const TCHAR* const Names[] = { TEXT("Battle speed"), TEXT("Window"), TEXT("Master volume"), TEXT("Music"), TEXT("Effects"), TEXT("Lessons") };
 		static_assert(UE_ARRAY_COUNT(Names) == static_cast<int32>(ESetting::Num));
 		return Names[static_cast<int32>(Which)];
 	}
@@ -37,6 +37,7 @@ namespace FiveBells
 		case ESetting::Master: return Master;
 		case ESetting::Music: return Music;
 		case ESetting::Effects: return Effects;
+		case ESetting::Lessons: return bLessons ? 1 : 0;
 		default: return 0;
 		}
 	}
@@ -50,6 +51,7 @@ namespace FiveBells
 		case ESetting::Master: Master = Value; break;
 		case ESetting::Music: Music = Value; break;
 		case ESetting::Effects: Effects = Value; break;
+		case ESetting::Lessons: bLessons = Value == 1; break;
 		default: break;
 		}
 	}
@@ -76,6 +78,7 @@ namespace FiveBells
 		{
 		case ESetting::Speed: return Speed == 0 ? TEXT("Normal") : Speed == 1 ? TEXT("Brisk") : TEXT("Fast");
 		case ESetting::Window: return bFullScreen ? TEXT("Full screen") : TEXT("Window");
+		case ESetting::Lessons: return bLessons ? TEXT("On") : TEXT("Off");
 		default: return Get(Which) == 0 ? FString(TEXT("Off")) : FString::Printf(TEXT("%d"), Get(Which));
 		}
 	}
@@ -88,6 +91,7 @@ namespace FiveBells
 		Root->SetNumberField(FieldOf(ESetting::Master), Settings.Master);
 		Root->SetNumberField(FieldOf(ESetting::Music), Settings.Music);
 		Root->SetNumberField(FieldOf(ESetting::Effects), Settings.Effects);
+		Root->SetBoolField(FieldOf(ESetting::Lessons), Settings.bLessons);
 		FString Json;
 		FJsonSerializer::Serialize(Root.ToSharedRef(), TJsonWriterFactory<>::Create(&Json));
 		return Json;
@@ -117,6 +121,10 @@ namespace FiveBells
 		if (Root->HasTypedField<EJson::Boolean>(FieldOf(ESetting::Window)))
 		{
 			S.bFullScreen = Root->GetBoolField(FieldOf(ESetting::Window));
+		}
+		if (Root->HasTypedField<EJson::Boolean>(FieldOf(ESetting::Lessons)))
+		{
+			S.bLessons = Root->GetBoolField(FieldOf(ESetting::Lessons));
 		}
 		return S;
 	}

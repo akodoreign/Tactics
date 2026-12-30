@@ -91,7 +91,7 @@ void ABattleController::ShowStage()
 	BannerTime = 0.f;
 	Selected = Target = INDEX_NONE;
 	Hovered = FIntPoint(-1, -1);
-	bAuto = false;
+	bAuto = bAskEndTurn = bAskLeave = false;
 	Stage = GetWorld()->SpawnActor<ABattleStage>();
 	Stage->Build(Chapter.Battle);
 	SetViewTarget(Stage);
@@ -372,6 +372,73 @@ void ABattleController::Zoom(float Steps)
 	}
 }
 
+void ABattleController::Turn(int32 Quarters)
+{
+	if (Stage && IsBattle())
+	{
+		Stage->TurnCamera(Quarters);
+	}
+}
+
+void ABattleController::CycleZoom()
+{
+	if (Stage && IsBattle())
+	{
+		Stage->CycleZoom();
+	}
+}
+
+void ABattleController::ToggleDanger()
+{
+	if (IsBattle())
+	{
+		bDanger = !bDanger;
+		UGameSound::Play(this, ESound::Click);
+		RefreshMarks();
+	}
+}
+
+int32 ABattleController::HeroesReady() const
+{
+	int32 Ready = 0;
+	for (const FUnit& U : Battle().Units)
+	{
+		Ready += U.IsHero() && Battle().CanAct(U.Id) ? 1 : 0;
+	}
+	return Ready;
+}
+
+void ABattleController::AskEndTurn()
+{
+	if (!CanEndTurn())
+	{
+		return;
+	}
+	const int32 Ready = HeroesReady();
+	if (Ready > 0 && !bAskEndTurn)
+	{
+		bAskEndTurn = true;
+		Announce(FString::Printf(TEXT("%d hero%s can still act. End turn again to go on"), Ready, Ready == 1 ? TEXT("") : TEXT("es")));
+		return;
+	}
+	EndTurn();
+}
+
+void ABattleController::LeaveBattle()
+{
+	if (!IsBattle())
+	{
+		return;
+	}
+	if (!bAskLeave)
+	{
+		bAskLeave = true;
+		return;
+	}
+	CloseSettings();
+	GoToTitle();
+}
+
 void ABattleController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
@@ -380,7 +447,7 @@ void ABattleController::SetupInputComponent()
 	InputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &ABattleController::Escape);
 	InputComponent->BindKey(EKeys::Enter, IE_Pressed, this, &ABattleController::Confirm);
 	InputComponent->BindKey(EKeys::SpaceBar, IE_Pressed, this, &ABattleController::WaitHere);
-	InputComponent->BindKey(EKeys::E, IE_Pressed, this, &ABattleController::EndTurn);
+	InputComponent->BindKey(EKeys::E, IE_Pressed, this, &ABattleController::AskEndTurn);
 	InputComponent->BindKey(EKeys::R, IE_Pressed, this, &ABattleController::Rewind);
 	InputComponent->BindKey(EKeys::F, IE_Pressed, this, &ABattleController::ToggleAuto);
 	InputComponent->BindKey(EKeys::One, IE_Pressed, this, &ABattleController::Stance1);
@@ -390,6 +457,9 @@ void ABattleController::SetupInputComponent()
 	InputComponent->BindKey(EKeys::MouseScrollDown, IE_Pressed, this, &ABattleController::ZoomOut);
 	InputComponent->BindKey(EKeys::T, IE_Pressed, this, &ABattleController::LookAtToll);
 	InputComponent->BindKey(EKeys::G, IE_Pressed, this, &ABattleController::LookAtGoal);
+	InputComponent->BindKey(EKeys::Q, IE_Pressed, this, &ABattleController::TurnLeft);
+	InputComponent->BindKey(EKeys::C, IE_Pressed, this, &ABattleController::TurnRight);
+	InputComponent->BindKey(EKeys::V, IE_Pressed, this, &ABattleController::ToggleDanger);
 	BindPad();
 }
 
@@ -508,6 +578,7 @@ void ABattleController::Click()
 
 void ABattleController::Select(int32 Unit)
 {
+	bAskEndTurn = false;
 	UGameSound::Play(this, ESound::Select);
 	Selected = Unit;
 	Target = INDEX_NONE;
@@ -633,7 +704,7 @@ void ABattleController::Escape()
 
 void ABattleController::Cancel()
 {
-	bAskNewGame = false;
+	bAskNewGame = bAskEndTurn = false;
 	if (Screen == EScreen::Aiming)
 	{
 		UGameSound::Play(this, ESound::Cancel);
@@ -719,6 +790,7 @@ void ABattleController::ToggleAuto()
 
 void ABattleController::Play(TArray<FBattleEvent>&& Events)
 {
+	bAskEndTurn = false;
 	Queue = MoveTemp(Events);
 	QueueAt = 0;
 	EventTime = 0.f;
@@ -766,6 +838,10 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		const FVector From = Leg == 0 ? Figure->Home : Stage->TileTop(Event.Path[Leg - 1]);
 		const FVector To = Stage->TileTop(Event.Path[Leg]);
 		const float T = Along - Leg;
+		if (bFirst || FMath::FloorToInt32((EventTime - EventStep) / StepTime) != Leg)
+		{
+			Stage->Burst(EMote::Dust, From + FVector(0, 0, 4), 2);
+		}
 		// Each step is a small hop, as if a hand were moving the piece.
 		Figure->Root->SetRelativeLocation(FMath::Lerp(From, To, T) + FVector(0, 0, FMath::Sin(T * PI) * 14.f));
 		Figure->Root->SetRelativeRotation(FRotator(0.f, (To - From).Rotation().Yaw, 0.f));
@@ -903,6 +979,7 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		if (bFirst)
 		{
 			Stage->Figures[Event.Target].HP += Event.Amount;
+			Stage->Burst(EMote::Mend, Stage->Figures[Event.Target].Home + FVector(0, 0, 16), 16);
 			Float(Event.Target, FString::Printf(TEXT("+%d"), Event.Amount), Mend);
 		}
 		return EventTime > 0.45f;
@@ -917,6 +994,18 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 			Figure->MaxHP = Battle().Units[Event.Unit].Stats.MaxHP;
 		}
 		return EventTime > 0.6f;
+
+	case EEvent::BondRank:
+		if (bFirst)
+		{
+			const FString Text = FString::Printf(TEXT("Bond rank %d!"), Event.Amount);
+			for (const int32 Id : { Event.Unit, Event.Target })
+			{
+				Float(Id, Text, Mend);
+				Stage->Burst(EMote::Mend, Stage->Figures[Id].Home + FVector(0, 0, 16), 10);
+			}
+		}
+		return EventTime > 0.7f;
 
 	case EEvent::Stance:
 		if (bFirst)
@@ -1024,7 +1113,18 @@ void ABattleController::RefreshMarks()
 		return; // a new stage starts without marks
 	}
 	const FBattle& B = Battle();
-	TArray<FIntPoint> Move, Attack, Heal, Toll;
+	TArray<FIntPoint> Move, Attack, Heal, Toll, Danger;
+	if (bDanger && Screen != EScreen::Watching && Screen != EScreen::Finished)
+	{
+		const TArray<bool> Zone = B.DangerZone();
+		for (int32 I = 0; I < Zone.Num(); ++I)
+		{
+			if (Zone[I] && TerrainInfo(B.Grid.Tiles[I]).FootCost > 0)
+			{
+				Danger.Add(B.Grid.Point(I));
+			}
+		}
+	}
 	if (const FTollEvent* Next = B.NextToll())
 	{
 		Toll = Next->Tiles;
@@ -1091,6 +1191,7 @@ void ABattleController::RefreshMarks()
 	Stage->SetMarks(EMark::Move, Move);
 	Stage->SetMarks(EMark::Attack, Attack);
 	Stage->SetMarks(EMark::Heal, Heal);
+	Stage->SetMarks(EMark::Danger, Danger);
 	Stage->SetMarks(EMark::Toll, Toll);
 	Stage->SetMarks(EMark::Cursor, B.Grid.Contains(Hovered) ? TArray<FIntPoint>{ Hovered } : TArray<FIntPoint>());
 }
@@ -1248,8 +1349,9 @@ void ABattleController::TakeShots(float DeltaSeconds)
 	case 2:
 		if (ShotClock > 1.f) { Shot(TEXT("2_selected")); Next(); }
 		break;
-	case 3: // the same with a pad, then walk Sayo up the road, then check that undo puts the hero back
-		if (!bTouredToll) { bTouredToll = TourToll(); }
+	case 3: // turn and look about, the same with a pad, then walk Sayo up the road, then check that undo puts the hero back
+		if (!bTouredLook) { bTouredLook = TourLook(); }
+		else if (!bTouredToll) { bTouredToll = TourToll(); }
 		else if (!bTouredBattle) { bTouredBattle = TourBattle(); }
 		else if (ShotClock > 0.5f) { Hovered = FIntPoint(6, 5); Click(); Next(); }
 		break;
