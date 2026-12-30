@@ -62,6 +62,10 @@ namespace FiveBells
 		/** Which of these houses give metal: Sayo's own, and any with a hero bound to another house. */
 		TArray<FString> MetalsGiven(const TArray<FString>& Houses) const;
 
+		/** The hero has an art left and it would do something now. */
+		bool CanUseArt(int32 Id) const;
+		/** Foes the art could be used on. Empty for arts that need no target. */
+		TArray<int32> ArtTargets(int32 Id) const;
 		/** By tile: a foe could strike here in its next phase. Foes under orders to hold only count from where they stand. */
 		TArray<bool> DangerZone() const;
 
@@ -70,6 +74,8 @@ namespace FiveBells
 		bool Attack(int32 Id, int32 Target, EStance Stance, TArray<FBattleEvent>& Out);
 		bool Heal(int32 Id, int32 Target, TArray<FBattleEvent>& Out);
 		bool Wait(int32 Id);
+		/** Uses the hero's signature art. It is not an action: the hero may still move and act. Target matters only for some. */
+		bool UseArt(int32 Id, int32 Target, TArray<FBattleEvent>& Out);
 		/** Auto-battle: the next ready hero takes its strongest attack, or walks where the goal needs it. False when no hero is ready. */
 		bool StepAutoPlay(TArray<FBattleEvent>& Out);
 		/** Allies take their steps, then the enemy phase starts, unless a step won the battle. */
@@ -114,6 +120,9 @@ namespace FiveBells
 		/** A hero ending a move lights a beacon or picks up the item there. */
 		void UseTile(FUnit& U, TArray<FBattleEvent>& Out);
 		void StepAllies(TArray<FBattleEvent>& Out);
+
+		/** Where a shove would send a foe, tile by tile. Empty if something is right behind it. */
+		TArray<FIntPoint> ShovePath(const FUnit& From, const FUnit& Foe) const;
 
 		// In BattleGoals.cpp
 		void OpenGate(FIntPoint Gate, TArray<FBattleEvent>& Out);

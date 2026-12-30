@@ -662,6 +662,26 @@ void ABattleStage::CycleZoom()
 	ZoomGoal = ZoomGoal <= 1000.f ? 2300.f : ZoomGoal - 450.f;
 }
 
+void ABattleStage::CloseUp(const FVector& At)
+{
+	if (!Before.IsSet())
+	{
+		Before = FView{ FocusGoal, ZoomGoal };
+	}
+	FocusGoal = At + FVector(0, 0, 18.f); // the middle of the figure, above the words
+	ZoomGoal = 920.f;
+}
+
+void ABattleStage::EndCloseUp()
+{
+	if (Before.IsSet())
+	{
+		FocusGoal = Before->Focus;
+		ZoomGoal = Before->Zoom;
+		Before.Reset();
+	}
+}
+
 void ABattleStage::TurnCamera(int32 Quarters)
 {
 	YawGoal += 90.f * Quarters;
@@ -692,8 +712,9 @@ void ABattleStage::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	Focus = FMath::VInterpTo(Focus, FocusGoal, DeltaSeconds, 6.f);
 	Yaw = FMath::FInterpTo(Yaw, YawGoal, DeltaSeconds, 7.f);
-	Zoom = FMath::FInterpTo(Zoom, ZoomGoal, DeltaSeconds, 9.f);
-	const FRotator Look(Pitch, Yaw, 0.f);
+	Zoom = FMath::FInterpTo(Zoom, ZoomGoal * Closer, DeltaSeconds, Before.IsSet() || Closer < 1.f ? 4.f : 6.f);
+	Lower = FMath::FInterpTo(Lower, Before.IsSet() ? 19.f : 0.f, DeltaSeconds, 4.f);
+	const FRotator Look(Pitch + Lower, Yaw, 0.f);
 	Camera->PostProcessSettings.DepthOfFieldFocalDistance = Zoom;
 	Camera->SetWorldLocationAndRotation(Focus - Look.Vector() * Zoom + TickFeel(DeltaSeconds), Look);
 	TickMotes(DeltaSeconds);

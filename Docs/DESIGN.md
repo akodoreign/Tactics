@@ -62,6 +62,29 @@ A chapter's `level` and `bonds` are minimums for heroes who arrive with less.
 
 **Settings file:** `Saved/Settings.json`: battle speed, window, volumes and lessons, the same for every campaign. Anything damaged goes back to its default.
 
+## Arts
+Each hero has one art. It works once in a battle, is not an action, and needs no luck. A rewind gives it back. `art` in `Units.json` holds its `kind`, `amount`, `range` and words.
+
+| Hero | Art | What it does |
+|---|---|---|
+| Sayo | Founder's Call | Sayo and heroes within 2 tiles deal 2 more damage this turn. |
+| Gorou | Kindly Stand Behind Me | Gorou and allies beside them take 4 less damage from each blow until your next turn. |
+| Nagi | Undertow | Pushes a foe beside Nagi 2 tiles straight back. |
+| Itsuki | Held Breath | Itsuki's next attack this turn cannot miss and deals 3 more damage. |
+| Fumi | Circle of Light | Fumi and allies within 2 tiles recover 8 HP. |
+| Haruka | Second Wind | After moving, Haruka may move again. |
+| Rokuta | Hook and Line | A foe within 3 tiles cannot walk in its next phase. |
+| Sumire | Noted Grudge | Sumire's next attack this turn cannot miss and deals 4 more damage. |
+| Hatsu | Mind the Door | Hatsu and allies within 2 tiles take 3 less damage from each blow until your next turn. |
+| Orie | Four Hundred Names | Orie and allies within 3 tiles recover 6 HP. |
+| Kanbei | Hold This Line | Kanbei and heroes within 3 tiles deal 2 more damage this turn. |
+| Jinpachi | Worst Case | A foe within 3 tiles cannot walk in its next phase. |
+| Suzu | Never Stop | After moving, Suzu may move again. |
+| Tsuzura | Misfiled Order | A foe within 4 tiles cannot walk in its next phase. |
+
+- Kinds: `rally`, `brace`, `keen`, `swift`, `mend`, `pin`, `shove`. A shove stops at the first blocked tile, and is refused if there is no room at all.
+- Foes have none. The two simulated players do not use them either, so every balance number is for a company that never does: arts make each chapter somewhat easier than those numbers say.
+
 ## Help for new players
 - **Lessons:** one short tip at a time in chapters 1 and 2 and at the first camp, each when it is of use. They can be turned off in Settings.
 - **Danger:** marks every tile a foe could strike in its next phase. Foes under orders to hold count only from where they stand.
@@ -155,6 +178,7 @@ Painted wooden figures on a diorama board: simple turned shapes, one strong colo
 
 - **Surfaces** are four materials of our own, computed in the shader with no textures: paint with a little grain, water with moving ripples, lamplight that glows, and soft rounded tile marks. `SkinOf` in `BattleStage.cpp` decides by colour what shines and what glows.
 - **The scene** is a lacquered tray with a gilt lip on a dark plank table, seen through a long lens, so the far edges go soft. Leaves drift past, blows throw sparks, steps raise dust.
+- **The camera** comes down and in on whoever is speaking, who turns to face it, and leans in a little when blows are struck. Not during auto-battle.
 - **Decoration** keeps to the corners of a tile, clear of figures, and never says anything about the rules.
 
 - **Blows** stop the board for 0.05 to 0.2 seconds, longer for a critical hit or one that forces a retreat.

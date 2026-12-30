@@ -7,6 +7,7 @@ Five great bells kept the dead of the island realm asleep. One has cracked, and 
 - **No one is lost for good.** A defeated hero retreats, bruised, and is back for the next chapter.
 - **Stances.** Stone beats Wind, Wind beats Tide, Tide beats Stone. You choose yours when you attack and keep it while defending.
 - **Camp.** Between chapters, choose how to spend a few actions: rest, train, or let two heroes talk.
+- **Arts.** Each hero has one signature move, once in every battle.
 - **The Toll.** Every third round the cracked bell rings and changes the battlefield. You always see what is coming.
 
 The setting, houses, characters, maps and art are original to this project.
@@ -35,6 +36,7 @@ The packaged game needs only the `Packaged\Windows` folder. It keeps its save an
 | Enter | A | Attack; Continue or New game on the title screen |
 | Right click or Esc | B | Back, or undo the move |
 | Space | X | Wait |
+| X | Y, then its button | Use the selected hero's art |
 | | LB, RB | To the next hero who can act |
 | E, R, F | Y, then pick the button | End turn, rewind one action, auto-battle on or off (B stops it) |
 | O, or Esc with nothing selected | Menu | Settings |

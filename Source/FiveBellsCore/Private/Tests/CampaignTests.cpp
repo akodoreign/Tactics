@@ -281,6 +281,13 @@ bool FCampaignDataTest::RunTest(const FString&)
 			}));
 		}
 	}
+	TSet<FString> Arts;
+	for (const FUnit& U : Known)
+	{
+		TestTrue(U.Name + TEXT(" has an art, with words for it"), U.Art.Kind != EArt::None && !U.Art.Text.IsEmpty());
+		Arts.Add(U.Art.Name);
+	}
+	TestEqual(TEXT("No two arts share a name"), Arts.Num(), Known.Num());
 	for (const FString& Name : Data.Chapters)
 	{
 		FChapter Ch;

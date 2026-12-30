@@ -5,7 +5,9 @@
 #include "Fonts/FontMeasure.h"
 #include "SPadButton.h"
 #include "Framework/Application/SlateApplication.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "Styling/CoreStyle.h"
+#include "Styling/SlateTypes.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -22,6 +24,31 @@ namespace
 	const FLinearColor Gold(1.f, 0.72f, 0.28f);
 	const FLinearColor Dim(0.62f, 0.56f, 0.48f);
 	const FLinearColor Lacquer(0.035f, 0.016f, 0.018f, 0.9f);
+
+	/** White, for tinting, with soft corners. Kept for good, since widgets only point to their brushes. */
+	const FSlateBrush& Rounded(float Radius)
+	{
+		static TMap<float, TUniquePtr<FSlateRoundedBoxBrush>> Kept;
+		TUniquePtr<FSlateRoundedBoxBrush>& Found = Kept.FindOrAdd(Radius);
+		if (!Found)
+		{
+			Found = MakeUnique<FSlateRoundedBoxBrush>(FLinearColor::White, Radius);
+		}
+		return *Found;
+	}
+
+	/** Lacquered, with a thin gilt line that brightens under the mouse. */
+	const FButtonStyle& Lacquered()
+	{
+		static const FButtonStyle Style = FButtonStyle()
+			.SetNormal(FSlateRoundedBoxBrush(FLinearColor(0.62f, 0.62f, 0.62f), 6.f, FLinearColor(1.f, 0.7f, 0.35f, 0.35f), 1.f))
+			.SetHovered(FSlateRoundedBoxBrush(FLinearColor(1.9f, 1.9f, 1.9f), 6.f, FLinearColor(1.f, 0.8f, 0.45f, 0.95f), 1.5f))
+			.SetPressed(FSlateRoundedBoxBrush(FLinearColor(0.4f, 0.4f, 0.4f), 6.f, FLinearColor(1.f, 0.8f, 0.45f, 0.95f), 1.5f))
+			.SetDisabled(FSlateRoundedBoxBrush(FLinearColor(0.2f, 0.2f, 0.2f, 0.6f), 6.f))
+			.SetNormalPadding(FMargin(0.f))
+			.SetPressedPadding(FMargin(0.f, 1.f, 0.f, -1.f));
+		return Style;
+	}
 
 	FLinearColor StanceColor(EStance S)
 	{
@@ -76,13 +103,13 @@ TSharedRef<SWidget> SBattleHud::Label(int32 Size, FLinearColor Color, FText_ Tex
 TSharedRef<SWidget> SBattleHud::Panel(TSharedRef<SWidget> Content, FCheck Visible) const
 {
 	return SNew(SBorder)
-		.BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
-		.BorderBackgroundColor(FLinearColor(0.5f, 0.33f, 0.12f, 0.95f))
-		.Padding(1.5f)
+		.BorderImage(&Rounded(9.f))
+		.BorderBackgroundColor(FLinearColor(0.62f, 0.4f, 0.14f, 0.95f))
+		.Padding(2.f)
 		.Visibility(ShowIf(Visible))
 		[
 			SNew(SBorder)
-			.BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+			.BorderImage(&Rounded(7.f))
 			.BorderBackgroundColor(Lacquer)
 			.Padding(FMargin(16.f, 11.f))
 			[
@@ -101,9 +128,10 @@ TSharedRef<SWidget> SBattleHud::Button(FText_ Text, FCheck Enabled, TFunction<vo
 	return SNew(SBox).Padding(4.f)
 		[
 			SNew(SPadButton)
+			.ButtonStyle(&Lacquered())
 			.IsFocusable(false)
-			.ButtonColorAndOpacity(FLinearColor(0.3f, 0.09f, 0.07f))
-			.ContentPadding(FMargin(14.f, 7.f))
+			.ButtonColorAndOpacity(FLinearColor(0.085f, 0.02f, 0.018f))
+			.ContentPadding(FMargin(16.f, 9.f))
 			.IsEnabled_Lambda([Owner = Owner, Enabled]() { return Owner.IsValid() && Enabled(*Owner); })
 			.OnClicked_Lambda([Owner = Owner, Command]()
 			{
@@ -126,11 +154,12 @@ TSharedRef<SWidget> SBattleHud::StanceButton(EStance Stance) const
 	return SNew(SBox).Padding(3.f)
 		[
 			SNew(SButton)
+			.ButtonStyle(&Lacquered())
 			.IsFocusable(false)
 			.ContentPadding(FMargin(14.f, 6.f))
 			.ButtonColorAndOpacity_Lambda([Owner = Owner, Stance]()
 			{
-				return Owner.IsValid() && Owner->AimStance == Stance ? StanceColor(Stance) * 2.5f : FLinearColor(0.12f, 0.09f, 0.09f);
+				return Owner.IsValid() && Owner->AimStance == Stance ? StanceColor(Stance) * 0.55f : FLinearColor(0.05f, 0.03f, 0.03f);
 			})
 			.OnClicked_Lambda([Owner = Owner, Stance]()
 			{
@@ -318,6 +347,13 @@ void SBattleHud::Construct(const FArguments& Args)
 				S += U->bBruised ? TEXT("\nBruised: less max HP until rested at camp") : TEXT("");
 				S += U->bCarrying ? TEXT("\nCarrying a comrade: -2 move") : TEXT("");
 				S += U->ResolvePhases > 0 ? TEXT("\nResolve: +2 damage") : TEXT("");
+				S += U->Keen > 0 ? FString::Printf(TEXT("\nKeen: the next attack cannot miss, +%d damage"), U->Keen) : FString();
+				S += U->Braced > 0 ? FString::Printf(TEXT("\nBraced: %d less damage taken"), U->Braced) : FString();
+				S += U->bPinned ? TEXT("\nPinned: cannot walk") : TEXT("");
+				if (U->IsHero() && U->Art.Kind != EArt::None)
+				{
+					S += U->bArtUsed ? FString::Printf(TEXT("\n%s: used"), *U->Art.Name) : FString::Printf(TEXT("\n%s: %s"), *U->Art.Name, *U->Art.Text);
+				}
 				return S;
 			}, false, 340.f)]
 		], [InBattle](C X) { return InBattle(X) && X.Screen != EScreen::Aiming && HoveredUnit(X); });
@@ -373,6 +409,16 @@ void SBattleHud::Construct(const FArguments& Args)
 		SNew(SHorizontalBox)
 		.Visibility(ShowIf([InBattle](C X) { return InBattle(X) && X.Screen != EScreen::Aiming; })) // the forecast has its own buttons
 		+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Wait (Space)"), [](C X) { return X.Screen == EScreen::Selected; }, &ABattleController::WaitHere)]
+		+ SHorizontalBox::Slot().AutoWidth()
+		[
+			SNew(SBox).Visibility(ShowIf([](C X) { return X.Screen == EScreen::Selected && X.Battle().Units[X.Selected].Art.Kind != EArt::None; }))
+			[
+				Button([](C X)
+				{
+					return X.Screen != EScreen::Selected ? FString() : X.bArtAim ? FString(TEXT("Choose a foe in red")) : X.Battle().Units[X.Selected].Art.Name + TEXT(" (X)");
+				}, [](C X) { return X.CanUseArt(); }, [](ABattleController& X) { X.UseArt(); })
+			]
+		]
 		+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Undo move (Esc)"), [](C X) { return X.CanUndo(); }, &ABattleController::Cancel)]
 		+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Rewind (R)"), [](C X) { return X.CanRewind(); }, &ABattleController::Rewind)]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6, 0)[Label(12, Paper, [](C X) { return FString(X.IsAuto() ? TEXT("Auto-battle on") : TEXT("")); })]

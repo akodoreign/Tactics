@@ -29,6 +29,7 @@ FString ABattleController::Lesson() const
 	if (Screen == EScreen::Selected)
 	{
 		return CanUndo() ? FString::Printf(TEXT("Moved. Now %s a foe in red to attack, or wait with %s. %s takes the move back."), *Key(TEXT("click"), TEXT("choose")), *Key(TEXT("Space"), TEXT("X")), *Key(TEXT("Esc"), TEXT("B")))
+			: B.Round >= 2 && CanUseArt() ? FString::Printf(TEXT("%s has an art, %s: %s It works once in each battle and does not end the turn. Use it with %s."), *B.Units[Selected].Short, *B.Units[Selected].Art.Name, *B.Units[Selected].Art.Text, *Key(TEXT("X"), TEXT("Y, then its button")))
 			: FString::Printf(TEXT("Blue tiles are in reach, red ones could be struck. %s a blue tile to walk, or a foe to attack: the best tile to strike from is chosen for you."), *Pick);
 	}
 	if (Screen != EScreen::Choosing)

@@ -76,6 +76,7 @@ public:
 	bool bDanger = false;     // every tile the foes could strike next is marked
 	bool bAskEndTurn = false; // End turn was pressed while heroes could still act
 	bool bAskLeave = false;   // Leave battle was pressed once
+	bool bArtAim = false;     // choosing whom the selected hero's art is for
 	bool bPadBar = false; // in battle, the pad is on the row of buttons and not the board
 
 	const FiveBells::FBattle& Battle() const { return Chapter.Battle; }
@@ -101,6 +102,9 @@ public:
 	void AskEndTurn();
 	void EndTurn();
 	void ToggleDanger();
+	bool CanUseArt() const { return Screen == EScreen::Selected && Battle().CanUseArt(Selected); }
+	/** Uses the selected hero's art, or first asks whom it is for. */
+	void UseArt();
 	void TurnLeft() { Turn(-1); }
 	void TurnRight() { Turn(1); }
 	/** Asks once, then goes back to the title. The battle is lost, the campaign is not. */
@@ -214,6 +218,12 @@ private:
 	bool bTouredToll = false;
 	bool bTouredLook = false;
 	bool TourLook();
+	bool bTouredArt = false;
+	bool TourArt();
+	FiveBells::FBattle TourKept;
+	double FrameSum = 0.0;
+	double FrameWorst = 0.0;
+	int32 FrameCount = 0;
 	bool bTouredBattle = false;
 	bool bTouredAim = false;
 	bool TourTitle();
@@ -247,6 +257,12 @@ private:
 	void Zoom(float Steps);
 	void Turn(int32 Quarters);
 	void CycleZoom();
+	void ApplyArt(int32 Unit);
+	int32 Lively = INDEX_NONE; // the figure that bobs: the one speaking, or the one selected
+	float LivelyYaw = 0.f;     // where it looked before it turned to speak
+	FString Spoken;            // the line the camera has already turned to
+	/** The speaker comes closer, and whoever has the turn does not stand still. */
+	void TickLife();
 	void Stance1() { PickStance(FiveBells::EStance::Stone); }
 	void Stance2() { PickStance(FiveBells::EStance::Wind); }
 	void Stance3() { PickStance(FiveBells::EStance::Tide); }

@@ -44,6 +44,30 @@ namespace FiveBells
 		bool Reaches(int32 Range) const { return Range >= MinRange && Range <= MaxRange; }
 	};
 
+	/** What a signature art does. */
+	enum class EArt : uint8
+	{
+		None,
+		Rally, // heroes nearby hit harder this turn
+		Brace, // allies nearby are harder to hurt until their next turn
+		Keen,  // this hero's next attack this turn cannot miss, and hits harder
+		Swift, // this hero may move again
+		Mend,  // allies nearby recover
+		Pin,   // a foe cannot walk in its next phase
+		Shove  // a foe beside this hero is pushed straight back
+	};
+
+	struct FIVEBELLSCORE_API FArt
+	{
+		FString Name;
+		FString Text; // for the player
+		EArt Kind = EArt::None;
+		int32 Amount = 0;
+		int32 Range = 0;
+
+		bool NeedsTarget() const;
+	};
+
 	struct FUnit
 	{
 		int32 Id = INDEX_NONE; // also its index in FBattle::Units
@@ -58,6 +82,7 @@ namespace FiveBells
 		FStats Growth;    // percent per level
 		FStats GrowthAcc; // carried remainder; starts at 50
 		FWeapon Weapon;
+		FArt Art;
 		FIntPoint Pos = FIntPoint::ZeroValue;
 		int32 Move = 5;
 		int32 HP = 1;
@@ -81,6 +106,12 @@ namespace FiveBells
 		bool bCarrying = false;    // -2 MOV this turn
 		bool bCarryNext = false;   // becomes bCarrying when the unit's next phase starts
 		int32 ResolvePhases = 0;   // +2 damage while above zero; counts down at the end of own phase
+
+		// Arts
+		bool bArtUsed = false;     // each hero's art works once in a battle
+		int32 Braced = 0;          // extra defence until the unit's next phase starts
+		int32 Keen = 0;            // extra damage for the next attack this phase, which cannot miss
+		bool bPinned = false;      // cannot walk until the end of its next phase
 
 		// Enemy behaviour
 		EMode Mode = EMode::Charge;
@@ -154,7 +185,7 @@ namespace FiveBells
 
 	enum class EEvent : uint8
 	{
-		Move, Strike, Miss, Retreat, Heal, XP, LevelUp, Stance, Toll, TilesChanged, Spawn, PhaseStart, Arrive, Beacon, ItemTaken, ItemDropped, Gate, Enter, Stage, Metals, BondRank, Victory, Defeat
+		Move, Strike, Miss, Retreat, Heal, XP, LevelUp, Stance, Toll, TilesChanged, Spawn, PhaseStart, Arrive, Beacon, ItemTaken, ItemDropped, Gate, Enter, Stage, Metals, BondRank, Art, Victory, Defeat
 	};
 
 	/** What happened, in order, for the presentation layer to play back. */

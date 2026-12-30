@@ -259,6 +259,24 @@ bool ABattleController::TourLook()
 	});
 }
 
+/** Sayo's art, by key; then the battle is put back as it was. */
+bool ABattleController::TourArt()
+{
+	return RunTour({
+		[this]() { TourKept = Battle(); TourCheck(TEXT("an art is ready"), CanUseArt()); TourPress(EKeys::X); },
+		[this]() { TourCheck(TEXT("the art is used, and the turn goes on"), Battle().Units[0].bArtUsed && Battle().Units[0].ResolvePhases > 0 && Screen == EScreen::Selected && !CanUseArt()); },
+		[this]()
+		{
+			Chapter.Battle = TourKept;
+			History.Reset();
+			Stage->Sync(Battle());
+			Select(0);
+			BannerTime = 0.f;
+			TourCheck(TEXT("and can be given back"), CanUseArt());
+		},
+	});
+}
+
 /** With the camera sent far from the marked tiles, an arrow points to them and T goes there. */
 bool ABattleController::TourToll()
 {

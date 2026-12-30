@@ -75,7 +75,8 @@ namespace FiveBells
 		U.bWaiting = U.bRetreated = false;
 		U.bMoved = U.bCarrying = U.bCarryNext = false;
 		U.bActed = true; // until the next enemy phase begins
-		U.ResolvePhases = 0;
+		U.ResolvePhases = U.Braced = U.Keen = 0;
+		U.bPinned = false;
 		if (bBack)
 		{
 			U.HP = FMath::Max(1, U.Stats.MaxHP / 2);

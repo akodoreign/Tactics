@@ -80,6 +80,13 @@ public:
 	void TurnCamera(int32 Quarters);
 	/** Closer in steps, then far out again, for a pad with one button to spare. */
 	void CycleZoom();
+	/** Moves in on someone who is speaking. EndCloseUp goes back to where the camera was. */
+	void CloseUp(const FVector& At);
+	void EndCloseUp();
+	/** Which way a figure looks to face the camera, turned a little aside. */
+	float FacingCamera() const { return Yaw + 180.f - 24.f; }
+	/** A little closer while blows are struck. */
+	void Lean(bool bIn) { Closer = bIn ? 0.8f : 1.f; }
 	/** Which way on the board a direction on the screen is, as the camera now stands. */
 	FIntPoint OnBoard(FIntPoint Direction) const;
 	/** An offset towards the camera along the ground. */
@@ -179,6 +186,10 @@ private:
 	FVector FocusGoal = FVector::ZeroVector;
 	float Zoom = 1750.f;
 	float ZoomGoal = 1750.f;
+	float Closer = 1.f;
+	float Lower = 0.f; // degrees the camera has come down for a close-up
+	struct FView { FVector Focus; float Zoom; };
+	TOptional<FView> Before; // the close-up
 	float Yaw = 0.f;
 	float YawGoal = 0.f;
 	TArray<FMote> Motes;

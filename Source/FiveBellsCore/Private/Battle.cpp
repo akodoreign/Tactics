@@ -37,6 +37,10 @@ namespace FiveBells
 
 	int32 FBattle::MoveOf(const FUnit& U) const
 	{
+		if (U.bPinned)
+		{
+			return 0;
+		}
 		const int32 Penalty = (U.bCarrying ? 2 : 0) + (IsDeepRing() ? 2 : 0);
 		return FMath::Max(FMath::Min(2, U.Move), U.Move - Penalty);
 	}
@@ -133,15 +137,15 @@ namespace FiveBells
 		{
 			Hit -= FogHit;
 		}
-		L.Hit = FMath::Clamp(Hit, 10, 100);
+		L.Hit = From.Keen > 0 ? 100 : FMath::Clamp(Hit, 10, 100);
 
-		int32 Defence = (From.Weapon.bRitual ? To.Stats.Ward : To.Stats.Guard) + Ground.Guard;
+		int32 Defence = (From.Weapon.bRitual ? To.Stats.Ward : To.Stats.Guard) + Ground.Guard + To.Braced;
 		if (IsDeepRing() && !To.bMoved)
 		{
 			Defence += 3;
 		}
 		int32 Damage = From.Stats.Power + From.Weapon.Might + Edge * StanceDamage + (MyBond >= 2 ? 1 : 0) - Defence;
-		Damage += From.ResolvePhases > 0 ? ResolveDamage : 0;
+		Damage += (From.ResolvePhases > 0 ? ResolveDamage : 0) + From.Keen;
 		Damage += From.Weapon.bRitual && To.Team == ETeam::Unrested ? RitualVsUnrested : 0;
 		L.Damage = FMath::Max(1, Damage);
 
@@ -435,6 +439,7 @@ namespace FiveBells
 		const int32 HPBeforeA = A.HP;
 		const int32 HPBeforeD = D.HP;
 		A.bActed = true;
+		A.Keen = 0; // the forecast has it already
 		if (A.Stance != Stance)
 		{
 			A.Stance = Stance;
@@ -557,6 +562,7 @@ namespace FiveBells
 			}
 			U.bMoved = false;
 			U.bActed = false;
+			U.Braced = 0;
 			U.bCarrying = U.bCarryNext;
 			U.bCarryNext = false;
 			const int32 Amount = FMath::Min(TerrainInfo(Grid.At(U.Pos)).Heal, U.Stats.MaxHP - U.HP);
@@ -579,6 +585,8 @@ namespace FiveBells
 			if ((U.Team == ETeam::Player) == (Team == ETeam::Player))
 			{
 				U.bCarrying = false;
+				U.bPinned = false;
+				U.Keen = 0;
 				U.ResolvePhases = FMath::Max(0, U.ResolvePhases - 1);
 			}
 		}

@@ -38,6 +38,24 @@ namespace FiveBells
 		U.Move = Stats[FStats::Num];
 		U.HP = U.Stats.MaxHP;
 
+		const FObj* Art = nullptr;
+		if (Obj->TryGetObjectField(TEXT("art"), Art))
+		{
+			U.Art.Name = R.Str(*Art, TEXT("name"));
+			U.Art.Text = R.Str(*Art, TEXT("text"));
+			U.Art.Kind = Pick<EArt>(R, R.Str(*Art, TEXT("kind")), { { TEXT("rally"), EArt::Rally }, { TEXT("brace"), EArt::Brace }, { TEXT("keen"), EArt::Keen },
+				{ TEXT("swift"), EArt::Swift }, { TEXT("mend"), EArt::Mend }, { TEXT("pin"), EArt::Pin }, { TEXT("shove"), EArt::Shove } }, EArt::None);
+			U.Art.Amount = R.Int(*Art, TEXT("amount"));
+			U.Art.Range = R.Int(*Art, TEXT("range"));
+			const bool bAmount = U.Art.Kind == EArt::Brace || U.Art.Kind == EArt::Keen || U.Art.Kind == EArt::Mend || U.Art.Kind == EArt::Shove;
+			const bool bRange = U.Art.Kind != EArt::Keen && U.Art.Kind != EArt::Swift;
+			if (U.Art.Kind == EArt::None || U.Art.Name.IsEmpty() || U.Art.Text.IsEmpty() || (bAmount ? U.Art.Amount < 1 : U.Art.Amount != 0)
+				|| (bRange ? U.Art.Range < 1 : U.Art.Range != 0) || (U.Art.Kind == EArt::Shove && U.Art.Range != 1))
+			{
+				R.Fail(Key + TEXT(" has an art with a missing, unused or wrong field"));
+			}
+		}
+
 		if (R.Bool(Obj, TEXT("unarmed")))
 		{
 			U.Weapon.Name = TEXT("Unarmed");

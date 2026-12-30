@@ -1,0 +1,140 @@
+// Signature arts: one for each hero, once in a battle, and free to use before acting.
+#include "Battle.h"
+
+namespace FiveBells
+{
+	bool FArt::NeedsTarget() const
+	{
+		return Kind == EArt::Pin || Kind == EArt::Shove;
+	}
+
+	bool FBattle::CanUseArt(int32 Id) const
+	{
+		if (!CanAct(Id) || !Units[Id].IsHero() || Units[Id].bArtUsed)
+		{
+			return false;
+		}
+		const FUnit& U = Units[Id];
+		switch (U.Art.Kind)
+		{
+		case EArt::None:
+			return false;
+		case EArt::Swift:
+			return U.bMoved; // there is nothing to give back before the first move
+		case EArt::Mend:
+			return Units.ContainsByPredicate([&U](const FUnit& X) { return X.IsActive() && X.Team == U.Team && X.HP < X.Stats.MaxHP && Distance(X.Pos, U.Pos) <= U.Art.Range; });
+		case EArt::Pin:
+		case EArt::Shove:
+			return ArtTargets(Id).Num() > 0;
+		default:
+			return true;
+		}
+	}
+
+	TArray<int32> FBattle::ArtTargets(int32 Id) const
+	{
+		TArray<int32> Out;
+		const FUnit& U = Units[Id];
+		for (const FUnit& Foe : Units)
+		{
+			if (!Foe.IsActive() || !U.IsHostileTo(Foe) || Distance(Foe.Pos, U.Pos) > U.Art.Range)
+			{
+				continue;
+			}
+			if ((U.Art.Kind == EArt::Pin && !Foe.bPinned) || (U.Art.Kind == EArt::Shove && ShovePath(U, Foe).Num() > 0))
+			{
+				Out.Add(Foe.Id);
+			}
+		}
+		return Out;
+	}
+
+	TArray<FIntPoint> FBattle::ShovePath(const FUnit& From, const FUnit& Foe) const
+	{
+		TArray<FIntPoint> Path;
+		const FIntPoint Way = Foe.Pos - From.Pos; // they stand side by side, so this is one step
+		if (Foe.Move == 0 || Distance(From.Pos, Foe.Pos) != 1)
+		{
+			return Path;
+		}
+		for (int32 I = 1; I <= From.Art.Amount; ++I)
+		{
+			const FIntPoint P = Foe.Pos + Way * I;
+			if (!Grid.Contains(P) || TerrainInfo(Grid.At(P)).FootCost == 0 || UnitAt(P))
+			{
+				break;
+			}
+			Path.Add(P);
+		}
+		return Path;
+	}
+
+	bool FBattle::UseArt(int32 Id, int32 Target, TArray<FBattleEvent>& Out)
+	{
+		if (!CanUseArt(Id) || (Units[Id].Art.NeedsTarget() && !ArtTargets(Id).Contains(Target)))
+		{
+			return false;
+		}
+		FUnit& U = Units[Id];
+		const FArt& Art = U.Art;
+		U.bArtUsed = true;
+		FBattleEvent& E = Out.AddDefaulted_GetRef();
+		E.Type = EEvent::Art;
+		E.Unit = Id;
+		E.Target = Art.NeedsTarget() ? Target : INDEX_NONE;
+		E.Text = Art.Name;
+
+		const auto Near = [&U, &Art](const FUnit& X) { return X.IsActive() && X.Team == U.Team && Distance(X.Pos, U.Pos) <= Art.Range; };
+		switch (Art.Kind)
+		{
+		case EArt::Rally:
+			for (FUnit& X : Units)
+			{
+				X.ResolvePhases = Near(X) ? FMath::Max(1, X.ResolvePhases) : X.ResolvePhases; // to the end of this phase
+			}
+			break;
+		case EArt::Brace:
+			for (FUnit& X : Units)
+			{
+				X.Braced = Near(X) ? FMath::Max(X.Braced, Art.Amount) : X.Braced;
+			}
+			break;
+		case EArt::Keen:
+			U.Keen = Art.Amount;
+			break;
+		case EArt::Swift:
+			U.bMoved = false;
+			break;
+		case EArt::Mend:
+			for (FUnit& X : Units)
+			{
+				const int32 Amount = Near(X) ? FMath::Min(Art.Amount, X.Stats.MaxHP - X.HP) : 0;
+				if (Amount > 0)
+				{
+					X.HP += Amount;
+					FBattleEvent& H = Out.AddDefaulted_GetRef();
+					H.Type = EEvent::Heal;
+					H.Unit = Id;
+					H.Target = X.Id;
+					H.Amount = Amount;
+				}
+			}
+			break;
+		case EArt::Pin:
+			Units[Target].bPinned = true;
+			break;
+		case EArt::Shove:
+		{
+			FBattleEvent& M = Out.AddDefaulted_GetRef();
+			M.Type = EEvent::Move;
+			M.Unit = Target;
+			M.Path = ShovePath(U, Units[Target]);
+			Units[Target].Pos = M.Path.Last();
+			break;
+		}
+		default:
+			break;
+		}
+		return true;
+	}
+}

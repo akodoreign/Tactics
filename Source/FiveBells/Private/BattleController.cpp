@@ -91,7 +91,9 @@ void ABattleController::ShowStage()
 	BannerTime = 0.f;
 	Selected = Target = INDEX_NONE;
 	Hovered = FIntPoint(-1, -1);
-	bAuto = bAskEndTurn = bAskLeave = false;
+	bAuto = bAskEndTurn = bAskLeave = bArtAim = false;
+	Lively = INDEX_NONE;
+	Spoken.Reset();
 	Stage = GetWorld()->SpawnActor<ABattleStage>();
 	Stage->Build(Chapter.Battle);
 	SetViewTarget(Stage);
@@ -398,6 +400,76 @@ void ABattleController::ToggleDanger()
 	}
 }
 
+void ABattleController::UseArt()
+{
+	if (!CanUseArt())
+	{
+		return;
+	}
+	if (Battle().Units[Selected].Art.NeedsTarget())
+	{
+		bArtAim = !bArtAim;
+		RefreshMarks();
+		return;
+	}
+	ApplyArt(INDEX_NONE);
+}
+
+void ABattleController::ApplyArt(int32 Unit)
+{
+	SaveHistory();
+	bArtAim = false;
+	TArray<FBattleEvent> Events;
+	Chapter.Battle.UseArt(Selected, Unit, Events);
+	Play(MoveTemp(Events)); // the hero stays selected, and may still move and act
+}
+
+void ABattleController::TickLife()
+{
+	int32 Now = Screen == EScreen::Selected || Screen == EScreen::Aiming ? Selected : INDEX_NONE;
+	const bool bTalking = Screen == EScreen::Story && !bAtEnding && Story.Num() > 0;
+	if (bTalking)
+	{
+		const FString& Who = Story[0].Who;
+		Now = Battle().Units.IndexOfByPredicate([&](const FUnit& U) { return U.Name == Who; });
+		Now = Stage->Figures.IsValidIndex(Now) && Stage->Figures[Now].bVisible ? Now : INDEX_NONE;
+		const FString Line = Who + Story[0].Text;
+		if (Line != Spoken)
+		{
+			Spoken = Line;
+			if (Now != INDEX_NONE)
+			{
+				Stage->CloseUp(Stage->Figures[Now].Home);
+			}
+		}
+	}
+	else if (!Spoken.IsEmpty())
+	{
+		Spoken.Reset();
+		Stage->EndCloseUp();
+	}
+	if (Now != Lively && Stage->Figures.IsValidIndex(Lively) && Stage->Figures[Lively].bVisible)
+	{
+		Stage->Figures[Lively].Root->SetRelativeLocation(Stage->Figures[Lively].Home);
+		Stage->Figures[Lively].Root->SetRelativeRotation(FRotator(0.f, LivelyYaw, 0.f));
+	}
+	if (Now != Lively && Stage->Figures.IsValidIndex(Now))
+	{
+		LivelyYaw = Stage->Figures[Now].Root->GetRelativeRotation().Yaw;
+	}
+	Lively = Now;
+	if (Stage->Figures.IsValidIndex(Lively) && Stage->Figures[Lively].bVisible)
+	{
+		const FFigure& Figure = Stage->Figures[Lively];
+		const float Beat = FMath::Abs(FMath::Sin(GetWorld()->GetTimeSeconds() * (bTalking ? 4.2f : 3.f)));
+		if (bTalking)
+		{
+			Figure.Root->SetRelativeRotation(FRotator(0.f, Stage->FacingCamera(), 0.f));
+		}
+		Figure.Root->SetRelativeLocation(Figure.Home + FVector(0, 0, Beat * (bTalking ? 7.f : 9.f)));
+	}
+}
+
 int32 ABattleController::HeroesReady() const
 {
 	int32 Ready = 0;
@@ -459,6 +531,7 @@ void ABattleController::SetupInputComponent()
 	InputComponent->BindKey(EKeys::G, IE_Pressed, this, &ABattleController::LookAtGoal);
 	InputComponent->BindKey(EKeys::Q, IE_Pressed, this, &ABattleController::TurnLeft);
 	InputComponent->BindKey(EKeys::C, IE_Pressed, this, &ABattleController::TurnRight);
+	InputComponent->BindKey(EKeys::X, IE_Pressed, this, &ABattleController::UseArt);
 	InputComponent->BindKey(EKeys::V, IE_Pressed, this, &ABattleController::ToggleDanger);
 	BindPad();
 }
@@ -515,6 +588,17 @@ void ABattleController::Click()
 	}
 	const FUnit* There = B.UnitAt(Hovered);
 
+	if (bArtAim && Screen == EScreen::Selected)
+	{
+		if (There && B.ArtTargets(Selected).Contains(There->Id))
+		{
+			ApplyArt(There->Id);
+			return;
+		}
+		bArtAim = false;
+		RefreshMarks();
+		return;
+	}
 	if (Screen == EScreen::Choosing || Screen == EScreen::Selected || Screen == EScreen::Aiming)
 	{
 		if (Screen == EScreen::Aiming)
@@ -578,7 +662,7 @@ void ABattleController::Click()
 
 void ABattleController::Select(int32 Unit)
 {
-	bAskEndTurn = false;
+	bAskEndTurn = bArtAim = false;
 	UGameSound::Play(this, ESound::Select);
 	Selected = Unit;
 	Target = INDEX_NONE;
@@ -590,6 +674,7 @@ void ABattleController::Select(int32 Unit)
 void ABattleController::Deselect()
 {
 	Selected = Target = INDEX_NONE;
+	bArtAim = false;
 	MoveUndo.Reset();
 	Screen = EScreen::Choosing;
 	RefreshMarks();
@@ -705,6 +790,12 @@ void ABattleController::Escape()
 void ABattleController::Cancel()
 {
 	bAskNewGame = bAskEndTurn = false;
+	if (bArtAim)
+	{
+		bArtAim = false;
+		RefreshMarks();
+		return;
+	}
 	if (Screen == EScreen::Aiming)
 	{
 		UGameSound::Play(this, ESound::Cancel);
@@ -855,6 +946,7 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		if (bFirst)
 		{
 			Stage->FocusOn(Stage->TileAt(Foe.Home));
+			Stage->Lean(!bAuto);
 			FaceTowards(*Figure, Foe.Home);
 			FaceTowards(Foe, Figure->Home);
 		}
@@ -995,6 +1087,28 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		}
 		return EventTime > 0.6f;
 
+	case EEvent::Art:
+		if (bFirst)
+		{
+			const FUnit& U = Battle().Units[Event.Unit];
+			Stage->FocusOn(U.Pos);
+			Announce(Event.Text);
+			Stage->Burst(U.Art.Kind == EArt::Mend || U.Art.Kind == EArt::Brace ? EMote::Mend : EMote::Spark, Figure->Home + FVector(0, 0, 40), 26);
+			for (const FUnit& Friend : Battle().Units)
+			{
+				if (Friend.IsActive() && Friend.Team == U.Team && Friend.Id != U.Id && !U.Art.NeedsTarget() && Distance(Friend.Pos, U.Pos) <= U.Art.Range)
+				{
+					Stage->Burst(EMote::Mend, Stage->Figures[Friend.Id].Home + FVector(0, 0, 16), 8);
+				}
+			}
+			if (Event.Target != INDEX_NONE)
+			{
+				Stage->Burst(EMote::Dust, Stage->Figures[Event.Target].Home + FVector(0, 0, 8), 14);
+				Float(Event.Target, U.Art.Kind == EArt::Pin ? TEXT("Pinned") : TEXT("Pushed"), Note);
+			}
+		}
+		return EventTime > 0.9f;
+
 	case EEvent::BondRank:
 		if (bFirst)
 		{
@@ -1056,6 +1170,7 @@ void ABattleController::AfterPlayback()
 	FBattle& B = Chapter.Battle;
 	Queue.Reset();
 	QueueAt = 0;
+	Stage->Lean(false);
 	Stage->Sync(B);
 
 	if (B.Outcome != EOutcome::Ongoing)
@@ -1137,7 +1252,14 @@ void ABattleController::RefreshMarks()
 		const FUnit* Under = B.UnitAt(Hovered);
 		Shown = Under ? Under->Id : INDEX_NONE;
 	}
-	if (Shown != INDEX_NONE && (Screen == EScreen::Selected || Screen == EScreen::Choosing))
+	if (bArtAim && Selected != INDEX_NONE)
+	{
+		for (const int32 Foe : B.ArtTargets(Selected))
+		{
+			Attack.Add(B.Units[Foe].Pos);
+		}
+	}
+	else if (Shown != INDEX_NONE && (Screen == EScreen::Selected || Screen == EScreen::Choosing))
 	{
 		const FUnit& U = B.Units[Shown];
 		const bool bCanMove = !U.bMoved || U.Team != ETeam::Player;
@@ -1233,6 +1355,7 @@ void ABattleController::PlayerTick(float DeltaSeconds)
 	}
 
 	PadTick(DeltaSeconds);
+	TickLife();
 
 	FVector Origin, Direction;
 	FIntPoint Now(-1, -1);
@@ -1351,6 +1474,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		break;
 	case 3: // turn and look about, the same with a pad, then walk Sayo up the road, then check that undo puts the hero back
 		if (!bTouredLook) { bTouredLook = TourLook(); }
+		else if (!bTouredArt) { bTouredArt = TourArt(); }
 		else if (!bTouredToll) { bTouredToll = TourToll(); }
 		else if (!bTouredBattle) { bTouredBattle = TourBattle(); }
 		else if (ShotClock > 0.5f) { Hovered = FIntPoint(6, 5); Click(); Next(); }
@@ -1529,8 +1653,17 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		}
 		break;
 	case 26:
+		if (ShotClock > 1.f) // the board has settled
+		{
+			FrameSum += DeltaSeconds;
+			FrameWorst = FMath::Max<double>(FrameWorst, DeltaSeconds);
+			++FrameCount;
+		}
 		if (ShotClock > 2.f)
 		{
+			UE_LOG(LogFiveBells, Display, TEXT("AutoShot speed: %s, %.1f ms a frame, %.1f at worst"), *ChapterName, 1000.0 * FrameSum / FMath::Max(1, FrameCount), 1000.0 * FrameWorst);
+			FrameSum = FrameWorst = 0.0;
+			FrameCount = 0;
 			if (ShotTries == 0) { Shot(*FString::Printf(TEXT("13_%s_start"), *ChapterName)); }
 			bAuto = true;
 			Next();

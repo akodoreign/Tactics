@@ -334,6 +334,99 @@ bool FBondRankTest::RunTest(const FString&)
 	return true;
 }
 
+FB_TEST(FArtsTest, "Rules.Arts")
+bool FArtsTest::RunTest(const FString&)
+{
+	TArray<FBattleEvent> Out;
+	const auto With = [](EArt Kind, int32 Amount, int32 Range)
+	{
+		FBattle B = Duel();
+		B.Units[0].Art.Name = TEXT("Test");
+		B.Units[0].Art.Kind = Kind;
+		B.Units[0].Art.Amount = Amount;
+		B.Units[0].Art.Range = Range;
+		return B;
+	};
+	const auto Damage = [](const FBattle& B) { return B.Forecast(0, B.Units[0].Pos, 1, EStance::Stone).Attacker.Damage; };
+
+	FBattle B = With(EArt::None, 0, 0);
+	TestFalse(TEXT("No art, nothing to use"), B.CanUseArt(0) || B.UseArt(0, INDEX_NONE, Out));
+
+	B = With(EArt::Rally, 0, 2);
+	AddAlly(B, FIntPoint(0, 2));
+	AddAlly(B, FIntPoint(6, 1));
+	const int32 Plain = Damage(B);
+	TestTrue(TEXT("Rally"), B.UseArt(0, INDEX_NONE, Out));
+	TestEqual(TEXT("adds the damage of resolve"), Damage(B), Plain + 2);
+	TestTrue(TEXT("to those nearby"), B.Units[2].ResolvePhases > 0 && B.Units[3].ResolvePhases == 0);
+	TestTrue(TEXT("It is not an action"), B.CanAct(0) && !B.Units[0].bMoved);
+	TestFalse(TEXT("but works once"), B.UseArt(0, INDEX_NONE, Out));
+	B.Units[1].Mode = EMode::Hold;
+	PassRound(B);
+	TestEqual(TEXT("and only that turn"), B.Units[2].ResolvePhases, 0);
+	TestFalse(TEXT("A new round does not bring it back"), B.CanUseArt(0));
+
+	B = With(EArt::Brace, 3, 1);
+	const int32 Taken = B.Forecast(1, B.Units[1].Pos, 0, EStance::Stone).Attacker.Damage;
+	B.UseArt(0, INDEX_NONE, Out);
+	B.EndPlayerPhase(Out);
+	TestEqual(TEXT("Brace holds through the enemy phase"), B.Forecast(1, B.Units[1].Pos, 0, EStance::Stone).Attacker.Damage, Taken - 3);
+	FinishEnemyPhase(B, Out);
+	TestEqual(TEXT("and ends with it"), B.Units[0].Braced, 0);
+
+	B = With(EArt::Keen, 3, 0);
+	B.Units[0].Weapon.Hit = 20;
+	B.UseArt(0, INDEX_NONE, Out);
+	const FStrikeLine Sure = B.Forecast(0, B.Units[0].Pos, 1, EStance::Stone).Attacker;
+	TestTrue(TEXT("Keen cannot miss, and hits harder"), Sure.Hit == 100 && Sure.Damage == Plain + 3);
+	const int32 HP = B.Units[1].HP;
+	Out.Reset();
+	B.Attack(0, 1, EStance::Stone, Out);
+	const FBattleEvent* Blow = Out.FindByPredicate([](const FBattleEvent& E) { return E.Type == EEvent::Strike && E.Unit == 0; });
+	TestTrue(TEXT("just as the forecast said"), Blow && (Blow->Amount == FMath::Min(HP, Plain + 3) || Blow->bCrit));
+	TestEqual(TEXT("for one attack"), B.Units[0].Keen, 0);
+
+	B = With(EArt::Swift, 0, 0);
+	TestFalse(TEXT("Swift is for after a move"), B.CanUseArt(0));
+	B.MoveUnit(0, FIntPoint(0, 2), Out);
+	TestFalse(TEXT("One move a turn"), B.MoveUnit(0, FIntPoint(0, 1), Out));
+	TestTrue(TEXT("and then another"), B.UseArt(0, INDEX_NONE, Out) && B.MoveUnit(0, FIntPoint(0, 0), Out));
+
+	B = With(EArt::Mend, 5, 2);
+	AddAlly(B, FIntPoint(0, 2)).HP = 12;
+	TestTrue(TEXT("Mend"), B.UseArt(0, INDEX_NONE, Out));
+	TestEqual(TEXT("heals"), B.Units[2].HP, 17);
+	B = With(EArt::Mend, 5, 2);
+	TestFalse(TEXT("Nobody hurt, nothing wasted"), B.CanUseArt(0));
+
+	B = With(EArt::Pin, 0, 3);
+	B.Units[1].Pos = B.Units[1].Post = FIntPoint(3, 1);
+	TestFalse(TEXT("Pin needs a target"), B.UseArt(0, INDEX_NONE, Out));
+	TestTrue(TEXT("in range"), B.UseArt(0, 1, Out));
+	TestEqual(TEXT("The pinned do not move"), B.MoveOf(B.Units[1]), 0);
+	PassRound(B);
+	TestEqual(TEXT("and stay where they are"), B.Units[1].Pos, FIntPoint(3, 1));
+	TestFalse(TEXT("for one phase"), B.Units[1].bPinned);
+
+	B = With(EArt::Shove, 2, 1);
+	TestTrue(TEXT("Shove"), B.UseArt(0, 1, Out));
+	TestEqual(TEXT("two tiles back"), B.Units[1].Pos, FIntPoint(3, 1));
+	B = With(EArt::Shove, 2, 1);
+	B.Grid.Tiles[B.Grid.Index(FIntPoint(3, 1))] = ETerrain::Wall;
+	B.UseArt(0, 1, Out);
+	TestEqual(TEXT("or up to what is in the way"), B.Units[1].Pos, FIntPoint(2, 1));
+	B = With(EArt::Shove, 2, 1);
+	B.Grid.Tiles[B.Grid.Index(FIntPoint(2, 1))] = ETerrain::Wall;
+	TestFalse(TEXT("With no room there is no shove"), B.CanUseArt(0));
+
+	B = With(EArt::Rally, 0, 2);
+	const FBattle Before = B;
+	B.UseArt(0, INDEX_NONE, Out);
+	B = Before;
+	TestTrue(TEXT("A rewind gives the art back"), B.CanUseArt(0));
+	return true;
+}
+
 FB_TEST(FDataTest, "Data.Chapter01")
 bool FDataTest::RunTest(const FString&)
 {
