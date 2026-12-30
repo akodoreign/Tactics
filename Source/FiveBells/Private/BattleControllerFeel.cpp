@@ -59,18 +59,39 @@ EMusic ABattleController::PieceNow() const
 	return Screen == EScreen::Story ? EMusic::Title : EMusic::Battle; // the title piece before the first move
 }
 
+/** The pad's cursor goes along, or its next step would pull the camera back. */
+void ABattleController::LookedAt(FIntPoint Tile)
+{
+	if (bPad && Battle().Grid.Contains(Tile) && (Screen == EScreen::Choosing || Screen == EScreen::Selected))
+	{
+		PadTo(Tile);
+	}
+}
+
 void ABattleController::LookAtToll()
 {
 	if (Stage && IsBattle())
 	{
-		Stage->LookAtNextTollPlace();
+		LookedAt(Stage->LookAtNextTollPlace());
+	}
+}
+
+void ABattleController::LookAtGoal()
+{
+	if (Stage && IsBattle())
+	{
+		LookedAt(Stage->LookAtNextGoalPlace(Battle()));
 	}
 }
 
 void ABattleController::StartEventSound(const FBattleEvent& Event)
 {
 	ESound Sound;
-	if (SoundOf(Event, Sound))
+	if (Event.Type == EEvent::Retreat && Battle().Units[Event.Unit].Move == 0)
+	{
+		UGameSound::Play(this, ESound::Douse); // a lantern has no charm to ring
+	}
+	else if (SoundOf(Event, Sound))
 	{
 		UGameSound::Play(this, Sound);
 	}
@@ -109,14 +130,21 @@ void ABattleController::StepSound(int32 Leg)
 bool ABattleController::ShowRetreat(const FBattleEvent& Event, bool bFirst)
 {
 	FFigure& Figure = Stage->Figures[Event.Unit];
+	const bool bRooted = Battle().Units[Event.Unit].Move == 0;
 	if (bFirst)
 	{
 		Stage->FocusOn(Stage->TileAt(Figure.Home));
-		Float(Event.Unit, TEXT("Retreats"), FLinearColor(1.f, 0.9f, 0.6f));
+		Float(Event.Unit, bRooted ? TEXT("Goes dark") : TEXT("Retreats"), FLinearColor(1.f, 0.9f, 0.6f));
 		Figure.HP = 0;
 	}
 	const float T = FMath::Min(1.f, EventTime / RetreatSeconds);
-	const FRetreatPose Pose = RetreatPose(T);
+	FRetreatPose Pose = RetreatPose(T);
+	if (bRooted)
+	{
+		// A lantern goes nowhere: it rocks, then sinks where it stands.
+		Pose.bTurned = false;
+		Pose.Away = Pose.Up = 0.f;
+	}
 	// Turn for home: heroes withdraw west, everyone else east.
 	const float Yaw = !Pose.bTurned ? Figure.Root->GetRelativeRotation().Yaw : Battle().Units[Event.Unit].Team == ETeam::Player ? -90.f : 90.f;
 	const FVector Way = FRotator(0.f, Yaw, 0.f).Vector();
@@ -161,6 +189,46 @@ bool ABattleController::ShowToll(const FBattleEvent& Event, bool bFirst)
 	}
 	Stage->PoseToll(FMath::Min(1.f, EventTime / TollSeconds));
 	return EventTime >= TollSeconds;
+}
+
+/** Chapter 7 with a pad: arrows lead to the item and the exits, then a hero takes the item, undoes it and takes it again. */
+bool ABattleController::TourGoal()
+{
+	const auto Seen = [this](FIntPoint P)
+	{
+		int32 Width = 0, Height = 0;
+		GetViewportSize(Width, Height);
+		FVector2D At;
+		return ProjectWorldLocationToScreen(Stage->TileTop(P), At, true) && At.X > 0 && At.Y > 0 && At.X < Width && At.Y < Height;
+	};
+	return RunTour({
+		[this]() { BannerTime = 0.f; Stage->FocusOn(FIntPoint(4, 12)); },
+		[]() {},
+		[]() {},
+		[]() {},
+		[this, Seen]() { TourCheck(TEXT("item and exits are out of view"), !Seen(Battle().ItemAt) && !Seen(Battle().Goal.Tiles[0])); Shot(TEXT("16_goal_pointers")); },
+		[this]() { TourPress(EKeys::G); },
+		[]() {},
+		[]() {},
+		[]() {},
+		[this, Seen]() { TourCheck(TEXT("G shows the item"), Seen(Battle().ItemAt)); TourPress(EKeys::Gamepad_LeftTrigger); },
+		[]() {},
+		[]() {},
+		[]() {},
+		[this, Seen]() { TourCheck(TEXT("the pad's LT shows the exits"), bPad && Seen(Battle().Goal.Tiles[0])); Shot(TEXT("17_exits")); },
+		[this]()
+		{
+			Chapter.Battle.Units[0].Pos = Battle().ItemAt + FIntPoint(0, 1);
+			Stage->Sync(Battle());
+			Select(0);
+			PadTo(Battle().Units[0].Pos);
+			TourPress(EKeys::Gamepad_DPad_Up);
+		},
+		[this]() { TourPress(EKeys::Gamepad_FaceButton_Bottom); },
+		[this]() { TourCheck(TEXT("pad takes the item"), Battle().Holder == 0 && CanUndo()); TourPress(EKeys::Gamepad_FaceButton_Right); },
+		[this]() { TourCheck(TEXT("pad puts it back"), Battle().Holder == INDEX_NONE && Screen == EScreen::Selected); TourPress(EKeys::Gamepad_FaceButton_Bottom); },
+		[this]() { TourCheck(TEXT("and takes it again"), Battle().Holder == 0); },
+	});
 }
 
 /** With the camera sent far from the marked tiles, an arrow points to them and T goes there. */

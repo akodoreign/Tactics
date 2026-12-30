@@ -53,6 +53,9 @@ namespace FiveBells
 		case EEvent::Arrive:
 		case EEvent::Heal:         Out = ESound::Heal; return true;
 		case EEvent::LevelUp:      Out = ESound::LevelUp; return true;
+		case EEvent::Beacon:       Out = ESound::Flame; return true;
+		case EEvent::ItemTaken:    Out = ESound::Alarm; return true;
+		case EEvent::ItemDropped:  Out = ESound::Drop; return true;
 		case EEvent::Toll:         Out = ESound::Toll; return true;
 		case EEvent::TilesChanged: Out = ESound::Water; return true;
 		case EEvent::Spawn:        Out = ESound::Rise; return true;
@@ -85,6 +88,35 @@ namespace FiveBells
 			}
 		}
 		return Places;
+	}
+
+	TArray<FGoalPlace> GoalPlaces(TConstArrayView<FGoalMark> Marks)
+	{
+		TArray<FGoalPlace> Out;
+		TArray<FString> Names;
+		for (const FGoalMark& Mark : Marks)
+		{
+			if (!Mark.bDone)
+			{
+				Names.AddUnique(Mark.Text);
+			}
+		}
+		for (const FString& Name : Names)
+		{
+			TArray<FIntPoint> Tiles;
+			for (const FGoalMark& Mark : Marks)
+			{
+				if (!Mark.bDone && Mark.Text == Name)
+				{
+					Tiles.Add(Mark.Tile);
+				}
+			}
+			for (const TArray<FIntPoint>& Place : TollPlaces(Tiles))
+			{
+				Out.Add({ Name, Place });
+			}
+		}
+		return Out;
 	}
 
 	FVector2D EdgeTowards(FVector2D At, FVector2D Screen, const FMargin& Margin)

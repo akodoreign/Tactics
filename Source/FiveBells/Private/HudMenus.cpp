@@ -192,6 +192,6 @@ TSharedRef<SWidget> SBattleHud::PadHelp() const
 			: X.IsAuto() ? TEXT("B stop auto-battle     RT faster")
 			: X.Screen == EScreen::Aiming ? TEXT("Left and right change stance     A attack     B back")
 			: X.Screen == EScreen::Selected ? TEXT("A go or strike     X wait     B back     Y buttons")
-			: TEXT("A choose     LB RB next hero     Y buttons     RT faster     Menu settings"));
+			: TEXT("A choose     LB RB next hero     Y buttons     LT goal     RT faster     Menu settings"));
 	}), [](C X) { return X.IsPad() && (X.Screen == EScreen::Ending || (X.IsBattle() && X.Screen != EScreen::Story && X.Screen != EScreen::Finished)); });
 }

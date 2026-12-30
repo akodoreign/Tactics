@@ -78,22 +78,38 @@ namespace
 		{
 			if (B.Goal.Type == EGoal::Reach || B.Goal.Type == EGoal::Escort)
 			{
-				FUnit Walker = B.Units[0];
-				ToGoal.Init(MAX_int32, B.Grid.Tiles.Num());
-				for (const FIntPoint& P : B.Goal.Tiles)
+				Measure(B.Goal.Tiles);
+			}
+		}
+
+		void Measure(const TArray<FIntPoint>& Wanted)
+		{
+			FUnit Walker = B.Units[0];
+			ToGoal.Init(MAX_int32, B.Grid.Tiles.Num());
+			for (const FIntPoint& P : Wanted)
+			{
+				Walker.Pos = P;
+				const FReach Reach = B.Grid.Search(Walker, TArray<FUnit>(), MAX_int32 / 2);
+				for (int32 I = 0; I < ToGoal.Num(); ++I)
 				{
-					Walker.Pos = P;
-					const FReach Reach = B.Grid.Search(Walker, TArray<FUnit>(), MAX_int32 / 2);
-					for (int32 I = 0; I < ToGoal.Num(); ++I)
-					{
-						ToGoal[I] = Reach.Cost[I] == INDEX_NONE ? ToGoal[I] : FMath::Min(ToGoal[I], Reach.Cost[I]);
-					}
+					ToGoal[I] = Reach.Cost[I] == INDEX_NONE ? ToGoal[I] : FMath::Min(ToGoal[I], Reach.Cost[I]);
 				}
 			}
 		}
 
+		bool Unlit(FIntPoint P) const { return B.Goal.Type == EGoal::Beacons && B.Goal.Tiles.Contains(P) && !B.Lit.Contains(P); }
+
 		void Look()
 		{
+			// What these two goals want next changes as they go.
+			if (B.Goal.Type == EGoal::Beacons)
+			{
+				Measure(B.Goal.Tiles.FilterByPredicate([this](const FIntPoint& P) { return Unlit(P); }));
+			}
+			else if (B.Goal.Type == EGoal::TakeAndEscape)
+			{
+				Measure(B.Holder == INDEX_NONE ? TArray<FIntPoint>{ B.ItemAt } : B.Goal.Tiles);
+			}
 			Threat.Reset();
 			Threat.SetNum(B.Units.Num());
 			for (const FUnit& Foe : B.Units)
@@ -151,7 +167,11 @@ namespace
 			switch (B.Goal.Type)
 			{
 			case EGoal::Reach:
+			case EGoal::Beacons:
 				return -1.5f * ToGoal[B.Grid.Index(P)];
+			case EGoal::TakeAndEscape:
+				return B.Holder == INDEX_NONE || B.Holder == Hero.Id ? -1.5f * ToGoal[B.Grid.Index(P)]
+					: -3.f * FMath::Max(0, Distance(P, B.Units[B.Holder].Pos) - 2) - 0.5f * ToGoal[B.Grid.Index(P)];
 			case EGoal::Escort:
 			case EGoal::Protect:
 			{
@@ -213,7 +233,10 @@ namespace
 				for (int32 I = 0; I < B.Grid.Tiles.Num(); ++I)
 				{
 					const FIntPoint P = B.Grid.Point(I);
-					const bool bGoal = B.Goal.Tiles.Contains(P);
+					const bool bGoal = B.Goal.Type != EGoal::Beacons && B.Goal.Tiles.Contains(P);
+					// Lighting a beacon or taking the item is worth a blow or two.
+					const float Gain = Unlit(P) ? (B.Lit.Num() + 1 == B.GoalNeed() ? 1000.f : 30.f)
+						: B.Goal.Type == EGoal::TakeAndEscape && B.Holder == INDEX_NONE && P == B.ItemAt ? 30.f : 0.f;
 					if (!B.CanStop(Hero.Id, Reach, P) || (bGoal && !Hero.bInGoal))
 					{
 						continue;
@@ -223,7 +246,7 @@ namespace
 						Consider(1000.f, P, INDEX_NONE, false, Hero.Stance);
 						continue;
 					}
-					Consider(Stand(P, INDEX_NONE), P, INDEX_NONE, false, Hero.Stance);
+					Consider(Gain + Stand(P, INDEX_NONE), P, INDEX_NONE, false, Hero.Stance);
 					for (const FUnit& Other : B.Units)
 					{
 						if (!Other.IsActive() || Other.Id == Hero.Id || !Hero.Weapon.Reaches(Distance(P, Other.Pos)))
@@ -235,7 +258,7 @@ namespace
 							const int32 Missing = Other.Stats.MaxHP - Other.HP;
 							if (Hero.Weapon.bHeals && Missing > 0)
 							{
-								Consider(Stand(P, INDEX_NONE) + FMath::Min(Missing, B.HealAmount(Hero.Id)), P, Other.Id, true, Hero.Stance);
+								Consider(Gain + Stand(P, INDEX_NONE) + FMath::Min(Missing, B.HealAmount(Hero.Id)), P, Other.Id, true, Hero.Stance);
 							}
 							continue;
 						}
@@ -247,7 +270,7 @@ namespace
 							const float Sure = F.Attacker.Hit / 100.f;
 							const float Taken = F.Defender.bCanStrike ? F.Defender.Hit * F.Defender.Damage * F.Defender.Strikes / 100.f * (bOut ? 1.f - Sure : 1.f) : 0.f;
 							const float Score = Sure * FMath::Min(Full, Other.HP) + (bOut ? 14.f * Sure : 0.f) + (Stalks(Other) ? 5.f * Sure : 0.f) - Taken - (Taken > 0.f && F.Defender.Damage >= Hero.HP ? 10.f : 0.f);
-							Consider(Score + Stand(P, bOut && Sure > 0.7f ? Other.Id : INDEX_NONE), P, Other.Id, false, static_cast<EStance>(S));
+							Consider(Gain + Score + Stand(P, bOut && Sure > 0.7f ? Other.Id : INDEX_NONE), P, Other.Id, false, static_cast<EStance>(S));
 						}
 					}
 				}
@@ -379,6 +402,33 @@ bool FChapter03PlayTest::RunTest(const FString&) { return CheckBalance(*this, TE
 
 FB_CHAPTER_TEST(FChapter04PlayTest, "04.PlaysToTheEnd")
 bool FChapter04PlayTest::RunTest(const FString&) { return CheckBalance(*this, TEXT("Chapter04")); }
+
+FB_CHAPTER_TEST(FChapter05DataTest, "05.Data")
+bool FChapter05DataTest::RunTest(const FString&)
+{
+	return CheckChapterData(*this, TEXT("Chapter05"), { TEXT("sayo"), TEXT("gorou"), TEXT("nagi"), TEXT("itsuki"), TEXT("fumi"), TEXT("haruka"), TEXT("rokuta"), TEXT("sumire"), TEXT("hatsu"), TEXT("jinpachi") }, 5, EGoal::Protect);
+}
+
+FB_CHAPTER_TEST(FChapter06DataTest, "06.Data")
+bool FChapter06DataTest::RunTest(const FString&)
+{
+	return CheckChapterData(*this, TEXT("Chapter06"), { TEXT("sayo"), TEXT("gorou"), TEXT("nagi"), TEXT("itsuki"), TEXT("fumi"), TEXT("haruka"), TEXT("rokuta"), TEXT("sumire"), TEXT("hatsu"), TEXT("jinpachi"), TEXT("suzu") }, 6, EGoal::Beacons);
+}
+
+FB_CHAPTER_TEST(FChapter07DataTest, "07.Data")
+bool FChapter07DataTest::RunTest(const FString&)
+{
+	return CheckChapterData(*this, TEXT("Chapter07"), { TEXT("sayo"), TEXT("gorou"), TEXT("nagi"), TEXT("itsuki"), TEXT("fumi"), TEXT("haruka"), TEXT("rokuta"), TEXT("sumire"), TEXT("hatsu"), TEXT("jinpachi"), TEXT("suzu"), TEXT("tsuzura") }, 7, EGoal::TakeAndEscape);
+}
+
+FB_CHAPTER_TEST(FChapter05PlayTest, "05.PlaysToTheEnd")
+bool FChapter05PlayTest::RunTest(const FString&) { return CheckBalance(*this, TEXT("Chapter05")); }
+
+FB_CHAPTER_TEST(FChapter06PlayTest, "06.PlaysToTheEnd")
+bool FChapter06PlayTest::RunTest(const FString&) { return CheckBalance(*this, TEXT("Chapter06")); }
+
+FB_CHAPTER_TEST(FChapter07PlayTest, "07.PlaysToTheEnd")
+bool FChapter07PlayTest::RunTest(const FString&) { return CheckBalance(*this, TEXT("Chapter07")); }
 
 /** The whole campaign as one company, with real levels, bruises and bonds carried over, so chapters are not only judged on their own. */
 FB_CHAPTER_TEST(FCampaignRunTest, "InOrder")
@@ -519,7 +569,7 @@ bool FNewTalksTest::RunTest(const FString&)
 		AddError(Error);
 		return false;
 	}
-	for (const TCHAR* Key : { TEXT("rokuta"), TEXT("sumire"), TEXT("hatsu") })
+	for (const TCHAR* Key : { TEXT("rokuta"), TEXT("sumire"), TEXT("hatsu"), TEXT("jinpachi"), TEXT("suzu"), TEXT("tsuzura") })
 	{
 		TestTrue(FString(Key) + TEXT(" has someone to talk to"), Data.Talks.ContainsByPredicate([Key](const FTalk& T) { return T.A == Key || T.B == Key; }));
 	}

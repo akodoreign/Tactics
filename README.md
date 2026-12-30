@@ -37,6 +37,7 @@ The scripts find the engine from the registry. Set `UE_ROOT` to override that.
 | Hold left Shift | Hold RT | Fast-forward |
 | WASD or arrows, wheel | Right stick, press either stick | Move and zoom the camera |
 | T | View | Look at the tiles the next Toll has marked |
+| G | LT | Look at what the goal needs: a beacon, an item, an exit |
 
 Whichever was used last is in charge, and the hints on screen follow it.
 

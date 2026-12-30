@@ -175,6 +175,10 @@ namespace FiveBells
 
 	int32 FBattle::GoalNeed() const
 	{
+		if (Goal.Type == EGoal::Beacons)
+		{
+			return Goal.Need > 0 ? Goal.Need : Goal.Tiles.Num();
+		}
 		int32 All = 0;
 		for (const FUnit& U : Units)
 		{
@@ -204,8 +208,28 @@ namespace FiveBells
 		case EGoal::Reach:   return Name + (Outcome == EOutcome::Victory ? TEXT(" is there") : TEXT(" must end a move on a goal tile"));
 		case EGoal::Survive: return FString::Printf(TEXT("Rounds held: %d of %d"), Held, Goal.Rounds);
 		case EGoal::Protect: return FString::Printf(TEXT("Rounds held: %d of %d     Standing: %d, at least %d needed"), Held, Goal.Rounds, Standing, GoalNeed());
+		case EGoal::Beacons:
+			return FString::Printf(TEXT("Beacons lit: %d of %d"), Lit.Num(), GoalNeed()) + (Goal.Rounds > 0 ? FString::Printf(TEXT("     Round %d of %d"), Round, Goal.Rounds) : FString());
+		case EGoal::TakeAndEscape:
+			return Holder == INDEX_NONE ? Goal.ItemName + TEXT(": end a move on it to take it")
+				: Units[Holder].Name + (Outcome == EOutcome::Victory ? TEXT(" got away with ") : TEXT(" must reach an exit with ")) + Goal.ItemName;
 		default:             return FString::Printf(TEXT("Enemy leaders forced out: %d of %d"), LeadersOut, GoalNeed());
 		}
+	}
+
+	TArray<FGoalMark> FBattle::GoalMarks() const
+	{
+		TArray<FGoalMark> Out;
+		for (const FIntPoint& P : Goal.Tiles)
+		{
+			const bool bLit = Lit.Contains(P);
+			Out.Add({ P, Goal.Type == EGoal::Beacons ? (bLit ? TEXT("LIT") : TEXT("BEACON")) : Goal.Type == EGoal::TakeAndEscape ? TEXT("EXIT") : TEXT("GOAL"), bLit });
+		}
+		if (Goal.Type == EGoal::TakeAndEscape && Holder == INDEX_NONE)
+		{
+			Out.Insert({ ItemAt, Goal.ItemName, false }, 0); // it comes first
+		}
+		return Out;
 	}
 
 	bool FBattle::MoveUnit(int32 Id, FIntPoint To, TArray<FBattleEvent>& Out)
@@ -225,11 +249,41 @@ namespace FiveBells
 			return true;
 		}
 		Walk(U, Reach, To, Out);
-		if (Goal.Type == EGoal::Reach)
+		UseTile(U, Out);
+		if (Goal.Type == EGoal::Reach || Goal.Type == EGoal::Beacons || Goal.Type == EGoal::TakeAndEscape)
 		{
 			CheckOutcome(Out);
 		}
 		return true;
+	}
+
+	void FBattle::UseTile(FUnit& U, TArray<FBattleEvent>& Out)
+	{
+		if (!U.IsHero())
+		{
+			return;
+		}
+		if (Goal.Type == EGoal::Beacons && Goal.Tiles.Contains(U.Pos) && !Lit.Contains(U.Pos))
+		{
+			Lit.Add(U.Pos);
+			FBattleEvent& E = Out.AddDefaulted_GetRef();
+			E.Type = EEvent::Beacon;
+			E.Unit = U.Id;
+			E.Amount = Lit.Num();
+		}
+		else if (Goal.Type == EGoal::TakeAndEscape && Holder == INDEX_NONE && U.Pos == ItemAt)
+		{
+			Holder = U.Id;
+			U.bInGoal = true; // foes go for whoever holds it
+			for (FUnit& Foe : Units)
+			{
+				Foe.Mode = Foe.Team == ETeam::Enemy ? EMode::Charge : Foe.Mode;
+			}
+			FBattleEvent& E = Out.AddDefaulted_GetRef();
+			E.Type = EEvent::ItemTaken;
+			E.Unit = U.Id;
+			E.Text = Goal.ItemName;
+		}
 	}
 
 	void FBattle::Walk(FUnit& U, const FReach& Reach, FIntPoint To, TArray<FBattleEvent>& Out)
@@ -271,6 +325,10 @@ namespace FiveBells
 		FBattleEvent& E = Out.AddDefaulted_GetRef();
 		E.Type = EEvent::Retreat;
 		E.Unit = U.Id;
+		if (U.Move == 0)
+		{
+			return; // a lantern that goes dark is not carried anywhere
+		}
 
 		FUnit* Carrier = nullptr;
 		for (FUnit& Ally : Units)
@@ -296,6 +354,16 @@ namespace FiveBells
 		{
 			Carrier->bCarryNext = true;
 			E.Target = Carrier->Id;
+		}
+		if (U.Id == Holder)
+		{
+			Holder = INDEX_NONE;
+			ItemAt = U.Pos;
+			U.bInGoal = false;
+			FBattleEvent& Drop = Out.AddDefaulted_GetRef();
+			Drop.Type = EEvent::ItemDropped;
+			Drop.Unit = U.Id;
+			Drop.Text = Goal.ItemName;
 		}
 	}
 
@@ -622,6 +690,13 @@ namespace FiveBells
 		case EGoal::Protect:
 			bWon = bHeld && Round >= Goal.Rounds;
 			bFailed = Standing < Need;
+			break;
+		case EGoal::Beacons:
+			bWon = Lit.Num() >= Need;
+			bFailed = !bWon && bHeld && Goal.Rounds > 0 && Round >= Goal.Rounds;
+			break;
+		case EGoal::TakeAndEscape:
+			bWon = bThere; // only the holder is ever in this goal
 			break;
 		}
 

@@ -388,6 +388,7 @@ void ABattleController::SetupInputComponent()
 	InputComponent->BindKey(EKeys::MouseScrollUp, IE_Pressed, this, &ABattleController::ZoomIn);
 	InputComponent->BindKey(EKeys::MouseScrollDown, IE_Pressed, this, &ABattleController::ZoomOut);
 	InputComponent->BindKey(EKeys::T, IE_Pressed, this, &ABattleController::LookAtToll);
+	InputComponent->BindKey(EKeys::G, IE_Pressed, this, &ABattleController::LookAtGoal);
 	BindPad();
 }
 
@@ -824,6 +825,26 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		return false;
 	}
 
+	case EEvent::Beacon:
+		if (bFirst)
+		{
+			Stage->ShowGoal(Battle());
+			Float(Event.Unit, TEXT("Lit!"), Note);
+			Announce(FString::Printf(TEXT("Beacon lit: %d of %d"), Event.Amount, Battle().GoalNeed()));
+		}
+		return EventTime > 0.9f;
+
+	case EEvent::ItemTaken:
+	case EEvent::ItemDropped:
+		if (bFirst)
+		{
+			const bool bTaken = Event.Type == EEvent::ItemTaken;
+			Stage->ShowGoal(Battle());
+			Announce(bTaken ? FString::Printf(TEXT("%s has %s. Every guard gives chase!"), *Battle().Units[Event.Unit].Name, *Event.Text)
+				: FString::Printf(TEXT("%s falls to the ground"), *Event.Text));
+		}
+		return EventTime > 1.2f;
+
 	case EEvent::Heal:
 		if (bFirst)
 		{
@@ -1004,7 +1025,6 @@ void ABattleController::RefreshMarks()
 	Stage->SetMarks(EMark::Move, Move);
 	Stage->SetMarks(EMark::Attack, Attack);
 	Stage->SetMarks(EMark::Heal, Heal);
-	Stage->SetMarks(EMark::Goal, B.Goal.Tiles);
 	Stage->SetMarks(EMark::Toll, Toll);
 	Stage->SetMarks(EMark::Cursor, B.Grid.Contains(Hovered) ? TArray<FIntPoint>{ Hovered } : TArray<FIntPoint>());
 }
@@ -1103,7 +1123,8 @@ void ABattleController::PlayerTick(float DeltaSeconds)
 float ABattleController::PlaySpeed() const
 {
 	const bool bTour = !ShotFolder.IsEmpty() && ShotStep >= 5 && ShotStep != 7;
-	return bTour ? 5.f : IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::Gamepad_RightTrigger) ? 3.f : Settings.PlaySpeed();
+	// The march through the later chapters is long, so its battles run faster still.
+	return bTour ? (ShotStep == 27 || ShotStep == 28 ? 14.f : 5.f) : IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::Gamepad_RightTrigger) ? 3.f : Settings.PlaySpeed();
 }
 
 void ABattleController::Shot(const TCHAR* Name)
@@ -1111,6 +1132,9 @@ void ABattleController::Shot(const TCHAR* Name)
 	FScreenshotRequest::RequestScreenshot(ShotFolder / Name + TEXT(".png"), true, false);
 	UE_LOG(LogFiveBells, Display, TEXT("AutoShot %s: round %d, screen %d"), Name, Battle().Round, static_cast<int32>(Screen));
 }
+
+/** How many chapters of the campaign the tour plays. */
+static constexpr int32 LastTourChapter = 7;
 
 /** A scripted tour through every screen, used to check the game by eye without a person at the mouse. */
 void ABattleController::TakeShots(float DeltaSeconds)
@@ -1302,7 +1326,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 			Next();
 		}
 		break;
-	case 24: // steps 24 to 28 repeat for each chapter up to the fourth
+	case 24: // steps 24 to 28 repeat for each chapter up to LastTourChapter
 		if (ShotClock > 0.5f)
 		{
 			const int32 Won = Campaign.Completed.Num();
@@ -1360,35 +1384,77 @@ void ABattleController::TakeShots(float DeltaSeconds)
 			Check(TEXT("chapter won"), Screen == EScreen::Camp && Campaign.Completed.Num() == Won + 1);
 			Rest();
 			Next();
-			ShotStep = Won + 1 < 4 && Screen == EScreen::Camp ? 24 : ShotStep;
+			ShotStep = Won + 1 < LastTourChapter && Screen == EScreen::Camp ? 24 : ShotStep;
 		}
 		break;
 	case 29:
 		if (ShotClock > 3.f)
 		{
-			Check(TEXT("nine at camp"), Roster.Num() == 9);
-			Shot(TEXT("14_camp_nine"));
+			Check(TEXT("twelve at camp"), Roster.Num() == 12);
+			Shot(TEXT("14_camp_twelve"));
 			Next();
 		}
 		break;
-	case 30: // the ending, as if the escort were the last chapter: win it again with this company
+	case 30: // put a hero beside a beacon and walk onto it, then undo and walk again
 		if (ShotClock > 0.5f)
 		{
-			Check(TEXT("escort loads again"), StartChapter(TEXT("Test/Escort")));
+			bool bOk = StartChapter(TEXT("Chapter06"));
+			while (Screen == EScreen::Story) { NextLine(); }
+			FBattle& B = Chapter.Battle;
+			const FIntPoint To = B.Goal.Tiles[0];
+			B.Units[0].Pos = To + FIntPoint(-1, 0);
+			Stage->Sync(B);
+			Select(0);
+			Hovered = To;
+			Click();
+			bOk &= B.Lit.Num() == 1;
+			Screen = EScreen::Selected;
+			Queue.Reset();
+			Cancel();
+			bOk &= B.Lit.Num() == 0;
+			Hovered = To;
+			Click();
+			bOk &= B.Lit.Num() == 1;
+			Hovered = FIntPoint(-1, -1);
+			Stage->ZoomCamera(-20.f);
+			Check(TEXT("beacon and undo"), bOk);
 			Next();
 		}
 		break;
 	case 31:
+		if (ShotClock > 3.f) { Shot(TEXT("15_beacon")); Next(); }
+		break;
+	case 32: // the way to an item and the exits, then taking it, all with a pad
+		if (ShotClock > 0.5f)
+		{
+			StartChapter(TEXT("Chapter07"));
+			while (Screen == EScreen::Story) { NextLine(); }
+			Next();
+		}
+		break;
+	case 33:
+		if (TourGoal()) { Next(); }
+		break;
+	case 34: // the ending, as if the escort were the last chapter: win it again with this company
+		if (ShotClock > 0.5f)
+		{
+			GoToTitle();
+			ContinueGame();
+			Check(TEXT("escort loads again"), StartChapter(TEXT("Test/Escort")));
+			Next();
+		}
+		break;
+	case 35:
 		if (ShotClock > 0.5f && Screen == EScreen::Choosing) { bAuto = true; }
 		if (Screen == EScreen::Finished && ShotClock > 1.f) { Next(); }
 		break;
-	case 32:
+	case 36:
 		if (TourRing()) { Next(); }
 		break;
-	case 33:
+	case 37:
 		if (ShotClock > 3.f) { Shot(TEXT("16_ending")); Next(); }
 		break;
-	case 34:
+	case 38:
 		if (TourEnding()) { Next(); }
 		break;
 	default:

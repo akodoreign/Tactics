@@ -18,6 +18,8 @@ namespace FiveBells
 		NewBell,                                   // the whole one, at the end
 		Water, Fog, Rise,                          // what the bell brings
 		Rewind,                                    // the bell backward
+		Flame, Douse,                              // a beacon lit, a lantern gone dark
+		Alarm, Drop,                               // the goal's item taken, and let fall
 		Victory, Defeat,
 		Num
 	};

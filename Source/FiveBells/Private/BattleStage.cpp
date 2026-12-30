@@ -181,6 +181,7 @@ void ABattleStage::Build(const FBattle& Battle)
 	{
 		AddFigure(Unit);
 	}
+	ShowGoal(Battle);
 	const FUnit* Lead = Battle.Units.FindByPredicate([](const FUnit& U) { return U.Team == ETeam::Player && U.bLeader; });
 	if (Lead)
 	{
@@ -292,6 +293,18 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 	const FColor Skin = Unit.Team == ETeam::Unrested ? FColor(190, 210, 200) : Wood;
 
 	Part(R, Cylinder, Team, FVector(0, 0, 4), FVector(66, 66, 8));
+	if (Unit.Move == 0)
+	{
+		// Rooted: a tall stone lantern with a lit window, under a wide cap.
+		const FColor Stone(150, 146, 138);
+		Part(R, Cylinder, Stone, FVector(0, 0, 13), FVector(48, 48, 10));
+		Part(R, Cylinder, Stone, FVector(0, 0, 42), FVector(20, 20, 52));
+		Part(R, Cube, Stone, FVector(0, 0, 71), FVector(42, 42, 7));
+		Part(R, Cube, FColor(255, 206, 110), FVector(0, 0, 91), FVector(38, 38, 34));
+		Part(R, Cone, Stone, FVector(0, 0, 118), FVector(48, 48, 20));
+		Part(R, Sphere, House, FVector(0, 0, 127), FVector(11, 11, 13));
+		return;
+	}
 	if (Unit.Role == TEXT("Boat"))
 	{
 		// A flat ferry: raised ends, a cabin, a hauling pole and the house pennant.
@@ -366,6 +379,15 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 		Part(R, Cylinder, Pole, Hand + FVector(0, 0, 16), FVector(4, 4, 74));
 		Part(R, Sphere, FColor(255, 206, 110), Hand + FVector(12, 0, 40), FVector(20, 20, 25));
 	}
+	else if (Unit.Weapon.bRitual)
+	{
+		// A short staff hung with paper slips.
+		Part(R, Cylinder, Pole, Hand + FVector(0, 0, 10), FVector(4, 4, 60));
+		for (const float Drop : { 0.f, 13.f, 26.f })
+		{
+			Part(R, Cube, FColor(244, 240, 230), Hand + FVector(6, 0, 34 - Drop), FVector(2, 13, 10), FRotator(0, 0, Drop - 13));
+		}
+	}
 	else if (bBow)
 	{
 		AddBow(R, Hand, Seat);
@@ -413,7 +435,7 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 	}
 }
 
-void ABattleStage::Glow(const FVector& At, float Strength, float Reach)
+UPointLightComponent* ABattleStage::Glow(const FVector& At, float Strength, float Reach)
 {
 	UPointLightComponent* Light = NewObject<UPointLightComponent>(this);
 	Light->SetMobility(EComponentMobility::Movable);
@@ -424,6 +446,7 @@ void ABattleStage::Glow(const FVector& At, float Strength, float Reach)
 	Light->SetAttenuationRadius(Reach);
 	Light->SetLightColor(FLinearColor(1.f, 0.56f, 0.22f));
 	Light->RegisterComponent();
+	return Light;
 }
 
 void ABattleStage::LookAt(const FVector& At, float Distance, float Tilt)
@@ -528,6 +551,7 @@ void ABattleStage::Sync(const FBattle& Battle)
 	}
 	SetMood(Battle);
 	RebuildTerrain(Battle.Grid);
+	ShowGoal(Battle);
 	for (const FUnit& Unit : Battle.Units)
 	{
 		if (!Figures.IsValidIndex(Unit.Id))
@@ -550,6 +574,56 @@ void ABattleStage::SetSpent(int32 Unit, bool bSpent)
 {
 	// A figure that has acted sits lower, like a piece pressed into its slot.
 	Figures[Unit].Root->SetRelativeScale3D(bSpent ? FVector(1.f, 1.f, 0.82f) : FVector::OneVector);
+}
+
+void ABattleStage::ShowGoal(const FBattle& Battle)
+{
+	if (GoalProps)
+	{
+		TArray<USceneComponent*> Old;
+		GoalProps->GetChildrenComponents(true, Old);
+		for (USceneComponent* Child : Old)
+		{
+			Child->DestroyComponent();
+		}
+	}
+	else
+	{
+		GoalProps = NewObject<USceneComponent>(this);
+		GoalProps->SetupAttachment(RootComponent);
+		GoalProps->RegisterComponent();
+	}
+
+	TArray<FIntPoint> Open;
+	for (const FGoalMark& Mark : Battle.GoalMarks())
+	{
+		if (!Mark.bDone)
+		{
+			Open.Add(Mark.Tile);
+		}
+		if (Battle.Goal.Type == EGoal::Beacons)
+		{
+			// An iron basket on a tall post at the back of the tile, leaving room to stand.
+			const FVector At = TileTop(Mark.Tile) + FVector(34, 0, 0);
+			Part(GoalProps, Cylinder, FColor(96, 66, 42), At + FVector(0, 0, 45), FVector(10, 10, 90));
+			Part(GoalProps, Cylinder, FColor(70, 72, 80), At + FVector(0, 0, 96), FVector(36, 36, 14));
+			if (Mark.bDone)
+			{
+				Part(GoalProps, Cone, FColor(255, 120, 30), At + FVector(0, 0, 130), FVector(34, 34, 60));
+				Part(GoalProps, Cone, FColor(255, 214, 90), At + FVector(-6, 0, 122), FVector(20, 20, 42));
+				Glow(At + FVector(-20, 0, 150), 3000.f, 600.f)->AttachToComponent(GoalProps, FAttachmentTransformRules::KeepWorldTransform);
+			}
+		}
+	}
+	if (Battle.Goal.Type == EGoal::TakeAndEscape && Battle.Holder == INDEX_NONE)
+	{
+		// A thick ledger tied with red cord.
+		const FVector At = TileTop(Battle.ItemAt);
+		Part(GoalProps, Cube, FColor(96, 66, 42), At + FVector(0, 0, 14), FVector(46, 46, 28));
+		Part(GoalProps, Cube, FColor(244, 236, 216), At + FVector(0, 0, 35), FVector(44, 34, 14));
+		Part(GoalProps, Cube, FColor(190, 70, 44), At + FVector(0, 0, 36), FVector(6, 36, 15));
+	}
+	SetMarks(EMark::Goal, Open);
 }
 
 void ABattleStage::SetMarks(EMark Mark, const TArray<FIntPoint>& Tiles)
