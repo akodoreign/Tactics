@@ -428,6 +428,11 @@ namespace FiveBells
 		FBattle& B = Out.Battle;
 		B.Random.Initialize(Seed);
 		B.RewardRounds = R.Int(Obj, TEXT("reward_rounds"));
+		B.RewardRetreats = R.Int(Obj, TEXT("reward_retreats"));
+		if (B.RewardRetreats < 0 || B.RewardRetreats > 9)
+		{
+			R.Fail(TEXT("\"reward_retreats\" must be from 0 to 9"));
+		}
 		ReadMap(R, Obj, B.Grid);
 
 		const auto ReadTile = [&](const FArr& Values, const FString& What)

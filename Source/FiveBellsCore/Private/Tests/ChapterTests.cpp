@@ -768,6 +768,21 @@ bool FUnrestedLevelTest::RunTest(const FString&)
 	TestFalse(TEXT("but not for fewer than none"), Load(TEXT("\"harsh_levels\":-1,"), Ch, Error));
 	TestTrue(TEXT("with a reason"), Error.Contains(TEXT("harsh_levels")));
 
+	// The bonus: in time, and with no more retreats than the chapter allows.
+	TestTrue(TEXT("A chapter can allow a retreat"), Load(TEXT("\"reward_rounds\":4,\"reward_retreats\":1,"), Ch, Error));
+	Ch.Battle.Outcome = EOutcome::Victory;
+	Ch.Battle.Units.Add(FUnit(Ch.Battle.Units[0]));
+	Ch.Battle.Units.Add(FUnit(Ch.Battle.Units[0]));
+	Ch.Battle.Units[1].bRetreated = true;
+	TestTrue(TEXT("One is forgiven"), Ch.Battle.EarnedReward());
+	Ch.Battle.Units[2].bRetreated = true;
+	TestFalse(TEXT("two are not"), Ch.Battle.EarnedReward());
+	Ch.Battle.Units[2].bRetreated = false;
+	Ch.Battle.RewardRetreats = 0;
+	TestFalse(TEXT("and none by default"), Ch.Battle.EarnedReward());
+	TestEqual(TEXT("which is what a chapter gets when it says nothing"), FBattle().RewardRetreats, 0);
+	TestFalse(TEXT("Less than none is refused"), Load(TEXT("\"reward_retreats\":-1,"), Ch, Error));
+
 	TestFalse(TEXT("Level 0 is refused"), Load(TEXT("\"unrested_level\":0,"), Ch, Error));
 	TestTrue(TEXT("with a reason"), Error.Contains(TEXT("unrested_level")));
 	return true;

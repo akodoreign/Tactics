@@ -176,7 +176,7 @@ TSharedRef<SWidget> SBattleHud::CampPanel(const ABattleController& C) const
 	{
 		const FString Key = U.Key.ToString().ToLower();
 		const FHeroRecord* H = Camp.Hero(Key);
-		const FString State = U.bBruised ? FString(TEXT("     Bruised, must rest first")) : H && H->bTrained ? FString(TEXT("     Trained")) : FString();
+		const FString State = U.bBruised ? FString(TEXT("     Bruised, rest first")) : H && H->bTrained ? FString(TEXT("     Trained")) : FString();
 		Row(
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Label(12, Paper, Fixed(U.Name), true)]
@@ -256,7 +256,8 @@ void SBattleHud::Construct(const FArguments& Args)
 		+ SVerticalBox::Slot().AutoHeight()[Label(12, Dim, [](C X)
 		{
 			const FString Now = FString::Printf(TEXT("Round %d     Rewinds %d"), X.Battle().Round, X.RewindsLeft);
-			return X.IsLastBattle() ? Now : Now + FString::Printf(TEXT("     Bonus camp action: win by round %d with no retreats"), X.Battle().RewardRounds); // no camp follows the last battle
+			return X.IsLastBattle() ? Now : Now + FString::Printf(TEXT("     Bonus camp action: win by round %d with %s"), X.Battle().RewardRounds,
+				X.Battle().RewardRetreats == 0 ? TEXT("no retreats") : *FString::Printf(TEXT("at most %d retreat%s"), X.Battle().RewardRetreats, X.Battle().RewardRetreats == 1 ? TEXT("") : TEXT("s"))); // no camp follows the last battle
 		})], OnBoard);
 
 	const TSharedRef<SWidget> TollPanel = Panel(

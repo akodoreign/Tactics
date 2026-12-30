@@ -169,8 +169,12 @@ namespace FiveBells
 
 	bool FBattle::EarnedReward() const
 	{
-		return Outcome == EOutcome::Victory && Round <= RewardRounds
-			&& !Units.ContainsByPredicate([](const FUnit& U) { return U.IsHero() && U.bRetreated; });
+		int32 Retreats = 0;
+		for (const FUnit& U : Units)
+		{
+			Retreats += U.IsHero() && U.bRetreated ? 1 : 0;
+		}
+		return Outcome == EOutcome::Victory && Round <= RewardRounds && Retreats <= RewardRetreats;
 	}
 
 	int32 FBattle::GoalNeed() const

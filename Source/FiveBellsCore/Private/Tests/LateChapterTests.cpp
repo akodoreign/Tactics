@@ -31,7 +31,18 @@ bool FLateDifficultyTest::RunTest(const FString&)
 			for (const FUnit& U : B.Units)
 			{
 				const int32 Change = U.Stats.MaxHP - Written.Units[U.Id].Stats.MaxHP;
-				TestTrue(What + TEXT(": ") + U.Name, U.Team == ETeam::Player ? Change == 0 : Difficulty == EDifficulty::Harsh ? Change > 0 : Change < 0);
+				if (U.Team == ETeam::Enemy && Difficulty == EDifficulty::Harsh)
+				{
+					// Not every level brings health, so compare with the same foe grown by hand.
+					FUnit Older = Written.Units[U.Id];
+					for (int32 L = 0; L < Written.HarshLevels; ++L)
+					{
+						Older.LevelUp();
+					}
+					TestTrue(What + TEXT(": ") + U.Name, Written.HarshLevels > 0 && U.Level == Older.Level && FMemory::Memcmp(&U.Stats, &Older.Stats, sizeof(FStats)) == 0 && U.HP == U.Stats.MaxHP);
+					continue;
+				}
+				TestTrue(What + TEXT(": ") + U.Name, U.Team == ETeam::Player ? Change == 0 : Change < 0);
 			}
 			TestTrue(What + TEXT(" has the same goal"), B.GoalProgress() == Written.GoalProgress() && B.GoalNeed() == Written.GoalNeed() && B.Goal.Rounds == Written.Goal.Rounds);
 

@@ -50,7 +50,7 @@ XP: 100 per level. Damaging exchange clamp(10 + 3*(foe level - own), 4, 20), no 
 Growth has no luck in it: each stat starts at 50, gains its growth % per level, and every full 100 is +1.
 
 ## Camp
-After each won chapter the company has 2 actions, or 3 if the chapter's bonus was earned. The camp is saved after every action.
+After each won chapter the company has 2 actions, or 3 if the chapter's bonus was earned: won by its `reward_rounds` with at most `reward_retreats` heroes forced out, which is none unless the chapter says otherwise. The camp is saved after every action.
 - **Rest:** heals every bruise at once.
 - **Train:** one hero gains 40 XP, or 60 if below the company's highest level. Once per hero per camp, and never while bruised.
 - **Talk:** two heroes share a scene and gain 10 bond points. Each scene plays once; one per pair per camp.
