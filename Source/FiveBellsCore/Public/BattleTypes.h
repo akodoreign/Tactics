@@ -49,6 +49,7 @@ namespace FiveBells
 		int32 Id = INDEX_NONE; // also its index in FBattle::Units
 		FName Key;             // data id, e.g. "sayo"
 		FString Name;
+		FString Short; // what friends say: the given name, or "short" in Units.json
 		FString Role;
 		FString House;
 		ETeam Team = ETeam::Player;

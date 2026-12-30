@@ -11,7 +11,7 @@
   "sumire":   { "name": "Kurehana Sumire", "role": "Twin-blade",   "house": "Kurehana",  "stats": [19,6,9,10,4,4,6], "growth": [65,40,60,60,25,30], "weapon": { "name": "Paired dye-knives", "might": 4, "hit": 90, "crit": 15 } },
   "hatsu":    { "name": "Ishigane Hatsu",  "role": "Shieldbearer", "house": "Ishigane",  "stats": [27,7,6,4,9,5,4], "growth": [105,45,40,20,50,40], "weapon": { "name": "Mine-door shield", "might": 6, "hit": 80, "crit": 0 } },
   "orie":     { "name": "Naruko Orie",     "role": "Chime-blade",  "house": "Naruko",    "stats": [20,6,9,9,4,6,6], "growth": [65,45,55,55,25,50],  "weapon": { "name": "Chime blade", "might": 4, "hit": 90, "crit": 10, "ritual": true } },
-  "kanbei":   { "name": "Kanbei Roku",     "role": "Captain",      "house": "Ishigane",  "stats": [26,8,7,5,7,3,5], "growth": [95,50,45,30,45,25],  "weapon": { "name": "Ridge glaive", "might": 6, "hit": 80, "crit": 0, "range": [1,2] } },
+  "kanbei":   { "name": "Kanbei Roku", "short": "Kanbei",     "role": "Captain",      "house": "Ishigane",  "stats": [26,8,7,5,7,3,5], "growth": [95,50,45,30,45,25],  "weapon": { "name": "Ridge glaive", "might": 6, "hit": 80, "crit": 0, "range": [1,2] } },
 
   "ferry_heron": { "name": "The Heron", "role": "Boat", "house": "Shiomi", "stats": [28,4,4,5,7,4,4], "growth": [80,20,20,15,40,30], "wader": true, "weapon": { "name": "Boat hook", "might": 4, "hit": 70, "crit": 0 } },
   "ferry_otter": { "name": "The Otter", "role": "Boat", "house": "Shiomi", "stats": [28,4,4,5,7,4,4], "growth": [80,20,20,15,40,30], "wader": true, "weapon": { "name": "Boat hook", "might": 4, "hit": 70, "crit": 0 } },

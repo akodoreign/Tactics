@@ -259,8 +259,18 @@ bool FStageStagesTest::RunTest(const FString&)
 	Harsh.Difficulty = EDifficulty::Harsh;
 	B = Start;
 	Harsh.Prepare(B);
-	TestTrue(TEXT("Late foes are hardened too"), B.Units[4].Stats.MaxHP == Start.Units[4].Stats.MaxHP * 115 / 100 && B.Units[4].HP == B.Units[4].Stats.MaxHP
-		&& B.Units[4].Weapon.Hit == Start.Units[4].Weapon.Hit + 10);
+	FUnit Older = Start.Units[4];
+	for (int32 I = 0; I < Start.HarshLevels; ++I)
+	{
+		Older.LevelUp();
+	}
+	TestTrue(TEXT("Late foes gain the levels too"), Start.HarshLevels == 2 && B.Units[4].bWaiting && B.Units[4].Level == Start.Units[4].Level + 2
+		&& B.Units[4].Stats.MaxHP == Older.Stats.MaxHP && B.Units[4].HP == B.Units[4].Stats.MaxHP);
+	FCampaign Gentle;
+	Gentle.Difficulty = EDifficulty::Gentle;
+	B = Start;
+	Gentle.Prepare(B);
+	TestTrue(TEXT("and are weaker on Gentle"), B.Units[4].Stats.MaxHP == Start.Units[4].Stats.MaxHP * 80 / 100 && B.Units[4].HP == B.Units[4].Stats.MaxHP && B.Units[4].Weapon.Hit == Start.Units[4].Weapon.Hit - 15);
 	return true;
 }
 

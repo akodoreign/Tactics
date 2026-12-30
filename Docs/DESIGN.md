@@ -50,7 +50,7 @@ XP: 100 per level. Damaging exchange clamp(10 + 3*(foe level - own), 4, 20), no 
 Growth has no luck in it: each stat starts at 50, gains its growth % per level, and every full 100 is +1.
 
 ## Camp
-After each won chapter the company has 2 actions, or 3 if the chapter's bonus was earned. The camp is saved after every action.
+After each won chapter the company has 2 actions, or 3 if the chapter's bonus was earned: won by its `reward_rounds` with at most `reward_retreats` heroes forced out, which is none unless the chapter says otherwise. The camp is saved after every action.
 - **Rest:** heals every bruise at once.
 - **Train:** one hero gains 40 XP, or 60 if below the company's highest level. Once per hero per camp, and never while bruised.
 - **Talk:** two heroes share a scene and gain 10 bond points. Each scene plays once; one per pair per camp.
@@ -63,13 +63,15 @@ A chapter's `level` and `bonds` are minimums for heroes who arrive with less.
 **Settings file:** `Saved/Settings.json`: battle speed, window and volumes, the same for every campaign. Anything damaged goes back to its default.
 
 ## Difficulty
-Chosen at New game and kept for the whole campaign. Chapters are written and balanced for Steady. The numbers for the other two are a first guess, still to be balanced. Heroes and allies are the same on every difficulty.
+Chosen at New game and kept for the whole campaign. Chapters are written and balanced for Steady. Heroes and allies are the same on every difficulty.
 
-| | Foe max HP | Foe hit | Rewinds per battle |
-|---|---|---|---|
-| Gentle | 85% | -10 | 5 |
-| Steady | as written | as written | 3 |
-| Harsh | 115% | +10 | 1 |
+| | Foes | Rewinds per battle |
+|---|---|---|
+| Gentle | 80% max HP, -15 hit | 5 |
+| Steady | as written | 3 |
+| Harsh | 2 levels higher | 1 |
+
+Harsh uses levels because flat health and hit were uneven: they hurt most in chapter 1 and hardly at all later. A chapter can change the 2 with an optional `harsh_levels`, from 0 to 9, which touches nothing on the other difficulties. The risen dead gain the same levels. The test `Chapters.OnEveryDifficulty` holds every chapter in `Campaign.json` to the order Gentle, Steady, Harsh, and to being winnable on Harsh by careful play.
 
 **Joining:** a hero in a chapter's `heroes` is in the company from then on. One who did not fight there can still join when it is won, through `joins`:
 

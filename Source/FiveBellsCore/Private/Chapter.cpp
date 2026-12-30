@@ -18,6 +18,10 @@ namespace FiveBells
 		const FObj& Obj = *Found;
 		U.Key = FName(*Key);
 		U.Name = R.Str(Obj, TEXT("name"), *Key);
+		// Family names come first. Someone known by theirs says so with "short".
+		int32 Space = INDEX_NONE;
+		U.Name.FindLastChar(TEXT(' '), Space);
+		U.Short = R.Str(Obj, TEXT("short"), *U.Name.Mid(Space + 1));
 		U.Role = R.Str(Obj, TEXT("role"));
 		U.House = R.Str(Obj, TEXT("house"));
 		U.bMounted = R.Bool(Obj, TEXT("mounted"));
@@ -424,6 +428,11 @@ namespace FiveBells
 		FBattle& B = Out.Battle;
 		B.Random.Initialize(Seed);
 		B.RewardRounds = R.Int(Obj, TEXT("reward_rounds"));
+		B.RewardRetreats = R.Int(Obj, TEXT("reward_retreats"));
+		if (B.RewardRetreats < 0 || B.RewardRetreats > 9)
+		{
+			R.Fail(TEXT("\"reward_retreats\" must be from 0 to 9"));
+		}
 		ReadMap(R, Obj, B.Grid);
 
 		const auto ReadTile = [&](const FArr& Values, const FString& What)
@@ -515,6 +524,11 @@ namespace FiveBells
 			{
 				Toll.Tiles.Add(ReadTile(Tile->AsArray(), TEXT("Toll tile")));
 			}
+		}
+		B.HarshLevels = R.Int(Obj, TEXT("harsh_levels"), B.HarshLevels);
+		if (B.HarshLevels < 0 || B.HarshLevels > 9)
+		{
+			R.Fail(TEXT("\"harsh_levels\" must be from 0 to 9"));
 		}
 		B.UnrestedTemplate = ReadUnit(R, Units, TEXT("unrested"));
 		const int32 UnrestedLevel = R.Int(Obj, TEXT("unrested_level"), 1);

@@ -108,9 +108,9 @@ namespace FiveBells
 	const FDifficultyInfo& DifficultyInfo(EDifficulty Difficulty)
 	{
 		static const FDifficultyInfo Table[] = {
-			{ TEXT("Gentle"), TEXT("gentle"), TEXT("Foes have less health and miss more often. 5 rewinds in each battle."), 85, -10, 5 },
+			{ TEXT("Gentle"), TEXT("gentle"), TEXT("Foes have less health and miss more often. 5 rewinds in each battle."), 80, -15, 5 },
 			{ TEXT("Steady"), TEXT("steady"), TEXT("Every battle as it was meant. 3 rewinds."), 100, 0, 3 },
-			{ TEXT("Harsh"), TEXT("harsh"), TEXT("Foes have more health and miss less often. 1 rewind."), 115, 10, 1 },
+			{ TEXT("Harsh"), TEXT("harsh"), TEXT("Foes are more experienced. 1 rewind."), 100, 0, 1 },
 		};
 		static_assert(UE_ARRAY_COUNT(Table) == static_cast<int32>(EDifficulty::Num));
 		return Table[static_cast<int32>(Difficulty)];
@@ -291,8 +291,13 @@ namespace FiveBells
 	void FCampaign::Prepare(FBattle& Battle) const
 	{
 		const FDifficultyInfo& Level = DifficultyInfo(Difficulty);
-		const auto Harden = [&Level](FUnit& U)
+		const int32 Ahead = Difficulty == EDifficulty::Harsh ? Battle.HarshLevels : 0;
+		const auto Harden = [&Level, Ahead](FUnit& U)
 		{
+			for (int32 I = 0; I < Ahead; ++I)
+			{
+				U.LevelUp();
+			}
 			U.Stats.MaxHP = FMath::Max(1, U.Stats.MaxHP * Level.FoeHealth / 100);
 			U.HP = U.Stats.MaxHP;
 			U.Weapon.Hit += Level.FoeHit;

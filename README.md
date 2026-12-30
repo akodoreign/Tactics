@@ -19,8 +19,11 @@ Needs Windows, Unreal Engine 5.9 and MSVC 14.44.35211 or newer. In PowerShell:
     Scripts\Test.ps1       # run the rules tests without a window
     Scripts\Play.ps1       # play
     Scripts\Check.ps1      # all of it: build, tests and a scripted play-through with screenshots
+    Scripts\Package.ps1    # a version that runs without the editor, into Packaged\Windows, started and checked
 
 The scripts find the engine from the registry. Set `UE_ROOT` to override that.
+
+The packaged game needs only the `Packaged\Windows` folder. It keeps its save and settings in `%LOCALAPPDATA%\FiveBells\Saved`, away from those of the editor build.
 
 ## Controls
 

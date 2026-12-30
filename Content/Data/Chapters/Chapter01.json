@@ -2,6 +2,7 @@
   "title": "Chapter 1: The Foundry Road",
   "objective": "Force Captain Dogen to retreat",
   "reward_rounds": 9,
+  "harsh_levels": 1,
   "map": [
     "FF....HHW...HH##",
     "F.......W..F...#",

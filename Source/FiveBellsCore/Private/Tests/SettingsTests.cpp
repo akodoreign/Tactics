@@ -153,7 +153,13 @@ bool FDifficultyTest::RunTest(const FString&)
 		TestEqual(TEXT("Gentle foes tire sooner, heroes do not"), Gentle.Units[I].Stats.MaxHP < U.Stats.MaxHP, bFoe);
 		TestEqual(TEXT("and miss more"), Gentle.Units[I].Weapon.Hit < U.Weapon.Hit, bFoe);
 		TestEqual(TEXT("Harsh foes last longer"), Harsh.Units[I].Stats.MaxHP > U.Stats.MaxHP, bFoe);
-		TestEqual(TEXT("and miss less"), Harsh.Units[I].Weapon.Hit > U.Weapon.Hit, bFoe);
+		TestEqual(TEXT("because they are a level ahead, as this chapter asks"), Harsh.Units[I].Level, U.Level + (bFoe ? Written.Battle.HarshLevels : 0));
+		FUnit Older = U;
+		for (int32 L = U.Level; L < Harsh.Units[I].Level; ++L)
+		{
+			Older.LevelUp();
+		}
+		TestTrue(TEXT("and nothing else"), FMemory::Memcmp(&Harsh.Units[I].Stats, &Older.Stats, sizeof(FStats)) == 0 && Harsh.Units[I].Weapon.Hit == U.Weapon.Hit);
 		TestEqual(TEXT("Everyone starts whole"), Harsh.Units[I].HP, Harsh.Units[I].Stats.MaxHP);
 	}
 	TestTrue(TEXT("The dead who rise later follow suit"), Gentle.UnrestedTemplate.Stats.MaxHP < Harsh.UnrestedTemplate.Stats.MaxHP);

@@ -29,6 +29,8 @@ namespace FiveBells
 		int32 Round = 1;
 		ETeam Phase = ETeam::Player; // Player or Enemy; the Unrested act in the enemy phase
 		int32 RewardRounds = 0;
+		int32 RewardRetreats = 0; // heroes who may be forced out without losing the bonus
+		int32 HarshLevels = 2; // how many levels Harsh adds to this chapter's foes
 		EOutcome Outcome = EOutcome::Ongoing;
 		int32 Stage = 1;
 		int32 FirstOut = 0;          // DefeatTogether: the round the count began, or 0

@@ -41,12 +41,6 @@ namespace
 		return B.Units.IsValidIndex(C.Selected) ? &B.Units[C.Selected] : nullptr;
 	}
 
-	FString GivenName(const FString& Name)
-	{
-		FString Family, Given;
-		return Name.Split(TEXT(" "), &Family, &Given, ESearchCase::CaseSensitive, ESearchDir::FromEnd) ? Given : Name;
-	}
-
 	FString StrikeText(const FStrikeLine& L)
 	{
 		if (!L.bCanStrike)
@@ -182,7 +176,7 @@ TSharedRef<SWidget> SBattleHud::CampPanel(const ABattleController& C) const
 	{
 		const FString Key = U.Key.ToString().ToLower();
 		const FHeroRecord* H = Camp.Hero(Key);
-		const FString State = U.bBruised ? FString(TEXT("     Bruised, must rest first")) : H && H->bTrained ? FString(TEXT("     Trained")) : FString();
+		const FString State = U.bBruised ? FString(TEXT("     Bruised, rest first")) : H && H->bTrained ? FString(TEXT("     Trained")) : FString();
 		Row(
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Label(12, Paper, Fixed(U.Name), true)]
@@ -202,7 +196,7 @@ TSharedRef<SWidget> SBattleHud::CampPanel(const ABattleController& C) const
 		const auto NameOf = [&](const FString& Key)
 		{
 			const FUnit* U = C.Roster.FindByPredicate([&](const FUnit& X) { return X.Key == FName(*Key); });
-			return U ? GivenName(U->Name) : Key;
+			return U ? U->Short : Key;
 		};
 		const int32 Points = Camp.BondPoints(Scene.A, Scene.B);
 		const int32 Rank = BondRankAt(Points);
@@ -262,7 +256,8 @@ void SBattleHud::Construct(const FArguments& Args)
 		+ SVerticalBox::Slot().AutoHeight()[Label(12, Dim, [](C X)
 		{
 			const FString Now = FString::Printf(TEXT("Round %d     Rewinds %d"), X.Battle().Round, X.RewindsLeft);
-			return X.IsLastBattle() ? Now : Now + FString::Printf(TEXT("     Bonus camp action: win by round %d with no retreats"), X.Battle().RewardRounds); // no camp follows the last battle
+			return X.IsLastBattle() ? Now : Now + FString::Printf(TEXT("     Bonus camp action: win by round %d with %s"), X.Battle().RewardRounds,
+				X.Battle().RewardRetreats == 0 ? TEXT("no retreats") : *FString::Printf(TEXT("at most %d retreat%s"), X.Battle().RewardRetreats, X.Battle().RewardRetreats == 1 ? TEXT("") : TEXT("s"))); // no camp follows the last battle
 		})], OnBoard);
 
 	const TSharedRef<SWidget> TollPanel = Panel(
@@ -527,7 +522,7 @@ int32 SBattleHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, con
 			FVector2D At;
 			if (ToHud(Figures[I].Root->GetComponentLocation() + FVector(-34, 0, 0), At))
 			{
-				Text(Layer + 1, GivenName(C->Roster[I].Name) + (C->Roster[I].bBruised ? TEXT(" (bruised)") : TEXT("")), At + FVector2D(0, 8), 12,
+				Text(Layer + 1, C->Roster[I].Short + (C->Roster[I].bBruised ? TEXT(" (bruised)") : TEXT("")), At + FVector2D(0, 8), 12,
 					C->Roster[I].bBruised ? FLinearColor(1.f, 0.55f, 0.45f) : Paper);
 			}
 		}
