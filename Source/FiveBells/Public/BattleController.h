@@ -4,9 +4,13 @@
 #include "Campaign.h"
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
+#include "Settings.h"
 #include "BattleController.generated.h"
 
 class SBattleHud;
+class UInputComponent;
+
+DECLARE_LOG_CATEGORY_EXTERN(LogFiveBells, Log, All);
 
 /** What the player is doing right now. */
 enum class EScreen : uint8
@@ -61,9 +65,14 @@ public:
 	TArray<FiveBells::FUnit> Roster; // the company as it stands, for the camp
 	FString NextTitle;               // of the chapter after this camp; empty when there is none yet
 	FString TitleNote;
-	bool bAskNewGame = false; // New game was pressed once and would replace a save
+	bool bAskNewGame = false; // New game was pressed and the difficulty is being chosen
 	TArray<FiveBells::FEndingPage> Pages; // of the ending, the one on screen first
 	int32 CampRevision = 0;   // changes whenever the camp panel must be drawn again
+	FiveBells::FSettings Settings;
+	bool bSettingsOpen = false; // over whatever screen is showing, which waits
+	int32 SettingsRow = 0;      // an ESetting, or one past the last for Done
+	FString SettingsNote;
+	bool bPadBar = false; // in battle, the pad is on the row of buttons and not the board
 
 	const FiveBells::FBattle& Battle() const { return Chapter.Battle; }
 	const ABattleStage* GetStage() const { return Stage; }
@@ -85,7 +94,9 @@ public:
 	void ToggleAuto();
 	void Retry();
 	void ContinueGame();
+	/** Asks how hard the campaign should be. */
 	void NewGame();
+	void StartNewGame(FiveBells::EDifficulty Difficulty);
 	void QuitGame();
 	void GoToTitle();
 	/** Banks the won battle, then makes camp, or after the last one rings the bell. */
@@ -98,6 +109,17 @@ public:
 	void PickStance(FiveBells::EStance Stance);
 	void NextLine();
 	bool IsAuto() const { return bAuto; }
+	void OpenSettings();
+	void CloseSettings();
+	void StepSetting(FiveBells::ESetting Which, int32 Direction);
+
+	/** A gamepad was used last, not the mouse or keyboard. */
+	bool IsPad() const { return bPad; }
+	/** The pad is moving between buttons, not over the board. */
+	bool IsPadMenu() const;
+	/** Swaps the key named at the end of a button's text for the pad's. */
+	FString Hint(const FString& Text) const;
+	virtual bool InputKey(const FInputKeyEventArgs& Params) override;
 
 protected:
 	virtual void BeginPlay() override;
@@ -126,6 +148,60 @@ private:
 	TArray<FiveBells::FBattle> History; // the state before each hero action
 	TOptional<FiveBells::FBattle> MoveUndo;
 
+	// Settings, in SettingsScreen.cpp
+	UPROPERTY()
+	TObjectPtr<UInputComponent> SettingsInput;
+	FString SettingsPath;
+	FIntPoint WindowSize = FIntPoint(1600, 900); // to go back to from full screen
+	void LoadSettings();
+	void SettingsChanged();
+	void ApplyWindow();
+	void MoveSettingsRow(int32 Step);
+	void PressSetting();
+	void SettingUp() { MoveSettingsRow(-1); }
+	void SettingDown() { MoveSettingsRow(1); }
+	void SettingLess() { StepSetting(static_cast<FiveBells::ESetting>(SettingsRow), -1); }
+	void SettingMore() { StepSetting(static_cast<FiveBells::ESetting>(SettingsRow), 1); }
+
+	// Gamepad, in PadControls.cpp
+	bool bPad = false;
+	FVector2D MouseAt = FVector2D::ZeroVector; // when the pad took over
+	void BindPad();
+	void UsePad(bool bUse);
+	void PadTick(float DeltaSeconds);
+	void PadMove(FIntPoint Direction);
+	void PadTo(FIntPoint Tile);
+	FIntPoint PadStart() const;
+	void PadHero(int32 Direction);
+	void PadPress();
+	void PadBack();
+	void PadBar();
+	void PadUp() { PadMove(FIntPoint(0, -1)); }
+	void PadDown() { PadMove(FIntPoint(0, 1)); }
+	void PadLeft() { PadMove(FIntPoint(-1, 0)); }
+	void PadRight() { PadMove(FIntPoint(1, 0)); }
+	void PadNextHero() { PadHero(1); }
+	void PadLastHero() { PadHero(-1); }
+
+	// The gamepad's part of the tour below, in PadTour.cpp. Each returns true when it is over.
+	int32 TourAt = 0;
+	int32 TourActions = 0;
+	int32 TourPlace = 0;
+	FString TourSave;
+	FiveBells::EStance TourStance = FiveBells::EStance::Stone;
+	bool bTouredBattle = false;
+	bool bTouredAim = false;
+	bool TourTitle();
+	bool TourBattle();
+	bool TourAim();
+	bool TourCamp();
+	bool TourRing();
+	bool TourEnding();
+	bool RunTour(const TArray<TFunction<void()>>& Steps);
+	void TourPress(const FKey& Key);
+	void TourPutDownPad();
+	void TourCheck(const TCHAR* What, bool bOk) const;
+
 	// -AutoShot=<folder>: play by itself, save screenshots, then quit
 	FString ShotFolder;
 	float ShotClock = 0.f;
@@ -133,6 +209,8 @@ private:
 
 	void Click();
 	void RightClick() { Cancel(); }
+	/** Back, or settings when there is nothing to go back from. */
+	void Escape();
 	void ZoomIn() { Zoom(1.f); }
 	void ZoomOut() { Zoom(-1.f); }
 	void Zoom(float Steps);
