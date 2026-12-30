@@ -1,175 +1,73 @@
 #include "Chapter.h"
 
-#include "Dom/JsonObject.h"
+#include "JsonData.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
-#include "Serialization/JsonReader.h"
-#include "Serialization/JsonSerializer.h"
 
 namespace FiveBells
 {
-	namespace
+	FUnit ReadUnit(FReader& R, const FObj& Units, const FString& Key)
 	{
-		using FObj = TSharedPtr<FJsonObject>;
-		using FArr = TArray<TSharedPtr<FJsonValue>>;
-
-		/** Collects the first problem found; later reads carry on with defaults. */
-		struct FReader
+		FUnit U;
+		const FObj* Found = nullptr;
+		if (!Units->TryGetObjectField(Key, Found))
 		{
-			FString Error;
-
-			void Fail(const FString& Why)
-			{
-				if (Error.IsEmpty())
-				{
-					Error = Why;
-				}
-			}
-
-			FObj Parse(const FString& Text, const TCHAR* What)
-			{
-				FObj Obj;
-				const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
-				if (!FJsonSerializer::Deserialize(Reader, Obj) || !Obj.IsValid())
-				{
-					Fail(FString::Printf(TEXT("%s is not valid JSON: %s"), What, *Reader->GetErrorMessage()));
-					return MakeShared<FJsonObject>();
-				}
-				return Obj;
-			}
-
-			int32 Int(const FObj& Obj, const TCHAR* Field, int32 Default = 0)
-			{
-				int32 Value = Default;
-				Obj->TryGetNumberField(Field, Value);
-				return Value;
-			}
-
-			bool Bool(const FObj& Obj, const TCHAR* Field)
-			{
-				bool bValue = false;
-				Obj->TryGetBoolField(Field, bValue);
-				return bValue;
-			}
-
-			FString Str(const FObj& Obj, const TCHAR* Field, const TCHAR* Default = TEXT(""))
-			{
-				FString Value = Default;
-				Obj->TryGetStringField(Field, Value);
-				return Value;
-			}
-
-			FArr Array(const FObj& Obj, const TCHAR* Field)
-			{
-				const FArr* Value = nullptr;
-				return Obj->TryGetArrayField(Field, Value) ? *Value : FArr();
-			}
-
-			FObj Object(const TSharedPtr<FJsonValue>& Value)
-			{
-				const FObj* Obj = nullptr;
-				if (Value.IsValid() && Value->TryGetObject(Obj))
-				{
-					return *Obj;
-				}
-				Fail(TEXT("Expected an object"));
-				return MakeShared<FJsonObject>();
-			}
-
-			TArray<int32> Ints(const FArr& Values, int32 Count, const FString& What)
-			{
-				TArray<int32> Out;
-				for (const TSharedPtr<FJsonValue>& Value : Values)
-				{
-					Out.Add(static_cast<int32>(Value->AsNumber()));
-				}
-				if (Out.Num() != Count)
-				{
-					Fail(FString::Printf(TEXT("%s needs %d numbers but has %d"), *What, Count, Out.Num()));
-					Out.SetNumZeroed(Count);
-				}
-				return Out;
-			}
-		};
-
-		template <typename T>
-		T Pick(FReader& R, const FString& Name, std::initializer_list<TPair<const TCHAR*, T>> Options, T Default)
-		{
-			if (Name.IsEmpty())
-			{
-				return Default;
-			}
-			for (const TPair<const TCHAR*, T>& Option : Options)
-			{
-				if (Name == Option.Key)
-				{
-					return Option.Value;
-				}
-			}
-			R.Fail(FString::Printf(TEXT("Unknown name \"%s\""), *Name));
-			return Default;
-		}
-
-		FUnit ReadUnit(FReader& R, const FObj& Units, const FString& Key)
-		{
-			FUnit U;
-			const FObj* Found = nullptr;
-			if (!Units->TryGetObjectField(Key, Found))
-			{
-				R.Fail(FString::Printf(TEXT("Unknown unit \"%s\""), *Key));
-				return U;
-			}
-			const FObj& Obj = *Found;
-			U.Key = FName(*Key);
-			U.Name = R.Str(Obj, TEXT("name"), *Key);
-			U.Role = R.Str(Obj, TEXT("role"));
-			U.House = R.Str(Obj, TEXT("house"));
-			U.bMounted = R.Bool(Obj, TEXT("mounted"));
-			U.bWader = R.Bool(Obj, TEXT("wader"));
-
-			const TArray<int32> Stats = R.Ints(R.Array(Obj, TEXT("stats")), FStats::Num + 1, Key + TEXT(" stats"));
-			const TArray<int32> Growth = R.Ints(R.Array(Obj, TEXT("growth")), FStats::Num, Key + TEXT(" growth"));
-			for (int32 I = 0; I < FStats::Num; ++I)
-			{
-				U.Stats[I] = Stats[I];
-				U.Growth[I] = Growth[I];
-				U.GrowthAcc[I] = 50;
-			}
-			U.Move = Stats[FStats::Num];
-			U.HP = U.Stats.MaxHP;
-
-			const FObj* Weapon = nullptr;
-			if (!Obj->TryGetObjectField(TEXT("weapon"), Weapon))
-			{
-				R.Fail(Key + TEXT(" has no weapon"));
-				return U;
-			}
-			U.Weapon.Name = R.Str(*Weapon, TEXT("name"));
-			U.Weapon.Might = R.Int(*Weapon, TEXT("might"));
-			U.Weapon.Hit = R.Int(*Weapon, TEXT("hit"));
-			U.Weapon.Crit = R.Int(*Weapon, TEXT("crit"));
-			U.Weapon.bRitual = R.Bool(*Weapon, TEXT("ritual"));
-			U.Weapon.bHeals = R.Bool(*Weapon, TEXT("heals"));
-			if ((*Weapon)->HasField(TEXT("range")))
-			{
-				const TArray<int32> Range = R.Ints(R.Array(*Weapon, TEXT("range")), 2, Key + TEXT(" range"));
-				U.Weapon.MinRange = Range[0];
-				U.Weapon.MaxRange = Range[1];
-			}
+			R.Fail(FString::Printf(TEXT("Unknown unit \"%s\""), *Key));
 			return U;
 		}
+		const FObj& Obj = *Found;
+		U.Key = FName(*Key);
+		U.Name = R.Str(Obj, TEXT("name"), *Key);
+		U.Role = R.Str(Obj, TEXT("role"));
+		U.House = R.Str(Obj, TEXT("house"));
+		U.bMounted = R.Bool(Obj, TEXT("mounted"));
+		U.bWader = R.Bool(Obj, TEXT("wader"));
 
-		TArray<FLine> ReadLines(FReader& R, const FObj& Obj, const TCHAR* Field)
+		const TArray<int32> Stats = R.Ints(R.Array(Obj, TEXT("stats")), FStats::Num + 1, Key + TEXT(" stats"));
+		const TArray<int32> Growth = R.Ints(R.Array(Obj, TEXT("growth")), FStats::Num, Key + TEXT(" growth"));
+		for (int32 I = 0; I < FStats::Num; ++I)
 		{
-			TArray<FLine> Lines;
-			for (const TSharedPtr<FJsonValue>& Value : R.Array(Obj, Field))
-			{
-				const FObj Line = R.Object(Value);
-				Lines.Add({ R.Str(Line, TEXT("who")), R.Str(Line, TEXT("text")) });
-			}
-			return Lines;
+			U.Stats[I] = Stats[I];
+			U.Growth[I] = Growth[I];
+			U.GrowthAcc[I] = 50;
 		}
+		U.Move = Stats[FStats::Num];
+		U.HP = U.Stats.MaxHP;
 
+		const FObj* Weapon = nullptr;
+		if (!Obj->TryGetObjectField(TEXT("weapon"), Weapon))
+		{
+			R.Fail(Key + TEXT(" has no weapon"));
+			return U;
+		}
+		U.Weapon.Name = R.Str(*Weapon, TEXT("name"));
+		U.Weapon.Might = R.Int(*Weapon, TEXT("might"));
+		U.Weapon.Hit = R.Int(*Weapon, TEXT("hit"));
+		U.Weapon.Crit = R.Int(*Weapon, TEXT("crit"));
+		U.Weapon.bRitual = R.Bool(*Weapon, TEXT("ritual"));
+		U.Weapon.bHeals = R.Bool(*Weapon, TEXT("heals"));
+		if ((*Weapon)->HasField(TEXT("range")))
+		{
+			const TArray<int32> Range = R.Ints(R.Array(*Weapon, TEXT("range")), 2, Key + TEXT(" range"));
+			U.Weapon.MinRange = Range[0];
+			U.Weapon.MaxRange = Range[1];
+		}
+		return U;
+	}
+
+	TArray<FLine> ReadLines(FReader& R, const FObj& Obj, const TCHAR* Field)
+	{
+		TArray<FLine> Lines;
+		for (const TSharedPtr<FJsonValue>& Value : R.Array(Obj, Field))
+		{
+			const FObj Line = R.Object(Value);
+			Lines.Add({ R.Str(Line, TEXT("who")), R.Str(Line, TEXT("text")) });
+		}
+		return Lines;
+	}
+
+	namespace
+	{
 		void ReadMap(FReader& R, const FObj& Obj, FGrid& Grid)
 		{
 			static const FString Symbols = TEXT(".=BFH~Sg#W"); // order matches ETerrain

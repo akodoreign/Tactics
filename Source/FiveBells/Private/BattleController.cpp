@@ -3,6 +3,7 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
+#include "HAL/FileManager.h"
 #include "InputCoreTypes.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -35,7 +36,24 @@ void ABattleController::BeginPlay()
 	Super::BeginPlay();
 	SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
 	FParse::Value(FCommandLine::Get(), TEXT("AutoShot="), ShotFolder);
-	StartChapter();
+	SavePath = FPaths::ProjectSavedDir() / TEXT("SaveGames/Campaign.json");
+	if (!ShotFolder.IsEmpty())
+	{
+		// The scripted tour starts clean and never touches the player's own save.
+		SavePath = ShotFolder / TEXT("Campaign.json");
+		for (const TCHAR* Suffix : { TEXT(""), TEXT(".tmp"), TEXT(".bak"), TEXT(".old") })
+		{
+			IFileManager::Get().Delete(*(SavePath + Suffix), false, false, true);
+		}
+	}
+	if (LoadCampaignData(Data, LoadError))
+	{
+		GoToTitle();
+	}
+	else
+	{
+		UE_LOG(LogFiveBells, Error, TEXT("%s"), *LoadError);
+	}
 	if (GetWorld()->GetGameViewport())
 	{
 		SAssignNew(Hud, SBattleHud).Controller(this);
@@ -53,36 +71,268 @@ void ABattleController::EndPlay(const EEndPlayReason::Type Reason)
 	Super::EndPlay(Reason);
 }
 
-void ABattleController::StartChapter()
+void ABattleController::ShowStage()
 {
 	if (Stage)
 	{
 		Stage->Destroy();
-		Stage = nullptr;
 	}
 	Queue.Reset();
 	QueueAt = 0;
 	History.Reset();
 	MoveUndo.Reset();
 	Floaters.Reset();
+	Story.Reset();
+	BannerTime = 0.f;
 	Selected = Target = INDEX_NONE;
-	RewindsLeft = 3;
-	bResultStoryShown = false;
+	Hovered = FIntPoint(-1, -1);
 	bAuto = false;
-
-	int32 Seed = FMath::Rand();
-	FParse::Value(FCommandLine::Get(), TEXT("BattleSeed="), Seed);
-	if (!LoadChapterFile(TEXT("Chapter01"), Seed, Chapter, LoadError))
-	{
-		UE_LOG(LogFiveBells, Error, TEXT("Chapter01: %s"), *LoadError);
-		return;
-	}
 	Stage = GetWorld()->SpawnActor<ABattleStage>();
 	Stage->Build(Chapter.Battle);
 	SetViewTarget(Stage);
+}
+
+void ABattleController::ShowScene(const TArray<FString>& Map, const TArray<FUnit>& Units)
+{
+	Chapter = FChapter();
+	FBattle& B = Chapter.Battle;
+	B.Grid.Width = Map[0].Len();
+	B.Grid.Height = Map.Num();
+	for (const FString& Row : Map)
+	{
+		for (const TCHAR C : Row)
+		{
+			B.Grid.Tiles.Add(C == TEXT('F') ? ETerrain::Forest : C == TEXT('H') ? ETerrain::Hill : C == TEXT('=') ? ETerrain::Road : ETerrain::Plain);
+		}
+	}
+	B.Units = Units;
+	ShowStage();
+}
+
+bool ABattleController::StartChapter(const FString& Name)
+{
+	int32 Seed = FMath::Rand();
+	FParse::Value(FCommandLine::Get(), TEXT("BattleSeed="), Seed);
+	FChapter Loaded;
+	if (!LoadChapterFile(Name, Seed, Loaded, LoadError))
+	{
+		UE_LOG(LogFiveBells, Error, TEXT("%s: %s"), *Name, *LoadError);
+		return false;
+	}
+	Chapter = MoveTemp(Loaded);
+	Campaign.Prepare(Chapter.Battle);
+	ChapterName = Name;
+	RewindsLeft = 3;
+	bResultStoryShown = false;
+	bAtCamp = false;
+	ShowStage();
 	Story = Chapter.Intro;
 	Screen = Story.Num() > 0 ? EScreen::Story : EScreen::Choosing;
 	RefreshMarks();
+	return true;
+}
+
+void ABattleController::Retry()
+{
+	StartChapter(ChapterName);
+}
+
+bool ABattleController::Save()
+{
+	bHasSave = WriteSave(SavePath, Campaign);
+	if (!bHasSave)
+	{
+		UE_LOG(LogFiveBells, Error, TEXT("Could not write %s"), *SavePath);
+	}
+	return bHasSave;
+}
+
+void ABattleController::GoToTitle()
+{
+	bAtCamp = false;
+	bAskNewGame = false;
+	FString Problem;
+	const ELoad Found = ReadSave(SavePath, Campaign, Problem);
+	bHasSave = Found == ELoad::Loaded;
+	const int32 Won = Campaign.Completed.Num();
+	TitleNote = Found == ELoad::Unreadable ? Problem + TEXT(" A new game will keep the old file beside it.")
+		: bHasSave ? FString::Printf(TEXT("%d chapter%s won, %s"), Won, Won == 1 ? TEXT("") : TEXT("s"), Campaign.bCamping ? TEXT("the company is at camp") : TEXT("on the road"))
+		: FString();
+
+	FCampaign Alone;
+	Alone.Heroes.AddDefaulted_GetRef().Key = TEXT("sayo");
+	TArray<FUnit> Sayo;
+	if (!LoadRoster(Alone, Sayo, LoadError))
+	{
+		UE_LOG(LogFiveBells, Error, TEXT("Title: %s"), *LoadError);
+		return;
+	}
+	for (FUnit& U : Sayo)
+	{
+		U.Pos = FIntPoint(4, 5);
+	}
+	ShowScene({ TEXT("FFFFFFFFFFF"), TEXT("FHFFFFFFFHF"), TEXT("FF.......FF"), TEXT("F...===...F"), TEXT("....===...."), TEXT("....===...."), TEXT("F...===...F"), TEXT("....===....") }, Sayo);
+	Stage->DressTitle(FIntPoint(5, 4));
+	Screen = EScreen::Title;
+	RefreshMarks();
+}
+
+void ABattleController::ContinueGame()
+{
+	if (Screen != EScreen::Title || !bHasSave)
+	{
+		return;
+	}
+	const FString Next = Campaign.NextChapter(Data);
+	if (Campaign.bCamping || Next.IsEmpty())
+	{
+		OpenCamp();
+	}
+	else
+	{
+		StartChapter(Next);
+	}
+}
+
+void ABattleController::NewGame()
+{
+	if (Screen != EScreen::Title)
+	{
+		return;
+	}
+	if (bHasSave && !bAskNewGame)
+	{
+		bAskNewGame = true;
+		return;
+	}
+	if (!SetSaveAside(SavePath))
+	{
+		TitleNote = TEXT("The old save could not be moved aside, so nothing was changed.");
+		return;
+	}
+	Campaign = FCampaign();
+	bHasSave = false;
+	StartChapter(Campaign.NextChapter(Data));
+}
+
+void ABattleController::QuitGame()
+{
+	ConsoleCommand(TEXT("quit"));
+}
+
+void ABattleController::MakeCamp()
+{
+	if (Screen == EScreen::Finished && Campaign.CompleteChapter(ChapterName, Battle()))
+	{
+		const bool bSaved = Save();
+		OpenCamp();
+		if (!bSaved)
+		{
+			Announce(TEXT("Your progress could not be saved"));
+		}
+	}
+}
+
+void ABattleController::OpenCamp()
+{
+	FChapter Next;
+	const FString NextName = Campaign.NextChapter(Data);
+	NextTitle.Reset();
+	if (!NextName.IsEmpty())
+	{
+		if (!LoadChapterFile(NextName, 0, Next, LoadError))
+		{
+			UE_LOG(LogFiveBells, Error, TEXT("%s: %s"), *NextName, *LoadError);
+		}
+		NextTitle = Next.Title;
+	}
+	if (!LoadRoster(Campaign, Roster, LoadError))
+	{
+		UE_LOG(LogFiveBells, Error, TEXT("Camp: %s"), *LoadError);
+		return;
+	}
+
+	// Seats round the fire, the closest first.
+	const FIntPoint Fire(5, 4);
+	const FIntPoint Seats[] = { { -1, -1 }, { 1, -1 }, { -2, 0 }, { 2, 0 }, { -1, 1 }, { 1, 1 }, { 0, -2 }, { 0, 2 }, { -2, -2 }, { 2, -2 }, { -2, 2 }, { 2, 2 }, { -3, -1 }, { 3, -1 } };
+	TArray<FUnit> Seated = Roster;
+	Seated.SetNum(FMath::Min(Seated.Num(), static_cast<int32>(UE_ARRAY_COUNT(Seats))));
+	for (FUnit& U : Seated)
+	{
+		U.Pos = Fire + Seats[U.Id];
+	}
+	ShowScene({ TEXT("FFFFFFFFFFFFFF"), TEXT("FF.......FFFFF"), TEXT("F.........FFFF"), TEXT("F.........FFFF"), TEXT("...........FFF"), TEXT("F.........FFFF"), TEXT("F.........FFFF"), TEXT("FF.......FFFFF"), TEXT("FFFF..FFFFFFFF") }, Seated);
+	Stage->DressCamp(Fire);
+	bAtCamp = true;
+	Screen = EScreen::Camp;
+	++CampRevision;
+	RefreshMarks();
+}
+
+/** After a camp action: save it, then show what it did. */
+void ABattleController::CampChanged(const FString& What)
+{
+	const bool bSaved = Save();
+	LoadRoster(Campaign, Roster, LoadError);
+	++CampRevision;
+	Announce(bSaved ? What : TEXT("Your progress could not be saved"));
+}
+
+void ABattleController::Rest()
+{
+	if (Screen == EScreen::Camp && Campaign.Rest())
+	{
+		CampChanged(TEXT("The company sleeps. Every bruise has healed."));
+	}
+}
+
+void ABattleController::Train(const FString& Hero)
+{
+	const int32 Gain = Campaign.TrainXP(Hero);
+	const int32 Before = Campaign.Hero(Hero) ? Campaign.Hero(Hero)->Level : 0;
+	if (Screen != EScreen::Camp || !Campaign.Train(Hero))
+	{
+		return;
+	}
+	const int32 Level = Campaign.Hero(Hero)->Level;
+	const FUnit* U = Roster.FindByPredicate([&](const FUnit& X) { return X.Key == FName(*Hero); });
+	CampChanged(FString::Printf(TEXT("%s trains: +%d XP%s"), U ? *U->Name : *Hero, Gain, Level > Before ? *FString::Printf(TEXT(", now level %d"), Level) : TEXT("")));
+}
+
+void ABattleController::Talk(int32 Index)
+{
+	if (Screen != EScreen::Camp || !Campaign.Talk(Data, Index))
+	{
+		return;
+	}
+	const FTalk& Scene = Data.Talks[Index];
+	const int32 Points = Campaign.BondPoints(Scene.A, Scene.B);
+	const int32 Rank = BondRankAt(Points);
+	CampChanged(Rank > BondRankAt(Points - FCampaign::TalkPoints) ? FString::Printf(TEXT("Their bond is now rank %d"), Rank) : FString(TEXT("Their bond grows")));
+	AfterStory = Banner;
+	Story = Scene.Lines;
+	Screen = EScreen::Story;
+}
+
+void ABattleController::March()
+{
+	const FString Next = Campaign.NextChapter(Data);
+	if (Screen == EScreen::Camp && !Next.IsEmpty() && StartChapter(Next))
+	{
+		Campaign.BreakCamp();
+		if (!Save())
+		{
+			Announce(TEXT("Your progress could not be saved"));
+		}
+	}
+}
+
+void ABattleController::Zoom(float Steps)
+{
+	if (Stage && IsBattle())
+	{
+		Stage->ZoomCamera(Steps);
+	}
 }
 
 void ABattleController::SetupInputComponent()
@@ -113,7 +363,12 @@ void ABattleController::NextLine()
 	{
 		Story.RemoveAt(0);
 	}
-	if (Story.IsEmpty())
+	if (Story.IsEmpty() && bAtCamp)
+	{
+		Screen = EScreen::Camp;
+		Announce(AfterStory);
+	}
+	else if (Story.IsEmpty())
 	{
 		Screen = Battle().Outcome == EOutcome::Ongoing ? EScreen::Choosing : EScreen::Finished;
 		if (Screen == EScreen::Choosing)
@@ -273,6 +528,16 @@ void ABattleController::Confirm()
 		NextLine();
 		return;
 	}
+	if (Screen == EScreen::Title && bHasSave)
+	{
+		ContinueGame();
+		return;
+	}
+	if (Screen == EScreen::Title)
+	{
+		NewGame();
+		return;
+	}
 	if (Screen != EScreen::Aiming)
 	{
 		return;
@@ -287,6 +552,7 @@ void ABattleController::Confirm()
 
 void ABattleController::Cancel()
 {
+	bAskNewGame = false;
 	if (Screen == EScreen::Aiming)
 	{
 		Screen = EScreen::Selected;
@@ -363,11 +629,6 @@ void ABattleController::ToggleAuto()
 	{
 		Deselect();
 	}
-}
-
-void ABattleController::Restart()
-{
-	StartChapter();
 }
 
 void ABattleController::Play(TArray<FBattleEvent>&& Events)
@@ -591,6 +852,10 @@ void ABattleController::RefreshMarks()
 	{
 		return;
 	}
+	if (!IsBattle())
+	{
+		return; // a new stage starts without marks
+	}
 	const FBattle& B = Battle();
 	TArray<FIntPoint> Move, Attack, Heal, Toll;
 	if (const FTollEvent* Next = B.NextToll())
@@ -694,7 +959,7 @@ void ABattleController::PlayerTick(float DeltaSeconds)
 
 	const float Right = float(IsInputKeyDown(EKeys::D) || IsInputKeyDown(EKeys::Right)) - float(IsInputKeyDown(EKeys::A) || IsInputKeyDown(EKeys::Left));
 	const float Up = float(IsInputKeyDown(EKeys::W) || IsInputKeyDown(EKeys::Up)) - float(IsInputKeyDown(EKeys::S) || IsInputKeyDown(EKeys::Down));
-	if (Right != 0.f || Up != 0.f)
+	if (IsBattle() && (Right != 0.f || Up != 0.f))
 	{
 		Stage->PanCamera(FVector2D(Right, Up), DeltaSeconds);
 	}
@@ -762,9 +1027,21 @@ void ABattleController::TakeShots(float DeltaSeconds)
 {
 	ShotClock += DeltaSeconds;
 	const auto Next = [this]() { ++ShotStep; ShotClock = 0.f; };
+	const auto Check = [](const TCHAR* What, bool bOk) { UE_LOG(LogFiveBells, Display, TEXT("AutoShot check: %s %s"), What, bOk ? TEXT("ok") : TEXT("FAILED")); };
 	switch (ShotStep)
 	{
-	case 0: // let the scene, shadows and sky settle
+	case -2: // let the scene, shadows and sky settle
+		if (ShotClock > 4.f) { Shot(TEXT("0_title")); Next(); }
+		break;
+	case -1:
+		if (ShotClock > 0.5f)
+		{
+			Check(TEXT("title without a save"), Screen == EScreen::Title && !CanContinue());
+			NewGame();
+			Next();
+		}
+		break;
+	case 0:
 		if (ShotClock > 4.f) { Shot(TEXT("1_story")); Next(); }
 		break;
 	case 1:
@@ -855,8 +1132,51 @@ void ABattleController::TakeShots(float DeltaSeconds)
 	case 12:
 		if (ShotClock > 1.f) { Shot(TEXT("7_result")); Next(); }
 		break;
+	case 13:
+		if (ShotClock > 0.5f)
+		{
+			MakeCamp();
+			Check(TEXT("make camp"), Screen == EScreen::Camp && Campaign.Completed.Num() == 1 && CanContinue());
+			Next();
+		}
+		break;
+	case 14:
+		if (ShotClock > 3.f) { Shot(TEXT("8_camp")); Next(); }
+		break;
+	case 15:
+		if (ShotClock > 0.5f)
+		{
+			const TArray<int32> Open = Campaign.OpenTalks(Data);
+			if (Open.Num() > 0) { Talk(Open[0]); }
+			Check(TEXT("talk"), Screen == EScreen::Story);
+			Next();
+		}
+		break;
+	case 16:
+		if (ShotClock > 1.f) { Shot(TEXT("9_talk")); Next(); }
+		break;
+	case 17: // spend what is left, then leave and come back to the same camp
+		if (ShotClock > 0.5f)
+		{
+			while (Screen == EScreen::Story) { NextLine(); }
+			Rest();
+			for (const FUnit& U : TArray<FUnit>(Roster)) { Train(U.Key.ToString().ToLower()); }
+			const FString Before = CampaignToJson(Campaign);
+			Check(TEXT("camp actions"), Screen == EScreen::Camp && Campaign.Actions == 0);
+			GoToTitle();
+			Check(TEXT("title with a save"), Screen == EScreen::Title && CanContinue());
+			NewGame();
+			Check(TEXT("new game asks first"), Screen == EScreen::Title && bAskNewGame);
+			ContinueGame();
+			Check(TEXT("continue"), Screen == EScreen::Camp && CampaignToJson(Campaign) == Before);
+			Next();
+		}
+		break;
+	case 18:
+		if (ShotClock > 3.f) { Shot(TEXT("10_camp_spent")); Next(); }
+		break;
 	default:
-		if (ShotClock > 1.5f) { ConsoleCommand(TEXT("quit")); }
+		if (ShotClock > 1.5f) { QuitGame(); }
 		break;
 	}
 }

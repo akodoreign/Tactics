@@ -65,6 +65,7 @@ namespace FiveBells
 		bool bWader = false;  // shallows cost 1
 		bool bLeader = false; // enemy captain, or the hero the enemy wants most
 		bool bRetreated = false; // carried from the field; never dead
+		bool bBruised = false;   // retreated in an earlier chapter and not rested since; max HP is lower
 
 		// Turn state
 		bool bMoved = false;
@@ -96,6 +97,8 @@ namespace FiveBells
 		int32 Heal; // at the start of the unit's phase
 	};
 
+	inline int32 BondRankAt(int32 Points) { return Points >= 45 ? 3 : Points >= 25 ? 2 : Points >= 10 ? 1 : 0; }
+
 	struct FBond
 	{
 		int32 A = INDEX_NONE;
@@ -103,7 +106,7 @@ namespace FiveBells
 		int32 Points = 0;
 		int32 GainedThisBattle = 0;
 
-		int32 Rank() const { return Points >= 45 ? 3 : Points >= 25 ? 2 : Points >= 10 ? 1 : 0; }
+		int32 Rank() const { return BondRankAt(Points); }
 	};
 
 	struct FTollEvent

@@ -6,9 +6,9 @@ Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the scr
 - [x] **1. Project.** Two modules, build and test scripts, JSON data.
 - [x] **2. Battle rules.** Movement, terrain, combat, stances, bonds, growth, retreat, carry and resolve, the five Toll effects, enemy behaviour, auto-battle.
 - [x] **3. Playable chapter 1.** Board, figures, camera, HUD, forecast, dialogue, undo, rewind, result screen.
+- [x] **4. Campaign.** Title screen, chapter order, save file. Heroes keep level, XP, stats and bonds between chapters. Bruised after a retreat. Camp with 2 actions, 3 with the bonus: Rest, Train, Talk.
 
 ## Next
-- [ ] **4. Campaign.** Title screen, chapter order, save file. Heroes keep level, XP, stats and bonds between chapters. Bruised after a retreat. Camp with 2 actions: Rest, Train, Talk.
 - [ ] **5. New objectives.** Escort, reach a tile, survive N rounds, protect. Add them to the rules with tests before any chapter uses them.
 - [ ] **6. Chapters 2 to 4.** Rokuta, Sumire and Hatsu join. Each chapter plays to an end in the auto-battle test.
 - [ ] **7. Sound and feel.** Original generated sound effects and music, a bell for the Toll, hit pauses, better retreat and Toll animation.
@@ -19,11 +19,14 @@ Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the scr
 ## Known gaps
 - Balance numbers come from auto-battle, which plays recklessly. No person has playtested yet.
 - Enemy figures share one look; archers and levies are hard to tell apart at a distance.
-- Bond gains are not shown on screen.
+- Bond gains are not shown during battle, only the totals at camp.
 - The Toll's marked tiles are easy to miss when they are off camera.
+- The scripted play-through cannot press March until chapter 2 exists. Add that step with milestone 6. It does not cover losing and trying again either.
+- Progress is saved at camp, not in the middle of a battle.
+- For the owner to decide: `Config/DefaultEngine.ini` holds an Android file server token that the engine generated. This is a Windows game, so that section could be removed.
 
 ## Rules for the work
 - Everything stays original: no names, characters, places, plots, art or music from any existing game or setting.
 - `FiveBellsCore` never includes Engine, actors or UI, and has no randomness outside `FBattle::Random`.
-- New rules come with tests. New chapters are data, not code.
+- New rules come with tests. New chapters are data, not code: add the file to `Content/Data/Chapters` and its name to `Content/Data/Campaign.json`, which also holds the camp talks.
 - Plans and research go to Sonnet 5.6.

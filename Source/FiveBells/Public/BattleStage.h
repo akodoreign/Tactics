@@ -6,6 +6,7 @@
 #include "BattleStage.generated.h"
 
 class UCameraComponent;
+class UDirectionalLightComponent;
 class UInstancedStaticMeshComponent;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
@@ -44,6 +45,10 @@ public:
 	void RebuildTerrain(const FiveBells::FGrid& Grid);
 	void SetMarks(EMark Mark, const TArray<FIntPoint>& Tiles);
 	void AddFigure(const FiveBells::FUnit& Unit);
+	/** Evening light, a fire to sit round, and the camera set beside the panel that covers the right of the screen. */
+	void DressCamp(FIntPoint Fire);
+	/** The cracked bell in its frame, for the title screen. */
+	void DressTitle(FIntPoint Bell);
 	void SetSpent(int32 Unit, bool bSpent);
 
 	FVector TileTop(FIntPoint P) const;
@@ -60,6 +65,8 @@ public:
 private:
 	UPROPERTY()
 	TObjectPtr<UCameraComponent> Camera;
+	UPROPERTY()
+	TObjectPtr<UDirectionalLightComponent> Sun;
 	UPROPERTY()
 	TObjectPtr<UStaticMesh> Cube;
 	UPROPERTY()
@@ -81,7 +88,10 @@ private:
 	FVector Focus = FVector::ZeroVector;
 	FVector FocusGoal = FVector::ZeroVector;
 	float Zoom = 1750.f;
+	float Pitch = -52.f;
 
+	void Glow(const FVector& At, float Strength, float Reach);
+	void LookAt(const FVector& At, float Distance, float Tilt);
 	UMaterialInstanceDynamic* Paint(FColor Color);
 	/** Adds one scenery piece. Pieces that share a shape and colour are drawn together. */
 	void Piece(UStaticMesh* Mesh, FColor Color, const FVector& Centre, const FVector& Size, const FRotator& Rotation = FRotator::ZeroRotator);

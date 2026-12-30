@@ -1,0 +1,97 @@
+#pragma once
+
+#include "Chapter.h"
+
+namespace FiveBells
+{
+	/** A camp scene between two heroes. Each is seen once; a pair's scenes play in file order. */
+	struct FTalk
+	{
+		FString A;
+		FString B;
+		TArray<FLine> Lines;
+	};
+
+	/** Campaign.json: what the whole game is made of. */
+	struct FCampaignData
+	{
+		TArray<FString> Chapters; // file names in playing order
+		TArray<FTalk> Talks;
+	};
+
+	/** What a hero keeps between chapters. Stats are not stored: growth has no luck, so the level gives them. */
+	struct FHeroRecord
+	{
+		FString Key;
+		int32 Level = 1;
+		int32 XP = 0;
+		bool bBruised = false;
+		bool bTrained = false; // in this camp
+	};
+
+	struct FBondRecord
+	{
+		FString A;
+		FString B;
+		int32 Points = 0;
+		int32 TalksSeen = 0;
+		bool bTalked = false; // in this camp
+	};
+
+	/** The player's progress, and the only code allowed to change it. This is what a save file holds. */
+	struct FIVEBELLSCORE_API FCampaign
+	{
+		static constexpr int32 TalkPoints = 10;
+
+		TArray<FString> Completed;
+		TArray<FHeroRecord> Heroes;
+		TArray<FBondRecord> Bonds;
+		bool bCamping = false;
+		int32 Actions = 0; // camp actions left
+
+		// Queries
+		/** The first chapter not yet won, or empty when there is none. */
+		FString NextChapter(const FCampaignData& Data) const;
+		const FHeroRecord* Hero(const FString& Key) const;
+		int32 BondPoints(const FString& A, const FString& B) const;
+		bool CanRest() const;
+		bool CanTrain(const FString& Key) const;
+		/** 40, or 60 for a hero who has fallen behind the highest level. */
+		int32 TrainXP(const FString& Key) const;
+		/** Indices into Data.Talks of the scenes that could be played at this camp, ignoring actions left. */
+		TArray<int32> OpenTalks(const FCampaignData& Data) const;
+
+		// Commands. Each returns false and changes nothing if it is not allowed.
+		/** Banks a won battle and makes camp. A lost battle changes nothing: the chapter is simply tried again. */
+		bool CompleteChapter(const FString& Name, const FBattle& Battle);
+		bool Rest();
+		bool Train(const FString& Key);
+		bool Talk(const FCampaignData& Data, int32 Index);
+		bool BreakCamp();
+
+		/** Gives a freshly loaded battle's heroes their level, XP, bruises and bonds. */
+		void Prepare(FBattle& Battle) const;
+	};
+
+	/** Max HP lost while bruised. */
+	FIVEBELLSCORE_API int32 BruisePenalty(int32 MaxHP);
+
+	FIVEBELLSCORE_API bool ReadCampaignData(const FString& Json, FCampaignData& Out, FString& OutError);
+	/** Same, reading Content/Data/Campaign.json. */
+	FIVEBELLSCORE_API bool LoadCampaignData(FCampaignData& Out, FString& OutError);
+	/** The company as units, for showing at camp. Heroes this version of the game does not know are left out. */
+	FIVEBELLSCORE_API bool LoadRoster(const FCampaign& Campaign, TArray<FUnit>& Out, FString& OutError);
+
+	// Save files
+	enum class ELoad : uint8 { None, Loaded, Unreadable };
+
+	FIVEBELLSCORE_API FString CampaignToJson(const FCampaign& Campaign);
+	/** Refuses anything damaged or out of range. bOutNewer is set when a later version of the game wrote it. */
+	FIVEBELLSCORE_API bool CampaignFromJson(const FString& Json, FCampaign& Out, bool& bOutNewer);
+	/** Replaces the save so that a crash at any moment leaves a complete older or newer one behind. */
+	FIVEBELLSCORE_API bool WriteSave(const FString& Path, const FCampaign& Campaign);
+	/** Falls back to the copies WriteSave leaves. OutError explains an Unreadable result. */
+	FIVEBELLSCORE_API ELoad ReadSave(const FString& Path, FCampaign& Out, FString& OutError);
+	/** Before a new game: moves the save, readable or not, to Path.old. */
+	FIVEBELLSCORE_API bool SetSaveAside(const FString& Path);
+}

@@ -1,0 +1,41 @@
+{
+  "chapters": ["Chapter01"],
+  "talks": [
+    { "pair": ["sayo", "gorou"], "lines": [
+      { "who": "Arai Sayo", "text": "Gorou, when a bell cracks, the founder hears it first. Why did my father tell no one?" },
+      { "who": "Ishigane Gorou", "text": "Perhaps he did, miss. Perhaps he was told to be quiet." },
+      { "who": "Arai Sayo", "text": "Then I will be loud enough for both of us." },
+      { "who": "Ishigane Gorou", "text": "Very good. I shall bring a second shield for the replies." }
+    ] },
+    { "pair": ["nagi", "haruka"], "lines": [
+      { "who": "Nobori Haruka", "text": "You stood in that ford as if it owed you money." },
+      { "who": "Shiomi Nagi", "text": "Water is fair. It pushes everyone. You just have to know which way." },
+      { "who": "Nobori Haruka", "text": "Teach me that, and I will teach you to stay on a horse." },
+      { "who": "Shiomi Nagi", "text": "Start with the water. It is softer to fall into." }
+    ] },
+    { "pair": ["itsuki", "fumi"], "lines": [
+      { "who": "Tomoshibi Fumi", "text": "Your charm cord is frayed. Hand it over." },
+      { "who": "Kurehana Itsuki", "text": "It is weathered. In my house we pay extra for that shade." },
+      { "who": "Tomoshibi Fumi", "text": "In mine, a cord that snaps means nobody hears you ring." },
+      { "who": "Kurehana Itsuki", "text": "The red thread, then. If I must be carried off, I will at least match." }
+    ] },
+    { "pair": ["sayo", "fumi"], "lines": [
+      { "who": "Arai Sayo", "text": "Your lantern leans toward the graves. Do the names call to it?" },
+      { "who": "Tomoshibi Fumi", "text": "Something does. I trim the wick, and I do not answer until I know who is asking." },
+      { "who": "Arai Sayo", "text": "And if the one asking has no name left on any bell?" },
+      { "who": "Tomoshibi Fumi", "text": "Then we find it. Eat first." }
+    ] },
+    { "pair": ["gorou", "haruka"], "lines": [
+      { "who": "Nobori Haruka", "text": "Do you ever hurry, Gorou?" },
+      { "who": "Ishigane Gorou", "text": "I did once. I arrived before the trouble and had to wait for it." },
+      { "who": "Nobori Haruka", "text": "Next time shout, and I will ride ahead and tell it you are coming." },
+      { "who": "Ishigane Gorou", "text": "Most courteous. Please ask it to be small." }
+    ] },
+    { "pair": ["nagi", "itsuki"], "lines": [
+      { "who": "Shiomi Nagi", "text": "You counted your arrows twice. Short?" },
+      { "who": "Kurehana Itsuki", "text": "By one. I was also thinking about that chancellor's seal. My house remembers seals." },
+      { "who": "Shiomi Nagi", "text": "Boat crews remember who paid the fare. Want to compare?" },
+      { "who": "Kurehana Itsuki", "text": "Quietly. And away from anyone who writes things down." }
+    ] }
+  ]
+}

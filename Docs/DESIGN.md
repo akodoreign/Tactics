@@ -25,7 +25,7 @@ A sixth, founding house, Naruko, had its names filed off the bells. Sayo's late 
 - **Carry:** the nearest ally within 3 tiles has -2 MOV on its next turn.
 - **Resolve:** allies with bond rank 2+ get +2 damage until the end of their next turn.
 - **After the battle:** a retreated hero keeps earned XP, misses the +20 survival XP, and is Bruised (max HP -max(2, HP/10), not stacking) until rested at camp.
-- **Fail forward:** the battle is lost only if every hero retreats or the objective fails.
+- **Losing:** the battle is lost only if every hero retreats or the objective fails. The chapter can then be tried again; nothing from the lost attempt is kept, good or bad.
 - **Rewind:** 3 per battle. The random seed is part of the saved state, so repeating the same action gives the same result.
 
 ## Combat (integers, floor division)
@@ -48,6 +48,17 @@ A sixth, founding house, Naruko, had its names filed off the bells. Sayo's late 
 
 XP: 100 per level. Damaging exchange clamp(10 + 3*(foe level - own), 4, 20), no damage 3, heal 12, forcing a retreat +20 (leader +50).
 Growth has no luck in it: each stat starts at 50, gains its growth % per level, and every full 100 is +1.
+
+## Camp
+After each won chapter the company has 2 actions, or 3 if the chapter's bonus was earned. The camp is saved after every action.
+- **Rest:** heals every bruise at once.
+- **Train:** one hero gains 40 XP, or 60 if below the company's highest level. Once per hero per camp, and never while bruised.
+- **Talk:** two heroes share a scene and gain 10 bond points. Each scene plays once; one per pair per camp.
+
+Many retreats make Rest the obvious first action, which is their real price: one less Train or Talk.
+A chapter's `level` and `bonds` are minimums for heroes who arrive with less.
+
+**Save file:** `Saved/SaveGames/Campaign.json`. It stores levels, not stats, so changing `Units.json` also changes old saves. Damaged files are refused whole, with the previous save as a fallback. A new game keeps the old file as `.old`.
 
 ## The Toll
 Takes effect at the start of the player phase in rounds 3, 6, 9 and so on.

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "BattleStage.h"
-#include "Chapter.h"
+#include "Campaign.h"
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include "BattleController.generated.h"
@@ -16,7 +16,9 @@ enum class EScreen : uint8
 	Selected,  // a hero is selected and may still move
 	Aiming,    // a target is chosen and the forecast is up
 	Watching,  // events are playing, or the enemy is moving
-	Finished   // the result panel
+	Finished,  // the result panel
+	Title,
+	Camp       // between chapters
 };
 
 struct FFloater
@@ -53,11 +55,21 @@ public:
 	float BannerTime = 0.f;
 	TArray<FFloater> Floaters;
 	FString LoadError;
+	FiveBells::FCampaignData Data;
+	FiveBells::FCampaign Campaign;
+	TArray<FiveBells::FUnit> Roster; // the company as it stands, for the camp
+	FString NextTitle;               // of the chapter after this camp; empty when there is none yet
+	FString TitleNote;
+	bool bAskNewGame = false; // New game was pressed once and would replace a save
+	int32 CampRevision = 0;   // changes whenever the camp panel must be drawn again
 
 	const FiveBells::FBattle& Battle() const { return Chapter.Battle; }
 	const ABattleStage* GetStage() const { return Stage; }
 	bool CanUndo() const { return Screen == EScreen::Selected && MoveUndo.IsSet(); }
 	bool CanRewind() const { return RewindsLeft > 0 && History.Num() > 0 && (Screen == EScreen::Choosing || Screen == EScreen::Finished); }
+	/** The board shows a battle, not the title or the camp. */
+	bool IsBattle() const { return Screen != EScreen::Title && Screen != EScreen::Camp && !bAtCamp; }
+	bool CanContinue() const { return bHasSave; }
 	bool CanEndTurn() const { return Screen == EScreen::Choosing || Screen == EScreen::Selected; }
 
 	// Commands, from keys or HUD buttons
@@ -67,7 +79,16 @@ public:
 	void EndTurn();
 	void Rewind();
 	void ToggleAuto();
-	void Restart();
+	void Retry();
+	void ContinueGame();
+	void NewGame();
+	void QuitGame();
+	void GoToTitle();
+	void MakeCamp();
+	void Rest();
+	void Train(const FString& Hero);
+	void Talk(int32 Index);
+	void March();
 	void PickStance(FiveBells::EStance Stance);
 	void NextLine();
 	bool IsAuto() const { return bAuto; }
@@ -90,23 +111,36 @@ private:
 	bool bEventStarted = false;
 	bool bAuto = false;
 	bool bResultStoryShown = false;
+	bool bAtCamp = false;
+	bool bHasSave = false;
+	FString ChapterName;
+	FString SavePath;
+	FString AfterStory; // announced when a camp scene ends
 	TArray<FiveBells::FBattle> History; // the state before each hero action
 	TOptional<FiveBells::FBattle> MoveUndo;
 
 	// -AutoShot=<folder>: play by itself, save screenshots, then quit
 	FString ShotFolder;
 	float ShotClock = 0.f;
-	int32 ShotStep = 0;
+	int32 ShotStep = -2;
 
 	void Click();
 	void RightClick() { Cancel(); }
-	void ZoomIn() { Stage->ZoomCamera(1.f); }
-	void ZoomOut() { Stage->ZoomCamera(-1.f); }
+	void ZoomIn() { Zoom(1.f); }
+	void ZoomOut() { Zoom(-1.f); }
+	void Zoom(float Steps);
 	void Stance1() { PickStance(FiveBells::EStance::Stone); }
 	void Stance2() { PickStance(FiveBells::EStance::Wind); }
 	void Stance3() { PickStance(FiveBells::EStance::Tide); }
 
-	void StartChapter();
+	/** False, with LoadError set and nothing else changed, if the chapter's data is bad. */
+	bool StartChapter(const FString& Name);
+	void ShowStage();
+	/** Shows a small scene of its own instead of a battle. */
+	void ShowScene(const TArray<FString>& Map, const TArray<FiveBells::FUnit>& Units);
+	void OpenCamp();
+	void CampChanged(const FString& What);
+	bool Save();
 	void Select(int32 Unit);
 	void Deselect();
 	void Aim(int32 Unit);

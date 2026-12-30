@@ -3,6 +3,7 @@
 #include "Camera/CameraComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Engine/StaticMesh.h"
@@ -14,7 +15,6 @@ using namespace FiveBells;
 namespace
 {
 	constexpr float TileSize = 100.f;
-	constexpr float CameraPitch = -52.f;
 
 	FColor HouseColor(const FString& House)
 	{
@@ -92,7 +92,7 @@ ABattleStage::ABattleStage()
 	Camera->PostProcessSettings.VignetteIntensity = 0.35f;
 
 	// Late afternoon sun from behind the player's left shoulder.
-	UDirectionalLightComponent* Sun = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Sun"));
+	Sun = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Sun"));
 	Sun->SetupAttachment(RootComponent);
 	Sun->SetMobility(EComponentMobility::Movable);
 	Sun->SetRelativeRotation(FRotator(-42.f, 48.f, 0.f));
@@ -368,6 +368,94 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 	}
 }
 
+void ABattleStage::Glow(const FVector& At, float Strength, float Reach)
+{
+	UPointLightComponent* Light = NewObject<UPointLightComponent>(this);
+	Light->SetMobility(EComponentMobility::Movable);
+	Light->SetupAttachment(RootComponent);
+	Light->SetRelativeLocation(At);
+	Light->SetIntensityUnits(ELightUnits::Unitless);
+	Light->SetIntensity(Strength);
+	Light->SetAttenuationRadius(Reach);
+	Light->SetLightColor(FLinearColor(1.f, 0.56f, 0.22f));
+	Light->RegisterComponent();
+}
+
+void ABattleStage::LookAt(const FVector& At, float Distance, float Tilt)
+{
+	Focus = FocusGoal = At;
+	Zoom = Distance;
+	Pitch = Tilt;
+	Tick(0.f);
+}
+
+void ABattleStage::DressCamp(FIntPoint Fire)
+{
+	const FVector At = TileTop(Fire);
+	for (int32 I = 0; I < 8; ++I)
+	{
+		const FRotator Turn(0.f, I * 45.f, 0.f);
+		Piece(Sphere, FColor(120, 116, 110), At + Turn.Vector() * 30.f + FVector(0, 0, 4), FVector(16, 16, 12));
+	}
+	for (int32 I = 0; I < 3; ++I)
+	{
+		Piece(Cylinder, FColor(84, 56, 36), At + FVector(0, 0, 12), FVector(8, 8, 46), FRotator(62.f, I * 120.f, 0.f));
+	}
+	Piece(Cone, FColor(255, 120, 30), At + FVector(0, 0, 30), FVector(26, 26, 46));
+	Piece(Cone, FColor(255, 214, 90), At + FVector(-4, 2, 24), FVector(15, 15, 32));
+	Glow(At + FVector(-20, 0, 80), 6000.f, 900.f);
+
+	// Two tents at the back of the clearing.
+	for (const int32 Side : { -1, 1 })
+	{
+		const FVector Tent = TileTop(Fire + FIntPoint(Side * 3, -3));
+		for (const float Lean : { -1.f, 1.f })
+		{
+			Piece(Cube, FColor(206, 190, 158), Tent + FVector(0, Lean * 24.f, 34), FVector(120, 5, 92), FRotator(0.f, 0.f, Lean * -34.f));
+		}
+		Piece(Cylinder, FColor(110, 76, 48), Tent + FVector(-52, 0, 38), FVector(5, 5, 80));
+	}
+
+	for (FFigure& Figure : Figures)
+	{
+		Figure.Root->SetRelativeRotation(FRotator(0.f, (At - Figure.Home).Rotation().Yaw, 0.f));
+	}
+	Sun->SetIntensity(1.5f);
+	Sun->SetLightColor(FLinearColor(0.72f, 0.7f, 1.f));
+	LookAt(At + FVector(0, 130, 0), 1500.f, -46.f);
+}
+
+void ABattleStage::DressTitle(FIntPoint Bell)
+{
+	const FVector At = TileTop(Bell);
+	const FColor Bronze(150, 112, 52);
+	const FColor Beam(190, 70, 44);
+	for (const float Side : { -120.f, 120.f })
+	{
+		Piece(Cylinder, Beam, At + FVector(0, Side, 130), FVector(22, 22, 260));
+	}
+	Piece(Cube, Beam, At + FVector(0, 0, 268), FVector(26, 330, 20));
+	Piece(Cube, FColor(66, 70, 82), At + FVector(0, 0, 288), FVector(70, 360, 14));
+	Piece(Cylinder, FColor(70, 72, 80), At + FVector(0, 0, 246), FVector(12, 12, 40));
+	Piece(Sphere, Bronze, At + FVector(0, 0, 190), FVector(130, 130, 90));
+	Piece(Cylinder, Bronze, At + FVector(0, 0, 134), FVector(130, 130, 114));
+	Piece(Cylinder, FColor(120, 88, 40), At + FVector(0, 0, 82), FVector(142, 142, 12));
+	Piece(Cylinder, FColor(120, 88, 40), At + FVector(0, 0, 176), FVector(134, 134, 6));
+	// The crack: three thin dark slivers down the face the camera sees.
+	const FColor Dark(18, 12, 10);
+	Piece(Cube, Dark, At + FVector(-65, 14, 92), FVector(6, 6, 40), FRotator(0.f, 0.f, 16.f));
+	Piece(Cube, Dark, At + FVector(-65, 14, 124), FVector(6, 5, 36), FRotator(0.f, 0.f, -20.f));
+	Piece(Cube, Dark, At + FVector(-65, 12, 152), FVector(6, 4, 30), FRotator(0.f, 0.f, 14.f));
+	Glow(At + FVector(-190, -110, 60), 2500.f, 700.f);
+	for (FFigure& Figure : Figures)
+	{
+		Figure.Root->SetRelativeRotation(FRotator(0.f, (At - Figure.Home).Rotation().Yaw, 0.f));
+	}
+	Sun->SetIntensity(2.2f);
+	Sun->SetLightColor(FLinearColor(1.f, 0.7f, 0.5f));
+	LookAt(At + FVector(0, -200, 130), 1150.f, -20.f);
+}
+
 void ABattleStage::Sync(const FBattle& Battle)
 {
 	while (Figures.Num() > Battle.Units.Num())
@@ -441,6 +529,6 @@ void ABattleStage::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	Focus = FMath::VInterpTo(Focus, FocusGoal, DeltaSeconds, 6.f);
-	const FRotator Look(CameraPitch, 0.f, 0.f);
+	const FRotator Look(Pitch, 0.f, 0.f);
 	Camera->SetWorldLocationAndRotation(Focus - Look.Vector() * Zoom, Look);
 }

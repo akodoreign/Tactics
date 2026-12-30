@@ -4,8 +4,9 @@ A turn-based tactics RPG in Unreal Engine 5.9, written in C++.
 
 Five great bells kept the dead of the island realm asleep. One has cracked, and the five houses blame each other. Arai Sayo, a bell-founder's daughter, sets out to learn who is lying.
 
-- **No one is lost for good.** A defeated hero retreats and is back for the next chapter.
+- **No one is lost for good.** A defeated hero retreats, bruised, and is back for the next chapter.
 - **Stances.** Stone beats Wind, Wind beats Tide, Tide beats Stone. You choose yours when you attack and keep it while defending.
+- **Camp.** Between chapters, choose how to spend a few actions: rest, train, or let two heroes talk.
 - **The Toll.** Every third round the cracked bell rings and changes the battlefield. You always see what is coming.
 
 The setting, houses, characters, maps and art are original to this project.
@@ -27,7 +28,7 @@ The scripts find the engine from the registry. Set `UE_ROOT` to override that.
 |---|---|
 | Left click | Select a hero, move, pick a target, confirm |
 | 1, 2, 3 | Stone, Wind, Tide while aiming |
-| Enter | Attack |
+| Enter | Attack; Continue or New game on the title screen |
 | Right click or Esc | Back, or undo the move |
 | Space | Wait |
 | E | End turn |
@@ -42,6 +43,6 @@ The scripts find the engine from the registry. Set `UE_ROOT` to override that.
 |---|---|
 | `Source/FiveBellsCore` | Battle rules. No actors, no UI, deterministic. |
 | `Source/FiveBells` | Board, figures, camera, input and HUD. |
-| `Content/Data` | Units and chapters as JSON. |
+| `Content/Data` | Units, chapters, chapter order and camp talks as JSON. |
 | `Docs/DESIGN.md` | Rules, formulas, story. |
 | `Docs/ROADMAP.md` | What is done and what is next. |
