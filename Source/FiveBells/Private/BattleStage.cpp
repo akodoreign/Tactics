@@ -290,6 +290,22 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 	const FColor Skin = Unit.Team == ETeam::Unrested ? FColor(190, 210, 200) : Wood;
 
 	Part(R, Cylinder, Team, FVector(0, 0, 4), FVector(66, 66, 8));
+	if (Unit.Role == TEXT("Boat"))
+	{
+		// A flat ferry: raised ends, a cabin, a hauling pole and the house pennant.
+		Part(R, Cube, Pole, FVector(0, 0, 17), FVector(72, 38, 16));
+		Part(R, Cube, House, FVector(0, 0, 27), FVector(76, 42, 5));
+		for (const float End : { -1.f, 1.f })
+		{
+			Part(R, Cube, Pole, FVector(End * 43, 0, 25), FVector(26, 36, 8), FRotator(End * 28, 0, 0));
+		}
+		Part(R, Cube, FColor(206, 190, 158), FVector(-8, 0, 40), FVector(32, 28, 22));
+		Part(R, Cube, Dark, FVector(-8, 0, 53), FVector(42, 38, 5));
+		Part(R, Cylinder, Pole, FVector(22, 0, 62), FVector(4, 4, 72));
+		Part(R, Cube, House, FVector(22, -12, 86), FVector(2, 22, 20));
+		Part(R, Sphere, FColor(214, 170, 70), FVector(22, 0, 100), FVector(8, 8, 8)); // the charm
+		return;
+	}
 	float Seat = 8.f;
 	if (Unit.bMounted)
 	{
@@ -310,7 +326,7 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 	// A turned wooden body: robe, sash, head.
 	const float Bulk = Unit.Stats.Guard >= 6 ? 1.25f : 1.f;
 	// Enemy archers wear undyed cloth and a hood, and carry a quiver where the others have a banner.
-	const bool bBow = Unit.Weapon.MaxRange > 1 && !Unit.Weapon.bHeals;
+	const bool bBow = Unit.Weapon.MaxRange > 1 && !Unit.Weapon.bHeals && Unit.Role != TEXT("Harpooner");
 	const bool bPlainArcher = bBow && Unit.Team == ETeam::Enemy && !Unit.bLeader;
 	Part(R, Cone, bPlainArcher ? FColor(196, 176, 128) : House, FVector(0, 0, Seat + 30), FVector(46 * Bulk, 46 * Bulk, 62));
 	Part(R, Cylinder, Dark, FVector(0, 0, Seat + 22), FVector(37 * Bulk, 37 * Bulk, 7));
@@ -353,7 +369,7 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 		Part(R, Cylinder, Pole, Hand + FVector(16, 0, 4), FVector(5, 5, 104), FRotator(-62, 0, 0));
 		Part(R, Cone, Steel, Hand + FVector(66, 0, 31), FVector(9, 9, 20), FRotator(-62, 0, 0));
 	}
-	else if (Unit.Role == TEXT("Spear"))
+	else if (Unit.Role == TEXT("Spear") || Unit.Role == TEXT("Harpooner"))
 	{
 		Part(R, Cylinder, Pole, Hand + FVector(0, 0, 14), FVector(4, 4, 96));
 		Part(R, Cone, Steel, Hand + FVector(0, 0, 70), FVector(9, 9, 20));
@@ -363,9 +379,22 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 		Part(R, Cylinder, Pole, Hand + FVector(0, 0, 8), FVector(6, 6, 52));
 		Part(R, Cylinder, FColor(70, 72, 80), Hand + FVector(0, 0, 42), FVector(17, 17, 34));
 	}
+	else if (Unit.Role == TEXT("Shieldbearer"))
+	{
+		// A mine door with iron bands, carried in front.
+		Part(R, Cube, Pole, FVector(32, 6, Seat + 30), FVector(6, 46, 60));
+		for (const float Band : { 14.f, 46.f })
+		{
+			Part(R, Cube, FColor(70, 72, 80), FVector(33, 6, Seat + Band), FVector(8, 48, 6));
+		}
+	}
 	else if (Unit.Team != ETeam::Unrested)
 	{
 		Part(R, Cube, Steel, Hand + FVector(16, 0, 12), FVector(4, 3, 52), FRotator(-40, 0, 0));
+		if (Unit.Role == TEXT("Twin-blade"))
+		{
+			Part(R, Cube, Steel, FVector(28, -Hand.Y, Hand.Z + 12), FVector(4, 3, 52), FRotator(-40, 0, 0));
+		}
 	}
 
 	if (Unit.Team != ETeam::Unrested && !bPlainArcher)

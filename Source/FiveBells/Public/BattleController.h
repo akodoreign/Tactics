@@ -200,6 +200,7 @@ private:
 	FString ShotFolder;
 	float ShotClock = 0.f;
 	int32 ShotStep = -2;
+	int32 ShotTries = 0; // battles of the current chapter the tour has lost
 
 	void Click();
 	void RightClick() { Cancel(); }
