@@ -334,20 +334,6 @@ namespace FiveBells
 		}
 	}
 
-	TArray<FString> HousesBound(const TArray<FUnit>& Company, const TArray<FBond>& Bonds)
-	{
-		TArray<FString> Houses;
-		for (const FBond& Bond : Bonds)
-		{
-			if (Bond.Rank() >= 2 && Company.IsValidIndex(Bond.A) && Company.IsValidIndex(Bond.B) && Company[Bond.A].House != Company[Bond.B].House)
-			{
-				Houses.AddUnique(Company[Bond.A].House);
-				Houses.AddUnique(Company[Bond.B].House);
-			}
-		}
-		return Houses;
-	}
-
 	TArray<FEndingPage> EndingPages(const FCampaign& Campaign, const FEnding& Ending, const TArray<FUnit>& Roster)
 	{
 		constexpr int32 PerPage = 5;

@@ -115,8 +115,6 @@ namespace FiveBells
 		void Prepare(FBattle& Battle) const;
 	};
 
-	/** Houses with a hero who shares a bond of rank 2 or more with a hero of another house. Bonds index into Company. */
-	FIVEBELLSCORE_API TArray<FString> HousesBound(const TArray<FUnit>& Company, const TArray<FBond>& Bonds);
 	/** What is read after the closing scene: the metals, the epilogues, the last line. Roster comes from LoadRoster. */
 	FIVEBELLSCORE_API TArray<FEndingPage> EndingPages(const FCampaign& Campaign, const FEnding& Ending, const TArray<FUnit>& Roster);
 

@@ -97,12 +97,12 @@ namespace
 			}
 		}
 
-		bool Unlit(FIntPoint P) const { return B.Goal.Type == EGoal::Beacons && B.Goal.Tiles.Contains(P) && !B.Lit.Contains(P); }
+		bool Unlit(FIntPoint P) const { return B.Goal.TakesTiles() && B.Goal.Tiles.Contains(P) && !B.Lit.Contains(P); }
 
 		void Look()
 		{
 			// What these two goals want next changes as they go.
-			if (B.Goal.Type == EGoal::Beacons)
+			if (B.Goal.TakesTiles())
 			{
 				Measure(B.Goal.Tiles.FilterByPredicate([this](const FIntPoint& P) { return Unlit(P); }));
 			}
@@ -168,6 +168,7 @@ namespace
 			{
 			case EGoal::Reach:
 			case EGoal::Beacons:
+			case EGoal::Seize:
 				return -1.5f * ToGoal[B.Grid.Index(P)];
 			case EGoal::TakeAndEscape:
 				return B.Holder == INDEX_NONE || B.Holder == Hero.Id ? -1.5f * ToGoal[B.Grid.Index(P)]
@@ -233,7 +234,7 @@ namespace
 				for (int32 I = 0; I < B.Grid.Tiles.Num(); ++I)
 				{
 					const FIntPoint P = B.Grid.Point(I);
-					const bool bGoal = B.Goal.Type != EGoal::Beacons && B.Goal.Tiles.Contains(P);
+					const bool bGoal = !B.Goal.TakesTiles() && B.Goal.Tiles.Contains(P);
 					// Lighting a beacon or taking the item is worth a blow or two.
 					const float Gain = Unlit(P) ? (B.Lit.Num() + 1 == B.GoalNeed() ? 1000.f : 30.f)
 						: B.Goal.Type == EGoal::TakeAndEscape && B.Holder == INDEX_NONE && P == B.ItemAt ? 30.f : 0.f;
@@ -475,7 +476,7 @@ bool FCampaignRunTest::RunTest(const FString&)
 						B.EndPlayerPhase(Out);
 						while (B.StepEnemyPhase(Out)) {}
 					}
-					bWon = Company.CompleteChapter(Data.Chapters[N], B);
+					bWon = Company.CompleteChapter(Data.Chapters[N], B, Ch.Joins);
 					Losses[N] += bWon ? 0 : 1;
 					if (bWon)
 					{

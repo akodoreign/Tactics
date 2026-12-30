@@ -175,14 +175,14 @@ namespace FiveBells
 
 	int32 FBattle::GoalNeed() const
 	{
-		if (Goal.Type == EGoal::Beacons)
+		if (Goal.TakesTiles())
 		{
 			return Goal.Need > 0 ? Goal.Need : Goal.Tiles.Num();
 		}
 		int32 All = 0;
 		for (const FUnit& U : Units)
 		{
-			All += (Goal.Type == EGoal::DefeatLeader ? U.Team == ETeam::Enemy && U.bLeader : U.bInGoal) ? 1 : 0;
+			All += (Goal.CountsLeaders() ? U.Team == ETeam::Enemy && U.bLeader && !U.bWaiting : U.bInGoal) ? 1 : 0;
 		}
 		return Goal.Need > 0 ? Goal.Need : All;
 	}
@@ -213,6 +213,10 @@ namespace FiveBells
 		case EGoal::TakeAndEscape:
 			return Holder == INDEX_NONE ? Goal.ItemName + TEXT(": end a move on it to take it")
 				: Units[Holder].Name + (Outcome == EOutcome::Victory ? TEXT(" got away with ") : TEXT(" must reach an exit with ")) + Goal.ItemName;
+		case EGoal::Seize:   return FString::Printf(TEXT("Gates open: %d of %d"), Lit.Num(), GoalNeed());
+		case EGoal::DefeatTogether:
+			return FString::Printf(TEXT("Captains out: %d of %d"), LeadersOut, GoalNeed())
+				+ (FirstOut > 0 && Outcome == EOutcome::Ongoing ? FString::Printf(TEXT("     Rounds left before they come back: %d"), FirstOut + Goal.Within - Round) : FString());
 		default:             return FString::Printf(TEXT("Enemy leaders forced out: %d of %d"), LeadersOut, GoalNeed());
 		}
 	}
@@ -223,7 +227,7 @@ namespace FiveBells
 		for (const FIntPoint& P : Goal.Tiles)
 		{
 			const bool bLit = Lit.Contains(P);
-			Out.Add({ P, Goal.Type == EGoal::Beacons ? (bLit ? TEXT("LIT") : TEXT("BEACON")) : Goal.Type == EGoal::TakeAndEscape ? TEXT("EXIT") : TEXT("GOAL"), bLit });
+			Out.Add({ P, Goal.Type == EGoal::Beacons ? (bLit ? TEXT("LIT") : TEXT("BEACON")) : Goal.Type == EGoal::Seize ? (bLit ? TEXT("OPEN") : TEXT("GATE")) : Goal.Type == EGoal::TakeAndEscape ? TEXT("EXIT") : TEXT("GOAL"), bLit });
 		}
 		if (Goal.Type == EGoal::TakeAndEscape && Holder == INDEX_NONE)
 		{
@@ -250,7 +254,7 @@ namespace FiveBells
 		}
 		Walk(U, Reach, To, Out);
 		UseTile(U, Out);
-		if (Goal.Type == EGoal::Reach || Goal.Type == EGoal::Beacons || Goal.Type == EGoal::TakeAndEscape)
+		if (Goal.Type == EGoal::Reach || Goal.TakesTiles() || Goal.Type == EGoal::TakeAndEscape)
 		{
 			CheckOutcome(Out);
 		}
@@ -263,13 +267,17 @@ namespace FiveBells
 		{
 			return;
 		}
-		if (Goal.Type == EGoal::Beacons && Goal.Tiles.Contains(U.Pos) && !Lit.Contains(U.Pos))
+		if (Goal.TakesTiles() && Goal.Tiles.Contains(U.Pos) && !Lit.Contains(U.Pos))
 		{
 			Lit.Add(U.Pos);
 			FBattleEvent& E = Out.AddDefaulted_GetRef();
-			E.Type = EEvent::Beacon;
+			E.Type = Goal.Type == EGoal::Seize ? EEvent::Gate : EEvent::Beacon;
 			E.Unit = U.Id;
 			E.Amount = Lit.Num();
+			if (Goal.Type == EGoal::Seize)
+			{
+				OpenGate(U.Pos, Out);
+			}
 		}
 		else if (Goal.Type == EGoal::TakeAndEscape && Holder == INDEX_NONE && U.Pos == ItemAt)
 		{
@@ -432,7 +440,7 @@ namespace FiveBells
 			if (U.IsActive())
 			{
 				int32 XP = bDealtDamage ? FMath::Clamp(10 + 3 * (Foe.Level - U.Level), 4, 20) : 3;
-				XP += Foe.bRetreated ? (Foe.bLeader ? 50 : 20) : 0;
+				XP += Foe.bRetreated && !Foe.bReturned ? (Foe.bLeader ? 50 : 20) : 0;
 				GainXP(U, XP, Out);
 				for (const FUnit& Ally : Units)
 				{
@@ -601,17 +609,7 @@ namespace FiveBells
 		case EToll::RestlessRising:
 			for (const FIntPoint& Grave : Toll.Tiles)
 			{
-				// Nearest free tile the dead can stand on; ties go to the lowest tile index.
-				int32 Best = INDEX_NONE;
-				for (int32 I = 0; I < Grid.Tiles.Num(); ++I)
-				{
-					const FIntPoint P = Grid.Point(I);
-					if (TerrainInfo(Grid.Tiles[I]).FootCost > 0 && !UnitAt(P)
-						&& (Best == INDEX_NONE || Distance(P, Grave) < Distance(Grid.Point(Best), Grave)))
-					{
-						Best = I;
-					}
-				}
+				const int32 Best = FreeTileNear(Grave);
 				if (Best == INDEX_NONE)
 				{
 					continue;
@@ -698,8 +696,25 @@ namespace FiveBells
 		case EGoal::TakeAndEscape:
 			bWon = bThere; // only the holder is ever in this goal
 			break;
+		case EGoal::Seize:
+			bWon = Lit.Num() >= Need;
+			break;
+		case EGoal::DefeatTogether:
+			bWon = LeadersOut >= Need;
+			FirstOut = LeadersOut > 0 && FirstOut == 0 ? Round : FirstOut;
+			if (!bWon && bHeroesLeft && bHeld && FirstOut > 0 && Round >= FirstOut + Goal.Within - 1)
+			{
+				BringBack(Out);
+			}
+			break;
 		}
 
+		if (bHeroesLeft && bWon && Later.Num() > 0)
+		{
+			NextStage(Out);
+			CheckOutcome(Out); // the next stage may already be met
+			return;
+		}
 		if (!bHeroesLeft || bFailed)
 		{
 			Outcome = EOutcome::Defeat;
