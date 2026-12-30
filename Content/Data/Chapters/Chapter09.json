@@ -1,0 +1,77 @@
+{
+  "title": "Chapter 9: Three Letters at the Ford",
+  "objective": "Force all three captains out within 3 rounds of each other",
+  "goal": { "type": "defeat_together", "within": 3 },
+  "reward_rounds": 11,
+  "map": [
+    "HH.F....==....F.HH",
+    "H.......==.......H",
+    "..F...F.==.F...F..",
+    "........==........",
+    ".H..~~~~~~~~~~..H.",
+    "~~~~~WW~~~~WW~~~~~",
+    "WWWW~~~~BB~~~~WWWW",
+    "~~~~~WW~~~~WW~~~~~",
+    "..F.~~~~~~~~~~.F..",
+    "====....==....====",
+    ".F....F.==.F....F.",
+    "H...S...==...S...H",
+    "HH......==......HH"
+  ],
+  "heroes": [
+    { "unit": "sayo",   "at": [8,10],  "level": 8 },
+    { "unit": "gorou",  "at": [8,9],   "level": 8 },
+    { "unit": "nagi",   "at": [7,10],  "level": 8, "stance": "tide" },
+    { "unit": "itsuki", "at": [7,11],  "level": 8, "stance": "wind" },
+    { "unit": "fumi",   "at": [9,11],  "level": 8, "stance": "tide" },
+    { "unit": "haruka", "at": [10,10], "level": 8, "stance": "wind" },
+    { "unit": "orie",   "at": [9,10],  "level": 8, "stance": "wind" }
+  ],
+  "joins": [ { "unit": "kanbei", "level": 8 } ],
+  "foes": [
+    { "unit": "ridge_captain", "at": [9,2],   "level": 8, "name": "Kanbei Roku", "leader": true, "mode": "guard", "radius": 2 },
+    { "unit": "ridge_guard",   "at": [8,4],   "level": 6, "mode": "zone", "group": 1 },
+    { "unit": "ridge_guard",   "at": [10,4],  "level": 6, "stance": "wind", "mode": "zone", "group": 1 },
+    { "unit": "ridge_guard",   "at": [7,2],   "level": 6, "stance": "tide", "mode": "hold", "charge_round": 5 },
+
+    { "unit": "tide_captain",  "at": [1,8],   "level": 8, "name": "Shiomi Namiko", "leader": true, "stance": "tide", "mode": "guard", "radius": 2 },
+    { "unit": "tide_spear",    "at": [4,7],   "level": 6, "stance": "tide", "mode": "zone", "group": 2 },
+    { "unit": "tide_spear",    "at": [3,9],   "level": 6, "mode": "zone", "group": 2 },
+
+    { "unit": "silk_captain",  "at": [16,8],  "level": 8, "name": "Kurehana Ritsu", "leader": true, "stance": "wind", "mode": "guard", "radius": 2 },
+    { "unit": "silk_bow",      "at": [14,7],  "level": 6, "stance": "wind", "mode": "zone", "group": 3 },
+    { "unit": "silk_bow",      "at": [14,9],  "level": 6, "mode": "zone", "group": 3 }
+  ],
+  "bonds": [
+    { "pair": ["sayo", "gorou"], "points": 25 },
+    { "pair": ["nagi", "haruka"], "points": 25 },
+    { "pair": ["sayo", "orie"], "points": 10 }
+  ],
+  "tolls": [
+    { "round": 3, "effect": "rising_tide", "tiles": [[7,5],[10,5],[7,7],[10,7]] },
+    { "round": 6, "effect": "turning" },
+    { "round": 9, "effect": "deep_ring" },
+    { "round": 12, "effect": "rising_tide", "tiles": [[8,5],[9,5],[8,7],[9,7]] },
+    { "round": 15, "effect": "grave_fog" }
+  ],
+  "intro": [
+    { "who": "Kanbei Roku", "text": "Ishigane holds the north bank. I have a letter, under seal, that says Shiomi cracked the bell." },
+    { "who": "Shiomi Namiko", "text": "How odd. Mine says Kurehana. Same paper. Same seal." },
+    { "who": "Kurehana Ritsu", "text": "Mine says Ishigane, in lovely handwriting. I was going to be civil until somebody called me a liar." },
+    { "who": "Arai Sayo", "text": "One hand wrote all three! Put them side by side and look!" },
+    { "who": "Kanbei Roku", "text": "The founder's girl. The letters do agree on one thing: that you would come and say that." },
+    { "who": "Ishigane Gorou", "text": "If one house leaves the field alone, miss, the other two will fall on its camp. Its captain would have to come back." },
+    { "who": "Arai Sayo", "text": "Then nobody leaves alone. All three captains, close together. After that they can shout at me sitting down." }
+  ],
+  "victory": [
+    { "who": "Kurehana Ritsu", "text": "Three letters on one blanket. The same blot on the same stroke. I dye cloth for a living and I missed that." },
+    { "who": "Shiomi Namiko", "text": "He charged my house postage." },
+    { "who": "Kanbei Roku", "text": "I saw the seal before I saw the sense. I marched two hundred people to a river for a blot of ink." },
+    { "who": "Ishigane Gorou", "text": "You may be ashamed walking, Captain. We are going the same way." },
+    { "who": "Arai Sayo", "text": "I need metal. A little from every house, given freely. My father's foundry is cold, but it still stands." },
+    { "who": "Kanbei Roku", "text": "Take my captain's plate for a start. And take me. I would like to hold a line I understand." }
+  ],
+  "defeat": [
+    { "who": "Tomoshibi Fumi", "text": "Four camps on one river, and every one of them full of ringing charms. They will be sore tomorrow too. We go again." }
+  ]
+}
