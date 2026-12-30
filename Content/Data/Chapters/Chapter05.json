@@ -43,7 +43,7 @@
     { "unit": "archer",   "at": [16,8], "level": 3, "mode": "hold", "charge_round": 3 },
     { "unit": "levy",     "at": [9,12], "level": 3, "stance": "tide", "mode": "hold", "charge_round": 5 },
     { "unit": "smoke",    "at": [10,12], "level": 3, "mode": "hold", "charge_round": 5 },
-    { "unit": "warden",   "at": [8,0],  "level": 7, "stance": "tide", "mode": "hold", "charge_round": 6, "leader": true, "name": "Captain Isago" }
+    { "unit": "warden",   "at": [8,0],  "level": 7, "stance": "tide", "mode": "hold", "charge_round": 6, "leader": true, "name": "Captain Hamaji" }
   ],
   "bonds": [
     { "pair": ["fumi", "jinpachi"], "points": 10 }
@@ -56,13 +56,13 @@
     { "who": "Tomoshibi Jinpachi", "text": "Visitors! Good evening. We are surrounded, the oil is low, and I have burned the soup." },
     { "who": "Tomoshibi Fumi", "text": "Jinpachi. How many are at the gates?" },
     { "who": "Tomoshibi Jinpachi", "text": "All of them, I think. I counted twice, hoping to be wrong the first time." },
-    { "who": "Captain Isago", "text": "Your lanterns call our drowned back to the beach. I have a letter that proves it. Put them out, or we will." },
+    { "who": "Captain Hamaji", "text": "Your lanterns call our drowned back to the beach. I have a letter that proves it. Put them out, or we will." },
     { "who": "Arai Sayo", "text": "Captain, that light is the only thing the dead can follow home. Who sent you the letter?" },
-    { "who": "Captain Isago", "text": "Ask me when it is dark." },
+    { "who": "Captain Hamaji", "text": "Ask me when it is dark." },
     { "who": "Tomoshibi Jinpachi", "text": "Three lanterns, three gates. If two still burn when the eighth round ends, the wicks will hold till dawn. Probably." }
   ],
   "victory": [
-    { "who": "Captain Isago", "text": "My father just walked past me. He looked at your light, and then he went to sleep. The letter said he never would." },
+    { "who": "Captain Hamaji", "text": "My father just walked past me. He looked at your light, and then he went to sleep. The letter said he never would." },
     { "who": "Arai Sayo", "text": "May I see the seal? Yes. The chancellor's again, and the wax is still soft. He writes these faster than we can walk." },
     { "who": "Tomoshibi Jinpachi", "text": "Then you will want someone along who already expects the worst. I am packed. I packed last spring." }
   ],
