@@ -91,6 +91,8 @@ public:
 	void March();
 	void PickStance(FiveBells::EStance Stance);
 	void NextLine();
+	/** Moves the camera to the tiles the next Toll has marked. */
+	void LookAtToll();
 	bool IsAuto() const { return bAuto; }
 
 protected:
@@ -108,6 +110,7 @@ private:
 	int32 QueueAt = 0;
 	float EventTime = 0.f;
 	float EventStep = 0.f; // how far EventTime moved this frame
+	float HoldTime = 0.f;  // the board holds still this long after a blow
 	bool bEventStarted = false;
 	bool bAuto = false;
 	bool bResultStoryShown = false;
@@ -148,6 +151,14 @@ private:
 	void Play(TArray<FiveBells::FBattleEvent>&& Events);
 	/** Shows the current event. Returns true when it has finished. */
 	bool ShowEvent(const FiveBells::FBattleEvent& Event, bool bFirst);
+	// Implemented in BattleControllerFeel.cpp
+	bool ShowRetreat(const FiveBells::FBattleEvent& Event, bool bFirst);
+	bool ShowToll(const FiveBells::FBattleEvent& Event, bool bFirst);
+	void LandBlow(const FiveBells::FBattleEvent& Blow);
+	bool IsShot(const FiveBells::FBattleEvent& Blow) const;
+	void StartEventSound(const FiveBells::FBattleEvent& Event);
+	void StepSound(int32 Leg);
+	void TickSound();
 	void AfterPlayback();
 	void RefreshMarks();
 	void Float(int32 Unit, const FString& Text, FLinearColor Color);

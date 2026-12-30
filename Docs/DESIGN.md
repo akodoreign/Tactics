@@ -89,7 +89,19 @@ Takes effect at the start of the player phase in rounds 3, 6, 9 and so on.
 | 10 | Recasting the bell | Hold the foundry, then defeat Uzen | bonds add each house's metal |
 
 ## Look
-Painted wooden figures on a diorama board: simple turned shapes, one strong colour per house, a banner on each back.
+Painted wooden figures on a diorama board: simple turned shapes, one strong colour per house, a banner on each back. Enemy archers break the rule so they can be told from levies at a distance: pale cloth, a hood, a bow as tall as they are, and a quiver instead of the banner.
+
+- **Blows** stop the board for 0.05 to 0.2 seconds, longer for a critical hit or one that forces a retreat.
+- **Retreat:** the charm rings and the figure rocks back, a comrade comes over, then it hops off the field.
+- **The Toll:** the cracked bell swings in over the marked tiles, the light dims, and a ring runs across the board and lifts each figure as it passes. Grave Fog and Deep Ring tint the light while they last.
+- **Marked tiles** glow and carry a violet flag. When all of a group are out of view, an arrow at the edge of the screen points to them, and T goes there.
+
+## Sound
+Everything is computed when the game starts, from decaying sines, filtered noise and plucked-string loops. No recordings and no downloads. Tunes are written by a random walk over a five-note scale with a fixed seed.
+
+- **Music:** a slow piece for the title and story, a warm one for camp and after a win, a drummed one for battle. Each loops without a seam and steps back while the bell rings.
+- **The great bell** is the one sound allowed to be loud. Rewind plays a higher one backward.
+- **Levels:** the loudest effect and any piece of music together stay below full scale. Several effects at once can still add up past it.
 
 ## Research behind this
 Reviewers of tactics games without permanent loss say it welcomes newcomers but can lower tension ([RPGFan](https://rpgfan.com/review/triangle-strategy), [Destructoid](https://www.destructoid.com/review-triangle-strategy/)). Temporary wounds are a middle ground ([Game Developer](https://gamedeveloper.com/design/encouraging-the-player-to-have-a-deep-bench-darkest-dungeon)), and setbacks that persist discourage reloading ([Game Developer](https://www.gamedeveloper.com/design/gameplay-setbacks-as-a-tool-for-creating-impactful-moments)). Period material: [bell, conch and drum signals](https://en.wikipedia.org/wiki/Military_communication_in_feudal_Japan), [sea lords' toll barriers](https://en.wikipedia.org/wiki/Murakami_clan), [lanterns that guide spirits home](https://www.nippon.com/en/articles/-/16752). These came from search summaries, not full reads.

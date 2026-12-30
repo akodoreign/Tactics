@@ -3,6 +3,7 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
+#include "GameSound.h"
 #include "HAL/FileManager.h"
 #include "InputCoreTypes.h"
 #include "Misc/CommandLine.h"
@@ -22,7 +23,6 @@ namespace
 	const FLinearColor Note(1.f, 0.9f, 0.6f);
 	constexpr float StepTime = 0.11f;   // seconds per tile walked
 	constexpr float StrikeTime = 0.55f;
-	constexpr float RetreatTime = 0.9f;
 }
 
 ABattleController::ABattleController()
@@ -351,6 +351,7 @@ void ABattleController::SetupInputComponent()
 	InputComponent->BindKey(EKeys::Three, IE_Pressed, this, &ABattleController::Stance3);
 	InputComponent->BindKey(EKeys::MouseScrollUp, IE_Pressed, this, &ABattleController::ZoomIn);
 	InputComponent->BindKey(EKeys::MouseScrollDown, IE_Pressed, this, &ABattleController::ZoomOut);
+	InputComponent->BindKey(EKeys::T, IE_Pressed, this, &ABattleController::LookAtToll);
 }
 
 void ABattleController::NextLine()
@@ -362,6 +363,7 @@ void ABattleController::NextLine()
 	if (Story.Num() > 0)
 	{
 		Story.RemoveAt(0);
+		UGameSound::Play(this, ESound::Page);
 	}
 	if (Story.IsEmpty() && bAtCamp)
 	{
@@ -449,6 +451,7 @@ void ABattleController::Click()
 
 void ABattleController::Select(int32 Unit)
 {
+	UGameSound::Play(this, ESound::Select);
 	Selected = Unit;
 	Target = INDEX_NONE;
 	MoveUndo.Reset();
@@ -511,6 +514,7 @@ void ABattleController::PickStance(EStance Stance)
 	if (Screen == EScreen::Aiming)
 	{
 		AimStance = Stance;
+		UGameSound::Play(this, ESound::Click);
 	}
 }
 
@@ -555,6 +559,7 @@ void ABattleController::Cancel()
 	bAskNewGame = false;
 	if (Screen == EScreen::Aiming)
 	{
+		UGameSound::Play(this, ESound::Cancel);
 		Screen = EScreen::Selected;
 		Target = INDEX_NONE;
 		RefreshMarks();
@@ -568,6 +573,7 @@ void ABattleController::Cancel()
 	}
 	else if (Screen == EScreen::Selected)
 	{
+		UGameSound::Play(this, ESound::Cancel);
 		Deselect();
 	}
 }
@@ -612,6 +618,7 @@ void ABattleController::Rewind()
 		--RewindsLeft;
 		bAuto = false;
 		bResultStoryShown = false;
+		UGameSound::Play(this, ESound::Rewind);
 		Stage->Sync(Battle());
 		Deselect();
 		Announce(TEXT("The bell rings backward"));
@@ -653,6 +660,10 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		}
 	};
 
+	if (bFirst)
+	{
+		StartEventSound(Event);
+	}
 	switch (Event.Type)
 	{
 	case EEvent::Move:
@@ -668,6 +679,10 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 			Figure->Home = Stage->TileTop(Event.Path.Last());
 			Figure->Root->SetRelativeLocation(Figure->Home);
 			return true;
+		}
+		if (bFirst || FMath::FloorToInt32((EventTime - EventStep) / StepTime) != Leg)
+		{
+			StepSound(Leg);
 		}
 		const FVector From = Leg == 0 ? Figure->Home : Stage->TileTop(Event.Path[Leg - 1]);
 		const FVector To = Stage->TileTop(Event.Path[Leg]);
@@ -690,11 +705,12 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		}
 		const float T = FMath::Clamp(EventTime / StrikeTime, 0.f, 1.f);
 		const FVector Way = (Foe.Home - Figure->Home).GetSafeNormal();
-		const float Lunge = FMath::Sin(FMath::Min(1.f, T * 2.f) * PI) * 34.f;
+		const float Lunge = FMath::Sin(FMath::Min(1.f, T * 2.f) * PI) * (IsShot(Event) ? -9.f : 34.f);
 		Figure->Root->SetRelativeLocation(Figure->Home + Way * Lunge);
 		const bool bLanded = EventTime >= StrikeTime * 0.25f;
 		if (bLanded && EventTime - EventStep < StrikeTime * 0.25f)
 		{
+			LandBlow(Event);
 			if (Event.Type == EEvent::Strike)
 			{
 				Foe.HP -= Event.Amount;
@@ -718,27 +734,7 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 	}
 
 	case EEvent::Retreat:
-	{
-		if (bFirst)
-		{
-			Float(Event.Unit, TEXT("Retreats"), Note);
-			Figure->HP = 0;
-			// Turn for home: heroes withdraw west, everyone else east.
-			const bool bHero = Battle().Units[Event.Unit].Team == ETeam::Player;
-			Figure->Root->SetRelativeRotation(FRotator(0.f, bHero ? -90.f : 90.f, 0.f));
-		}
-		const float T = EventTime / RetreatTime;
-		const FVector Way = Figure->Root->GetRelativeRotation().Vector();
-		Figure->Root->SetRelativeLocation(Figure->Home + Way * T * T * 260.f + FVector(0, 0, FMath::Abs(FMath::Sin(T * PI * 3.f)) * 16.f));
-		Figure->Root->SetRelativeScale3D(FVector(FMath::Clamp(1.4f - T, 0.05f, 1.f)));
-		if (T >= 1.f)
-		{
-			Figure->bVisible = false;
-			Figure->Root->SetVisibility(false, true);
-			return true;
-		}
-		return false;
-	}
+		return ShowRetreat(Event, bFirst);
 
 	case EEvent::Heal:
 		if (bFirst)
@@ -767,11 +763,7 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		return true;
 
 	case EEvent::Toll:
-		if (bFirst)
-		{
-			Announce(FString::Printf(TEXT("The bell tolls: %s"), *Event.Text));
-		}
-		return EventTime > 1.4f;
+		return ShowToll(Event, bFirst);
 
 	case EEvent::TilesChanged:
 		Stage->RebuildTerrain(Battle().Grid);
@@ -981,7 +973,9 @@ void ABattleController::PlayerTick(float DeltaSeconds)
 		if (QueueAt < Queue.Num())
 		{
 			const bool bFirst = !bEventStarted;
-			EventStep = bFirst ? 0.f : DeltaSeconds * PlaySpeed();
+			const bool bHeld = HoldTime > 0.f;
+			HoldTime = FMath::Max(0.f, HoldTime - DeltaSeconds * PlaySpeed());
+			EventStep = bFirst || bHeld ? 0.f : DeltaSeconds * PlaySpeed();
 			EventTime += EventStep;
 			bEventStarted = true;
 			if (ShowEvent(Queue[QueueAt], bFirst))
@@ -1004,6 +998,7 @@ void ABattleController::PlayerTick(float DeltaSeconds)
 		Play(MoveTemp(Events));
 	}
 
+	TickSound();
 	if (!ShotFolder.IsEmpty())
 	{
 		TakeShots(DeltaSeconds);
@@ -1119,7 +1114,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		if (Battle().Phase == ETeam::Enemy && ShotClock > 1.f) { Shot(TEXT("5_enemy_phase")); Next(); }
 		break;
 	case 10:
-		if (Battle().Round >= 3 && ShotClock > 1.f && Banner.StartsWith(TEXT("The bell tolls"))) { Shot(TEXT("6_toll")); Next(); }
+		if (Battle().Round >= 3 && ShotClock > 1.f && Banner.StartsWith(TEXT("The bell tolls")) && Stage->TollShown > 0.3f) { Shot(TEXT("6_toll")); Next(); }
 		else if (Battle().Outcome != EOutcome::Ongoing) { Next(); }
 		break;
 	case 11:

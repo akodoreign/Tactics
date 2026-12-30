@@ -1,5 +1,7 @@
 #include "SBattleHud.h"
 
+#include "GameSound.h"
+#include "TollPointer.h"
 #include "Fonts/FontMeasure.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Styling/CoreStyle.h"
@@ -112,6 +114,7 @@ TSharedRef<SWidget> SBattleHud::Button(FText_ Text, FCheck Enabled, TFunction<vo
 			{
 				if (Owner.IsValid())
 				{
+					UGameSound::Play(Owner.Get(), ESound::Click);
 					Command(*Owner);
 				}
 				return FReply::Handled();
@@ -530,6 +533,7 @@ int32 SBattleHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, con
 			}
 		}
 
+		PaintTollPointers(*C, Geometry, Out, Layer + 2);
 		if (C->BannerTime > 0.f && C->Screen != EScreen::Story)
 		{
 			const FVector2D Full(Geometry.GetLocalSize());
