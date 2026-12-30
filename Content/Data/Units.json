@@ -1,0 +1,14 @@
+{
+  "sayo":     { "name": "Arai Sayo",       "role": "Bell-founder", "house": "Arai",      "stats": [22,7,8,9,5,4,5], "growth": [80,45,55,55,35,30],  "weapon": { "name": "Founder's sword", "might": 5, "hit": 90, "crit": 5 } },
+  "gorou":    { "name": "Ishigane Gorou",  "role": "Guard",        "house": "Ishigane",  "stats": [28,9,5,4,8,1,4], "growth": [110,55,35,20,50,15], "weapon": { "name": "Iron club", "might": 7, "hit": 75, "crit": 0 } },
+  "nagi":     { "name": "Shiomi Nagi",     "role": "Spear",        "house": "Shiomi",    "stats": [23,7,7,7,6,3,5], "growth": [85,45,45,45,45,25],  "wader": true, "weapon": { "name": "Tide spear", "might": 6, "hit": 85, "crit": 0 } },
+  "itsuki":   { "name": "Kurehana Itsuki", "role": "Archer",       "house": "Kurehana",  "stats": [19,6,10,8,3,4,5], "growth": [65,45,65,50,25,30], "weapon": { "name": "Lacquered bow", "might": 6, "hit": 85, "crit": 10, "range": [2,2] } },
+  "fumi":     { "name": "Tomoshibi Fumi",  "role": "Lantern-keeper", "house": "Tomoshibi", "stats": [18,7,6,6,2,8,5], "growth": [60,50,40,40,20,60], "weapon": { "name": "Paper lantern", "might": 3, "hit": 90, "crit": 0, "range": [1,2], "ritual": true, "heals": true } },
+  "haruka":   { "name": "Nobori Haruka",   "role": "Rider",        "house": "Nobori",    "stats": [22,7,6,8,5,2,7], "growth": [80,45,40,50,35,20],  "mounted": true, "weapon": { "name": "Long lance", "might": 6, "hit": 80, "crit": 5 } },
+
+  "levy":     { "name": "Levy",     "role": "Spear",  "house": "Raiders", "stats": [20,6,4,5,4,1,5], "growth": [70,40,30,30,30,15], "weapon": { "name": "Levy spear", "might": 7, "hit": 80, "crit": 0 } },
+  "archer":   { "name": "Archer",   "role": "Bow",    "house": "Raiders", "stats": [17,5,6,6,3,2,5], "growth": [60,40,45,40,20,20], "weapon": { "name": "Short bow", "might": 7, "hit": 80, "crit": 0, "range": [2,2] } },
+  "warden":   { "name": "Warden",   "role": "Maul",   "house": "Raiders", "stats": [24,7,4,3,6,0,4], "growth": [100,50,25,15,45,10], "weapon": { "name": "Maul", "might": 8, "hit": 70, "crit": 0 } },
+  "outrider": { "name": "Outrider", "role": "Rider",  "house": "Raiders", "stats": [21,6,5,7,4,2,7], "growth": [75,40,35,45,30,15], "mounted": true, "weapon": { "name": "Lance", "might": 7, "hit": 75, "crit": 0 } },
+  "unrested": { "name": "Unrested", "role": "Restless dead", "house": "Unrested", "stats": [22,7,3,4,3,6,4], "growth": [80,45,20,25,20,40], "weapon": { "name": "Claws", "might": 6, "hit": 75, "crit": 0 } }
+}

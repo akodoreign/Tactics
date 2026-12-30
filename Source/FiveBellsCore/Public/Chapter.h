@@ -1,0 +1,30 @@
+#pragma once
+
+#include "Battle.h"
+
+namespace FiveBells
+{
+	struct FLine
+	{
+		FString Who;
+		FString Text;
+	};
+
+	struct FChapter
+	{
+		FString Title;
+		FString Objective;
+		FBattle Battle;
+		TArray<FLine> Intro;
+		TArray<FLine> Victory;
+		TArray<FLine> Defeat;
+	};
+
+	/**
+	 * Builds a chapter from Units.json and a chapter file. Returns false with a readable reason in
+	 * OutError if anything in the data is missing or wrong, so bad data never becomes a strange battle.
+	 */
+	FIVEBELLSCORE_API bool LoadChapter(const FString& UnitsJson, const FString& ChapterJson, int32 Seed, FChapter& Out, FString& OutError);
+	/** Same, reading Content/Data. Name is a file name without extension, e.g. "Chapter01". */
+	FIVEBELLSCORE_API bool LoadChapterFile(const FString& Name, int32 Seed, FChapter& Out, FString& OutError);
+}

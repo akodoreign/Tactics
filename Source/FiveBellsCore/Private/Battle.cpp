@@ -1,0 +1,561 @@
+#include "Battle.h"
+
+namespace FiveBells
+{
+	namespace
+	{
+		constexpr int32 StanceHit = 10;
+		constexpr int32 StanceDamage = 2;
+		constexpr int32 FollowUpSpeed = 4;
+		constexpr int32 ResolveDamage = 2;
+		constexpr int32 RitualVsUnrested = 5;
+		constexpr int32 FogHit = 25;
+		constexpr int32 CarryRange = 3;
+		constexpr int32 MaxBondPerBattle = 6;
+	}
+
+	void FUnit::LevelUp()
+	{
+		++Level;
+		const int32 OldMax = Stats.MaxHP;
+		for (int32 I = 0; I < FStats::Num; ++I)
+		{
+			GrowthAcc[I] += Growth[I];
+			Stats[I] += GrowthAcc[I] / 100;
+			GrowthAcc[I] %= 100;
+		}
+		if (IsActive())
+		{
+			HP += Stats.MaxHP - OldMax;
+		}
+	}
+
+	const FUnit* FBattle::UnitAt(FIntPoint P) const
+	{
+		return Units.FindByPredicate([P](const FUnit& U) { return U.IsActive() && U.Pos == P; });
+	}
+
+	int32 FBattle::MoveOf(const FUnit& U) const
+	{
+		const int32 Penalty = (U.bCarrying ? 2 : 0) + (IsDeepRing() ? 2 : 0);
+		return Penalty > 0 ? FMath::Max(2, U.Move - Penalty) : U.Move;
+	}
+
+	FReach FBattle::ReachOf(int32 Id) const
+	{
+		return Grid.Search(Units[Id], Units, MoveOf(Units[Id]));
+	}
+
+	bool FBattle::CanStop(int32 Id, const FReach& Reach, FIntPoint P) const
+	{
+		if (!Grid.Contains(P) || Reach.Cost[Grid.Index(P)] == INDEX_NONE)
+		{
+			return false;
+		}
+		const FUnit* There = UnitAt(P);
+		return !There || There->Id == Id;
+	}
+
+	bool FBattle::CanAct(int32 Id) const
+	{
+		if (Outcome != EOutcome::Ongoing || !Units.IsValidIndex(Id))
+		{
+			return false;
+		}
+		const FUnit& U = Units[Id];
+		return U.IsActive() && !U.bActed && (U.Team == ETeam::Player) == (Phase == ETeam::Player);
+	}
+
+	int32 FBattle::HealAmount(int32 Id) const
+	{
+		return Units[Id].Weapon.bHeals ? Units[Id].Stats.Power + 6 : 0;
+	}
+
+	int32 FBattle::BondRank(int32 A, int32 B) const
+	{
+		const FBond* Bond = Bonds.FindByPredicate([A, B](const FBond& X) { return (X.A == A && X.B == B) || (X.A == B && X.B == A); });
+		return Bond ? Bond->Rank() : 0;
+	}
+
+	int32 FBattle::BestBondRank(const FUnit& U, FIntPoint At) const
+	{
+		int32 Best = 0;
+		for (const FBond& Bond : Bonds)
+		{
+			const int32 Other = Bond.A == U.Id ? Bond.B : Bond.B == U.Id ? Bond.A : INDEX_NONE;
+			if (Other != INDEX_NONE && Units[Other].IsActive() && Distance(Units[Other].Pos, At) == 1)
+			{
+				Best = FMath::Max(Best, Bond.Rank());
+			}
+		}
+		return Best;
+	}
+
+	void FBattle::GainBond(int32 A, int32 B, int32 Points)
+	{
+		FBond* Bond = Bonds.FindByPredicate([A, B](const FBond& X) { return (X.A == A && X.B == B) || (X.A == B && X.B == A); });
+		if (!Bond)
+		{
+			Bond = &Bonds.AddDefaulted_GetRef();
+			Bond->A = A;
+			Bond->B = B;
+		}
+		const int32 Gain = FMath::Min(Points, MaxBondPerBattle - Bond->GainedThisBattle);
+		Bond->Points += Gain;
+		Bond->GainedThisBattle += Gain;
+	}
+
+	FStrikeLine FBattle::Line(const FUnit& From, FIntPoint FromPos, const FUnit& To, FIntPoint ToPos, int32 Edge) const
+	{
+		FStrikeLine L;
+		const int32 Range = Distance(FromPos, ToPos);
+		L.bCanStrike = From.Weapon.Reaches(Range);
+		if (!L.bCanStrike)
+		{
+			return L;
+		}
+
+		const FTerrainInfo& Ground = TerrainInfo(Grid.At(ToPos));
+		const int32 MyBond = BestBondRank(From, FromPos);
+		const int32 FoeBond = BestBondRank(To, ToPos);
+
+		int32 Hit = From.Weapon.Hit + From.Stats.Skill * 2 - To.Stats.Speed * 2 - Ground.Avoid + Edge * StanceHit + (MyBond - FoeBond) * 3;
+		if (IsFoggy() && Range >= 2)
+		{
+			Hit -= FogHit;
+		}
+		L.Hit = FMath::Clamp(Hit, 10, 100);
+
+		int32 Defence = (From.Weapon.bRitual ? To.Stats.Ward : To.Stats.Guard) + Ground.Guard;
+		if (IsDeepRing() && !To.bMoved)
+		{
+			Defence += 3;
+		}
+		int32 Damage = From.Stats.Power + From.Weapon.Might + Edge * StanceDamage + (MyBond >= 2 ? 1 : 0) - Defence;
+		Damage += From.ResolvePhases > 0 ? ResolveDamage : 0;
+		Damage += From.Weapon.bRitual && To.Team == ETeam::Unrested ? RitualVsUnrested : 0;
+		L.Damage = FMath::Max(1, Damage);
+
+		L.Crit = FMath::Clamp(From.Weapon.Crit + From.Stats.Skill - To.Stats.Skill, 0, 30);
+		L.Strikes = From.Stats.Speed >= To.Stats.Speed + FollowUpSpeed ? 2 : 1;
+		return L;
+	}
+
+	FForecast FBattle::Forecast(int32 Attacker, FIntPoint From, int32 Target, EStance Stance) const
+	{
+		FForecast F;
+		FUnit A = Units[Attacker];
+		const FUnit& D = Units[Target];
+		// A unit that steps to a new tile has moved, which matters during the Deep Ring.
+		A.bMoved = A.bMoved || From != A.Pos;
+		F.Edge = StanceEdge(Stance, D.Stance);
+		F.Attacker = Line(A, From, D, D.Pos, F.Edge);
+		F.Defender = Line(D, D.Pos, A, From, -F.Edge);
+		return F;
+	}
+
+	const FTollEvent* FBattle::NextToll() const
+	{
+		const FTollEvent* Next = nullptr;
+		for (const FTollEvent& Toll : Tolls)
+		{
+			if (Toll.Round > Round && (!Next || Toll.Round < Next->Round))
+			{
+				Next = &Toll;
+			}
+		}
+		return Next;
+	}
+
+	bool FBattle::EarnedReward() const
+	{
+		return Outcome == EOutcome::Victory && Round <= RewardRounds
+			&& !Units.ContainsByPredicate([](const FUnit& U) { return U.Team == ETeam::Player && U.bRetreated; });
+	}
+
+	bool FBattle::MoveUnit(int32 Id, FIntPoint Goal, TArray<FBattleEvent>& Out)
+	{
+		if (!CanAct(Id) || Units[Id].bMoved)
+		{
+			return false;
+		}
+		const FReach Reach = ReachOf(Id);
+		if (!CanStop(Id, Reach, Goal))
+		{
+			return false;
+		}
+		FUnit& U = Units[Id];
+		if (Goal == U.Pos)
+		{
+			return true;
+		}
+		FBattleEvent& E = Out.AddDefaulted_GetRef();
+		E.Type = EEvent::Move;
+		E.Unit = Id;
+		E.Path = Grid.PathTo(Reach, Goal);
+		U.Pos = Goal;
+		U.bMoved = true;
+		return true;
+	}
+
+	void FBattle::Strike(FUnit& From, FUnit& To, const FStrikeLine& L, TArray<FBattleEvent>& Out)
+	{
+		if (!L.bCanStrike || !From.IsActive() || !To.IsActive())
+		{
+			return;
+		}
+		const bool bHit = Random.RandRange(0, 99) < L.Hit;
+		const bool bCrit = bHit && Random.RandRange(0, 99) < L.Crit;
+		const int32 Damage = bHit ? FMath::Min(To.HP, bCrit ? L.Damage * 3 / 2 : L.Damage) : 0;
+		To.HP -= Damage;
+
+		FBattleEvent& E = Out.AddDefaulted_GetRef();
+		E.Type = bHit ? EEvent::Strike : EEvent::Miss;
+		E.Unit = From.Id;
+		E.Target = To.Id;
+		E.Amount = Damage;
+		E.bCrit = bCrit;
+		if (To.HP <= 0)
+		{
+			Retreat(To, Out);
+		}
+	}
+
+	void FBattle::Retreat(FUnit& U, TArray<FBattleEvent>& Out)
+	{
+		U.bRetreated = true;
+		FBattleEvent& E = Out.AddDefaulted_GetRef();
+		E.Type = EEvent::Retreat;
+		E.Unit = U.Id;
+
+		FUnit* Carrier = nullptr;
+		for (FUnit& Ally : Units)
+		{
+			if (!Ally.IsActive() || Ally.Team != U.Team || U.Team == ETeam::Unrested)
+			{
+				continue;
+			}
+			const int32 Range = Distance(Ally.Pos, U.Pos);
+			if (Range <= CarryRange && (!Carrier || Range < Distance(Carrier->Pos, U.Pos)))
+			{
+				Carrier = &Ally;
+			}
+			if (BondRank(Ally.Id, U.Id) >= 2)
+			{
+				// Falling in the enemy phase leaves the whole next turn; falling in one's own phase
+				// needs one more count to survive this phase's end.
+				const bool bOwnPhase = (Ally.Team == ETeam::Player) == (Phase == ETeam::Player);
+				Ally.ResolvePhases = bOwnPhase ? 2 : 1;
+			}
+		}
+		if (Carrier)
+		{
+			Carrier->bCarryNext = true;
+			E.Target = Carrier->Id;
+		}
+	}
+
+	void FBattle::GainXP(FUnit& U, int32 Amount, TArray<FBattleEvent>& Out)
+	{
+		if (U.Team != ETeam::Player)
+		{
+			return;
+		}
+		U.XP += Amount;
+		FBattleEvent& E = Out.AddDefaulted_GetRef();
+		E.Type = EEvent::XP;
+		E.Unit = U.Id;
+		E.Amount = Amount;
+		while (U.XP >= 100)
+		{
+			U.XP -= 100;
+			U.LevelUp();
+			FBattleEvent& Up = Out.AddDefaulted_GetRef();
+			Up.Type = EEvent::LevelUp;
+			Up.Unit = U.Id;
+			Up.Amount = U.Level;
+		}
+	}
+
+	bool FBattle::Attack(int32 Id, int32 Target, EStance Stance, TArray<FBattleEvent>& Out)
+	{
+		if (!CanAct(Id) || !Units.IsValidIndex(Target))
+		{
+			return false;
+		}
+		FUnit& A = Units[Id];
+		FUnit& D = Units[Target];
+		if (!D.IsActive() || !A.IsHostileTo(D) || !A.Weapon.Reaches(Distance(A.Pos, D.Pos)))
+		{
+			return false;
+		}
+
+		const FForecast F = Forecast(Id, A.Pos, Target, Stance);
+		const int32 HPBeforeA = A.HP;
+		const int32 HPBeforeD = D.HP;
+		A.bActed = true;
+		if (A.Stance != Stance)
+		{
+			A.Stance = Stance;
+			FBattleEvent& E = Out.AddDefaulted_GetRef();
+			E.Type = EEvent::Stance;
+			E.Unit = Id;
+			E.Text = StanceName(Stance);
+		}
+
+		Strike(A, D, F.Attacker, Out);
+		Strike(D, A, F.Defender, Out);
+		if (F.Attacker.Strikes == 2)
+		{
+			Strike(A, D, F.Attacker, Out);
+		}
+		else if (F.Defender.Strikes == 2)
+		{
+			Strike(D, A, F.Defender, Out);
+		}
+
+		// Everyone is rewarded for the exchange they took part in, on either side of it.
+		const auto Reward = [&](FUnit& U, const FUnit& Foe, bool bDealtDamage)
+		{
+			if (U.IsActive())
+			{
+				int32 XP = bDealtDamage ? FMath::Clamp(10 + 3 * (Foe.Level - U.Level), 4, 20) : 3;
+				XP += Foe.bRetreated ? (Foe.bLeader ? 50 : 20) : 0;
+				GainXP(U, XP, Out);
+				for (const FUnit& Ally : Units)
+				{
+					if (Ally.IsActive() && Ally.Team == ETeam::Player && U.Team == ETeam::Player && Distance(Ally.Pos, U.Pos) == 1)
+					{
+						GainBond(U.Id, Ally.Id, 2);
+					}
+				}
+			}
+		};
+		Reward(A, D, D.HP < HPBeforeD);
+		Reward(D, A, A.HP < HPBeforeA);
+		CheckOutcome(Out);
+		return true;
+	}
+
+	bool FBattle::Heal(int32 Id, int32 Target, TArray<FBattleEvent>& Out)
+	{
+		if (!CanAct(Id) || !Units.IsValidIndex(Target) || Id == Target)
+		{
+			return false;
+		}
+		FUnit& U = Units[Id];
+		FUnit& T = Units[Target];
+		if (!U.Weapon.bHeals || !T.IsActive() || U.IsHostileTo(T) || T.HP >= T.Stats.MaxHP || !U.Weapon.Reaches(Distance(U.Pos, T.Pos)))
+		{
+			return false;
+		}
+		const int32 Amount = FMath::Min(HealAmount(Id), T.Stats.MaxHP - T.HP);
+		T.HP += Amount;
+		U.bActed = true;
+		FBattleEvent& E = Out.AddDefaulted_GetRef();
+		E.Type = EEvent::Heal;
+		E.Unit = Id;
+		E.Target = Target;
+		E.Amount = Amount;
+		GainXP(U, 12, Out);
+		if (U.Team == ETeam::Player)
+		{
+			GainBond(Id, Target, 3);
+		}
+		return true;
+	}
+
+	bool FBattle::Wait(int32 Id)
+	{
+		if (!CanAct(Id))
+		{
+			return false;
+		}
+		Units[Id].bActed = true;
+		return true;
+	}
+
+	void FBattle::BeginPhase(ETeam Team, TArray<FBattleEvent>& Out)
+	{
+		Phase = Team;
+		FBattleEvent& E = Out.AddDefaulted_GetRef();
+		E.Type = EEvent::PhaseStart;
+		E.Team = Team;
+		E.Amount = Round;
+
+		if (Team == ETeam::Player)
+		{
+			// A new round: the Deep Ring asks whether a unit has moved this round.
+			for (FUnit& U : Units)
+			{
+				U.bMoved = false;
+			}
+			for (int32 I = Floods.Num() - 1; I >= 0; --I)
+			{
+				if (Round > Floods[I].LastRound)
+				{
+					Grid.Tiles[Floods[I].Tile] = Floods[I].Was;
+					Floods.RemoveAt(I);
+					Out.AddDefaulted_GetRef().Type = EEvent::TilesChanged;
+				}
+			}
+			for (int32 I = 0; I < Tolls.Num(); ++I)
+			{
+				if (Tolls[I].Round == Round)
+				{
+					ApplyToll(Tolls[I], Out);
+				}
+			}
+		}
+
+		for (FUnit& U : Units)
+		{
+			if (!U.IsActive() || (U.Team == ETeam::Player) != (Team == ETeam::Player))
+			{
+				continue;
+			}
+			U.bMoved = false;
+			U.bActed = false;
+			U.bCarrying = U.bCarryNext;
+			U.bCarryNext = false;
+			const int32 Amount = FMath::Min(TerrainInfo(Grid.At(U.Pos)).Heal, U.Stats.MaxHP - U.HP);
+			if (Amount > 0)
+			{
+				U.HP += Amount;
+				FBattleEvent& H = Out.AddDefaulted_GetRef();
+				H.Type = EEvent::Heal;
+				H.Unit = U.Id;
+				H.Target = U.Id;
+				H.Amount = Amount;
+			}
+		}
+	}
+
+	void FBattle::EndPhaseFor(ETeam Team)
+	{
+		for (FUnit& U : Units)
+		{
+			if ((U.Team == ETeam::Player) == (Team == ETeam::Player))
+			{
+				U.bCarrying = false;
+				U.ResolvePhases = FMath::Max(0, U.ResolvePhases - 1);
+			}
+		}
+	}
+
+	bool FBattle::EndPlayerPhase(TArray<FBattleEvent>& Out)
+	{
+		if (Outcome != EOutcome::Ongoing || Phase != ETeam::Player)
+		{
+			return false;
+		}
+		EndPhaseFor(ETeam::Player);
+		BeginPhase(ETeam::Enemy, Out);
+		return true;
+	}
+
+	void FBattle::ApplyToll(const FTollEvent& Toll, TArray<FBattleEvent>& Out)
+	{
+		FBattleEvent& E = Out.AddDefaulted_GetRef();
+		E.Type = EEvent::Toll;
+		E.Text = TollName(Toll.Effect);
+
+		switch (Toll.Effect)
+		{
+		case EToll::RisingTide:
+			for (const FIntPoint& P : Toll.Tiles)
+			{
+				const int32 I = Grid.Index(P);
+				const ETerrain Was = Grid.Tiles[I];
+				if (Was == ETerrain::DeepWater || Was == ETerrain::Wall)
+				{
+					continue;
+				}
+				Floods.Add({ Round + 2, I, Was });
+				Grid.Tiles[I] = Was == ETerrain::Shallows ? ETerrain::DeepWater : ETerrain::Shallows;
+			}
+			Out.AddDefaulted_GetRef().Type = EEvent::TilesChanged;
+			break;
+
+		case EToll::GraveFog:
+			FogUntil = Round + 2;
+			break;
+
+		case EToll::RestlessRising:
+			for (const FIntPoint& Grave : Toll.Tiles)
+			{
+				// Nearest free tile the dead can stand on; ties go to the lowest tile index.
+				int32 Best = INDEX_NONE;
+				for (int32 I = 0; I < Grid.Tiles.Num(); ++I)
+				{
+					const FIntPoint P = Grid.Point(I);
+					if (TerrainInfo(Grid.Tiles[I]).FootCost > 0 && !UnitAt(P)
+						&& (Best == INDEX_NONE || Distance(P, Grave) < Distance(Grid.Point(Best), Grave)))
+					{
+						Best = I;
+					}
+				}
+				if (Best == INDEX_NONE)
+				{
+					continue;
+				}
+				FUnit Risen = UnrestedTemplate;
+				Risen.Id = Units.Num();
+				Risen.Team = ETeam::Unrested;
+				Risen.Mode = EMode::Charge;
+				Risen.Pos = Grid.Point(Best);
+				Risen.HP = Risen.Stats.MaxHP;
+				Units.Add(Risen);
+				FBattleEvent& S = Out.AddDefaulted_GetRef();
+				S.Type = EEvent::Spawn;
+				S.Unit = Risen.Id;
+			}
+			break;
+
+		case EToll::Turning:
+			for (FUnit& U : Units)
+			{
+				if (U.IsActive())
+				{
+					U.Stance = StanceBeating(U.Stance);
+					FBattleEvent& S = Out.AddDefaulted_GetRef();
+					S.Type = EEvent::Stance;
+					S.Unit = U.Id;
+					S.Text = StanceName(U.Stance);
+				}
+			}
+			break;
+
+		case EToll::DeepRing:
+			DeepRingRound = Round;
+			break;
+		}
+	}
+
+	void FBattle::CheckOutcome(TArray<FBattleEvent>& Out)
+	{
+		if (Outcome != EOutcome::Ongoing)
+		{
+			return;
+		}
+		const bool bHeroesLeft = Units.ContainsByPredicate([](const FUnit& U) { return U.Team == ETeam::Player && U.IsActive(); });
+		const bool bLeaderLeft = Units.ContainsByPredicate([](const FUnit& U) { return U.Team == ETeam::Enemy && U.bLeader && U.IsActive(); });
+		if (!bHeroesLeft)
+		{
+			Outcome = EOutcome::Defeat;
+			Out.AddDefaulted_GetRef().Type = EEvent::Defeat;
+		}
+		else if (!bLeaderLeft)
+		{
+			Outcome = EOutcome::Victory;
+			Out.AddDefaulted_GetRef().Type = EEvent::Victory;
+			for (FUnit& U : Units)
+			{
+				if (U.Team == ETeam::Player && U.IsActive())
+				{
+					GainXP(U, 20, Out);
+				}
+			}
+		}
+	}
+}

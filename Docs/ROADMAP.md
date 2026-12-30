@@ -1,0 +1,29 @@
+# Roadmap
+
+Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the screenshots in `Saved\Shots` look right, and it is pushed.
+
+## Done
+- [x] **1. Project.** Two modules, build and test scripts, JSON data.
+- [x] **2. Battle rules.** Movement, terrain, combat, stances, bonds, growth, retreat, carry and resolve, the five Toll effects, enemy behaviour, auto-battle.
+- [x] **3. Playable chapter 1.** Board, figures, camera, HUD, forecast, dialogue, undo, rewind, result screen.
+
+## Next
+- [ ] **4. Campaign.** Title screen, chapter order, save file. Heroes keep level, XP, stats and bonds between chapters. Bruised after a retreat. Camp with 2 actions: Rest, Train, Talk.
+- [ ] **5. New objectives.** Escort, reach a tile, survive N rounds, protect. Add them to the rules with tests before any chapter uses them.
+- [ ] **6. Chapters 2 to 4.** Rokuta, Sumire and Hatsu join. Each chapter plays to an end in the auto-battle test.
+- [ ] **7. Sound and feel.** Original generated sound effects and music, a bell for the Toll, hit pauses, better retreat and Toll animation.
+- [ ] **8. Chapters 5 to 7.** Jinpachi, Suzu and Tsuzura join. Beacons and item objectives.
+- [ ] **9. Chapters 8 to 10.** Orie and Kanbei Roku join. The ending.
+- [ ] **10. Finish.** Settings, difficulty, gamepad, balance pass, packaged release.
+
+## Known gaps
+- Balance numbers come from auto-battle, which plays recklessly. No person has playtested yet.
+- Enemy figures share one look; archers and levies are hard to tell apart at a distance.
+- Bond gains are not shown on screen.
+- The Toll's marked tiles are easy to miss when they are off camera.
+
+## Rules for the work
+- Everything stays original: no names, characters, places, plots, art or music from any existing game or setting.
+- `FiveBellsCore` never includes Engine, actors or UI, and has no randomness outside `FBattle::Random`.
+- New rules come with tests. New chapters are data, not code.
+- Plans and research go to Sonnet 5.6.

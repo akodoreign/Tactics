@@ -1,0 +1,62 @@
+{
+  "title": "Chapter 1: The Foundry Road",
+  "objective": "Force Captain Dogen to retreat",
+  "reward_rounds": 9,
+  "map": [
+    "FF....HHW...HH##",
+    "F.......W..F...#",
+    "...FF...W..FF...",
+    "...F....W.....S.",
+    ".......~W...##..",
+    "========B=======",
+    ".......~W...##..",
+    "..HH....W.......",
+    "..H...F.W.FF....",
+    ".....FF~~~....H.",
+    "F.......W...g..g",
+    "FF......W.....HH"
+  ],
+  "heroes": [
+    { "unit": "sayo",   "at": [2,5] },
+    { "unit": "gorou",  "at": [3,5] },
+    { "unit": "nagi",   "at": [3,6], "stance": "tide" },
+    { "unit": "itsuki", "at": [2,4], "stance": "wind" },
+    { "unit": "fumi",   "at": [1,5], "stance": "tide" },
+    { "unit": "haruka", "at": [1,6], "stance": "wind" }
+  ],
+  "foes": [
+    { "unit": "levy",     "at": [9,5],  "stance": "wind", "mode": "zone", "group": 1 },
+    { "unit": "levy",     "at": [9,4],  "mode": "zone", "group": 1 },
+    { "unit": "archer",   "at": [10,4], "mode": "zone", "group": 1 },
+    { "unit": "archer",   "at": [10,6], "mode": "zone", "group": 1 },
+    { "unit": "levy",     "at": [10,9], "mode": "guard", "radius": 3 },
+    { "unit": "levy",     "at": [12,8], "mode": "guard", "radius": 3 },
+    { "unit": "outrider", "at": [13,2], "stance": "tide", "mode": "hold", "charge_round": 3 },
+    { "unit": "warden",   "at": [14,5], "mode": "hold", "leader": true, "level": 5, "name": "Captain Dogen" }
+  ],
+  "bonds": [
+    { "pair": ["sayo", "gorou"], "points": 10 },
+    { "pair": ["nagi", "haruka"], "points": 10 }
+  ],
+  "tolls": [
+    { "round": 3, "effect": "rising_tide", "tiles": [[7,9],[8,9],[9,9]] },
+    { "round": 6, "effect": "restless_rising", "tiles": [[12,10],[15,10]] },
+    { "round": 9, "effect": "grave_fog" },
+    { "round": 12, "effect": "turning" },
+    { "round": 15, "effect": "deep_ring" }
+  ],
+  "intro": [
+    { "who": "Captain Dogen", "text": "That is the founder's girl. Her father cracked the bell, and now my dead will not stay down." },
+    { "who": "Arai Sayo", "text": "My father cast bells for forty years. If he broke one, I mean to find out why." },
+    { "who": "Ishigane Gorou", "text": "You can ask him politely, miss. I will stand in front while you do." },
+    { "who": "Tomoshibi Fumi", "text": "Keep your charms where I can hear them. If yours rings, you leave the field. No heroics." },
+    { "who": "Nobori Haruka", "text": "The bell tolls every third round. Watch the ford when it does. The water listens." }
+  ],
+  "victory": [
+    { "who": "Captain Dogen", "text": "My charm has rung. The road is yours. But the order to stop you carried a chancellor's seal." },
+    { "who": "Arai Sayo", "text": "Then the chancellor knows something about my father. We take the ferry south." }
+  ],
+  "defeat": [
+    { "who": "Tomoshibi Fumi", "text": "Every charm rang at once. We are all here, and all breathing. Rest, then we try the road again." }
+  ]
+}

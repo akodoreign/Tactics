@@ -1,0 +1,378 @@
+#include "Chapter.h"
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+using namespace FiveBells;
+
+#define FB_TEST(Class, Name) IMPLEMENT_SIMPLE_AUTOMATION_TEST(Class, "FiveBells." Name, EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+
+namespace
+{
+	/** An open field with one hero and one captain, both average, weapons that never miss or crit. */
+	FBattle Duel(int32 Width = 9, int32 Height = 3)
+	{
+		FBattle B;
+		B.Grid.Width = Width;
+		B.Grid.Height = Height;
+		B.Grid.Tiles.Init(ETerrain::Plain, Width * Height);
+		for (int32 I = 0; I < 2; ++I)
+		{
+			FUnit& U = B.Units.AddDefaulted_GetRef();
+			U.Id = I;
+			U.Team = I == 0 ? ETeam::Player : ETeam::Enemy;
+			U.bLeader = I == 1;
+			U.Stats.MaxHP = U.HP = 20;
+			U.Stats.Power = 6;
+			U.Stats.Skill = U.Stats.Speed = 5;
+			U.Stats.Guard = 4;
+			U.Weapon.Might = 6;
+			U.Weapon.Hit = 100;
+			U.Pos = FIntPoint(I == 0 ? 0 : 1, 1);
+		}
+		B.UnrestedTemplate = B.Units[1];
+		B.UnrestedTemplate.bLeader = false;
+		B.Random.Initialize(7);
+		return B;
+	}
+
+	FUnit& AddAlly(FBattle& B, FIntPoint Pos)
+	{
+		FUnit U = B.Units[0];
+		U.Id = B.Units.Num();
+		U.Pos = Pos;
+		return B.Units[B.Units.Add(U)];
+	}
+
+	void FinishEnemyPhase(FBattle& B, TArray<FBattleEvent>& Out)
+	{
+		for (int32 Guard = 0; Guard < 200 && B.StepEnemyPhase(Out); ++Guard) {}
+	}
+
+	void PassRound(FBattle& B)
+	{
+		TArray<FBattleEvent> Out;
+		B.EndPlayerPhase(Out);
+		FinishEnemyPhase(B, Out);
+	}
+
+	/** A short description of everything that matters, for comparing two runs. */
+	FString Fingerprint(const FBattle& B)
+	{
+		FString S = FString::Printf(TEXT("r%d o%d s%d"), B.Round, static_cast<int32>(B.Outcome), B.Random.GetCurrentSeed());
+		for (const FUnit& U : B.Units)
+		{
+			S += FString::Printf(TEXT("|%d:%d,%d hp%d st%d xp%d r%d"), U.Id, U.Pos.X, U.Pos.Y, U.HP, static_cast<int32>(U.Stance), U.Level * 100 + U.XP, U.bRetreated);
+		}
+		return S;
+	}
+}
+
+FB_TEST(FStanceTest, "Rules.Stances")
+bool FStanceTest::RunTest(const FString&)
+{
+	TestEqual(TEXT("Stone beats Wind"), StanceEdge(EStance::Stone, EStance::Wind), 1);
+	TestEqual(TEXT("Wind beats Tide"), StanceEdge(EStance::Wind, EStance::Tide), 1);
+	TestEqual(TEXT("Tide beats Stone"), StanceEdge(EStance::Tide, EStance::Stone), 1);
+	TestEqual(TEXT("Wind loses to Stone"), StanceEdge(EStance::Wind, EStance::Stone), -1);
+	for (int32 I = 0; I < 3; ++I)
+	{
+		const EStance S = static_cast<EStance>(I);
+		TestEqual(TEXT("StanceBeating beats it"), StanceEdge(StanceBeating(S), S), 1);
+	}
+	return true;
+}
+
+FB_TEST(FMovementTest, "Rules.Movement")
+bool FMovementTest::RunTest(const FString&)
+{
+	FBattle B = Duel();
+	B.Units[1].Pos = FIntPoint(8, 1);
+	B.Grid.Tiles[B.Grid.Index({ 1, 1 })] = ETerrain::Forest;
+	B.Grid.Tiles[B.Grid.Index({ 0, 0 })] = ETerrain::DeepWater;
+	FReach R = B.ReachOf(0);
+	TestEqual(TEXT("Forest costs 2 on foot"), R.Cost[B.Grid.Index({ 1, 1 })], 2);
+	TestEqual(TEXT("Deep water is impassable"), R.Cost[B.Grid.Index({ 0, 0 })], static_cast<int32>(INDEX_NONE));
+	B.Units[0].bMounted = true;
+	TestEqual(TEXT("Forest costs 3 mounted"), B.ReachOf(0).Cost[B.Grid.Index({ 1, 1 })], 3);
+
+	// Friends can be passed but not stopped on; foes block.
+	FBattle C = Duel(9, 1);
+	C.Units[0].Pos = FIntPoint(0, 0);
+	C.Units[1].Pos = FIntPoint(4, 0);
+	AddAlly(C, FIntPoint(1, 0));
+	R = C.ReachOf(0);
+	TestFalse(TEXT("Cannot stop on a friend"), C.CanStop(0, R, { 1, 0 }));
+	TestTrue(TEXT("Can pass a friend"), C.CanStop(0, R, { 2, 0 }));
+	TestFalse(TEXT("Cannot pass a foe"), C.CanStop(0, R, { 5, 0 }));
+
+	TArray<FBattleEvent> Out;
+	TestTrue(TEXT("Move is accepted"), C.MoveUnit(0, { 3, 0 }, Out));
+	TestFalse(TEXT("Only one move a turn"), C.MoveUnit(0, { 2, 0 }, Out));
+	return true;
+}
+
+FB_TEST(FCombatTest, "Rules.Combat")
+bool FCombatTest::RunTest(const FString&)
+{
+	FBattle B = Duel();
+	FForecast F = B.Forecast(0, B.Units[0].Pos, 1, EStance::Stone);
+	TestEqual(TEXT("6 + 6 - 4"), F.Attacker.Damage, 8);
+	TestEqual(TEXT("Equal speed strikes once"), F.Attacker.Strikes, 1);
+	F = B.Forecast(0, B.Units[0].Pos, 1, EStance::Tide);
+	TestEqual(TEXT("Advantage adds damage"), F.Attacker.Damage, 10);
+	TestEqual(TEXT("and weakens the counter"), F.Defender.Damage, 6);
+	TestEqual(TEXT("and spoils its aim"), F.Defender.Hit, 90);
+
+	B.Grid.Tiles[B.Grid.Index(B.Units[1].Pos)] = ETerrain::Forest;
+	F = B.Forecast(0, B.Units[0].Pos, 1, EStance::Stone);
+	TestEqual(TEXT("Forest avoid"), F.Attacker.Hit, 80);
+	TestEqual(TEXT("Forest guard"), F.Attacker.Damage, 7);
+
+	// Attack, counter, follow-up.
+	FBattle C = Duel();
+	C.Units[0].Stats.Speed = 9;
+	C.Units[1].Weapon.Hit = 200;
+	C.Units[1].HP = C.Units[1].Stats.MaxHP = 40;
+	TArray<FBattleEvent> Out;
+	TestTrue(TEXT("Attack is accepted"), C.Attack(0, 1, EStance::Stone, Out));
+	TestEqual(TEXT("Two hits land"), C.Units[1].HP, 24);
+	TestEqual(TEXT("One counter lands"), C.Units[0].HP, 12);
+	TestFalse(TEXT("A unit acts once"), C.Attack(0, 1, EStance::Stone, Out));
+	return true;
+}
+
+FB_TEST(FDesignExampleTest, "Rules.DesignExample")
+bool FDesignExampleTest::RunTest(const FString&)
+{
+	// The worked example from the design: Sayo with the stance edge fells a Levy in one doubled attack.
+	FChapter Ch;
+	FString Error;
+	if (!TestTrue(TEXT("Chapter loads"), LoadChapterFile(TEXT("Chapter01"), 1, Ch, Error)))
+	{
+		AddError(Error);
+		return false;
+	}
+	FBattle& B = Ch.Battle;
+	const int32 Sayo = B.Units.IndexOfByPredicate([](const FUnit& U) { return U.Key == FName(TEXT("sayo")); });
+	const int32 Levy = B.Units.IndexOfByPredicate([](const FUnit& U) { return U.Key == FName(TEXT("levy")) && U.Stance == EStance::Stone; });
+	B.Units[Levy].Pos = FIntPoint(5, 5);
+	const FForecast F = B.Forecast(Sayo, FIntPoint(4, 5), Levy, EStance::Tide);
+	TestEqual(TEXT("Hit"), F.Attacker.Hit, 100);
+	TestEqual(TEXT("Damage"), F.Attacker.Damage, 10);
+	TestEqual(TEXT("Strikes"), F.Attacker.Strikes, 2);
+	TestEqual(TEXT("Exactly enough"), F.Attacker.Damage * F.Attacker.Strikes, B.Units[Levy].HP);
+	return true;
+}
+
+FB_TEST(FRetreatTest, "Rules.Retreat")
+bool FRetreatTest::RunTest(const FString&)
+{
+	FBattle B = Duel();
+	AddAlly(B, FIntPoint(0, 2));
+	B.Units[0].HP = 1;
+	B.Bonds.Add({ 0, 2, 25, 0 });
+	TArray<FBattleEvent> Out;
+	B.EndPlayerPhase(Out);
+	FinishEnemyPhase(B, Out);
+
+	TestTrue(TEXT("The hero left the field"), B.Units[0].bRetreated);
+	TestTrue(TEXT("The hero is still on the roster"), B.Units.Num() == 3);
+	TestEqual(TEXT("Losing one hero is not defeat"), B.Outcome, EOutcome::Ongoing);
+	TestTrue(TEXT("Nobody stands on the tile"), B.UnitAt(FIntPoint(0, 1)) == nullptr);
+	TestFalse(TEXT("A retreated unit cannot act"), B.CanAct(0));
+	TestEqual(TEXT("The carrier is slowed"), B.MoveOf(B.Units[2]), 3);
+	// The enemy may have stepped to another tile and changed stance to attack; put it back.
+	B.Units[1].Pos = FIntPoint(1, 1);
+	B.Units[1].Stance = EStance::Stone;
+	TestEqual(TEXT("A close friend is resolved"), B.Forecast(2, FIntPoint(1, 2), 1, EStance::Stone).Attacker.Damage, 10);
+
+	B.Units[2].Pos = FIntPoint(8, 2);
+	B.EndPlayerPhase(Out);
+	TestEqual(TEXT("Carrying lasts one turn"), B.MoveOf(B.Units[2]), 5);
+	TestEqual(TEXT("Resolve lasts one turn"), B.Units[2].ResolvePhases, 0);
+
+	FBattle C = Duel();
+	C.Units[0].HP = 1;
+	C.EndPlayerPhase(Out);
+	FinishEnemyPhase(C, Out);
+	TestEqual(TEXT("Losing everyone is defeat"), C.Outcome, EOutcome::Defeat);
+	return true;
+}
+
+FB_TEST(FGrowthTest, "Rules.Growth")
+bool FGrowthTest::RunTest(const FString&)
+{
+	FBattle B = Duel();
+	FUnit& U = B.Units[0];
+	U.XP = 90;
+	U.Growth.MaxHP = 80;
+	U.Growth.Power = 45;
+	for (int32 I = 0; I < FStats::Num; ++I)
+	{
+		U.GrowthAcc[I] = 50;
+	}
+	B.Units[1].HP = 1;
+	TArray<FBattleEvent> Out;
+	B.Attack(0, 1, EStance::Stone, Out);
+	TestEqual(TEXT("Forcing the captain out wins"), B.Outcome, EOutcome::Victory);
+	TestEqual(TEXT("Level up"), U.Level, 2);
+	TestEqual(TEXT("50 + 80 is one point"), U.Stats.MaxHP, 21);
+	TestEqual(TEXT("50 + 45 is not"), U.Stats.Power, 6);
+	TestEqual(TEXT("90 + 10 + 50 captain + 20 survival"), U.XP, 70);
+	return true;
+}
+
+FB_TEST(FTollTest, "Rules.Toll")
+bool FTollTest::RunTest(const FString&)
+{
+	const auto Far = []()
+	{
+		FBattle B = Duel();
+		B.Units[1].Pos = FIntPoint(8, 1);
+		B.Units[1].Mode = EMode::Hold;
+		return B;
+	};
+	const FIntPoint Ford(4, 1);
+
+	FBattle B = Far();
+	B.Grid.Tiles[B.Grid.Index(Ford)] = ETerrain::Shallows;
+	B.Tolls.Add({ 2, EToll::RisingTide, { Ford } });
+	TestTrue(TEXT("The Toll is announced"), B.NextToll() && B.NextToll()->Round == 2);
+	PassRound(B);
+	TestEqual(TEXT("The ford floods"), B.Grid.At(Ford), ETerrain::DeepWater);
+	PassRound(B);
+	PassRound(B);
+	TestEqual(TEXT("for three rounds"), B.Grid.At(Ford), ETerrain::DeepWater);
+	PassRound(B);
+	TestEqual(TEXT("and then reopens"), B.Grid.At(Ford), ETerrain::Shallows);
+
+	B = Far();
+	B.Tolls.Add({ 2, EToll::Turning, {} });
+	PassRound(B);
+	TestEqual(TEXT("Stone turns to Tide"), B.Units[0].Stance, EStance::Tide);
+
+	B = Far();
+	B.Tolls.Add({ 2, EToll::RestlessRising, { FIntPoint(4, 0) } });
+	PassRound(B);
+	TestEqual(TEXT("One rises"), B.Units.Num(), 3);
+	TestTrue(TEXT("It is hostile to both sides"), B.Units[2].IsHostileTo(B.Units[0]) && B.Units[2].IsHostileTo(B.Units[1]));
+
+	B = Far();
+	B.Tolls.Add({ 2, EToll::DeepRing, {} });
+	PassRound(B);
+	TestEqual(TEXT("Deep Ring slows"), B.MoveOf(B.Units[0]), 3);
+	TestEqual(TEXT("and steadies those who hold still"), B.Forecast(0, FIntPoint(7, 1), 1, EStance::Stone).Attacker.Damage, 5);
+	PassRound(B);
+	TestEqual(TEXT("for one round"), B.MoveOf(B.Units[0]), 5);
+
+	B = Far();
+	B.Units[0].Weapon.MaxRange = 2;
+	B.Tolls.Add({ 2, EToll::GraveFog, {} });
+	PassRound(B);
+	TestEqual(TEXT("Fog spoils ranged attacks"), B.Forecast(0, FIntPoint(6, 1), 1, EStance::Stone).Attacker.Hit, 75);
+	TestEqual(TEXT("but not close ones"), B.Forecast(0, FIntPoint(7, 1), 1, EStance::Stone).Attacker.Hit, 100);
+	return true;
+}
+
+FB_TEST(FAITest, "Rules.EnemyBehaviour")
+bool FAITest::RunTest(const FString&)
+{
+	const auto EnemyTileAfterRound = [](EMode Mode, int32 X, int32 ChargeRound = 0)
+	{
+		FBattle B = Duel(16, 3);
+		B.Units[1].Pos = B.Units[1].Post = FIntPoint(X, 1);
+		B.Units[1].Mode = Mode;
+		B.Units[1].GuardRadius = 2;
+		B.Units[1].ChargeRound = ChargeRound;
+		PassRound(B);
+		return B.Units[1].Pos;
+	};
+	TestEqual(TEXT("Hold stays put"), EnemyTileAfterRound(EMode::Hold, 4), FIntPoint(4, 1));
+	TestEqual(TEXT("Zone waits at a distance"), EnemyTileAfterRound(EMode::Zone, 12), FIntPoint(12, 1));
+	TestNotEqual(TEXT("Zone wakes up close"), EnemyTileAfterRound(EMode::Zone, 6), FIntPoint(6, 1));
+	TestEqual(TEXT("Charge closes in"), EnemyTileAfterRound(EMode::Charge, 12), FIntPoint(7, 1));
+	TestEqual(TEXT("Guard ignores the far off"), EnemyTileAfterRound(EMode::Guard, 6), FIntPoint(6, 1));
+	TestEqual(TEXT("A held unit charges on its round"), EnemyTileAfterRound(EMode::Hold, 12, 1), FIntPoint(7, 1));
+	return true;
+}
+
+FB_TEST(FDataTest, "Data.Chapter01")
+bool FDataTest::RunTest(const FString&)
+{
+	FChapter Ch;
+	FString Error;
+	if (!LoadChapterFile(TEXT("Chapter01"), 1, Ch, Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	TestEqual(TEXT("Width"), Ch.Battle.Grid.Width, 16);
+	TestEqual(TEXT("Height"), Ch.Battle.Grid.Height, 12);
+	TestEqual(TEXT("Units"), Ch.Battle.Units.Num(), 14);
+	TestEqual(TEXT("Tolls"), Ch.Battle.Tolls.Num(), 5);
+	TestTrue(TEXT("Has an intro"), Ch.Intro.Num() > 0);
+
+	FChapter Bad;
+	TestFalse(TEXT("Bad data is refused"), LoadChapter(TEXT("{}"), TEXT("{\"map\":[\"..\"],\"heroes\":[{\"unit\":\"nobody\",\"at\":[0,0]}]}"), 1, Bad, Error));
+	TestTrue(TEXT("with a reason"), Error.Contains(TEXT("nobody")));
+	return true;
+}
+
+FB_TEST(FFullBattleTest, "Battle.PlaysToTheEnd")
+bool FFullBattleTest::RunTest(const FString&)
+{
+	int32 Wins = 0;
+	int32 Rounds = 0;
+	int32 Retreats = 0;
+	constexpr int32 Runs = 20;
+	for (int32 Seed = 1; Seed <= Runs; ++Seed)
+	{
+		FString First;
+		for (int32 Pass = 0; Pass < 2; ++Pass)
+		{
+			FChapter Ch;
+			FString Error;
+			if (!LoadChapterFile(TEXT("Chapter01"), Seed, Ch, Error))
+			{
+				AddError(Error);
+				return false;
+			}
+			FBattle& B = Ch.Battle;
+			while (B.Outcome == EOutcome::Ongoing && B.Round <= 60)
+			{
+				TArray<FBattleEvent> Played;
+				while (B.StepAutoPlay(Played)) {}
+				PassRound(B);
+				for (const FUnit& U : B.Units)
+				{
+					if (U.HP < 0 || U.HP > U.Stats.MaxHP || (U.IsActive() && B.UnitAt(U.Pos) != &U))
+					{
+						AddError(FString::Printf(TEXT("Seed %d round %d: %s is in an impossible state"), Seed, B.Round, *U.Name));
+						return false;
+					}
+				}
+			}
+			TestNotEqual(TEXT("The battle ends"), B.Outcome, EOutcome::Ongoing);
+			if (Pass == 0)
+			{
+				First = Fingerprint(B);
+				Wins += B.Outcome == EOutcome::Victory ? 1 : 0;
+				Rounds += B.Round;
+				for (const FUnit& U : B.Units)
+				{
+					Retreats += U.Team == ETeam::Player && U.bRetreated ? 1 : 0;
+				}
+			}
+			else
+			{
+				TestEqual(TEXT("The same seed plays out the same way"), Fingerprint(B), First);
+			}
+		}
+	}
+	AddInfo(FString::Printf(TEXT("Balance: auto-battle won %d of %d, %.1f rounds and %.1f hero retreats on average"),
+		Wins, Runs, static_cast<float>(Rounds) / Runs, static_cast<float>(Retreats) / Runs));
+	return true;
+}
+
+#endif

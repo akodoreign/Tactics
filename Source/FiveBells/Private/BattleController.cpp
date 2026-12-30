@@ -1,0 +1,862 @@
+#include "BattleController.h"
+
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "Engine/World.h"
+#include "InputCoreTypes.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "Misc/Paths.h"
+#include "SBattleHud.h"
+#include "UnrealClient.h"
+
+using namespace FiveBells;
+
+DEFINE_LOG_CATEGORY_STATIC(LogFiveBells, Log, All);
+
+namespace
+{
+	const FLinearColor Harm(1.f, 0.36f, 0.26f);
+	const FLinearColor Mend(0.5f, 1.f, 0.55f);
+	const FLinearColor Note(1.f, 0.9f, 0.6f);
+	constexpr float StepTime = 0.11f;   // seconds per tile walked
+	constexpr float StrikeTime = 0.55f;
+	constexpr float RetreatTime = 0.9f;
+}
+
+ABattleController::ABattleController()
+{
+	bShowMouseCursor = true;
+	bAutoManageActiveCameraTarget = false;
+}
+
+void ABattleController::BeginPlay()
+{
+	Super::BeginPlay();
+	SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
+	FParse::Value(FCommandLine::Get(), TEXT("AutoShot="), ShotFolder);
+	StartChapter();
+	if (GetWorld()->GetGameViewport())
+	{
+		SAssignNew(Hud, SBattleHud).Controller(this);
+		GetWorld()->GetGameViewport()->AddViewportWidgetContent(Hud.ToSharedRef());
+	}
+}
+
+void ABattleController::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (Hud.IsValid() && GetWorld()->GetGameViewport())
+	{
+		GetWorld()->GetGameViewport()->RemoveViewportWidgetContent(Hud.ToSharedRef());
+	}
+	Hud.Reset();
+	Super::EndPlay(Reason);
+}
+
+void ABattleController::StartChapter()
+{
+	if (Stage)
+	{
+		Stage->Destroy();
+		Stage = nullptr;
+	}
+	Queue.Reset();
+	QueueAt = 0;
+	History.Reset();
+	MoveUndo.Reset();
+	Floaters.Reset();
+	Selected = Target = INDEX_NONE;
+	RewindsLeft = 3;
+	bResultStoryShown = false;
+	bAuto = false;
+
+	int32 Seed = FMath::Rand();
+	FParse::Value(FCommandLine::Get(), TEXT("BattleSeed="), Seed);
+	if (!LoadChapterFile(TEXT("Chapter01"), Seed, Chapter, LoadError))
+	{
+		UE_LOG(LogFiveBells, Error, TEXT("Chapter01: %s"), *LoadError);
+		return;
+	}
+	Stage = GetWorld()->SpawnActor<ABattleStage>();
+	Stage->Build(Chapter.Battle);
+	SetViewTarget(Stage);
+	Story = Chapter.Intro;
+	Screen = Story.Num() > 0 ? EScreen::Story : EScreen::Choosing;
+	RefreshMarks();
+}
+
+void ABattleController::SetupInputComponent()
+{
+	Super::SetupInputComponent();
+	InputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed, this, &ABattleController::Click);
+	InputComponent->BindKey(EKeys::RightMouseButton, IE_Pressed, this, &ABattleController::RightClick);
+	InputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &ABattleController::Cancel);
+	InputComponent->BindKey(EKeys::Enter, IE_Pressed, this, &ABattleController::Confirm);
+	InputComponent->BindKey(EKeys::SpaceBar, IE_Pressed, this, &ABattleController::WaitHere);
+	InputComponent->BindKey(EKeys::E, IE_Pressed, this, &ABattleController::EndTurn);
+	InputComponent->BindKey(EKeys::R, IE_Pressed, this, &ABattleController::Rewind);
+	InputComponent->BindKey(EKeys::F, IE_Pressed, this, &ABattleController::ToggleAuto);
+	InputComponent->BindKey(EKeys::One, IE_Pressed, this, &ABattleController::Stance1);
+	InputComponent->BindKey(EKeys::Two, IE_Pressed, this, &ABattleController::Stance2);
+	InputComponent->BindKey(EKeys::Three, IE_Pressed, this, &ABattleController::Stance3);
+	InputComponent->BindKey(EKeys::MouseScrollUp, IE_Pressed, this, &ABattleController::ZoomIn);
+	InputComponent->BindKey(EKeys::MouseScrollDown, IE_Pressed, this, &ABattleController::ZoomOut);
+}
+
+void ABattleController::NextLine()
+{
+	if (Screen != EScreen::Story)
+	{
+		return;
+	}
+	if (Story.Num() > 0)
+	{
+		Story.RemoveAt(0);
+	}
+	if (Story.IsEmpty())
+	{
+		Screen = Battle().Outcome == EOutcome::Ongoing ? EScreen::Choosing : EScreen::Finished;
+		if (Screen == EScreen::Choosing)
+		{
+			Announce(TEXT("Round 1"));
+		}
+	}
+}
+
+void ABattleController::Click()
+{
+	if (Screen == EScreen::Story)
+	{
+		NextLine();
+		return;
+	}
+	const FBattle& B = Battle();
+	if (!Stage || !B.Grid.Contains(Hovered))
+	{
+		return;
+	}
+	const FUnit* There = B.UnitAt(Hovered);
+
+	if (Screen == EScreen::Choosing || Screen == EScreen::Selected || Screen == EScreen::Aiming)
+	{
+		if (Screen == EScreen::Aiming)
+		{
+			if (There && There->Id == Target)
+			{
+				Confirm();
+				return;
+			}
+			Screen = EScreen::Selected;
+			Target = INDEX_NONE;
+		}
+		if (Selected != INDEX_NONE && There && There->Id != Selected)
+		{
+			const FUnit& Hero = B.Units[Selected];
+			if (Hero.IsHostileTo(*There))
+			{
+				Aim(There->Id);
+				RefreshMarks();
+				return;
+			}
+			if (Hero.Weapon.bHeals && There->HP < There->Stats.MaxHP && Hero.Weapon.Reaches(Distance(Hero.Pos, There->Pos)))
+			{
+				SaveHistory();
+				TArray<FBattleEvent> Events;
+				Chapter.Battle.Heal(Selected, There->Id, Events);
+				Deselect();
+				Play(MoveTemp(Events));
+				return;
+			}
+		}
+		if (There && B.CanAct(There->Id) && There->Id != Selected)
+		{
+			if (!CanUndo())
+			{
+				Select(There->Id);
+			}
+			return;
+		}
+		if (Selected != INDEX_NONE && !There && !B.Units[Selected].bMoved && B.CanStop(Selected, B.ReachOf(Selected), Hovered))
+		{
+			MoveUndo = Chapter.Battle;
+			TArray<FBattleEvent> Events;
+			Chapter.Battle.MoveUnit(Selected, Hovered, Events);
+			Play(MoveTemp(Events));
+			return;
+		}
+		if (!There && !CanUndo())
+		{
+			Deselect();
+		}
+		RefreshMarks();
+	}
+}
+
+void ABattleController::Select(int32 Unit)
+{
+	Selected = Unit;
+	Target = INDEX_NONE;
+	MoveUndo.Reset();
+	Screen = EScreen::Selected;
+	RefreshMarks();
+}
+
+void ABattleController::Deselect()
+{
+	Selected = Target = INDEX_NONE;
+	MoveUndo.Reset();
+	Screen = EScreen::Choosing;
+	RefreshMarks();
+}
+
+/** Picks the best tile to strike from and the best stance, which the player can then change. */
+void ABattleController::Aim(int32 Unit)
+{
+	const FBattle& B = Battle();
+	const FUnit& Hero = B.Units[Selected];
+	const FReach Reach = B.ReachOf(Selected);
+	int32 Best = MIN_int32;
+	for (int32 I = 0; I < B.Grid.Tiles.Num(); ++I)
+	{
+		const FIntPoint P = B.Grid.Point(I);
+		if (P != Hero.Pos && (Hero.bMoved || !B.CanStop(Selected, Reach, P)))
+		{
+			continue;
+		}
+		for (int32 S = 0; S < 3; ++S)
+		{
+			const FForecast F = B.Forecast(Selected, P, Unit, static_cast<EStance>(S));
+			if (!F.Attacker.bCanStrike)
+			{
+				continue;
+			}
+			const FTerrainInfo& Ground = TerrainInfo(B.Grid.At(P));
+			const int32 Dealt = F.Attacker.Hit * F.Attacker.Damage * F.Attacker.Strikes;
+			const int32 Taken = F.Defender.bCanStrike ? F.Defender.Hit * F.Defender.Damage * F.Defender.Strikes : 0;
+			// Prefer safety, then good ground, then the shorter walk.
+			const int32 Score = (Dealt - Taken) * 4 + Ground.Avoid * 4 + Ground.Guard * 80 - Reach.Cost[I];
+			if (Score > Best)
+			{
+				Best = Score;
+				AimTile = P;
+				AimStance = static_cast<EStance>(S);
+				Target = Unit;
+				Screen = EScreen::Aiming;
+			}
+		}
+	}
+	if (Best == MIN_int32)
+	{
+		Announce(TEXT("Out of reach"));
+	}
+}
+
+void ABattleController::PickStance(EStance Stance)
+{
+	if (Screen == EScreen::Aiming)
+	{
+		AimStance = Stance;
+	}
+}
+
+void ABattleController::SaveHistory()
+{
+	// The state before this hero's whole action, including its move.
+	History.Add(MoveUndo.IsSet() ? MoveUndo.GetValue() : Chapter.Battle);
+	MoveUndo.Reset();
+}
+
+void ABattleController::Confirm()
+{
+	if (Screen == EScreen::Story)
+	{
+		NextLine();
+		return;
+	}
+	if (Screen != EScreen::Aiming)
+	{
+		return;
+	}
+	SaveHistory();
+	TArray<FBattleEvent> Events;
+	Chapter.Battle.MoveUnit(Selected, AimTile, Events);
+	Chapter.Battle.Attack(Selected, Target, AimStance, Events);
+	Deselect();
+	Play(MoveTemp(Events));
+}
+
+void ABattleController::Cancel()
+{
+	if (Screen == EScreen::Aiming)
+	{
+		Screen = EScreen::Selected;
+		Target = INDEX_NONE;
+		RefreshMarks();
+	}
+	else if (CanUndo())
+	{
+		const int32 Unit = Selected;
+		Chapter.Battle = MoveUndo.GetValue();
+		Stage->Sync(Battle());
+		Select(Unit);
+	}
+	else if (Screen == EScreen::Selected)
+	{
+		Deselect();
+	}
+}
+
+void ABattleController::WaitHere()
+{
+	if (Screen == EScreen::Story)
+	{
+		NextLine();
+		return;
+	}
+	if (Screen == EScreen::Selected)
+	{
+		SaveHistory();
+		Chapter.Battle.Wait(Selected);
+		Stage->SetSpent(Selected, true);
+		Deselect();
+		Play({});
+	}
+}
+
+void ABattleController::EndTurn()
+{
+	if (CanEndTurn())
+	{
+		if (MoveUndo.IsSet())
+		{
+			SaveHistory();
+		}
+		Deselect();
+		TArray<FBattleEvent> Events;
+		Chapter.Battle.EndPlayerPhase(Events);
+		Play(MoveTemp(Events));
+	}
+}
+
+void ABattleController::Rewind()
+{
+	if (CanRewind())
+	{
+		Chapter.Battle = History.Pop();
+		--RewindsLeft;
+		bAuto = false;
+		bResultStoryShown = false;
+		Stage->Sync(Battle());
+		Deselect();
+		Announce(TEXT("The bell rings backward"));
+	}
+}
+
+void ABattleController::ToggleAuto()
+{
+	bAuto = !bAuto;
+	if (bAuto && MoveUndo.IsSet())
+	{
+		SaveHistory();
+	}
+	if (bAuto && (Screen == EScreen::Selected || Screen == EScreen::Aiming))
+	{
+		Deselect();
+	}
+}
+
+void ABattleController::Restart()
+{
+	StartChapter();
+}
+
+void ABattleController::Play(TArray<FBattleEvent>&& Events)
+{
+	Queue = MoveTemp(Events);
+	QueueAt = 0;
+	EventTime = 0.f;
+	bEventStarted = false;
+	Screen = EScreen::Watching;
+	RefreshMarks();
+}
+
+bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
+{
+	FFigure* Figure = Stage->Figures.IsValidIndex(Event.Unit) ? &Stage->Figures[Event.Unit] : nullptr;
+	const auto FaceTowards = [](FFigure& Who, const FVector& At)
+	{
+		const FVector Way = At - Who.Home;
+		if (!Way.IsNearlyZero(1.f))
+		{
+			Who.Root->SetRelativeRotation(FRotator(0.f, Way.Rotation().Yaw, 0.f));
+		}
+	};
+
+	switch (Event.Type)
+	{
+	case EEvent::Move:
+	{
+		if (bFirst)
+		{
+			Stage->FocusOn(Event.Path.Last());
+		}
+		const float Along = EventTime / StepTime;
+		const int32 Leg = FMath::FloorToInt32(Along);
+		if (Leg >= Event.Path.Num())
+		{
+			Figure->Home = Stage->TileTop(Event.Path.Last());
+			Figure->Root->SetRelativeLocation(Figure->Home);
+			return true;
+		}
+		const FVector From = Leg == 0 ? Figure->Home : Stage->TileTop(Event.Path[Leg - 1]);
+		const FVector To = Stage->TileTop(Event.Path[Leg]);
+		const float T = Along - Leg;
+		// Each step is a small hop, as if a hand were moving the piece.
+		Figure->Root->SetRelativeLocation(FMath::Lerp(From, To, T) + FVector(0, 0, FMath::Sin(T * PI) * 14.f));
+		Figure->Root->SetRelativeRotation(FRotator(0.f, (To - From).Rotation().Yaw, 0.f));
+		return false;
+	}
+
+	case EEvent::Strike:
+	case EEvent::Miss:
+	{
+		FFigure& Foe = Stage->Figures[Event.Target];
+		if (bFirst)
+		{
+			Stage->FocusOn(Stage->TileAt(Foe.Home));
+			FaceTowards(*Figure, Foe.Home);
+			FaceTowards(Foe, Figure->Home);
+		}
+		const float T = FMath::Clamp(EventTime / StrikeTime, 0.f, 1.f);
+		const FVector Way = (Foe.Home - Figure->Home).GetSafeNormal();
+		const float Lunge = FMath::Sin(FMath::Min(1.f, T * 2.f) * PI) * 34.f;
+		Figure->Root->SetRelativeLocation(Figure->Home + Way * Lunge);
+		const bool bLanded = EventTime >= StrikeTime * 0.25f;
+		if (bLanded && EventTime - EventStep < StrikeTime * 0.25f)
+		{
+			if (Event.Type == EEvent::Strike)
+			{
+				Foe.HP -= Event.Amount;
+				Float(Event.Target, FString::Printf(TEXT("%s%d"), Event.bCrit ? TEXT("Critical! ") : TEXT(""), Event.Amount), Harm);
+			}
+			else
+			{
+				Float(Event.Target, TEXT("Miss"), FLinearColor(0.85f, 0.85f, 0.85f));
+			}
+		}
+		const float Shake = bLanded ? FMath::Sin(T * PI * 6.f) * (1.f - T) * 10.f : 0.f;
+		const FVector Side(-Way.Y, Way.X, 0.f);
+		Foe.Root->SetRelativeLocation(Foe.Home + (Event.Type == EEvent::Miss ? Side * FMath::Sin(T * PI) * 22.f : Way * Shake));
+		if (T >= 1.f)
+		{
+			Figure->Root->SetRelativeLocation(Figure->Home);
+			Foe.Root->SetRelativeLocation(Foe.Home);
+			return true;
+		}
+		return false;
+	}
+
+	case EEvent::Retreat:
+	{
+		if (bFirst)
+		{
+			Float(Event.Unit, TEXT("Retreats"), Note);
+			Figure->HP = 0;
+			// Turn for home: heroes withdraw west, everyone else east.
+			const bool bHero = Battle().Units[Event.Unit].Team == ETeam::Player;
+			Figure->Root->SetRelativeRotation(FRotator(0.f, bHero ? -90.f : 90.f, 0.f));
+		}
+		const float T = EventTime / RetreatTime;
+		const FVector Way = Figure->Root->GetRelativeRotation().Vector();
+		Figure->Root->SetRelativeLocation(Figure->Home + Way * T * T * 260.f + FVector(0, 0, FMath::Abs(FMath::Sin(T * PI * 3.f)) * 16.f));
+		Figure->Root->SetRelativeScale3D(FVector(FMath::Clamp(1.4f - T, 0.05f, 1.f)));
+		if (T >= 1.f)
+		{
+			Figure->bVisible = false;
+			Figure->Root->SetVisibility(false, true);
+			return true;
+		}
+		return false;
+	}
+
+	case EEvent::Heal:
+		if (bFirst)
+		{
+			Stage->Figures[Event.Target].HP += Event.Amount;
+			Float(Event.Target, FString::Printf(TEXT("+%d"), Event.Amount), Mend);
+		}
+		return EventTime > 0.45f;
+
+	case EEvent::XP:
+		return true;
+
+	case EEvent::LevelUp:
+		if (bFirst)
+		{
+			Float(Event.Unit, FString::Printf(TEXT("Level %d!"), Event.Amount), Note);
+			Figure->MaxHP = Battle().Units[Event.Unit].Stats.MaxHP;
+		}
+		return EventTime > 0.6f;
+
+	case EEvent::Stance:
+		if (bFirst)
+		{
+			Figure->Stance = Event.Text == TEXT("Stone") ? EStance::Stone : Event.Text == TEXT("Wind") ? EStance::Wind : EStance::Tide;
+		}
+		return true;
+
+	case EEvent::Toll:
+		if (bFirst)
+		{
+			Announce(FString::Printf(TEXT("The bell tolls: %s"), *Event.Text));
+		}
+		return EventTime > 1.4f;
+
+	case EEvent::TilesChanged:
+		Stage->RebuildTerrain(Battle().Grid);
+		for (FFigure& Any : Stage->Figures)
+		{
+			Any.Home = Stage->TileTop(Stage->TileAt(Any.Home));
+			Any.Root->SetRelativeLocation(Any.Home);
+		}
+		return true;
+
+	case EEvent::Spawn:
+		if (bFirst)
+		{
+			Stage->AddFigure(Battle().Units[Event.Unit]);
+			Stage->FocusOn(Battle().Units[Event.Unit].Pos);
+			Float(Event.Unit, TEXT("Rises"), Note);
+		}
+		return EventTime > 0.7f;
+
+	case EEvent::PhaseStart:
+		if (bFirst)
+		{
+			Announce(Event.Team == ETeam::Player ? FString::Printf(TEXT("Round %d"), Event.Amount) : TEXT("Enemy phase"));
+			for (int32 I = 0; I < Stage->Figures.Num(); ++I)
+			{
+				Stage->SetSpent(I, false);
+			}
+		}
+		return EventTime > 0.9f;
+
+	default:
+		return EventTime > 0.6f;
+	}
+}
+
+void ABattleController::AfterPlayback()
+{
+	FBattle& B = Chapter.Battle;
+	Queue.Reset();
+	QueueAt = 0;
+	Stage->Sync(B);
+
+	if (B.Outcome != EOutcome::Ongoing)
+	{
+		Story = B.Outcome == EOutcome::Victory ? Chapter.Victory : Chapter.Defeat;
+		Screen = !bResultStoryShown && Story.Num() > 0 ? EScreen::Story : EScreen::Finished;
+		bResultStoryShown = true;
+		return;
+	}
+
+	TArray<FBattleEvent> Events;
+	if (B.Phase == ETeam::Enemy)
+	{
+		B.StepEnemyPhase(Events);
+		Play(MoveTemp(Events));
+		return;
+	}
+	if (Selected != INDEX_NONE && B.CanAct(Selected))
+	{
+		Screen = EScreen::Selected; // moved, now choosing what to do
+		RefreshMarks();
+		return;
+	}
+	Selected = INDEX_NONE;
+	Screen = EScreen::Choosing;
+	const bool bAnyReady = B.Units.ContainsByPredicate([&B](const FUnit& U) { return U.Team == ETeam::Player && B.CanAct(U.Id); });
+	if (!bAnyReady)
+	{
+		EndTurn();
+		return;
+	}
+	RefreshMarks();
+}
+
+void ABattleController::RefreshMarks()
+{
+	if (!Stage)
+	{
+		return;
+	}
+	const FBattle& B = Battle();
+	TArray<FIntPoint> Move, Attack, Heal, Toll;
+	if (const FTollEvent* Next = B.NextToll())
+	{
+		Toll = Next->Tiles;
+	}
+
+	// Show the selected hero's options, or an inspected enemy's threat.
+	int32 Shown = Selected;
+	if (Shown == INDEX_NONE && Screen == EScreen::Choosing && B.Grid.Contains(Hovered))
+	{
+		const FUnit* Under = B.UnitAt(Hovered);
+		Shown = Under ? Under->Id : INDEX_NONE;
+	}
+	if (Shown != INDEX_NONE && (Screen == EScreen::Selected || Screen == EScreen::Choosing))
+	{
+		const FUnit& U = B.Units[Shown];
+		const bool bCanMove = !U.bMoved || U.Team != ETeam::Player;
+		const FReach Reach = B.ReachOf(Shown);
+		TSet<FIntPoint> Reds;
+		for (int32 I = 0; I < B.Grid.Tiles.Num(); ++I)
+		{
+			const FIntPoint P = B.Grid.Point(I);
+			if (P != U.Pos && !(bCanMove && B.CanStop(Shown, Reach, P)))
+			{
+				continue;
+			}
+			if (P != U.Pos)
+			{
+				Move.Add(P);
+			}
+			for (int32 J = 0; J < B.Grid.Tiles.Num(); ++J)
+			{
+				const FIntPoint Q = B.Grid.Point(J);
+				if (U.Weapon.Reaches(Distance(P, Q)))
+				{
+					Reds.Add(Q);
+				}
+			}
+			if (U.Weapon.bHeals && P == U.Pos)
+			{
+				for (const FUnit& Friend : B.Units)
+				{
+					if (Friend.IsActive() && Friend.Id != Shown && !Friend.IsHostileTo(U) && Friend.HP < Friend.Stats.MaxHP && U.Weapon.Reaches(Distance(P, Friend.Pos)))
+					{
+						Heal.Add(Friend.Pos);
+					}
+				}
+			}
+		}
+		for (const FIntPoint& Q : Reds)
+		{
+			const FUnit* There = B.UnitAt(Q);
+			const bool bFoe = There && There->IsHostileTo(U);
+			if (bFoe || (!There && !Move.Contains(Q) && TerrainInfo(B.Grid.At(Q)).FootCost > 0))
+			{
+				Attack.Add(Q);
+			}
+		}
+	}
+	else if (Screen == EScreen::Aiming)
+	{
+		Move.Add(AimTile);
+		Attack.Add(B.Units[Target].Pos);
+	}
+	Stage->SetMarks(EMark::Move, Move);
+	Stage->SetMarks(EMark::Attack, Attack);
+	Stage->SetMarks(EMark::Heal, Heal);
+	Stage->SetMarks(EMark::Toll, Toll);
+	Stage->SetMarks(EMark::Cursor, B.Grid.Contains(Hovered) ? TArray<FIntPoint>{ Hovered } : TArray<FIntPoint>());
+}
+
+void ABattleController::Float(int32 Unit, const FString& Text, FLinearColor Color)
+{
+	Floaters.Add({ Stage->Figures[Unit].Home + FVector(0, 0, 150), Text, Color, 0.f });
+}
+
+void ABattleController::Announce(const FString& Text)
+{
+	Banner = Text;
+	BannerTime = 1.6f;
+}
+
+void ABattleController::PlayerTick(float DeltaSeconds)
+{
+	Super::PlayerTick(DeltaSeconds);
+	if (!Stage)
+	{
+		return;
+	}
+
+	BannerTime = FMath::Max(0.f, BannerTime - DeltaSeconds);
+	for (int32 I = Floaters.Num() - 1; I >= 0; --I)
+	{
+		Floaters[I].Age += DeltaSeconds;
+		if (Floaters[I].Age > 1.2f)
+		{
+			Floaters.RemoveAt(I);
+		}
+	}
+
+	const float Right = float(IsInputKeyDown(EKeys::D) || IsInputKeyDown(EKeys::Right)) - float(IsInputKeyDown(EKeys::A) || IsInputKeyDown(EKeys::Left));
+	const float Up = float(IsInputKeyDown(EKeys::W) || IsInputKeyDown(EKeys::Up)) - float(IsInputKeyDown(EKeys::S) || IsInputKeyDown(EKeys::Down));
+	if (Right != 0.f || Up != 0.f)
+	{
+		Stage->PanCamera(FVector2D(Right, Up), DeltaSeconds);
+	}
+
+	FVector Origin, Direction;
+	FIntPoint Now(-1, -1);
+	if (ShotFolder.IsEmpty() && DeprojectMousePositionToWorld(Origin, Direction) && Direction.Z < -0.01f)
+	{
+		Now = Stage->TileAt(Origin - Direction * (Origin.Z / Direction.Z));
+	}
+	if (Now != Hovered && ShotFolder.IsEmpty())
+	{
+		Hovered = Now;
+		RefreshMarks();
+	}
+
+	if (Screen == EScreen::Watching)
+	{
+		if (QueueAt < Queue.Num())
+		{
+			const bool bFirst = !bEventStarted;
+			EventStep = bFirst ? 0.f : DeltaSeconds * PlaySpeed();
+			EventTime += EventStep;
+			bEventStarted = true;
+			if (ShowEvent(Queue[QueueAt], bFirst))
+			{
+				++QueueAt;
+				EventTime = 0.f;
+				bEventStarted = false;
+			}
+		}
+		else
+		{
+			AfterPlayback();
+		}
+	}
+	else if (Screen == EScreen::Choosing && bAuto)
+	{
+		History.Add(Chapter.Battle);
+		TArray<FBattleEvent> Events;
+		Chapter.Battle.StepAutoPlay(Events);
+		Play(MoveTemp(Events));
+	}
+
+	if (!ShotFolder.IsEmpty())
+	{
+		TakeShots(DeltaSeconds);
+	}
+}
+
+float ABattleController::PlaySpeed() const
+{
+	const bool bTour = !ShotFolder.IsEmpty() && ShotStep >= 5 && ShotStep != 7;
+	return bTour ? 5.f : IsInputKeyDown(EKeys::LeftShift) ? 3.f : 1.f;
+}
+
+void ABattleController::Shot(const TCHAR* Name)
+{
+	FScreenshotRequest::RequestScreenshot(ShotFolder / Name + TEXT(".png"), true, false);
+	UE_LOG(LogFiveBells, Display, TEXT("AutoShot %s: round %d, screen %d"), Name, Battle().Round, static_cast<int32>(Screen));
+}
+
+/** A scripted tour through every screen, used to check the game by eye without a person at the mouse. */
+void ABattleController::TakeShots(float DeltaSeconds)
+{
+	ShotClock += DeltaSeconds;
+	const auto Next = [this]() { ++ShotStep; ShotClock = 0.f; };
+	switch (ShotStep)
+	{
+	case 0: // let the scene, shadows and sky settle
+		if (ShotClock > 4.f) { Shot(TEXT("1_story")); Next(); }
+		break;
+	case 1:
+		if (ShotClock > 0.5f)
+		{
+			while (Screen == EScreen::Story) { NextLine(); }
+			Hovered = Battle().Units[0].Pos;
+			Click();
+			Next();
+		}
+		break;
+	case 2:
+		if (ShotClock > 1.f) { Shot(TEXT("2_selected")); Next(); }
+		break;
+	case 3: // walk Sayo up the road, then check that undo puts the hero back
+		if (ShotClock > 0.5f) { Hovered = FIntPoint(6, 5); Click(); Next(); }
+		break;
+	case 4:
+		if (Screen == EScreen::Selected && ShotClock > 1.f)
+		{
+			const bool bMoved = Battle().Units[0].Pos == FIntPoint(6, 5);
+			Cancel();
+			const bool bBack = Battle().Units[0].Pos == FIntPoint(2, 5);
+			UE_LOG(LogFiveBells, Display, TEXT("AutoShot check: move %s, undo %s"), bMoved ? TEXT("ok") : TEXT("FAILED"), bBack ? TEXT("ok") : TEXT("FAILED"));
+			Deselect();
+			Hovered = FIntPoint(-1, -1);
+			bAuto = true;
+			Next();
+		}
+		break;
+	case 5: // once the lines meet, aim the first hero who can reach someone
+		if (Battle().Round >= 2 && Screen == EScreen::Choosing)
+		{
+			bAuto = false;
+			for (int32 Hero = 0; Hero < Battle().Units.Num() && Screen != EScreen::Aiming; ++Hero)
+			{
+				for (int32 Foe = 0; Battle().CanAct(Hero) && Foe < Battle().Units.Num() && Screen != EScreen::Aiming; ++Foe)
+				{
+					if (Battle().Units[Foe].IsActive() && Battle().Units[Foe].IsHostileTo(Battle().Units[Hero]))
+					{
+						Select(Hero);
+						Aim(Foe);
+					}
+				}
+			}
+			BannerTime = 0.f;
+			RefreshMarks();
+			Next();
+		}
+		break;
+	case 6:
+		if (ShotClock > 1.f)
+		{
+			UE_LOG(LogFiveBells, Display, TEXT("AutoShot check: aim %s"), Screen == EScreen::Aiming ? TEXT("ok") : TEXT("FAILED"));
+			Shot(TEXT("3_forecast"));
+			Next();
+		}
+		break;
+	case 7:
+		if (ShotClock > 0.5f && Screen == EScreen::Aiming) { Confirm(); }
+		if (ShotClock > 1.2f) { Shot(TEXT("4_combat")); Next(); }
+		break;
+	case 8: // then check that a rewind restores the round exactly
+		if (Screen == EScreen::Choosing)
+		{
+			const int32 Before = RewindsLeft;
+			Rewind();
+			const bool bReady = !Battle().Units.ContainsByPredicate([](const FUnit& U) { return U.Team == ETeam::Player && U.bActed; });
+			UE_LOG(LogFiveBells, Display, TEXT("AutoShot check: rewind %s"), RewindsLeft == Before - 1 && bReady ? TEXT("ok") : TEXT("FAILED"));
+			bAuto = true;
+			Next();
+		}
+		break;
+	case 9:
+		if (Battle().Phase == ETeam::Enemy && ShotClock > 1.f) { Shot(TEXT("5_enemy_phase")); Next(); }
+		break;
+	case 10:
+		if (Battle().Round >= 3 && ShotClock > 1.f && Banner.StartsWith(TEXT("The bell tolls"))) { Shot(TEXT("6_toll")); Next(); }
+		else if (Battle().Outcome != EOutcome::Ongoing) { Next(); }
+		break;
+	case 11:
+		if (Screen == EScreen::Story && Battle().Outcome != EOutcome::Ongoing)
+		{
+			while (Screen == EScreen::Story) { NextLine(); }
+			Next();
+		}
+		break;
+	case 12:
+		if (ShotClock > 1.f) { Shot(TEXT("7_result")); Next(); }
+		break;
+	default:
+		if (ShotClock > 1.5f) { ConsoleCommand(TEXT("quit")); }
+		break;
+	}
+}

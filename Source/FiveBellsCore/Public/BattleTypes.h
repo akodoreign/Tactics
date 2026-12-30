@@ -1,0 +1,160 @@
+#pragma once
+
+#include "CoreMinimal.h"
+
+/** Plain data for one battle. Nothing in this module knows about actors, rendering or UI. */
+namespace FiveBells
+{
+	/** Stone beats Wind, Wind beats Tide, Tide beats Stone. */
+	enum class EStance : uint8 { Stone, Wind, Tide };
+	/** Unrested act in the enemy phase and are hostile to everyone else. */
+	enum class ETeam : uint8 { Player, Enemy, Unrested };
+	enum class ETerrain : uint8 { Plain, Road, Bridge, Forest, Hill, Shallows, Shrine, Grave, Wall, DeepWater };
+	enum class EMode : uint8 { Charge, Zone, Guard, Hold };
+	enum class EToll : uint8 { RisingTide, GraveFog, RestlessRising, Turning, DeepRing };
+	enum class EOutcome : uint8 { Ongoing, Victory, Defeat };
+
+	struct FStats
+	{
+		int32 MaxHP = 1;
+		int32 Power = 0;
+		int32 Skill = 0;
+		int32 Speed = 0;
+		int32 Guard = 0;
+		int32 Ward = 0; // guard against ritual attacks
+
+		static constexpr int32 Num = 6;
+		int32& operator[](int32 I) { return (&MaxHP)[I]; }
+		int32 operator[](int32 I) const { return (&MaxHP)[I]; }
+	};
+	static_assert(sizeof(FStats) == FStats::Num * sizeof(int32), "FStats is indexed as an array");
+
+	struct FWeapon
+	{
+		FString Name;
+		int32 Might = 0;
+		int32 Hit = 0;
+		int32 Crit = 0;
+		int32 MinRange = 1;
+		int32 MaxRange = 1;
+		bool bRitual = false;
+		bool bHeals = false;
+
+		bool Reaches(int32 Range) const { return Range >= MinRange && Range <= MaxRange; }
+	};
+
+	struct FUnit
+	{
+		int32 Id = INDEX_NONE; // also its index in FBattle::Units
+		FName Key;             // data id, e.g. "sayo"
+		FString Name;
+		FString Role;
+		FString House;
+		ETeam Team = ETeam::Player;
+		EStance Stance = EStance::Stone;
+		FStats Stats;
+		FStats Growth;    // percent per level
+		FStats GrowthAcc; // carried remainder; starts at 50
+		FWeapon Weapon;
+		FIntPoint Pos = FIntPoint::ZeroValue;
+		int32 Move = 5;
+		int32 HP = 1;
+		int32 Level = 1;
+		int32 XP = 0;
+		bool bMounted = false;
+		bool bWader = false;  // shallows cost 1
+		bool bLeader = false; // enemy captain, or the hero the enemy wants most
+		bool bRetreated = false; // carried from the field; never dead
+
+		// Turn state
+		bool bMoved = false;
+		bool bActed = false;
+		bool bCarrying = false;    // -2 MOV this turn
+		bool bCarryNext = false;   // becomes bCarrying when the unit's next phase starts
+		int32 ResolvePhases = 0;   // +2 damage while above zero; counts down at the end of own phase
+
+		// Enemy behaviour
+		EMode Mode = EMode::Charge;
+		int32 Group = 0;
+		int32 GuardRadius = 0;
+		int32 ChargeRound = 0; // 0 = never
+		FIntPoint Post = FIntPoint::ZeroValue;
+
+		bool IsActive() const { return !bRetreated; }
+		/** One level of growth. No luck involved: the remainder carries over to the next level. */
+		FIVEBELLSCORE_API void LevelUp();
+		bool IsHostileTo(const FUnit& Other) const { return Team != Other.Team; }
+	};
+
+	struct FTerrainInfo
+	{
+		const TCHAR* Name;
+		int32 FootCost;    // 0 = impassable
+		int32 MountedCost; // 0 = impassable
+		int32 Avoid;
+		int32 Guard;
+		int32 Heal; // at the start of the unit's phase
+	};
+
+	struct FBond
+	{
+		int32 A = INDEX_NONE;
+		int32 B = INDEX_NONE;
+		int32 Points = 0;
+		int32 GainedThisBattle = 0;
+
+		int32 Rank() const { return Points >= 45 ? 3 : Points >= 25 ? 2 : Points >= 10 ? 1 : 0; }
+	};
+
+	struct FTollEvent
+	{
+		int32 Round = 0;
+		EToll Effect = EToll::GraveFog;
+		TArray<FIntPoint> Tiles;
+	};
+
+	enum class EEvent : uint8
+	{
+		Move, Strike, Miss, Retreat, Heal, XP, LevelUp, Stance, Toll, TilesChanged, Spawn, PhaseStart, Victory, Defeat
+	};
+
+	/** What happened, in order, for the presentation layer to play back. */
+	struct FBattleEvent
+	{
+		EEvent Type = EEvent::Move;
+		int32 Unit = INDEX_NONE;
+		int32 Target = INDEX_NONE;
+		int32 Amount = 0;
+		bool bCrit = false;
+		ETeam Team = ETeam::Player;
+		TArray<FIntPoint> Path;
+		FString Text;
+	};
+
+	struct FStrikeLine
+	{
+		bool bCanStrike = false;
+		int32 Hit = 0;
+		int32 Damage = 0;
+		int32 Crit = 0;
+		int32 Strikes = 0;
+	};
+
+	struct FForecast
+	{
+		FStrikeLine Attacker;
+		FStrikeLine Defender;
+		int32 Edge = 0; // stance edge for the attacker: +1, 0 or -1
+	};
+
+	FIVEBELLSCORE_API const FTerrainInfo& TerrainInfo(ETerrain Terrain);
+	FIVEBELLSCORE_API const TCHAR* StanceName(EStance Stance);
+	FIVEBELLSCORE_API const TCHAR* TollName(EToll Toll);
+	FIVEBELLSCORE_API const TCHAR* TollText(EToll Toll);
+	/** +1 if A beats B, -1 if B beats A, 0 if they match. */
+	FIVEBELLSCORE_API int32 StanceEdge(EStance A, EStance B);
+	/** The stance that beats S. */
+	FIVEBELLSCORE_API EStance StanceBeating(EStance S);
+
+	inline int32 Distance(FIntPoint A, FIntPoint B) { return FMath::Abs(A.X - B.X) + FMath::Abs(A.Y - B.Y); }
+}
