@@ -16,6 +16,10 @@ Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the scr
 - [ ] **9. Chapters 8 to 10.** Orie and Kanbei Roku join. The ending.
 - [ ] **10. Finish.** Settings, difficulty, gamepad, balance pass, packaged release.
 
+## Team
+A lead session gives milestones 5 to 10 to one agent each. Agents commit to local `team/m5` to `team/m10` branches, in working copies under `C:\Users\akodo\Tactics-team`. Only the lead merges to main and pushes, after `Scripts\Check.ps1` passes on the merged result.
+Any other session: if a `team/*` branch has a commit from the last 5 hours, or that folder has files changed in that time, the team is at work. Change nothing, say so and stop. Otherwise ignore this section.
+
 ## Known gaps
 - Balance numbers come from auto-battle, which plays recklessly. No person has playtested yet.
 - Enemy figures share one look; archers and levies are hard to tell apart at a distance.
