@@ -344,6 +344,15 @@ namespace FiveBells
 			}
 		}
 		B.UnrestedTemplate = ReadUnit(R, Units, TEXT("unrested"));
+		const int32 UnrestedLevel = R.Int(Obj, TEXT("unrested_level"), 1);
+		if (UnrestedLevel < 1 || UnrestedLevel > 99)
+		{
+			R.Fail(TEXT("\"unrested_level\" must be from 1 to 99"));
+		}
+		while (R.Error.IsEmpty() && B.UnrestedTemplate.Level < UnrestedLevel)
+		{
+			B.UnrestedTemplate.LevelUp();
+		}
 
 		for (FUnit& U : B.Units)
 		{

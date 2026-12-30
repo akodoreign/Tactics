@@ -87,7 +87,7 @@ void ABattleController::StartEventSound(const FBattleEvent& Event)
 bool ABattleController::IsShot(const FBattleEvent& Blow) const
 {
 	const FWeapon& Weapon = Battle().Units[Blow.Unit].Weapon;
-	return Weapon.MaxRange > 1 && !Weapon.bRitual;
+	return Weapon.MinRange > 1 && !Weapon.bRitual; // a harpoon also stabs, so it lunges
 }
 
 /** The moment a blow arrives: a sound, a jolt, and the board holds its breath. */

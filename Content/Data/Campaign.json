@@ -1,5 +1,5 @@
 {
-  "chapters": ["Chapter01"],
+  "chapters": ["Chapter01", "Chapter02", "Chapter03", "Chapter04"],
   "talks": [
     { "pair": ["sayo", "gorou"], "lines": [
       { "who": "Arai Sayo", "text": "Gorou, when a bell cracks, the founder hears it first. Why did my father tell no one?" },
@@ -36,6 +36,55 @@
       { "who": "Kurehana Itsuki", "text": "By one. I was also thinking about that chancellor's seal. My house remembers seals." },
       { "who": "Shiomi Nagi", "text": "Boat crews remember who paid the fare. Want to compare?" },
       { "who": "Kurehana Itsuki", "text": "Quietly. And away from anyone who writes things down." }
+    ] },
+    { "pair": ["nagi", "rokuta"], "lines": [
+      { "who": "Shiomi Rokuta", "text": "You owe me for the soup, the rope, and the boat you sank when you were nine." },
+      { "who": "Shiomi Nagi", "text": "It was a raft. You sold it to me." },
+      { "who": "Shiomi Rokuta", "text": "With a warranty against rocks. You found a reef. Entirely different clause." },
+      { "who": "Shiomi Nagi", "text": "I will pay you in fish. You may haggle with them." }
+    ] },
+    { "pair": ["gorou", "rokuta"], "lines": [
+      { "who": "Shiomi Rokuta", "text": "That club. Iron, one owner? I could get you a fair price at the harbour." },
+      { "who": "Ishigane Gorou", "text": "It is not for sale, sir. It was my grandmother's." },
+      { "who": "Shiomi Rokuta", "text": "Ah. With a story, then. That doubles it." },
+      { "who": "Ishigane Gorou", "text": "The story is that she used it on a man who asked twice." }
+    ] },
+    { "pair": ["itsuki", "sumire"], "lines": [
+      { "who": "Kurehana Sumire", "text": "You left the house without a farewell. I have it written down. Spring, second week, a market day." },
+      { "who": "Kurehana Itsuki", "text": "I left a note. In quite good ink." },
+      { "who": "Kurehana Sumire", "text": "In my good ink. That is the entry just below it." },
+      { "who": "Kurehana Itsuki", "text": "Then let me carry your pack until autumn, and you may cross out one of the two." }
+    ] },
+    { "pair": ["haruka", "sumire"], "lines": [
+      { "who": "Nobori Haruka", "text": "You bowed to that raider before you hit him!" },
+      { "who": "Kurehana Sumire", "text": "It would have been rude to do it afterwards. He would have been lying down." },
+      { "who": "Nobori Haruka", "text": "Can you do it from a horse?" },
+      { "who": "Kurehana Sumire", "text": "I expect so. Kindly hold the horse, and do not laugh. I would remember it." }
+    ] },
+    { "pair": ["rokuta", "sumire"], "lines": [
+      { "who": "Shiomi Rokuta", "text": "Your envoy tipped me one copper. One. For a crossing in the rain." },
+      { "who": "Kurehana Sumire", "text": "I apologise for my house. She is seventh on my list. Would you like to be told when I reach her?" },
+      { "who": "Shiomi Rokuta", "text": "I only wanted the other two coppers." },
+      { "who": "Kurehana Sumire", "text": "How forgiving you are. I shall ask her for three." }
+    ] },
+    { "pair": ["gorou", "hatsu"], "lines": [
+      { "who": "Ishigane Hatsu", "text": "You still stand with your weight on the left. I told you about that when you were six." },
+      { "who": "Ishigane Gorou", "text": "Yes, Aunt. The left has served me very well." },
+      { "who": "Ishigane Hatsu", "text": "The left has served everyone else. Move over. If two of us hold the door, you can sit down now and then." },
+      { "who": "Ishigane Gorou", "text": "That is the kindest thing anyone has said to my knees." }
+    ] },
+    { "pair": ["sayo", "hatsu"], "lines": [
+      { "who": "Ishigane Hatsu", "text": "When did you last sleep, child? And do not say on the ferry." },
+      { "who": "Arai Sayo", "text": "I keep seeing that crest. He had it in his tool chest all my life, and I never asked." },
+      { "who": "Ishigane Hatsu", "text": "You were small, and he was tired. That is not a crime, it is a family." },
+      { "who": "Arai Sayo", "text": "If I shut my eyes for an hour, will you wake me if the bell rings?" },
+      { "who": "Ishigane Hatsu", "text": "I will argue with it first." }
+    ] },
+    { "pair": ["fumi", "hatsu"], "lines": [
+      { "who": "Tomoshibi Fumi", "text": "You carried nine miners up that shaft. Show me your shoulder." },
+      { "who": "Ishigane Hatsu", "text": "It is a shoulder. I have another." },
+      { "who": "Tomoshibi Fumi", "text": "I have used that excuse on better healers than me. Sit." },
+      { "who": "Ishigane Hatsu", "text": "Hm. You and I are going to get along, or there will be shouting." }
     ] },
     { "pair": ["sayo", "orie"], "lines": [
       { "who": "Naruko Orie", "text": "You hum while you work. Three notes, then you stop." },

@@ -165,7 +165,7 @@ bool ABattleController::TourRing()
 			TourPress(EKeys::Gamepad_DPad_Right);
 		},
 		[this]() { TourPress(EKeys::Gamepad_DPad_Left); },
-		[this]() { TourCheck(TEXT("the last battle offers the bell"), Screen == EScreen::Finished && IsLastBattle() && Hud->HasPadFocus()); Shot(TEXT("13_ring_the_bell")); },
+		[this]() { TourCheck(TEXT("the last battle offers the bell"), Screen == EScreen::Finished && IsLastBattle() && Hud->HasPadFocus()); Shot(TEXT("15_ring_the_bell")); },
 		[this]() { TourPress(EKeys::Gamepad_FaceButton_Bottom); },
 		[this]() { TourCheck(TEXT("pad rings the bell"), Screen == EScreen::Story && bAtEnding && Campaign.HasEnded(Data)); },
 	});
@@ -191,7 +191,7 @@ bool ABattleController::TourEnding()
 			TourPlace = Pages.Num();
 			TourCheck(TEXT("and only once"), BellRings == 1 && PieceNow() == EMusic::Camp);
 			TourCheck(TEXT("ending pages"), Screen == EScreen::Ending && Pages.Num() >= 3 && Hud->HasPadFocus());
-			Shot(TEXT("15_ending_metals"));
+			Shot(TEXT("17_ending_metals"));
 		},
 		[this]() { TourPress(EKeys::Escape); },
 		[this]() { TourCheck(TEXT("settings open over a page"), bSettingsOpen); TourPress(EKeys::Escape); },
@@ -199,7 +199,7 @@ bool ABattleController::TourEnding()
 		[this]() { TourCheck(TEXT("from the pad too"), bSettingsOpen && bPad); TourPress(EKeys::Gamepad_DPad_Down); },
 		[this]() { TourPress(EKeys::Gamepad_FaceButton_Right); },
 		[this]() { TourCheck(TEXT("back to the same page"), !bSettingsOpen && Screen == EScreen::Ending && Pages.Num() == TourPlace); TourPress(EKeys::Gamepad_FaceButton_Bottom); },
-		[this]() { TourCheck(TEXT("pad turns the page"), Screen == EScreen::Ending && Pages.Num() == TourPlace - 1); Shot(TEXT("16_ending_heroes")); },
+		[this]() { TourCheck(TEXT("pad turns the page"), Screen == EScreen::Ending && Pages.Num() == TourPlace - 1); Shot(TEXT("18_ending_heroes")); },
 		[this]()
 		{
 			while (Pages.Num() > 1) { NextPage(); }
