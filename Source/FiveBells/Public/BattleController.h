@@ -111,6 +111,8 @@ public:
 	void NextLine();
 	/** Moves the camera to the tiles the next Toll has marked. */
 	void LookAtToll();
+	/** Moves the camera to the next thing the goal needs. */
+	void LookAtGoal();
 	bool IsAuto() const { return bAuto; }
 	void OpenSettings();
 	void CloseSettings();
@@ -199,6 +201,8 @@ private:
 	bool bTouredAim = false;
 	bool TourTitle();
 	bool TourToll(); // in BattleControllerFeel.cpp
+	bool TourGoal(); // there too
+	void LookedAt(FIntPoint Tile); // and there
 	bool TourBattle();
 	bool TourAim();
 	bool TourCamp();
@@ -258,6 +262,7 @@ private:
 	void SetVolumes();
 	/** A sample of the effects at their new volume. The music needs none: it is playing. */
 	void HearSetting(FiveBells::ESetting Which);
+	void StepPlayback(float DeltaSeconds);
 	void AfterPlayback();
 	void RefreshMarks();
 	void Float(int32 Unit, const FString& Text, FLinearColor Color);

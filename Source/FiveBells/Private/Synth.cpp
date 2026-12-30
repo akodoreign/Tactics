@@ -368,7 +368,7 @@ const TCHAR* SoundName(ESound Sound)
 {
 	static const TCHAR* Names[] = { TEXT("Click"), TEXT("Select"), TEXT("Cancel"), TEXT("Page"), TEXT("Step"), TEXT("Strike"), TEXT("Critical"), TEXT("Miss"),
 		TEXT("Bow"), TEXT("Heal"), TEXT("Charm"), TEXT("LevelUp"), TEXT("HeroPhase"), TEXT("EnemyPhase"), TEXT("Toll"), TEXT("Water"), TEXT("Fog"),
-		TEXT("Rise"), TEXT("Rewind"), TEXT("Victory"), TEXT("Defeat") };
+		TEXT("Rise"), TEXT("Rewind"), TEXT("Flame"), TEXT("Douse"), TEXT("Alarm"), TEXT("Drop"), TEXT("Victory"), TEXT("Defeat") };
 	static_assert(UE_ARRAY_COUNT(Names) == static_cast<int32>(ESound::Num));
 	return Names[static_cast<int32>(Sound)];
 }
@@ -567,6 +567,49 @@ FClip MakeSound(ESound Sound)
 		Algo::Reverse(X.L);
 		Algo::Reverse(X.R);
 		return X.Finish(0.44f);
+	}
+	case ESound::Flame:
+	{
+		// The oil catches, roars up and crackles.
+		FTape X(1.8f, false);
+		X.Rush(0.f, 1.7f, 180.f, 620.f, 0.8f, 1.f, -0.2f, 109, Fall);
+		X.Rush(0.05f, 1.4f, 700.f, 2200.f, 0.9f, 0.5f, 0.2f, 113, Swell);
+		const FRandomStream Dice(127);
+		for (int32 I = 0; I < 12; ++I)
+		{
+			const float When = 0.25f + I * 0.1f + Dice.FRandRange(0.f, 0.07f);
+			const float High = Dice.FRandRange(900.f, 2100.f);
+			X.Ring(When, High, Wood, 0.14f, Dice.FRandRange(-0.6f, 0.6f));
+		}
+		return X.Finish(0.4f);
+	}
+	case ESound::Douse:
+	{
+		FTape X(1.2f, false);
+		X.Rush(0.f, 1.1f, 3600.f, 500.f, 0.7f, 1.f, 0.f, 131, Fall);
+		X.Ring(0.05f, Midi(67), Brass, 0.12f, 0.f, 0.01f);
+		return X.Finish(0.32f);
+	}
+	case ESound::Alarm:
+	{
+		// A watchman's wooden clapper, faster and faster.
+		FTape X(1.5f, false);
+		const float Blows[] = { 0.f, 0.24f, 0.44f, 0.6f, 0.73f, 0.84f, 0.94f, 1.03f };
+		for (int32 I = 0; I < UE_ARRAY_COUNT(Blows); ++I)
+		{
+			X.Ring(Blows[I], I % 2 ? 860.f : 740.f, Wood, 0.6f + I * 0.05f, I % 2 ? 0.3f : -0.3f);
+		}
+		X.Hall(0.5f, 0.75f);
+		return X.Finish(0.42f);
+	}
+	case ESound::Drop:
+	{
+		// A heavy book on a wooden floor, and its pages settling.
+		FTape X(0.7f, false);
+		X.Drum(0.f, 88.f, 1.f, 0.18f, 1.2f, 0.f, 137);
+		X.Ring(0.f, 280.f, Wood, 0.5f);
+		X.Rush(0.08f, 0.45f, 3200.f, 1500.f, 0.9f, 0.4f, 0.f, 139, Fall);
+		return X.Finish(0.42f);
 	}
 	case ESound::Victory:
 	{

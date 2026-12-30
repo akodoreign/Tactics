@@ -215,7 +215,7 @@ namespace FiveBells
 
 	bool FBattle::MustKeepClear(const FUnit& U, FIntPoint P) const
 	{
-		return U.Team == ETeam::Player && !U.bInGoal && Goal.Tiles.Contains(P);
+		return U.Team == ETeam::Player && !U.bInGoal && Goal.Type != EGoal::Beacons && Goal.Tiles.Contains(P);
 	}
 
 	void FBattle::StepAllies(TArray<FBattleEvent>& Out)
@@ -279,6 +279,14 @@ namespace FiveBells
 		if (Goal.Type == EGoal::Reach)
 		{
 			return StepToward(Hero, [this](FIntPoint P) { return Goal.Tiles.Contains(P); }, Cost);
+		}
+		if (Goal.Type == EGoal::Beacons)
+		{
+			return StepToward(Hero, [this](FIntPoint P) { return Goal.Tiles.Contains(P) && !Lit.Contains(P); }, Cost);
+		}
+		if (Goal.Type == EGoal::TakeAndEscape && (Holder == INDEX_NONE || Holder == Hero.Id))
+		{
+			return StepToward(Hero, [this](FIntPoint P) { return Holder == INDEX_NONE ? P == ItemAt : Goal.Tiles.Contains(P); }, Cost);
 		}
 		if (Goal.Type == EGoal::DefeatLeader)
 		{
@@ -421,6 +429,26 @@ namespace FiveBells
 				{
 					return true;
 				}
+			}
+		}
+		if (!Hero->bMoved && Goal.Type == EGoal::Beacons)
+		{
+			// A beacon in reach comes first; the hero can still strike from there.
+			for (const FIntPoint& P : Goal.Tiles)
+			{
+				if (!Lit.Contains(P) && MoveUnit(Id, P, Out))
+				{
+					return true;
+				}
+			}
+		}
+		if (!Hero->bMoved && Goal.Type == EGoal::TakeAndEscape)
+		{
+			// The same for the item, and whoever holds it keeps running.
+			const FIntPoint To = Holder == INDEX_NONE ? ItemAt : Holder == Id ? AutoStep(*Hero) : Hero->Pos;
+			if (To != Hero->Pos && MoveUnit(Id, To, Out))
+			{
+				return true;
 			}
 		}
 		int32 BestScore = 0;

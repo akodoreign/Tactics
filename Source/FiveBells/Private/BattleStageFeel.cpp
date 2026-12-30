@@ -150,14 +150,28 @@ void ABattleStage::PlantTollFlags(const TArray<FIntPoint>& Tiles)
 	}
 }
 
-void ABattleStage::LookAtNextTollPlace()
+FIntPoint ABattleStage::LookAtNextTollPlace()
 {
 	const TArray<TArray<FIntPoint>> Places = TollPlaces(TollTiles);
 	if (Places.Num() > 0)
 	{
 		const TArray<FIntPoint>& Place = Places[TollLook++ % Places.Num()];
 		FocusOn(Place[Place.Num() / 2]);
+		return Place[Place.Num() / 2];
 	}
+	return FIntPoint(-1, -1);
+}
+
+FIntPoint ABattleStage::LookAtNextGoalPlace(const FBattle& Battle)
+{
+	const TArray<FGoalPlace> Places = GoalPlaces(Battle.GoalMarks());
+	if (Places.Num() > 0)
+	{
+		const TArray<FIntPoint>& Place = Places[GoalLook++ % Places.Num()].Tiles;
+		FocusOn(Place[Place.Num() / 2]);
+		return Place[Place.Num() / 2];
+	}
+	return FIntPoint(-1, -1);
 }
 
 FVector ABattleStage::TickFeel(float DeltaSeconds)

@@ -13,7 +13,7 @@ namespace FiveBells
 	enum class EMode : uint8 { Charge, Zone, Guard, Hold };
 	enum class EToll : uint8 { RisingTide, GraveFog, RestlessRising, Turning, DeepRing };
 	enum class EOutcome : uint8 { Ongoing, Victory, Defeat };
-	enum class EGoal : uint8 { DefeatLeader, Escort, Reach, Survive, Protect };
+	enum class EGoal : uint8 { DefeatLeader, Escort, Reach, Survive, Protect, Beacons, TakeAndEscape };
 
 	struct FStats
 	{
@@ -126,14 +126,23 @@ namespace FiveBells
 	struct FGoal
 	{
 		EGoal Type = EGoal::DefeatLeader;
-		int32 Need = 0;   // how many leaders or allies; 0 = all of them
-		int32 Rounds = 0; // Survive and Protect: held once this round's enemy phase is over
-		TArray<FIntPoint> Tiles; // Escort and Reach
+		int32 Need = 0;   // how many leaders, allies or beacons; 0 = all of them
+		int32 Rounds = 0; // Survive and Protect: held once this round's enemy phase is over. Beacons: lost by then; 0 = no limit
+		TArray<FIntPoint> Tiles; // Escort and Reach, the beacons, or where to take the item
+		FString ItemName; // TakeAndEscape
+	};
+
+	/** Something on the board the goal is about. */
+	struct FGoalMark
+	{
+		FIntPoint Tile = FIntPoint::ZeroValue;
+		FString Text;
+		bool bDone = false;
 	};
 
 	enum class EEvent : uint8
 	{
-		Move, Strike, Miss, Retreat, Heal, XP, LevelUp, Stance, Toll, TilesChanged, Spawn, PhaseStart, Arrive, Victory, Defeat
+		Move, Strike, Miss, Retreat, Heal, XP, LevelUp, Stance, Toll, TilesChanged, Spawn, PhaseStart, Arrive, Beacon, ItemTaken, ItemDropped, Victory, Defeat
 	};
 
 	/** What happened, in order, for the presentation layer to play back. */

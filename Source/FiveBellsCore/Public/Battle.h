@@ -27,6 +27,9 @@ namespace FiveBells
 		ETeam Phase = ETeam::Player; // Player or Enemy; the Unrested act in the enemy phase
 		int32 RewardRounds = 0;
 		EOutcome Outcome = EOutcome::Ongoing;
+		TArray<FIntPoint> Lit;       // beacons lit so far; nothing puts them out
+		int32 Holder = INDEX_NONE;   // the hero with the goal's item
+		FIntPoint ItemAt = FIntPoint(-1, -1); // where the item lies while nobody holds it
 
 		// Queries
 		const FUnit* UnitAt(FIntPoint P) const;
@@ -47,6 +50,8 @@ namespace FiveBells
 		int32 GoalNeed() const;
 		/** Where the goal stands, in words for the player. */
 		FString GoalProgress() const;
+		/** What to point out on the board for this goal, as it stands now. */
+		TArray<FGoalMark> GoalMarks() const;
 
 		// Commands. Each returns false and changes nothing if it is not allowed.
 		bool MoveUnit(int32 Id, FIntPoint Goal, TArray<FBattleEvent>& Out);
@@ -94,6 +99,8 @@ namespace FiveBells
 		/** bHeld: the enemy phase of this round is over. */
 		void CheckOutcome(TArray<FBattleEvent>& Out, bool bHeld = false);
 		void Walk(FUnit& U, const FReach& Reach, FIntPoint To, TArray<FBattleEvent>& Out);
+		/** A hero ending a move lights a beacon or picks up the item there. */
+		void UseTile(FUnit& U, TArray<FBattleEvent>& Out);
 		void StepAllies(TArray<FBattleEvent>& Out);
 
 		// Enemy decisions

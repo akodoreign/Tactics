@@ -1,0 +1,85 @@
+{
+  "title": "Chapter 7: The Registry",
+  "objective": "Take the registry and carry it to the canal steps",
+  "goal": { "type": "take_and_escape", "item": [8,1], "name": "Uzen's registry", "tiles": [[18,6],[18,7],[18,8]] },
+  "reward_rounds": 11,
+  "unrested_level": 6,
+  "map": [
+    "##################~W",
+    "#====#======#====#~W",
+    "#===========#====#~W",
+    "#====#======#====#~W",
+    "###=####==####=###~W",
+    "#================#~W",
+    "#==##==#==#==##====W",
+    "#==================W",
+    "#==##==#==#==##====W",
+    "#================#~W",
+    "#####=##==##=#####~W",
+    "FF....~.==.~....HF~W",
+    "FF...g..==..g...FF~W"
+  ],
+  "heroes": [
+    { "unit": "sayo",     "at": [8,11],  "level": 7 },
+    { "unit": "gorou",    "at": [9,11],  "level": 7 },
+    { "unit": "nagi",     "at": [10,11], "level": 7, "stance": "tide" },
+    { "unit": "itsuki",   "at": [7,11],  "level": 7, "stance": "wind" },
+    { "unit": "fumi",     "at": [8,12],  "level": 7, "stance": "tide" },
+    { "unit": "haruka",   "at": [12,11], "level": 7, "stance": "wind" },
+    { "unit": "jinpachi", "at": [9,12],  "level": 7, "stance": "tide" },
+    { "unit": "suzu",     "at": [13,11], "level": 7, "stance": "wind" },
+    { "unit": "tsuzura",  "at": [5,11],  "level": 7, "stance": "wind" },
+    { "unit": "rokuta",   "at": [11,11], "level": 7, "stance": "tide" },
+    { "unit": "sumire",   "at": [14,11], "level": 7, "stance": "wind" },
+    { "unit": "hatsu",    "at": [10,12], "level": 7 }
+  ],
+  "foes": [
+    { "unit": "reeve",  "at": [8,5],   "level": 8, "mode": "guard", "radius": 3 },
+    { "unit": "reeve",  "at": [9,5],   "level": 8, "stance": "wind", "mode": "guard", "radius": 3 },
+    { "unit": "levy",   "at": [5,7],   "level": 8, "stance": "wind", "mode": "zone", "group": 1 },
+    { "unit": "archer", "at": [3,7],   "level": 8, "stance": "tide", "mode": "zone", "group": 1 },
+    { "unit": "levy",   "at": [12,7],  "level": 8, "mode": "zone", "group": 2 },
+    { "unit": "archer", "at": [14,7],  "level": 8, "stance": "wind", "mode": "zone", "group": 2 },
+    { "unit": "smoke",  "at": [7,3],   "level": 8, "stance": "tide", "mode": "guard", "radius": 2 },
+    { "unit": "archer", "at": [3,2],   "level": 8, "mode": "guard", "radius": 3 },
+    { "unit": "reeve",  "at": [14,2],  "level": 8, "stance": "tide", "mode": "hold", "charge_round": 6 },
+    { "unit": "smoke",  "at": [15,2],  "level": 8, "mode": "hold", "charge_round": 6 },
+    { "unit": "reeve",  "at": [16,7],  "level": 8, "stance": "wind", "mode": "guard", "radius": 2 },
+    { "unit": "reeve",  "at": [10,7],  "level": 8, "stance": "tide", "mode": "zone", "group": 2 },
+    { "unit": "smoke",  "at": [15,5],  "level": 8, "stance": "wind", "mode": "guard", "radius": 2 },
+    { "unit": "reeve",  "at": [9,2],   "level": 11, "stance": "tide", "mode": "guard", "radius": 2, "leader": true, "name": "Registrar Moroi" }
+  ],
+  "bonds": [
+    { "pair": ["sayo", "gorou"], "points": 10 },
+    { "pair": ["nagi", "haruka"], "points": 10 },
+    { "pair": ["nagi", "rokuta"], "points": 10 },
+    { "pair": ["itsuki", "sumire"], "points": 10 },
+    { "pair": ["gorou", "hatsu"], "points": 10 },
+    { "pair": ["fumi", "jinpachi"], "points": 10 },
+    { "pair": ["haruka", "suzu"], "points": 10 }
+  ],
+  "tolls": [
+    { "round": 3, "effect": "grave_fog" },
+    { "round": 6, "effect": "restless_rising", "tiles": [[5,12],[12,12]] },
+    { "round": 9, "effect": "rising_tide", "tiles": [[16,6],[16,8],[17,6],[17,8]] },
+    { "round": 12, "effect": "turning" }
+  ],
+  "intro": [
+    { "who": "Tsuzura", "text": "You are late. The night ledger has you arriving at the ninth bell." },
+    { "who": "Arai Sayo", "text": "We are in the ledger?" },
+    { "who": "Tsuzura", "text": "I wrote you in. People believe what is written, so the side door is unlocked. I copied files here for six years. I know what paper can do." },
+    { "who": "Kurehana Itsuki", "text": "And why help us?" },
+    { "who": "Tsuzura", "text": "In every old book, the line after the fifth house has been scraped clean. Someone did it with care. I want to know what it said." },
+    { "who": "Ishigane Gorou", "text": "Up to the vault, then, and out by the canal steps. I will apologise to the doors as we go." },
+    { "who": "Registrar Moroi", "text": "Thieves in the reading room! Guard the shelves. And no shouting, please." }
+  ],
+  "victory": [
+    { "who": "Tsuzura", "text": "Forged accusations, all numbered, one for each house. He even kept the drafts. He is a monster, but he files well." },
+    { "who": "Arai Sayo", "text": "Here is the scraped line. My father pressed so hard that it still shows from behind. Naruko. There was a sixth house." },
+    { "who": "Tomoshibi Fumi", "text": "So that is the name my lantern has been leaning toward." },
+    { "who": "Tsuzura", "text": "There is one more entry: a bell tower, struck from the maps the same year. I am coming with you. I should like to be written down correctly." }
+  ],
+  "defeat": [
+    { "who": "Tsuzura", "text": "The report says we were never here. I wrote it. Catch your breath, and we will be never here a second time." }
+  ]
+}

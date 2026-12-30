@@ -1,5 +1,5 @@
 {
-  "chapters": ["Chapter01", "Chapter02", "Chapter03", "Chapter04"],
+  "chapters": ["Chapter01", "Chapter02", "Chapter03", "Chapter04", "Chapter05", "Chapter06", "Chapter07"],
   "talks": [
     { "pair": ["sayo", "gorou"], "lines": [
       { "who": "Arai Sayo", "text": "Gorou, when a bell cracks, the founder hears it first. Why did my father tell no one?" },
@@ -85,6 +85,61 @@
       { "who": "Ishigane Hatsu", "text": "It is a shoulder. I have another." },
       { "who": "Tomoshibi Fumi", "text": "I have used that excuse on better healers than me. Sit." },
       { "who": "Ishigane Hatsu", "text": "Hm. You and I are going to get along, or there will be shouting." }
+    ] },
+    { "pair": ["fumi", "jinpachi"], "lines": [
+      { "who": "Tomoshibi Jinpachi", "text": "You left the shrine, and it was besieged. I came with you, so expect the road to catch fire." },
+      { "who": "Tomoshibi Fumi", "text": "You said that when we were nine, about a picnic." },
+      { "who": "Tomoshibi Jinpachi", "text": "There were wasps." },
+      { "who": "Tomoshibi Fumi", "text": "There were two. Hold the lamp steady, and I will let you predict supper." }
+    ] },
+    { "pair": ["gorou", "jinpachi"], "lines": [
+      { "who": "Tomoshibi Jinpachi", "text": "That shield will crack one day, you know." },
+      { "who": "Ishigane Gorou", "text": "Very likely. I have a second one." },
+      { "who": "Tomoshibi Jinpachi", "text": "And when that cracks?" },
+      { "who": "Ishigane Gorou", "text": "Then I shall be standing beside someone who saw it coming. A great comfort, truly." }
+    ] },
+    { "pair": ["jinpachi", "sayo"], "lines": [
+      { "who": "Arai Sayo", "text": "Jinpachi, do you think we can mend the bell?" },
+      { "who": "Tomoshibi Jinpachi", "text": "No. I also thought the shrine would fall, the soup would keep, and you would be taller." },
+      { "who": "Arai Sayo", "text": "That is three wrong out of three." },
+      { "who": "Tomoshibi Jinpachi", "text": "Exactly. I find it very encouraging." }
+    ] },
+    { "pair": ["haruka", "suzu"], "lines": [
+      { "who": "Nobori Suzu", "text": "I lit a beacon! With people shooting at me! Did you see?" },
+      { "who": "Nobori Haruka", "text": "I saw you ride at a spear line singing." },
+      { "who": "Nobori Suzu", "text": "It keeps the horse calm." },
+      { "who": "Nobori Haruka", "text": "It kept nobody else calm. Next time I ride on your left, and you sing quieter." }
+    ] },
+    { "pair": ["itsuki", "suzu"], "lines": [
+      { "who": "Kurehana Itsuki", "text": "You shoot at a gallop, without aiming. It is painful to watch." },
+      { "who": "Nobori Suzu", "text": "I do aim! I just do it early." },
+      { "who": "Kurehana Itsuki", "text": "How early?" },
+      { "who": "Nobori Suzu", "text": "Breakfast, mostly. Come up behind me tomorrow and I will show you." }
+    ] },
+    { "pair": ["jinpachi", "suzu"], "lines": [
+      { "who": "Tomoshibi Jinpachi", "text": "You do know that horse will throw you eventually." },
+      { "who": "Nobori Suzu", "text": "Oh, he has! Eleven times!" },
+      { "who": "Tomoshibi Jinpachi", "text": "And you got back on?" },
+      { "who": "Nobori Suzu", "text": "Twelve times. He looked so sorry the last time that I did it again to cheer him up." }
+    ] },
+    { "pair": ["sayo", "tsuzura"], "lines": [
+      { "who": "Tsuzura", "text": "Your father wrote to the registry nine times. All nine letters were marked as never received." },
+      { "who": "Arai Sayo", "text": "Do you remember what they said?" },
+      { "who": "Tsuzura", "text": "I do not have to. I kept the copies. Paper does not soften things to be kind." },
+      { "who": "Arai Sayo", "text": "Then read them to me. All nine. I will put the kettle on." }
+    ] },
+    { "pair": ["itsuki", "tsuzura"], "lines": [
+      { "who": "Kurehana Itsuki", "text": "Is that my house seal you are drawing?" },
+      { "who": "Tsuzura", "text": "A practice copy. Yours has a flaw in the left petal, so it is hard to forge." },
+      { "who": "Kurehana Itsuki", "text": "That flaw is four generations old. We call it character." },
+      { "who": "Tsuzura", "text": "I call it security. Tell your elders never to fix it." }
+    ] },
+    { "pair": ["nagi", "tsuzura"], "lines": [
+      { "who": "Shiomi Nagi", "text": "You wrote down what I owe you for the rice." },
+      { "who": "Tsuzura", "text": "Two coppers. It is not that I doubt you." },
+      { "who": "Shiomi Nagi", "text": "It is exactly that. On a boat, we just remember." },
+      { "who": "Tsuzura", "text": "And if the boat sinks?" },
+      { "who": "Shiomi Nagi", "text": "Then I owe you two coppers and a boat. Write that down, if it helps you sleep." }
     ] },
     { "pair": ["sayo", "orie"], "lines": [
       { "who": "Naruko Orie", "text": "You hum while you work. Three notes, then you stop." },

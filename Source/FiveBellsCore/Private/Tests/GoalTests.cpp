@@ -14,6 +14,8 @@ namespace
 	const TCHAR* const TwoPorters = TEXT("[{\"unit\":\"porter\",\"at\":[0,1]},{\"unit\":\"porter\",\"at\":[0,0]}]");
 	const TCHAR* const FarLevy = TEXT("[{\"unit\":\"levy\",\"at\":[11,0],\"mode\":\"hold\"}]");
 	const TCHAR* const EscortGoal = TEXT("{\"type\":\"escort\",\"units\":[\"porter\"],\"tiles\":[[8,1]],\"need\":2}");
+	const TCHAR* const BeaconGoal = TEXT("{\"type\":\"beacons\",\"tiles\":[[4,1],[6,1],[8,1]],\"need\":2,\"rounds\":3}");
+	const TCHAR* const TakeGoal = TEXT("{\"type\":\"take_and_escape\",\"item\":[4,1],\"name\":\"the ledger\",\"tiles\":[[1,2]]}");
 	const TCHAR* const ReachGoal = TEXT("{\"type\":\"reach\",\"tiles\":[[5,1],[5,2]],\"unit\":\"sayo\"}");
 
 	/** Sayo and Gorou on three rows of open ground, twelve wide. Goal is JSON, or empty for a chapter that has none. */
@@ -102,7 +104,7 @@ bool FGoalLeaderTest::RunTest(const FString&)
 	}
 
 	// A chapter with another goal may have a leader too, who is then just a strong enemy.
-	for (const TCHAR* Goal : { EscortGoal, ReachGoal, TEXT("{\"type\":\"survive\",\"rounds\":3}"), TEXT("{\"type\":\"protect\",\"units\":[\"porter\"],\"rounds\":3}") })
+	for (const TCHAR* Goal : { EscortGoal, ReachGoal, BeaconGoal, TakeGoal, TEXT("{\"type\":\"survive\",\"rounds\":3}"), TEXT("{\"type\":\"protect\",\"units\":[\"porter\"],\"rounds\":3}") })
 	{
 		B = GoalBattle(*this, Goal, TwoPorters, TEXT("[{\"unit\":\"warden\",\"at\":[9,1],\"mode\":\"hold\",\"leader\":true}]"));
 		ForceOut(B, 0, 4);
@@ -287,6 +289,111 @@ bool FGoalProtectTest::RunTest(const FString&)
 	return true;
 }
 
+FB_GOAL_TEST(FGoalBeaconTest, "Beacons")
+bool FGoalBeaconTest::RunTest(const FString&)
+{
+	const FBattle Start = GoalBattle(*this, BeaconGoal);
+	if (Start.Units.Num() != 3)
+	{
+		return false;
+	}
+	FBattle B = Start;
+	TArray<FBattleEvent> Out;
+	TestTrue(TEXT("Walk to a beacon"), B.MoveUnit(0, FIntPoint(4, 1), Out));
+	TestTrue(TEXT("It is lit"), B.Lit.Num() == 1 && Out.ContainsByPredicate([](const FBattleEvent& E) { return E.Type == EEvent::Beacon; }));
+	TestEqual(TEXT("Progress"), B.GoalProgress(), FString(TEXT("Beacons lit: 1 of 2     Round 1 of 3")));
+	TestEqual(TEXT("One of two is not enough"), B.Outcome, EOutcome::Ongoing);
+	TestTrue(TEXT("The board says so"), B.GoalMarks().Num() == 3 && B.GoalMarks()[0].bDone && !B.GoalMarks()[1].bDone);
+	const FBattle Saved = B;
+	EndRound(B);
+	TestEqual(TEXT("It stays lit"), B.Lit.Num(), 1);
+	B.Units[1].Pos = FIntPoint(4, 0);
+	B.Units[0].Pos = FIntPoint(3, 1);
+	B.MoveUnit(1, FIntPoint(4, 1), Out);
+	TestEqual(TEXT("and counts once"), B.Lit.Num(), 1);
+	B.MoveUnit(0, FIntPoint(6, 1), Out);
+	TestEqual(TEXT("The second wins"), B.Outcome, EOutcome::Victory);
+	B = Start;
+	TestEqual(TEXT("A rewind puts them out"), B.Lit.Num(), 0);
+
+	// A foe on a beacon neither lights it nor puts it out.
+	B = Saved;
+	B.Units[2].Pos = FIntPoint(7, 1);
+	B.EndPlayerPhase(Out);
+	TestTrue(TEXT("A foe can stand on one"), B.MoveUnit(2, FIntPoint(6, 1), Out));
+	TestEqual(TEXT("without lighting it"), B.Lit.Num(), 1);
+
+	B = Saved;
+	EndRound(B);
+	EndRound(B);
+	TestTrue(TEXT("The last round can still be played"), B.Outcome == EOutcome::Ongoing && B.Round == 3);
+	EndRound(B);
+	TestEqual(TEXT("Then time is up"), B.Outcome, EOutcome::Defeat);
+	B = GoalBattle(*this, TEXT("{\"type\":\"beacons\",\"tiles\":[[4,1],[6,1]]}"));
+	TestEqual(TEXT("By default all are needed"), B.GoalNeed(), 2);
+	for (int32 Round = 0; Round < 5; ++Round)
+	{
+		EndRound(B);
+	}
+	TestEqual(TEXT("and there is no limit"), B.Outcome, EOutcome::Ongoing);
+	return true;
+}
+
+FB_GOAL_TEST(FGoalTakeTest, "TakeAndEscape")
+bool FGoalTakeTest::RunTest(const FString&)
+{
+	const FBattle Start = GoalBattle(*this, TakeGoal);
+	if (Start.Units.Num() != 3)
+	{
+		return false;
+	}
+	FBattle B = Start;
+	TArray<FBattleEvent> Out;
+	TestTrue(TEXT("Leaving empty-handed"), B.MoveUnit(1, FIntPoint(1, 2), Out));
+	TestEqual(TEXT("wins nothing"), B.Outcome, EOutcome::Ongoing);
+	TestEqual(TEXT("Foes wait"), B.Units[2].Mode, EMode::Hold);
+	B = Start;
+	TestTrue(TEXT("Walk to the item"), B.MoveUnit(0, FIntPoint(4, 1), Out));
+	TestEqual(TEXT("and it is taken"), B.Holder, 0);
+	TestEqual(TEXT("Taking it raises the alarm"), B.Units[2].Mode, EMode::Charge);
+	TestTrue(TEXT("Foes want the holder"), B.Units[0].bInGoal);
+	const FBattle Taken = B;
+	EndRound(B);
+	B.MoveUnit(1, FIntPoint(1, 2), Out);
+	TestEqual(TEXT("Only the holder counts"), B.Outcome, EOutcome::Ongoing);
+	B.Units[1].Pos = FIntPoint(0, 0);
+	TestTrue(TEXT("The holder walks out"), B.MoveUnit(0, FIntPoint(1, 2), Out));
+	TestEqual(TEXT("and wins"), B.Outcome, EOutcome::Victory);
+
+	B = Taken;
+	ForceOut(B, 2, 0);
+	TestTrue(TEXT("A holder who retreats drops it there"), B.Holder == INDEX_NONE && B.ItemAt == FIntPoint(4, 1) && !B.Units[0].bInGoal);
+	TestEqual(TEXT("which is not a loss"), B.Outcome, EOutcome::Ongoing);
+	B.Units[2].Pos = FIntPoint(5, 1);
+	B.EndPlayerPhase(Out);
+	B.MoveUnit(2, FIntPoint(4, 1), Out);
+	TestEqual(TEXT("Foes do not pick it up"), B.Holder, static_cast<int32>(INDEX_NONE));
+	B = Taken;
+	ForceOut(B, 2, 0);
+	B.MoveUnit(1, FIntPoint(4, 1), Out);
+	TestEqual(TEXT("but another hero can"), B.Holder, 1);
+	B = Start;
+	TestTrue(TEXT("A rewind puts it back"), B.Holder == INDEX_NONE && B.ItemAt == FIntPoint(4, 1) && B.Units[2].Mode == EMode::Hold);
+	ForceOut(B, 2, 0);
+	ForceOut(B, 2, 1);
+	TestEqual(TEXT("No hero left is a loss"), B.Outcome, EOutcome::Defeat);
+
+	// A lantern that goes dark is not a burden to anyone.
+	B = GoalBattle(*this, TEXT("{\"type\":\"protect\",\"units\":[\"porter\"],\"need\":1,\"rounds\":2}"), TwoPorters);
+	if (B.Units.Num() == 5)
+	{
+		B.Units[2].Move = 0;
+		ForceOut(B, 4, 2);
+		TestFalse(TEXT("Nobody carries a lantern"), B.Units.ContainsByPredicate([](const FUnit& U) { return U.bCarryNext; }));
+	}
+	return true;
+}
+
 FB_GOAL_TEST(FGoalEnemyTest, "EnemiesPursueThem")
 bool FGoalEnemyTest::RunTest(const FString&)
 {
@@ -343,6 +450,8 @@ bool FGoalAutoTest::RunTest(const FString&)
 		{ TEXT("Reach"), TEXT("{\"type\":\"reach\",\"tiles\":[[10,2]],\"unit\":\"sayo\"}") },
 		{ TEXT("Survive"), TEXT("{\"type\":\"survive\",\"rounds\":4}") },
 		{ TEXT("Protect"), TEXT("{\"type\":\"protect\",\"units\":[\"porter\"],\"rounds\":4}") },
+		{ TEXT("Beacons"), TEXT("{\"type\":\"beacons\",\"tiles\":[[4,1],[8,1],[11,1]],\"rounds\":6}") },
+		{ TEXT("Take and escape"), TEXT("{\"type\":\"take_and_escape\",\"item\":[9,1],\"name\":\"the ledger\",\"tiles\":[[0,2]]}") },
 	};
 	for (const TPair<const TCHAR*, const TCHAR*>& Goal : Goals)
 	{
@@ -408,6 +517,18 @@ bool FGoalDataTest::RunTest(const FString&)
 	Refused(TEXT("Nobody to protect"), TEXT("{\"type\":\"protect\",\"units\":[],\"rounds\":3}"), TEXT("needs 1"));
 	Refused(TEXT("Needing more than there are"), TEXT("{\"type\":\"protect\",\"units\":[\"porter\"],\"need\":3,\"rounds\":3}"), TEXT("needs 3"));
 	Refused(TEXT("A hero who is also an ally"), TEXT("{\"type\":\"survive\",\"rounds\":3}"), TEXT("both"), TEXT(""), TEXT("[{\"unit\":\"sayo\",\"at\":[5,1]}]"));
+
+	Refused(TEXT("Beacons without tiles"), TEXT("{\"type\":\"beacons\",\"tiles\":[]}"), TEXT("no tiles"));
+	Refused(TEXT("More beacons than there are"), TEXT("{\"type\":\"beacons\",\"tiles\":[[5,1]],\"need\":2}"), TEXT("needs 2"));
+	Refused(TEXT("A beacon in a wall"), TEXT("{\"type\":\"beacons\",\"tiles\":[[11,2]]}"), TEXT("blocked"));
+	Refused(TEXT("A hero on a beacon"), TEXT("{\"type\":\"beacons\",\"tiles\":[[1,1]]}"), TEXT("already stands"));
+	Refused(TEXT("A bonus after the last round"), TEXT("{\"type\":\"beacons\",\"tiles\":[[5,1]],\"rounds\":3}"), TEXT("last round"), TEXT(",\"reward_rounds\":4"));
+	Refused(TEXT("No item"), TEXT("{\"type\":\"take_and_escape\",\"name\":\"x\",\"tiles\":[[5,1]]}"), TEXT("item"));
+	Refused(TEXT("No item name"), TEXT("{\"type\":\"take_and_escape\",\"item\":[4,1],\"tiles\":[[5,1]]}"), TEXT("name"));
+	Refused(TEXT("An item off the map"), TEXT("{\"type\":\"take_and_escape\",\"item\":[40,1],\"name\":\"x\",\"tiles\":[[5,1]]}"), TEXT("off the map"));
+	Refused(TEXT("An item in a wall"), TEXT("{\"type\":\"take_and_escape\",\"item\":[11,2],\"name\":\"x\",\"tiles\":[[5,1]]}"), TEXT("Item tile"));
+	Refused(TEXT("An item on the exit"), TEXT("{\"type\":\"take_and_escape\",\"item\":[5,1],\"name\":\"x\",\"tiles\":[[5,1]]}"), TEXT("already lies"));
+	Refused(TEXT("An item for a goal that has none"), TEXT("{\"type\":\"survive\",\"rounds\":3,\"item\":[4,1]}"), TEXT("item"));
 
 	// Deep water across the only way, so that no porter could ever get there.
 	FChapter Ch;

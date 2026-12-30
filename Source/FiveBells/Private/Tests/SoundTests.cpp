@@ -209,6 +209,27 @@ bool FFeelTest::RunTest(const FString&)
 	return true;
 }
 
+FB_FEEL_TEST(FGoalFeelTest, "Feel.Goals")
+bool FGoalFeelTest::RunTest(const FString&)
+{
+	TSet<ESound> Heard;
+	for (const EEvent Type : { EEvent::Beacon, EEvent::ItemTaken, EEvent::ItemDropped })
+	{
+		FBattleEvent Event;
+		Event.Type = Type;
+		ESound Sound = ESound::Num;
+		TestTrue(TEXT("a goal event has a sound"), SoundOf(Event, Sound));
+		Heard.Add(Sound);
+	}
+	TestEqual(TEXT("and each its own"), Heard.Num(), 3);
+
+	const TArray<FGoalPlace> Places = GoalPlaces({ { FIntPoint(1, 1), TEXT("book"), false }, { FIntPoint(2, 1), TEXT("EXIT"), false }, { FIntPoint(20, 1), TEXT("EXIT"), false },
+		{ FIntPoint(20, 2), TEXT("EXIT"), false }, { FIntPoint(9, 9), TEXT("LIT"), true } });
+	TestEqual(TEXT("one place for each name and spot, none for what is done"), Places.Num(), 3);
+	TestTrue(TEXT("the first mark comes first"), Places.Num() == 3 && Places[0].Name == TEXT("book") && Places[1].Tiles.Num() == 1 && Places[2].Tiles.Num() == 2);
+	return true;
+}
+
 FB_FEEL_TEST(FTollPointerTest, "Feel.TollPointer")
 bool FTollPointerTest::RunTest(const FString&)
 {

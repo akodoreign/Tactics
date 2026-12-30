@@ -34,6 +34,13 @@ namespace FiveBells
 
 	/** Marked tiles that lie near each other, as one place. */
 	TArray<TArray<FIntPoint>> TollPlaces(TConstArrayView<FIntPoint> Tiles);
+	/** What the goal still needs, grouped the same way: things with one name that lie near each other. */
+	struct FGoalPlace
+	{
+		FString Name;
+		TArray<FIntPoint> Tiles;
+	};
+	TArray<FGoalPlace> GoalPlaces(TConstArrayView<FGoalMark> Marks);
 	/** The point on the edge of a screen, Margin in from its sides, that lies in the direction of At. */
 	FVector2D EdgeTowards(FVector2D At, FVector2D Screen, const FMargin& Margin);
 }

@@ -44,6 +44,8 @@ public:
 	/** Snap everything to the battle's current state, e.g. after a rewind. */
 	void Sync(const FiveBells::FBattle& Battle);
 	void RebuildTerrain(const FiveBells::FGrid& Grid);
+	/** The goal's tiles, beacons and item. */
+	void ShowGoal(const FiveBells::FBattle& Battle);
 	void SetMarks(EMark Mark, const TArray<FIntPoint>& Tiles);
 	void AddFigure(const FiveBells::FUnit& Unit);
 	/** Evening light, a fire to sit round, and the camera set beside the panel that covers the right of the screen. */
@@ -64,8 +66,10 @@ public:
 	void PoseToll(float T);
 	/** Jolts the camera, in units of distance. */
 	void Kick(float Strength);
-	/** Moves the camera to the next group of tiles the Toll has marked. */
-	void LookAtNextTollPlace();
+	/** Moves the camera to the next group of tiles the Toll has marked. Returns the tile, or one off the board if there is none. */
+	FIntPoint LookAtNextTollPlace();
+	/** The same for what the goal still needs: a beacon, the item, an exit. */
+	FIntPoint LookAtNextGoalPlace(const FiveBells::FBattle& Battle);
 	float KickScale = 1.f; // 0 keeps the camera still
 	float TollShown = 0.f; // above 0 while the bell hangs over the board
 	TArray<FIntPoint> TollTiles;
@@ -98,6 +102,8 @@ private:
 	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Marks;
 
 	UPROPERTY()
+	TObjectPtr<USceneComponent> GoalProps;
+	UPROPERTY()
 	TObjectPtr<USceneComponent> TollBell;
 	UPROPERTY()
 	TObjectPtr<UPointLightComponent> TollLight;
@@ -110,6 +116,7 @@ private:
 
 	FVector TollAt = FVector::ZeroVector;
 	int32 TollLook = 0;
+	int32 GoalLook = 0;
 	int32 TollRounds = 3;
 	float FeelClock = 0.f;
 	float KickNow = 0.f;
@@ -132,7 +139,7 @@ private:
 	float Zoom = 1750.f;
 	float Pitch = -52.f;
 
-	void Glow(const FVector& At, float Strength, float Reach);
+	UPointLightComponent* Glow(const FVector& At, float Strength, float Reach);
 	void LookAt(const FVector& At, float Distance, float Tilt);
 	UMaterialInstanceDynamic* Paint(FColor Color);
 	/** Adds one scenery piece. Pieces that share a shape and colour are drawn together. */
