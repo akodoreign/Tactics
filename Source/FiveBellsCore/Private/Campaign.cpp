@@ -127,6 +127,11 @@ namespace FiveBells
 		return Next ? *Next : FString();
 	}
 
+	bool FCampaign::HasEnded(const FCampaignData& Data) const
+	{
+		return !Data.Ending.After.IsEmpty() && Completed.Contains(Data.Ending.After);
+	}
+
 	const FHeroRecord* FCampaign::Hero(const FString& Key) const
 	{
 		return Heroes.FindByPredicate([&](const FHeroRecord& H) { return H.Key == Key; });
@@ -173,7 +178,7 @@ namespace FiveBells
 		return Open;
 	}
 
-	bool FCampaign::CompleteChapter(const FString& Name, const FBattle& Battle)
+	bool FCampaign::CompleteChapter(const FString& Name, const FBattle& Battle, const TArray<FUnit>& Joins)
 	{
 		if (Battle.Outcome != EOutcome::Victory || Name.IsEmpty() || Completed.Contains(Name))
 		{
@@ -204,6 +209,15 @@ namespace FiveBells
 			H->Level = FMath::Min(U.Level, MaxLevel);
 			H->XP = U.XP;
 			H->bBruised = U.bBruised || U.bRetreated;
+		}
+		for (const FUnit& U : Joins)
+		{
+			if (!FindHero(Heroes, KeyOf(U)))
+			{
+				FHeroRecord& H = Heroes.AddDefaulted_GetRef();
+				H.Key = KeyOf(U);
+				H.Level = FMath::Min(U.Level, MaxLevel);
+			}
 		}
 		for (const FBond& Bond : Battle.Bonds)
 		{
@@ -320,6 +334,56 @@ namespace FiveBells
 		}
 	}
 
+	TArray<FString> HousesBound(const TArray<FUnit>& Company, const TArray<FBond>& Bonds)
+	{
+		TArray<FString> Houses;
+		for (const FBond& Bond : Bonds)
+		{
+			if (Bond.Rank() >= 2 && Company.IsValidIndex(Bond.A) && Company.IsValidIndex(Bond.B) && Company[Bond.A].House != Company[Bond.B].House)
+			{
+				Houses.AddUnique(Company[Bond.A].House);
+				Houses.AddUnique(Company[Bond.B].House);
+			}
+		}
+		return Houses;
+	}
+
+	TArray<FEndingPage> EndingPages(const FCampaign& Campaign, const FEnding& Ending, const TArray<FUnit>& Roster)
+	{
+		constexpr int32 PerPage = 5;
+		const auto Seat = [&Roster](const FString& Key) { return Roster.IndexOfByPredicate([&](const FUnit& U) { return KeyOf(U) == Key; }); };
+		TArray<FBond> Bonds;
+		for (const FBondRecord& Record : Campaign.Bonds)
+		{
+			Bonds.Add({ Seat(Record.A), Seat(Record.B), Record.Points, 0 });
+		}
+		const TArray<FString> Houses = HousesBound(Roster, Bonds);
+
+		TArray<FEndingPage> Pages;
+		FEndingPage Metals{ TEXT("What went into the bell"), {} };
+		for (const FMetal& Metal : Ending.Metals)
+		{
+			Metals.Lines.Add(Metal.Kept.IsEmpty() || Houses.Contains(Metal.House) ? Metal.Given : Metal.Kept);
+		}
+		Pages.Add(Metals);
+
+		int32 Told = 0;
+		for (const FLine& Epilogue : Ending.Epilogues)
+		{
+			if (Seat(Epilogue.Who) == INDEX_NONE)
+			{
+				continue;
+			}
+			if (Told++ % PerPage == 0)
+			{
+				Pages.Add({ TEXT("Afterwards"), {} });
+			}
+			Pages.Last().Lines.Add(Epilogue.Text);
+		}
+		Pages.Add({ Ending.Title, { Ending.Last } });
+		return Pages;
+	}
+
 	bool ReadCampaignData(const FString& Json, FCampaignData& Out, FString& OutError)
 	{
 		FReader R;
@@ -347,6 +411,37 @@ namespace FiveBells
 			if (Scene.A.IsEmpty() || Scene.B.IsEmpty() || Scene.A == Scene.B || Scene.Lines.IsEmpty())
 			{
 				R.Fail(TEXT("A talk needs two different heroes and at least one line"));
+			}
+		}
+		if (Obj->HasField(TEXT("ending")))
+		{
+			const FObj Entry = R.Object(Obj->TryGetField(TEXT("ending")));
+			FEnding& Ending = Out.Ending;
+			Ending.After = R.Str(Entry, TEXT("after"));
+			Ending.Title = R.Str(Entry, TEXT("title"));
+			Ending.Lines = ReadLines(R, Entry, TEXT("lines"));
+			Ending.Last = R.Str(Entry, TEXT("last"));
+			bool bWhole = !Ending.After.IsEmpty() && !Ending.Title.IsEmpty() && !Ending.Last.IsEmpty() && Ending.Lines.Num() > 0;
+			for (const TSharedPtr<FJsonValue>& Value : R.Array(Entry, TEXT("metals")))
+			{
+				const FObj Metal = R.Object(Value);
+				Ending.Metals.Add({ R.Str(Metal, TEXT("house")), R.Str(Metal, TEXT("given")), R.Str(Metal, TEXT("kept")) });
+				bWhole &= !Ending.Metals.Last().House.IsEmpty() && !Ending.Metals.Last().Given.IsEmpty();
+			}
+			for (const TSharedPtr<FJsonValue>& Value : R.Array(Entry, TEXT("epilogues")))
+			{
+				const FObj Epilogue = R.Object(Value);
+				Ending.Epilogues.Add({ R.Str(Epilogue, TEXT("hero")), R.Str(Epilogue, TEXT("text")) });
+				bWhole &= !Ending.Epilogues.Last().Who.IsEmpty() && !Ending.Epilogues.Last().Text.IsEmpty();
+			}
+			if (!bWhole)
+			{
+				R.Fail(TEXT("The ending has an empty field"));
+			}
+			// Anything after the closing chapter could never be played.
+			if (Out.Chapters.Contains(Ending.After) && Out.Chapters.Last() != Ending.After)
+			{
+				R.Fail(TEXT("The ending must follow the last chapter"));
 			}
 		}
 		OutError = R.Error;

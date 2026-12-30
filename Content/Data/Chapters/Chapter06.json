@@ -42,7 +42,7 @@
     { "unit": "archer",     "at": [18,1],  "level": 6, "mode": "guard", "radius": 2 },
     { "unit": "warden",     "at": [16,10], "level": 6, "stance": "tide", "mode": "guard", "radius": 2 },
     { "unit": "archer",     "at": [17,10], "level": 6, "mode": "guard", "radius": 2 },
-    { "unit": "levy",       "at": [8,3],   "level": 6, "stance": "wind", "mode": "guard", "radius": 2 },
+    { "unit": "outrider",   "at": [14,5],  "level": 6, "stance": "tide", "mode": "zone", "group": 1 },
     { "unit": "smoke",      "at": [17,8],  "level": 6, "stance": "wind", "mode": "guard", "radius": 2 },
     { "unit": "outrider",   "at": [15,5],  "level": 10, "stance": "tide", "mode": "hold", "charge_round": 4, "leader": true, "name": "Captain Tobei" }
   ],

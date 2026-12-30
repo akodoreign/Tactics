@@ -35,30 +35,28 @@ void ABattleController::HearSetting(ESetting Which)
 void ABattleController::TickSound()
 {
 	SetVolumes();
-	UGameSound* Sound = UGameSound::Get(this);
-	if (!Sound)
+	if (UGameSound* Sound = UGameSound::Get(this))
 	{
-		return;
+		Sound->Follow(PieceNow());
 	}
+}
+
+EMusic ABattleController::PieceNow() const
+{
 	const EOutcome Outcome = Battle().Outcome;
-	EMusic Piece = EMusic::Battle;
 	if (Screen == EScreen::Title)
 	{
-		Piece = EMusic::Title;
+		return EMusic::Title;
 	}
-	else if (!IsBattle())
+	if (!IsBattle())
 	{
-		Piece = EMusic::Camp;
+		return EMusic::Camp; // and the ending, from the closing scene to the last page
 	}
-	else if (Outcome != EOutcome::Ongoing && Screen != EScreen::Watching)
+	if (Outcome != EOutcome::Ongoing && Screen != EScreen::Watching)
 	{
-		Piece = Outcome == EOutcome::Victory ? EMusic::Camp : EMusic::Title;
+		return Outcome == EOutcome::Victory ? EMusic::Camp : EMusic::Title;
 	}
-	else if (Screen == EScreen::Story)
-	{
-		Piece = EMusic::Title; // before the first move
-	}
-	Sound->Follow(Piece);
+	return Screen == EScreen::Story ? EMusic::Title : EMusic::Battle; // the title piece before the first move
 }
 
 /** The pad's cursor goes along, or its next step would pull the camera back. */
@@ -208,7 +206,7 @@ bool ABattleController::TourGoal()
 		[]() {},
 		[]() {},
 		[]() {},
-		[this, Seen]() { TourCheck(TEXT("item and exits are out of view"), !Seen(Battle().ItemAt) && !Seen(Battle().Goal.Tiles[0])); Shot(TEXT("16_goal_pointers")); },
+		[this, Seen]() { TourCheck(TEXT("item and exits are out of view"), !Seen(Battle().ItemAt) && !Seen(Battle().Goal.Tiles[0])); Shot(TEXT("14c_goal_pointers")); },
 		[this]() { TourPress(EKeys::G); },
 		[]() {},
 		[]() {},
@@ -217,7 +215,7 @@ bool ABattleController::TourGoal()
 		[]() {},
 		[]() {},
 		[]() {},
-		[this, Seen]() { TourCheck(TEXT("the pad's LT shows the exits"), bPad && Seen(Battle().Goal.Tiles[0])); Shot(TEXT("17_exits")); },
+		[this, Seen]() { TourCheck(TEXT("the pad's LT shows the exits"), bPad && Seen(Battle().Goal.Tiles[0])); Shot(TEXT("14d_exits")); },
 		[this]()
 		{
 			Chapter.Battle.Units[0].Pos = Battle().ItemAt + FIntPoint(0, 1);
