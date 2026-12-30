@@ -133,6 +133,8 @@ namespace FiveBells
 		bool MustKeepClear(const FUnit& U, FIntPoint P) const;
 		/** Where auto-battle sends a hero who has nobody to attack. */
 		FIntPoint AutoStep(const FUnit& Hero) const;
+		/** Step, or a tile near it if standing there would leave the hero the goal names with nowhere to go. */
+		FIntPoint LeaveRoom(const FUnit& Hero, FIntPoint Step) const;
 		TArray<bool> ThreatOf(const FUnit& U) const;
 	};
 

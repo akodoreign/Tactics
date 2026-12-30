@@ -120,7 +120,7 @@ The optional `goal` object in a chapter file says how it is won. Without one, ev
 - An ally with 0 move, such as a shrine lantern, never moves, carries or is carried.
 - Allies retreat like anyone else. They earn no XP or bonds, never join the company, and do not count for the bonus or as a hero left standing.
 - `survive` and `protect` always end in their last round, so `reward_rounds` is `rounds` when left out and may not be less.
-- Enemies value a unit the goal names at +200, and Charge marches on the nearest such unit it can get to before any other. Auto-battle attacks what it can reach; otherwise heroes walk to the goal, walk ahead of the escorted, stay by the protected, or stand fast.
+- Enemies value a unit the goal names at +200, and Charge marches on the nearest such unit it can get to before any other. Auto-battle attacks what it can reach; otherwise heroes walk to the goal, walk ahead of the escorted, stay by the protected, or stand fast. Nobody stops where it would leave the hero the goal names with nowhere to go.
 - Bad data is refused with a reason: unknown types, missing or unused fields, blocked tiles, tiles nobody named can get to, or more needed than there are.
 - `Chapters/Test/Escort.json` is a small example. It is used by the tests and the scripted play-through, not the campaign.
 
