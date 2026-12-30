@@ -163,7 +163,7 @@ FIntPoint ABattleStage::TileAt(const FVector& World) const
 
 void ABattleStage::Build(const FBattle& Battle)
 {
-	const FColor MarkColors[] = { FColor(70, 130, 220), FColor(214, 60, 50), FColor(80, 190, 110), FColor(140, 80, 190), FColor(250, 220, 120) };
+	const FColor MarkColors[] = { FColor(70, 130, 220), FColor(214, 60, 50), FColor(80, 190, 110), FColor(255, 140, 20), FColor(140, 80, 190), FColor(250, 220, 120) };
 	for (int32 I = 0; I < static_cast<int32>(EMark::Num); ++I)
 	{
 		UInstancedStaticMeshComponent* Mark = NewObject<UInstancedStaticMeshComponent>(this);
@@ -288,7 +288,7 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 	const FColor Wood(222, 184, 140);
 	const FColor Steel(188, 194, 204);
 	const FColor Pole(110, 76, 48);
-	const FColor Team = Unit.Team == ETeam::Player ? FColor(70, 120, 210) : Unit.Team == ETeam::Enemy ? FColor(190, 50, 44) : FColor(130, 80, 180);
+	const FColor Team = Unit.bAlly ? FColor(60, 180, 160) : Unit.Team == ETeam::Player ? FColor(70, 120, 210) : Unit.Team == ETeam::Enemy ? FColor(190, 50, 44) : FColor(130, 80, 180);
 	const FColor Skin = Unit.Team == ETeam::Unrested ? FColor(190, 210, 200) : Wood;
 
 	Part(R, Cylinder, Team, FVector(0, 0, 4), FVector(66, 66, 8));
@@ -330,7 +330,11 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 
 	// Weapon on the right-hand side.
 	const FVector Hand(12, 24 * Bulk, Seat + 32);
-	if (Unit.Weapon.bHeals)
+	if (Unit.Weapon.MaxRange == 0)
+	{
+		// Unarmed: nothing in hand.
+	}
+	else if (Unit.Weapon.bHeals)
 	{
 		Part(R, Cylinder, Pole, Hand + FVector(0, 0, 16), FVector(4, 4, 74));
 		Part(R, Sphere, FColor(255, 206, 110), Hand + FVector(12, 0, 40), FVector(20, 20, 25));
@@ -502,8 +506,8 @@ void ABattleStage::SetMarks(EMark Mark, const TArray<FIntPoint>& Tiles)
 {
 	UInstancedStaticMeshComponent* Group = Marks[static_cast<int32>(Mark)];
 	Group->ClearInstances();
-	const float Size = Mark == EMark::Cursor ? 98.f : Mark == EMark::Toll ? 94.f : 84.f;
-	const float Lift = Mark == EMark::Toll ? 0.5f : Mark == EMark::Cursor ? 1.f : 2.f;
+	const float Size = Mark == EMark::Cursor || Mark == EMark::Goal ? 98.f : Mark == EMark::Toll ? 94.f : 84.f;
+	const float Lift = Mark == EMark::Goal ? 0.3f : Mark == EMark::Toll ? 0.5f : Mark == EMark::Cursor ? 1.f : 2.f;
 	for (const FIntPoint& P : Tiles)
 	{
 		Group->AddInstance(FTransform(FRotator::ZeroRotator, TileTop(P) + FVector(0, 0, Lift), FVector(Size, Size, 2.f) / 100.f));

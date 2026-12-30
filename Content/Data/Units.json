@@ -1,4 +1,6 @@
 {
+  "porter":   { "name": "Porter", "role": "Porter", "house": "Unhoused", "stats": [18,3,3,5,3,3,4], "growth": [60,20,20,30,25,25], "unarmed": true },
+
   "sayo":     { "name": "Arai Sayo",       "role": "Bell-founder", "house": "Arai",      "stats": [22,7,8,9,5,4,5], "growth": [80,45,55,55,35,30],  "weapon": { "name": "Founder's sword", "might": 5, "hit": 90, "crit": 5 } },
   "gorou":    { "name": "Ishigane Gorou",  "role": "Guard",        "house": "Ishigane",  "stats": [28,9,5,4,8,1,4], "growth": [110,55,35,20,50,15], "weapon": { "name": "Iron club", "might": 7, "hit": 75, "crit": 0 } },
   "nagi":     { "name": "Shiomi Nagi",     "role": "Spear",        "house": "Shiomi",    "stats": [23,7,7,7,6,3,5], "growth": [85,45,45,45,45,25],  "wader": true, "weapon": { "name": "Tide spear", "might": 6, "hit": 85, "crit": 0 } },
