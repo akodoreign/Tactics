@@ -15,9 +15,12 @@ namespace FiveBells
 	{
 		/** An escorted ally sets off only with a hero this near. */
 		static constexpr int32 CompanyRange = 3;
+		/** What each house's metal gives every hero when the bell is poured. */
+		static constexpr int32 MetalHeal = 3;
 
 		FGrid Grid;
 		FGoal Goal;
+		TArray<FGoal> Later; // the stages still to come; the battle is won with the last
 		TArray<FUnit> Units;
 		TArray<FBond> Bonds;
 		TArray<FTollEvent> Tolls;
@@ -28,7 +31,9 @@ namespace FiveBells
 		int32 RewardRounds = 0;
 		int32 HarshLevels = 2; // how many levels Harsh adds to this chapter's foes
 		EOutcome Outcome = EOutcome::Ongoing;
-		TArray<FIntPoint> Lit;       // beacons lit so far; nothing puts them out
+		int32 Stage = 1;
+		int32 FirstOut = 0;          // DefeatTogether: the round the count began, or 0
+		TArray<FIntPoint> Lit;       // beacons lit or gates opened so far; nothing undoes them
 		int32 Holder = INDEX_NONE;   // the hero with the goal's item
 		FIntPoint ItemAt = FIntPoint(-1, -1); // where the item lies while nobody holds it
 
@@ -53,6 +58,8 @@ namespace FiveBells
 		FString GoalProgress() const;
 		/** What to point out on the board for this goal, as it stands now. */
 		TArray<FGoalMark> GoalMarks() const;
+		/** Which of these houses give metal: Sayo's own, and any with a hero bound to another house. */
+		TArray<FString> MetalsGiven(const TArray<FString>& Houses) const;
 
 		// Commands. Each returns false and changes nothing if it is not allowed.
 		bool MoveUnit(int32 Id, FIntPoint Goal, TArray<FBattleEvent>& Out);
@@ -104,6 +111,16 @@ namespace FiveBells
 		void UseTile(FUnit& U, TArray<FBattleEvent>& Out);
 		void StepAllies(TArray<FBattleEvent>& Out);
 
+		// In BattleGoals.cpp
+		void OpenGate(FIntPoint Gate, TArray<FBattleEvent>& Out);
+		/** Captains who were forced out too long before the others come back, hurt. */
+		void BringBack(TArray<FBattleEvent>& Out);
+		/** Swaps in the next stage's goal and lets in the foes who come with it. */
+		void NextStage(TArray<FBattleEvent>& Out);
+		void Enter(FUnit& U, bool bBack, TArray<FBattleEvent>& Out);
+		/** The nearest tile someone can stand on, or INDEX_NONE. Ties go to the lowest tile index. */
+		int32 FreeTileNear(FIntPoint P) const;
+
 		// Enemy decisions
 		void UpdateModes();
 		FPlan BestPlan(const FUnit& U, const TArray<TArray<bool>>& Threat) const;
@@ -118,4 +135,7 @@ namespace FiveBells
 		FIntPoint AutoStep(const FUnit& Hero) const;
 		TArray<bool> ThreatOf(const FUnit& U) const;
 	};
+
+	/** Houses with a hero who shares a bond of rank 2 or more with a hero of another house. Bonds index into Company. */
+	FIVEBELLSCORE_API TArray<FString> HousesBound(const TArray<FUnit>& Company, const TArray<FBond>& Bonds);
 }

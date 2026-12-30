@@ -215,7 +215,7 @@ namespace FiveBells
 
 	bool FBattle::MustKeepClear(const FUnit& U, FIntPoint P) const
 	{
-		return U.Team == ETeam::Player && !U.bInGoal && Goal.Type != EGoal::Beacons && Goal.Tiles.Contains(P);
+		return U.Team == ETeam::Player && !U.bInGoal && !Goal.TakesTiles() && Goal.Tiles.Contains(P);
 	}
 
 	void FBattle::StepAllies(TArray<FBattleEvent>& Out)
@@ -280,7 +280,7 @@ namespace FiveBells
 		{
 			return StepToward(Hero, [this](FIntPoint P) { return Goal.Tiles.Contains(P); }, Cost);
 		}
-		if (Goal.Type == EGoal::Beacons)
+		if (Goal.TakesTiles())
 		{
 			return StepToward(Hero, [this](FIntPoint P) { return Goal.Tiles.Contains(P) && !Lit.Contains(P); }, Cost);
 		}
@@ -300,7 +300,32 @@ namespace FiveBells
 					Step = P;
 				}
 			}
+			if (Step == Hero.Pos && Leader && Distance(Step, Leader->Pos) > Hero.Weapon.MaxRange)
+			{
+				// Something is in the way of the straight line, so go round it.
+				return StepToward(Hero, [&](FIntPoint P) { return Hero.Weapon.Reaches(Distance(P, Leader->Pos)); }, Cost);
+			}
 			return Step;
+		}
+		if (Goal.Type == EGoal::DefeatTogether)
+		{
+			// Split up: the heroes still standing share the captains still standing.
+			TArray<const FUnit*> Captains;
+			int32 Order = 0;
+			for (const FUnit& U : Units)
+			{
+				if (U.Team == ETeam::Enemy && U.bLeader && U.IsActive())
+				{
+					Captains.Add(&U);
+				}
+				Order += U.IsHero() && U.IsActive() && U.Id < Hero.Id ? 1 : 0;
+			}
+			if (Captains.IsEmpty())
+			{
+				return Hero.Pos;
+			}
+			const FIntPoint At = Captains[Order % Captains.Num()]->Pos;
+			return StepToward(Hero, [&](FIntPoint P) { return Hero.Weapon.Reaches(Distance(P, At)); }, Cost);
 		}
 
 		// Keep company with the nearest unit the goal names. In Survive there is none, so stand fast.
@@ -431,9 +456,9 @@ namespace FiveBells
 				}
 			}
 		}
-		if (!Hero->bMoved && Goal.Type == EGoal::Beacons)
+		if (!Hero->bMoved && Goal.TakesTiles())
 		{
-			// A beacon in reach comes first; the hero can still strike from there.
+			// A beacon or gate in reach comes first; the hero can still strike from there.
 			for (const FIntPoint& P : Goal.Tiles)
 			{
 				if (!Lit.Contains(P) && MoveUnit(Id, P, Out))

@@ -13,7 +13,7 @@ namespace FiveBells
 	enum class EMode : uint8 { Charge, Zone, Guard, Hold };
 	enum class EToll : uint8 { RisingTide, GraveFog, RestlessRising, Turning, DeepRing };
 	enum class EOutcome : uint8 { Ongoing, Victory, Defeat };
-	enum class EGoal : uint8 { DefeatLeader, Escort, Reach, Survive, Protect, Beacons, TakeAndEscape };
+	enum class EGoal : uint8 { DefeatLeader, Escort, Reach, Survive, Protect, Beacons, TakeAndEscape, Seize, DefeatTogether };
 
 	struct FStats
 	{
@@ -49,6 +49,7 @@ namespace FiveBells
 		int32 Id = INDEX_NONE; // also its index in FBattle::Units
 		FName Key;             // data id, e.g. "sayo"
 		FString Name;
+		FString Short; // what friends say: the given name, or "short" in Units.json
 		FString Role;
 		FString House;
 		ETeam Team = ETeam::Player;
@@ -70,6 +71,9 @@ namespace FiveBells
 		bool bAlly = false;      // a guest on the player's side: moves by itself, never joins the company
 		bool bInGoal = false;    // named by the goal, so both sides care about it
 		bool bArrived = false;   // escorted to safety and off the field
+		int32 ArriveStage = 0;   // a foe who comes with this stage of the goal; 0 = there from the start
+		bool bWaiting = false;   // not come yet
+		bool bReturned = false;  // a captain who was forced out and came back; worth no more XP for it
 
 		// Turn state
 		bool bMoved = false;
@@ -85,7 +89,7 @@ namespace FiveBells
 		int32 ChargeRound = 0; // 0 = never
 		FIntPoint Post = FIntPoint::ZeroValue;
 
-		bool IsActive() const { return !bRetreated && !bArrived; }
+		bool IsActive() const { return !bRetreated && !bArrived && !bWaiting; }
 		/** One of the company, not a guest. */
 		bool IsHero() const { return Team == ETeam::Player && !bAlly; }
 		/** One level of growth. No luck involved: the remainder carries over to the next level. */
@@ -130,6 +134,14 @@ namespace FiveBells
 		int32 Rounds = 0; // Survive and Protect: held once this round's enemy phase is over. Beacons: lost by then; 0 = no limit
 		TArray<FIntPoint> Tiles; // Escort and Reach, the beacons, or where to take the item
 		FString ItemName; // TakeAndEscape
+		int32 Within = 0; // DefeatTogether: rounds from the first captain out to the last
+		TArray<TArray<FIntPoint>> Drains; // Seize: by tile, what gets one step drier when that gate opens
+		FString Objective; // in words, for one stage of several
+		TArray<FString> Metals; // houses who may give metal as this stage begins
+
+		bool CountsLeaders() const { return Type == EGoal::DefeatLeader || Type == EGoal::DefeatTogether; }
+		/** Any hero who ends a move on a tile takes it for good. */
+		bool TakesTiles() const { return Type == EGoal::Beacons || Type == EGoal::Seize; }
 	};
 
 	/** Something on the board the goal is about. */
@@ -142,7 +154,7 @@ namespace FiveBells
 
 	enum class EEvent : uint8
 	{
-		Move, Strike, Miss, Retreat, Heal, XP, LevelUp, Stance, Toll, TilesChanged, Spawn, PhaseStart, Arrive, Beacon, ItemTaken, ItemDropped, Victory, Defeat
+		Move, Strike, Miss, Retreat, Heal, XP, LevelUp, Stance, Toll, TilesChanged, Spawn, PhaseStart, Arrive, Beacon, ItemTaken, ItemDropped, Gate, Enter, Stage, Metals, Victory, Defeat
 	};
 
 	/** What happened, in order, for the presentation layer to play back. */

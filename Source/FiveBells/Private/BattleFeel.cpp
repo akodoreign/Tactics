@@ -53,7 +53,10 @@ namespace FiveBells
 		case EEvent::Arrive:
 		case EEvent::Heal:         Out = ESound::Heal; return true;
 		case EEvent::LevelUp:      Out = ESound::LevelUp; return true;
-		case EEvent::Beacon:       Out = ESound::Flame; return true;
+		case EEvent::Beacon:
+		case EEvent::Metals:       Out = ESound::Flame; return true;
+		case EEvent::Gate:         Out = ESound::Drop; return true;
+		case EEvent::Stage:        Out = ESound::Alarm; return true;
 		case EEvent::ItemTaken:    Out = ESound::Alarm; return true;
 		case EEvent::ItemDropped:  Out = ESound::Drop; return true;
 		case EEvent::Toll:         Out = ESound::Toll; return true;

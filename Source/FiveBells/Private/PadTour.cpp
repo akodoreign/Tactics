@@ -151,19 +151,42 @@ bool ABattleController::TourCamp()
 	});
 }
 
-/** Starts on the result of a won battle, takes it for the last one, and rings the bell. */
+/** When a stage begins with words, takes a picture of the first and reads on. True while it is busy. */
+bool ABattleController::TourStageWords()
+{
+	if (Screen != EScreen::Story || Battle().Outcome != EOutcome::Ongoing)
+	{
+		return false;
+	}
+	if (TourPlace != Battle().Stage)
+	{
+		TourPlace = Battle().Stage;
+		ShotClock = 0.f;
+	}
+	if (!bTouredStage)
+	{
+		if (ShotClock > 1.8f) // the banner has gone
+		{
+			Shot(*FString::Printf(TEXT("13_%s_stage"), *ChapterName));
+			bTouredStage = true;
+			ShotClock = 0.f;
+		}
+	}
+	else if (ShotClock > 0.5f)
+	{
+		TourCheck(TEXT("the second stage has begun"), Battle().Stage == 2 && Battle().Later.IsEmpty());
+		TourPlace = 0;
+		while (Screen == EScreen::Story) { NextLine(); }
+		ShotClock = 0.f;
+	}
+	return true;
+}
+
+/** Starts on the result of the last battle, won, and rings the bell. */
 bool ABattleController::TourRing()
 {
 	return RunTour({
-		[this]()
-		{
-			Data.Ending.After = ChapterName;
-			for (const FLine& Epilogue : Data.Ending.Epilogues) // with everyone there, to see if they fit
-			{
-				if (!Campaign.Hero(Epilogue.Who)) { Campaign.Heroes.AddDefaulted_GetRef().Key = Epilogue.Who; }
-			}
-			TourPress(EKeys::Gamepad_DPad_Right);
-		},
+		[this]() { TourPress(EKeys::Gamepad_DPad_Right); },
 		[this]() { TourPress(EKeys::Gamepad_DPad_Left); },
 		[this]() { TourCheck(TEXT("the last battle offers the bell"), Screen == EScreen::Finished && IsLastBattle() && Hud->HasPadFocus()); Shot(TEXT("15_ring_the_bell")); },
 		[this]() { TourPress(EKeys::Gamepad_FaceButton_Bottom); },

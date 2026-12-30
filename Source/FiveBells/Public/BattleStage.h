@@ -130,6 +130,8 @@ private:
 	void PlantTollFlags(const TArray<FIntPoint>& Tiles);
 	void SetMood(const FiveBells::FBattle& Battle);
 	void AddBow(USceneComponent* Figure, const FVector& Hand, float Seat);
+	/** Glaives, the chime blade and Uzen's brush and seal, in BattleStageWeapons.cpp. False for everyone else. */
+	bool AddOwnWeapon(USceneComponent* Figure, const FiveBells::FUnit& Unit, const FVector& Hand);
 	/** Returns how far the camera is jolted this frame. */
 	FVector TickFeel(float DeltaSeconds);
 
