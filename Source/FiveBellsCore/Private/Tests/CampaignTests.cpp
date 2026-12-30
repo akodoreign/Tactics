@@ -199,7 +199,7 @@ bool FCampaignSaveTest::RunTest(const FString&)
 	Refused(TEXT("The same hero twice"), TEXT("\"fumi\""), TEXT("\"sayo\""));
 	Refused(TEXT("A missing field"), TEXT("\"camping\""), TEXT("\"camped\""));
 	TestFalse(TEXT("Damage is not called newer"), bNewer);
-	Refused(TEXT("A later version"), TEXT("\"version\": 1"), TEXT("\"version\": 2"));
+	Refused(TEXT("A later version"), TEXT("\"version\": 2"), TEXT("\"version\": 3"));
 	TestTrue(TEXT("is called newer"), bNewer);
 	return true;
 }
@@ -236,7 +236,7 @@ bool FCampaignFileTest::RunTest(const FString&)
 	TestTrue(TEXT("in words"), Error.Contains(TEXT("damaged")));
 
 	WriteSave(Path, First);
-	FFileHelper::SaveStringToFile(CampaignToJson(First).Replace(TEXT("\"version\": 1"), TEXT("\"version\": 2")), *Path);
+	FFileHelper::SaveStringToFile(CampaignToJson(First).Replace(TEXT("\"version\": 2"), TEXT("\"version\": 3")), *Path);
 	FFileHelper::SaveStringToFile(CampaignToJson(First), *Backup);
 	TestTrue(TEXT("A newer save is not replaced by an old copy"), ReadSave(Path, Read, Error) == ELoad::Unreadable && Error.Contains(TEXT("newer")));
 

@@ -16,6 +16,10 @@ public:
 		const FWidgetStyle& Style, bool bEnabled) const override;
 	virtual void Tick(const FGeometry& Geometry, const double Now, const float DeltaSeconds) override;
 
+	void MovePad(int32 Direction) { ChoosePad(Direction); }
+	void PressPad();
+	bool HasPadFocus() const { return PadFocus.IsValid(); }
+
 private:
 	TWeakObjectPtr<ABattleController> Owner;
 
@@ -31,6 +35,17 @@ private:
 
 	TSharedPtr<class SBox> CampBox;
 	int32 CampShown = 0;
+	// Settings, difficulty and gamepad, in HudMenus.cpp
+	TSharedRef<SWidget> SettingsPanel() const;
+	TSharedRef<SWidget> DifficultyPanel() const;
+	TSharedRef<SWidget> PadHelp() const;
+	/** Keeps the pad on a usable button of the menu on show, one along in Direction, or as near as possible for 0. */
+	void ChoosePad(int32 Direction);
+	int32 PaintPad(FSlateWindowElementList& Out, int32 Layer) const;
+	TWeakPtr<class SPadButton> PadFocus;
+	int32 PadIndex = 0;
+	int32 PadMenu = INDEX_NONE;
+
 	TSharedRef<SWidget> StanceButton(FiveBells::EStance Stance) const;
 	TAttribute<EVisibility> ShowIf(FCheck Check, EVisibility Shown = EVisibility::SelfHitTestInvisible) const;
 };

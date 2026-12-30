@@ -26,7 +26,7 @@ A sixth, founding house, Naruko, had its names filed off the bells. Sayo's late 
 - **Resolve:** allies with bond rank 2+ get +2 damage until the end of their next turn.
 - **After the battle:** a retreated hero keeps earned XP, misses the +20 survival XP, and is Bruised (max HP -max(2, HP/10), not stacking) until rested at camp.
 - **Losing:** the battle is lost only if every hero retreats or the objective fails. The chapter can then be tried again; nothing from the lost attempt is kept, good or bad.
-- **Rewind:** 3 per battle. The random seed is part of the saved state, so repeating the same action gives the same result.
+- **Rewind:** 3 per battle on Steady. The random seed is part of the saved state, so repeating the same action gives the same result.
 
 ## Combat (integers, floor division)
 - Hit = clamp(weapon hit + SKL*2 - foe SPD*2 - terrain avoid + stance + bonds, 10, 100)
@@ -58,7 +58,18 @@ After each won chapter the company has 2 actions, or 3 if the chapter's bonus wa
 Many retreats make Rest the obvious first action, which is their real price: one less Train or Talk.
 A chapter's `level` and `bonds` are minimums for heroes who arrive with less.
 
-**Save file:** `Saved/SaveGames/Campaign.json`. It stores levels, not stats, so changing `Units.json` also changes old saves. Damaged files are refused whole, with the previous save as a fallback. A new game keeps the old file as `.old`.
+**Save file:** `Saved/SaveGames/Campaign.json`. It stores the difficulty, and levels rather than stats, so changing `Units.json` also changes old saves. Damaged files are refused whole, with the previous save as a fallback. A new game keeps the old file as `.old`. Version 1 saves, from before there was a difficulty, load as Steady.
+
+**Settings file:** `Saved/Settings.json`: battle speed, window and volumes, the same for every campaign. Anything damaged goes back to its default.
+
+## Difficulty
+Chosen at New game and kept for the whole campaign. Chapters are written and balanced for Steady. The numbers for the other two are a first guess, still to be balanced. Heroes and allies are the same on every difficulty.
+
+| | Foe max HP | Foe hit | Rewinds per battle |
+|---|---|---|---|
+| Gentle | 85% | -10 | 5 |
+| Steady | as written | as written | 3 |
+| Harsh | 115% | +10 | 1 |
 
 ## The Toll
 Takes effect at the start of the player phase in rounds 3, 6, 9 and so on.
