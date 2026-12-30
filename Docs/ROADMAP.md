@@ -23,7 +23,7 @@ Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the scr
 - The Toll's marked tiles are easy to miss when they are off camera.
 - The scripted play-through cannot press March until chapter 2 exists. Add that step with milestone 6. It does not cover losing and trying again either.
 - Progress is saved at camp, not in the middle of a battle.
-- For the owner to decide: `Config/DefaultEngine.ini` holds an Android file server token that the engine generated. This is a Windows game, so that section could be removed.
+- Decided by the owner: the Android file server section in `Config/DefaultEngine.ini` stays, in case of a port later. Its token is public, so generate a new one before any Android build.
 
 ## Rules for the work
 - Everything stays original: no names, characters, places, plots, art or music from any existing game or setting.
