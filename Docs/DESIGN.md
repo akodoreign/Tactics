@@ -78,12 +78,17 @@ The optional `goal` object in a chapter file says how it is won. Without one, ev
 | `reach` | `unit`, `tiles` | that hero ends a move on a tile | that hero retreats |
 | `survive` | `rounds` | that round's enemy phase is over | |
 | `protect` | `units`, `need`, `rounds` | the same, with that many of the named allies standing | too few are left standing |
+| `beacons` | `tiles`, `need`, `rounds` | that many beacons are lit | that round's enemy phase is over first |
+| `take_and_escape` | `item`, `name`, `tiles` | the hero with the item ends a move on a tile | |
 
     "goal": { "type": "escort", "units": ["porter"], "tiles": [[11,2],[11,1]], "need": 1 }
 
 - `need` is optional and means all when left out. Every goal is also lost when no hero is left. An enemy leader is required only by `defeat_leader`; in any other chapter, forcing one out wins nothing by itself.
 - **Allies** go in an `allies` array, with the same fields as `heroes`. A key in `units` covers every ally with that key. They fight back but never start a fight; `"unarmed": true` in `Units.json` replaces the weapon for those who cannot.
 - **How allies move:** the player does not command them. When the turn ends, each escorted ally walks toward the nearest free goal tile, the closest one first, but only if a hero is within 3 tiles. Staying away holds it back. On a goal tile it is safe and leaves the field, which frees the tile. All other allies hold their place.
+- **Beacons:** any hero who ends a move on one lights it, and can still act. Nothing puts it out. `rounds` is optional here; without it there is no limit.
+- **Items:** any hero who ends a move on the item takes it. Every foe then charges, and goes for the holder first. A holder who retreats drops it on the spot for another hero to take; foes cannot.
+- An ally with 0 move, such as a shrine lantern, never moves, carries or is carried.
 - Allies retreat like anyone else. They earn no XP or bonds, never join the company, and do not count for the bonus or as a hero left standing.
 - `survive` and `protect` always end in their last round, so `reward_rounds` is `rounds` when left out and may not be less.
 - Enemies value a unit the goal names at +200, and Charge marches on the nearest such unit it can get to before any other. Auto-battle attacks what it can reach; otherwise heroes walk to the goal, walk ahead of the escorted, stay by the protected, or stand fast.

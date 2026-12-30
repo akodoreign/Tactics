@@ -727,14 +727,15 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 	{
 		if (bFirst)
 		{
-			Float(Event.Unit, TEXT("Retreats"), Note);
+			const bool bRooted = Battle().Units[Event.Unit].Move == 0;
+			Float(Event.Unit, bRooted ? TEXT("Goes dark") : TEXT("Retreats"), Note);
 			Figure->HP = 0;
 			// Turn for home: heroes withdraw west, everyone else east.
 			const bool bHero = Battle().Units[Event.Unit].Team == ETeam::Player;
 			Figure->Root->SetRelativeRotation(FRotator(0.f, bHero ? -90.f : 90.f, 0.f));
 		}
 		const float T = EventTime / RetreatTime;
-		const FVector Way = Figure->Root->GetRelativeRotation().Vector();
+		const FVector Way = Battle().Units[Event.Unit].Move == 0 ? FVector::ZeroVector : Figure->Root->GetRelativeRotation().Vector();
 		Figure->Root->SetRelativeLocation(Figure->Home + Way * T * T * 260.f + FVector(0, 0, FMath::Abs(FMath::Sin(T * PI * 3.f)) * 16.f));
 		Figure->Root->SetRelativeScale3D(FVector(FMath::Clamp(1.4f - T, 0.05f, 1.f)));
 		if (T >= 1.f)
@@ -762,6 +763,26 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		}
 		return false;
 	}
+
+	case EEvent::Beacon:
+		if (bFirst)
+		{
+			Stage->ShowGoal(Battle());
+			Float(Event.Unit, TEXT("Lit!"), Note);
+			Announce(FString::Printf(TEXT("Beacon lit: %d of %d"), Event.Amount, Battle().GoalNeed()));
+		}
+		return EventTime > 0.9f;
+
+	case EEvent::ItemTaken:
+	case EEvent::ItemDropped:
+		if (bFirst)
+		{
+			const bool bTaken = Event.Type == EEvent::ItemTaken;
+			Stage->ShowGoal(Battle());
+			Announce(bTaken ? FString::Printf(TEXT("%s has %s. Every guard gives chase!"), *Battle().Units[Event.Unit].Name, *Event.Text)
+				: FString::Printf(TEXT("%s falls to the ground"), *Event.Text));
+		}
+		return EventTime > 1.2f;
 
 	case EEvent::Heal:
 		if (bFirst)
@@ -947,7 +968,6 @@ void ABattleController::RefreshMarks()
 	Stage->SetMarks(EMark::Move, Move);
 	Stage->SetMarks(EMark::Attack, Attack);
 	Stage->SetMarks(EMark::Heal, Heal);
-	Stage->SetMarks(EMark::Goal, B.Goal.Tiles);
 	Stage->SetMarks(EMark::Toll, Toll);
 	Stage->SetMarks(EMark::Cursor, B.Grid.Contains(Hovered) ? TArray<FIntPoint>{ Hovered } : TArray<FIntPoint>());
 }
@@ -1225,6 +1245,70 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		break;
 	case 22:
 		if (ShotClock > 1.f) { Shot(TEXT("12_goal_result")); Next(); }
+		break;
+	case 23:
+		if (ShotClock > 0.5f)
+		{
+			Check(TEXT("lanterns load"), StartChapter(TEXT("Chapter05")) && Battle().Goal.Type == EGoal::Protect);
+			while (Screen == EScreen::Story) { NextLine(); }
+			Next();
+		}
+		break;
+	case 24:
+		if (ShotClock > 3.f) { Shot(TEXT("13_lanterns")); Next(); }
+		break;
+	case 29:
+		if (ShotClock > 0.5f) // back to the hall as it is at the start, with the item still in place
+		{
+			StartChapter(TEXT("Chapter07"));
+			while (Screen == EScreen::Story) { NextLine(); }
+			Stage->FocusOn(Battle().ItemAt + FIntPoint(4, 3));
+			Next();
+		}
+		break;
+	case 30:
+		if (ShotClock > 3.f) { Shot(TEXT("16_item_at_rest")); Next(); }
+		break;
+	case 25: // put a hero beside a beacon and walk onto it, then undo and walk again
+	case 27: // the same for the item
+		if (ShotClock > 0.5f)
+		{
+			const bool bBeacons = ShotStep == 25;
+			bool bOk = StartChapter(bBeacons ? TEXT("Chapter06") : TEXT("Chapter07"));
+			while (Screen == EScreen::Story) { NextLine(); }
+			FBattle& B = Chapter.Battle;
+			const FIntPoint To = bBeacons ? B.Goal.Tiles[0] : B.ItemAt;
+			const auto Done = [&]() { return bBeacons ? B.Lit.Num() == 1 : B.Holder == 0; };
+			for (const FIntPoint& Side : { FIntPoint(0, 1), FIntPoint(1, 0), FIntPoint(-1, 0) })
+			{
+				if (B.Units[0].Pos != To + Side && !B.UnitAt(To + Side) && TerrainInfo(B.Grid.At(To + Side)).FootCost > 0)
+				{
+					B.Units[0].Pos = To + Side;
+					break;
+				}
+			}
+			Stage->Sync(B);
+			Select(0);
+			Hovered = To;
+			Click();
+			bOk &= Done();
+			Screen = EScreen::Selected;
+			Queue.Reset();
+			Cancel();
+			bOk &= !Done();
+			Hovered = To;
+			Click();
+			bOk &= Done();
+			Hovered = FIntPoint(-1, -1);
+			Stage->FocusOn(bBeacons ? FIntPoint(14, 4) : FIntPoint(13, 4));
+			Stage->ZoomCamera(-20.f);
+			Check(bBeacons ? TEXT("beacon and undo") : TEXT("item and undo"), bOk);
+			Next();
+		}
+		break;
+	case 26:
+	case 28:
+		if (ShotClock > 3.f) { Shot(ShotStep == 26 ? TEXT("14_beacon") : TEXT("15_item")); Next(); }
 		break;
 	default:
 		if (ShotClock > 1.5f) { QuitGame(); }

@@ -21,7 +21,7 @@
   "reeve":    { "name": "Reeve",    "role": "Halberd", "house": "Registry", "stats": [23,7,5,5,5,3,5], "growth": [90,45,35,30,40,25], "weapon": { "name": "Halberd", "might": 7, "hit": 78, "crit": 0 } },
   "unrested": { "name": "Unrested", "role": "Restless dead", "house": "Unrested", "stats": [22,7,3,4,3,6,4], "growth": [80,45,20,25,20,40], "weapon": { "name": "Claws", "might": 6, "hit": 75, "crit": 0 } },
 
-  "lantern_west": { "name": "West lantern", "role": "Shrine lantern", "house": "Tomoshibi", "stats": [36,0,0,7,5,6,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Flame", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } },
-  "lantern_east": { "name": "East lantern", "role": "Shrine lantern", "house": "Tomoshibi", "stats": [36,0,0,7,5,6,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Flame", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } },
-  "lantern_pond": { "name": "Pond lantern", "role": "Shrine lantern", "house": "Tomoshibi", "stats": [36,0,0,7,5,6,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Flame", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } }
+  "lantern_west": { "name": "West lantern", "role": "Shrine lantern", "house": "Tomoshibi", "stats": [28,0,0,7,4,5,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Flame", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } },
+  "lantern_east": { "name": "East lantern", "role": "Shrine lantern", "house": "Tomoshibi", "stats": [28,0,0,7,4,5,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Flame", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } },
+  "lantern_pond": { "name": "Pond lantern", "role": "Shrine lantern", "house": "Tomoshibi", "stats": [28,0,0,7,4,5,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Flame", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } }
 }

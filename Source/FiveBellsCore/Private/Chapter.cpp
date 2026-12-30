@@ -140,9 +140,12 @@ namespace FiveBells
 			}
 			FGoal& Goal = B.Goal;
 			Goal.Type = Pick<EGoal>(R, Type, { { TEXT("defeat_leader"), EGoal::DefeatLeader }, { TEXT("escort"), EGoal::Escort }, { TEXT("reach"), EGoal::Reach },
-				{ TEXT("survive"), EGoal::Survive }, { TEXT("protect"), EGoal::Protect } }, EGoal::DefeatLeader);
+				{ TEXT("survive"), EGoal::Survive }, { TEXT("protect"), EGoal::Protect },
+				{ TEXT("beacons"), EGoal::Beacons }, { TEXT("take_and_escape"), EGoal::TakeAndEscape } }, EGoal::DefeatLeader);
 			const bool bTimed = Goal.Type == EGoal::Survive || Goal.Type == EGoal::Protect;
 			const bool bTiles = Goal.Type == EGoal::Escort || Goal.Type == EGoal::Reach;
+			const bool bBeacons = Goal.Type == EGoal::Beacons;
+			const bool bTake = Goal.Type == EGoal::TakeAndEscape;
 			const bool bAllies = Goal.Type == EGoal::Escort || Goal.Type == EGoal::Protect;
 
 			// A field the goal does not use is a mistake in the data, not something to pass over.
@@ -154,23 +157,38 @@ namespace FiveBells
 					R.Fail(FString::Printf(TEXT("A \"%s\" goal %s \"%s\""), *Type, bUsed ? TEXT("needs") : TEXT("does not use"), Field));
 				}
 			};
-			Uses(TEXT("rounds"), bTimed);
-			Uses(TEXT("tiles"), bTiles);
+			Uses(TEXT("rounds"), bTimed || bBeacons, bTimed);
+			Uses(TEXT("tiles"), bTiles || bBeacons || bTake);
+			Uses(TEXT("item"), bTake);
+			Uses(TEXT("name"), bTake);
 			Uses(TEXT("units"), bAllies);
 			Uses(TEXT("unit"), Goal.Type == EGoal::Reach);
-			Uses(TEXT("need"), bAllies || Goal.Type == EGoal::DefeatLeader, false);
+			Uses(TEXT("need"), bAllies || bBeacons || Goal.Type == EGoal::DefeatLeader, false);
 			Goal.Need = ReadCount(R, Obj, TEXT("need"));
 			Goal.Rounds = ReadCount(R, Obj, TEXT("rounds"));
 
-			for (const TSharedPtr<FJsonValue>& Value : R.Array(Obj, TEXT("tiles")))
+			const auto OpenTile = [&](const TSharedPtr<FJsonValue>& Value, const TCHAR* What)
 			{
 				const FArr* XY = nullptr;
-				const FIntPoint P = ReadTile(Value->TryGetArray(XY) ? *XY : FArr(), TEXT("Goal tile"));
+				const FIntPoint P = ReadTile(Value.IsValid() && Value->TryGetArray(XY) ? *XY : FArr(), What);
 				if (B.Grid.Contains(P) && TerrainInfo(B.Grid.At(P)).FootCost == 0)
 				{
-					R.Fail(FString::Printf(TEXT("Goal tile (%d,%d) is blocked"), P.X, P.Y));
+					R.Fail(FString::Printf(TEXT("%s (%d,%d) is blocked"), What, P.X, P.Y));
 				}
-				Goal.Tiles.AddUnique(P);
+				return P;
+			};
+			for (const TSharedPtr<FJsonValue>& Value : R.Array(Obj, TEXT("tiles")))
+			{
+				Goal.Tiles.AddUnique(OpenTile(Value, TEXT("Goal tile")));
+			}
+			if (bTake)
+			{
+				B.ItemAt = OpenTile(Obj->TryGetField(TEXT("item")), TEXT("Item tile"));
+				Goal.ItemName = R.Str(Obj, TEXT("name"));
+				if (Goal.ItemName.IsEmpty())
+				{
+					R.Fail(TEXT("The goal's item needs a name"));
+				}
 			}
 
 			const FArr Names = Goal.Type == EGoal::Reach ? FArr{ Obj->TryGetField(TEXT("unit")) } : R.Array(Obj, TEXT("units"));
@@ -194,13 +212,53 @@ namespace FiveBells
 				}
 			}
 
-			if (bTiles && Goal.Tiles.IsEmpty())
+			if ((bTiles || bBeacons || bTake) && Goal.Tiles.IsEmpty())
 			{
 				R.Fail(TEXT("The goal has no tiles"));
 			}
 			if (!R.Error.IsEmpty())
 			{
 				return; // the checks below need sound data
+			}
+			if (bBeacons || bTake)
+			{
+				// Any hero may do these, so ask what the company as a whole can get to.
+				TArray<FIntPoint> Wanted = Goal.Tiles;
+				if (bTake)
+				{
+					Wanted.Insert(B.ItemAt, 0);
+				}
+				int32 Open = 0;
+				for (const FIntPoint& P : Wanted)
+				{
+					bool bOpen = false;
+					for (const FUnit& U : B.Units)
+					{
+						if (U.IsHero() && U.Pos == P)
+						{
+							R.Fail(U.Name + TEXT(" already stands on a goal tile"));
+						}
+						bOpen |= U.IsHero() && B.Grid.Search(U, TArray<FUnit>(), MAX_int32 / 2).Cost[B.Grid.Index(P)] != INDEX_NONE;
+					}
+					Open += bOpen ? 1 : 0;
+					if (bTake && !bOpen)
+					{
+						R.Fail(FString::Printf(TEXT("No hero can get to (%d,%d)"), P.X, P.Y));
+					}
+				}
+				if (bTake && Goal.Tiles.Contains(B.ItemAt))
+				{
+					R.Fail(TEXT("The item already lies on an exit"));
+				}
+				if (bBeacons && Open < B.GoalNeed())
+				{
+					R.Fail(FString::Printf(TEXT("The goal needs %d but only %d can be reached"), B.GoalNeed(), Open));
+				}
+				if (Goal.Rounds > 0 && B.RewardRounds > Goal.Rounds)
+				{
+					R.Fail(TEXT("reward_rounds is later than the goal's last round"));
+				}
+				return;
 			}
 			int32 Able = 0;
 			for (const FUnit& U : B.Units)

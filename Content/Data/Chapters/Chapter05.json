@@ -2,7 +2,6 @@
   "title": "Chapter 5: Three Lanterns",
   "objective": "Keep two of the three lanterns lit through round 8",
   "goal": { "type": "protect", "units": ["lantern_west", "lantern_east", "lantern_pond"], "need": 2, "rounds": 8 },
-  "reward_rounds": 9,
   "map": [
     "HHF....==....FFHH",
     "HF.....==.....FFH",
@@ -33,17 +32,17 @@
     { "unit": "lantern_pond", "at": [7,9] }
   ],
   "foes": [
-    { "unit": "levy",     "at": [7,2],  "level": 3, "stance": "wind", "mode": "charge" },
-    { "unit": "levy",     "at": [8,2],  "level": 3, "mode": "charge" },
-    { "unit": "archer",   "at": [6,1],  "level": 3, "stance": "tide", "mode": "charge" },
-    { "unit": "smoke",    "at": [9,1],  "level": 3, "stance": "tide", "mode": "charge" },
-    { "unit": "warden",   "at": [0,7],  "level": 3, "mode": "hold", "charge_round": 2 },
-    { "unit": "levy",     "at": [0,8],  "level": 3, "stance": "wind", "mode": "hold", "charge_round": 2 },
-    { "unit": "outrider", "at": [16,7], "level": 3, "stance": "wind", "mode": "hold", "charge_round": 3 },
-    { "unit": "archer",   "at": [16,8], "level": 3, "mode": "hold", "charge_round": 3 },
-    { "unit": "levy",     "at": [9,12], "level": 3, "stance": "tide", "mode": "hold", "charge_round": 5 },
-    { "unit": "smoke",    "at": [10,12], "level": 3, "mode": "hold", "charge_round": 5 },
-    { "unit": "warden",   "at": [8,0],  "level": 7, "stance": "tide", "mode": "hold", "charge_round": 6, "leader": true, "name": "Captain Hamaji" }
+    { "unit": "levy",     "at": [7,2],  "level": 4, "stance": "wind", "mode": "charge" },
+    { "unit": "levy",     "at": [8,2],  "level": 4, "mode": "charge" },
+    { "unit": "archer",   "at": [6,1],  "level": 4, "stance": "tide", "mode": "charge" },
+    { "unit": "smoke",    "at": [9,1],  "level": 4, "stance": "tide", "mode": "charge" },
+    { "unit": "warden",   "at": [0,7],  "level": 4, "mode": "charge" },
+    { "unit": "levy",     "at": [0,8],  "level": 4, "stance": "wind", "mode": "charge" },
+    { "unit": "outrider", "at": [16,7], "level": 4, "stance": "wind", "mode": "hold", "charge_round": 2 },
+    { "unit": "archer",   "at": [16,8], "level": 4, "mode": "hold", "charge_round": 2 },
+    { "unit": "levy",     "at": [9,12], "level": 4, "stance": "tide", "mode": "hold", "charge_round": 3 },
+    { "unit": "smoke",    "at": [10,12], "level": 4, "mode": "hold", "charge_round": 3 },
+    { "unit": "warden",   "at": [8,0],  "level": 8, "stance": "tide", "mode": "hold", "charge_round": 5, "leader": true, "name": "Captain Hamaji" }
   ],
   "bonds": [
     { "pair": ["fumi", "jinpachi"], "points": 10 }

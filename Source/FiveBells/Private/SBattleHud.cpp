@@ -502,12 +502,12 @@ int32 SBattleHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, con
 			}
 		}
 
-		for (const FIntPoint& Tile : C->Battle().Goal.Tiles)
+		for (const FGoalMark& Mark : C->Battle().GoalMarks())
 		{
 			FVector2D At;
-			if (C->IsBattle() && !C->Battle().UnitAt(Tile) && ToHud(C->GetStage()->TileTop(Tile), At))
+			if (C->IsBattle() && !C->Battle().UnitAt(Mark.Tile) && ToHud(C->GetStage()->TileTop(Mark.Tile), At))
 			{
-				Text(Layer, TEXT("GOAL"), At, 11, FLinearColor(1.f, 0.7f, 0.35f));
+				Text(Layer, Mark.Text, At, 11, FLinearColor(1.f, 0.7f, 0.35f));
 			}
 		}
 
@@ -536,7 +536,7 @@ int32 SBattleHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, con
 			const int32 Id = static_cast<int32>(&Figure - Figures.GetData());
 			if (C->Battle().Units.IsValidIndex(Id) && C->Battle().Units[Id].bInGoal)
 			{
-				Text(Layer + 1, C->Battle().Units[Id].Name, At + FVector2D(0, 14), 10, FLinearColor(1.f, 0.7f, 0.35f));
+				Text(Layer + 1, Id == C->Battle().Holder ? C->Battle().Goal.ItemName : C->Battle().Units[Id].Name, At + FVector2D(0, 14), 10, FLinearColor(1.f, 0.7f, 0.35f));
 			}
 		}
 

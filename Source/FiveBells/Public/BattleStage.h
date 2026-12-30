@@ -10,6 +10,7 @@ class UDirectionalLightComponent;
 class UInstancedStaticMeshComponent;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
+class UPointLightComponent;
 class UStaticMesh;
 
 /** One painted wooden figure and what it currently shows. Playback changes this, the rules never do. */
@@ -43,6 +44,8 @@ public:
 	/** Snap everything to the battle's current state, e.g. after a rewind. */
 	void Sync(const FiveBells::FBattle& Battle);
 	void RebuildTerrain(const FiveBells::FGrid& Grid);
+	/** The goal's tiles, beacons and item. */
+	void ShowGoal(const FiveBells::FBattle& Battle);
 	void SetMarks(EMark Mark, const TArray<FIntPoint>& Tiles);
 	void AddFigure(const FiveBells::FUnit& Unit);
 	/** Evening light, a fire to sit round, and the camera set beside the panel that covers the right of the screen. */
@@ -84,13 +87,16 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Marks;
 
+	UPROPERTY()
+	TObjectPtr<USceneComponent> GoalProps;
+
 	FiveBells::FGrid Shown;
 	FVector Focus = FVector::ZeroVector;
 	FVector FocusGoal = FVector::ZeroVector;
 	float Zoom = 1750.f;
 	float Pitch = -52.f;
 
-	void Glow(const FVector& At, float Strength, float Reach);
+	UPointLightComponent* Glow(const FVector& At, float Strength, float Reach);
 	void LookAt(const FVector& At, float Distance, float Tilt);
 	UMaterialInstanceDynamic* Paint(FColor Color);
 	/** Adds one scenery piece. Pieces that share a shape and colour are drawn together. */
