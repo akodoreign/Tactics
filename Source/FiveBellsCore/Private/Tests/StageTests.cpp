@@ -289,6 +289,48 @@ bool FStageAutoTest::RunTest(const FString&)
 	return true;
 }
 
+FB_STAGE_TEST(FStageRoomTest, "AutoBattleLeavesRoom")
+bool FStageRoomTest::RunTest(const FString&)
+{
+	// The company has run ahead of Sayo to the maple gate, and every tile Sayo could stop on is taken.
+	FChapter Ch;
+	FString Error;
+	if (!LoadChapterFile(TEXT("Chapter03"), 6, Ch, Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	FBattle& B = Ch.Battle;
+	B.Tolls.Reset();
+	const FIntPoint Ahead[] = { { 10, 2 }, { 11, 2 }, { 12, 1 }, { 12, 2 }, { 13, 1 }, { 13, 2 } };
+	int32 Placed = 0;
+	for (FUnit& U : B.Units)
+	{
+		if (U.Key == FName(TEXT("sayo")))
+		{
+			U.Pos = FIntPoint(9, 2);
+		}
+		else if (U.IsHero() && Placed < UE_ARRAY_COUNT(Ahead))
+		{
+			U.Pos = Ahead[Placed++];
+		}
+		else
+		{
+			U.bRetreated = true;
+		}
+	}
+	TArray<FBattleEvent> Out;
+	while (B.Outcome == EOutcome::Ongoing && B.Round <= 10)
+	{
+		while (B.StepAutoPlay(Out)) {}
+		B.EndPlayerPhase(Out);
+		while (B.StepEnemyPhase(Out)) {}
+	}
+	TestEqual(TEXT("They make way and Sayo gets through"), B.Outcome, EOutcome::Victory);
+	TestTrue(TEXT("without much delay"), B.Round <= 5);
+	return true;
+}
+
 FB_STAGE_TEST(FStageDataTest, "StageData")
 bool FStageDataTest::RunTest(const FString&)
 {
