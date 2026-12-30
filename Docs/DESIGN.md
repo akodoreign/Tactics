@@ -100,6 +100,9 @@ The optional `goal` object in a chapter file says how it is won. Without one, ev
 | `protect` | `units`, `need`, `rounds` | the same, with that many of the named allies standing | too few are left standing |
 | `beacons` | `tiles`, `need`, `rounds` | that many beacons are lit | that round's enemy phase is over first |
 | `take_and_escape` | `item`, `name`, `tiles` | the hero with the item ends a move on a tile | |
+| `seize` | `tiles`, `drains` | every gate is open | |
+| `defeat_together` | `within` | every enemy leader is out at once | |
+| `stages` | `stages` | the last of its goals is met | the current one is lost |
 
     "goal": { "type": "escort", "units": ["porter"], "tiles": [[11,2],[11,1]], "need": 1 }
 
@@ -108,6 +111,10 @@ The optional `goal` object in a chapter file says how it is won. Without one, ev
 - **How allies move:** the player does not command them. When the turn ends, each escorted ally walks toward the nearest free goal tile, the closest one first, but only if a hero is within 3 tiles. Staying away holds it back. On a goal tile it is safe and leaves the field, which frees the tile. All other allies hold their place.
 - **Beacons:** any hero who ends a move on one lights it, and can still act. Nothing puts it out. `rounds` is optional here; without it there is no limit.
 - **Items:** any hero who ends a move on the item takes it. Every foe then charges, and goes for the holder first. A holder who retreats drops it on the spot for another hero to take; foes cannot.
+- **Gates:** any hero who ends a move on one opens it for good, and can still act. `drains` is optional: one list of water tiles for each gate, which get one step drier when it opens.
+- **Together:** the first captain out starts a count. If the others are not out by the end of `within` rounds, that one included, those who left come back to their posts with half their HP. It is a setback, not a loss. Forcing a returned captain out again earns no bonus XP.
+- **Stages** are goals met in order, each with an `objective` in words, and from the second on an `intro` to be read as it begins. Only `defeat_leader`, `defeat_together`, `seize` and `survive` can come later. Rounds always count from the start of the battle. A foe with `"stage": 2` is not on the board until that stage begins, and acts from the next enemy phase.
+- **Metals:** a stage may name houses in `metals`. As it begins, each house that gives its metal, by the same rule as in the ending, heals every hero 3 HP. If all of them do, the cracked bell tolls no more.
 - An ally with 0 move, such as a shrine lantern, never moves, carries or is carried.
 - Allies retreat like anyone else. They earn no XP or bonds, never join the company, and do not count for the bonus or as a hero left standing.
 - `survive` and `protect` always end in their last round, so `reward_rounds` is `rounds` when left out and may not be less.
@@ -147,7 +154,7 @@ Painted wooden figures on a diorama board: simple turned shapes, one strong colo
 Everything is computed when the game starts, from decaying sines, filtered noise and plucked-string loops. No recordings and no downloads. Tunes are written by a random walk over a five-note scale with a fixed seed.
 
 - **Music:** a slow piece for the title and story, a warm one for camp, after a win and through the ending, a drummed one for battle. Each loops without a seam and steps back while the bell rings.
-- **The great bell** is the one sound allowed to be loud. Rewind plays a higher one backward.
+- **The great bell** is the one sound allowed to be loud. The bell cast in the ending has the same pitch and voices without the wavering or the rattle. Rewind plays a higher one backward.
 - **Levels:** the loudest effect and any piece of music together stay below full scale. Several effects at once can still add up past it.
 
 ## Research behind this

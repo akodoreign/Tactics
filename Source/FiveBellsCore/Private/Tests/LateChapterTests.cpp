@@ -6,10 +6,10 @@
 using namespace FiveBells;
 
 /** Foes change with the difficulty; the company, the lanterns and the goals do not, and every goal can still be won. */
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLateDifficultyTest, "FiveBells.Data.Chapters5To7Difficulty", EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLateDifficultyTest, "FiveBells.Data.Chapters5To10Difficulty", EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
 bool FLateDifficultyTest::RunTest(const FString&)
 {
-	for (const FString Name : { TEXT("Chapter05"), TEXT("Chapter06"), TEXT("Chapter07") })
+	for (const FString Name : { TEXT("Chapter05"), TEXT("Chapter06"), TEXT("Chapter07"), TEXT("Chapter08"), TEXT("Chapter09"), TEXT("Chapter10") })
 	{
 		for (const EDifficulty Difficulty : { EDifficulty::Gentle, EDifficulty::Harsh })
 		{

@@ -145,6 +145,7 @@ private:
 	bool bEventStarted = false;
 	bool bAuto = false;
 	bool bResultStoryShown = false;
+	int32 StageShown = 1; // the last stage of the goal whose words have been read
 	bool bAtCamp = false;
 	bool bAtEnding = false;
 	int32 BellRings = 0; // of the new bell, in this telling of the ending
@@ -207,6 +208,8 @@ private:
 	bool TourAim();
 	bool TourCamp();
 	bool TourRing();
+	bool TourStageWords();
+	bool bTouredStage = false;
 	bool TourEnding();
 	bool RunTour(const TArray<TFunction<void()>>& Steps);
 	void TourPress(const FKey& Key);

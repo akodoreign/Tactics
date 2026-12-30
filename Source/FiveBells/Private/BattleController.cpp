@@ -129,6 +129,7 @@ bool ABattleController::StartChapter(const FString& Name)
 	ChapterName = Name;
 	RewindsLeft = DifficultyInfo(Campaign.Difficulty).Rewinds;
 	bResultStoryShown = false;
+	StageShown = 1;
 	bAtCamp = false;
 	bAtEnding = false;
 	ShowStage();
@@ -416,6 +417,10 @@ void ABattleController::NextLine()
 		Screen = EScreen::Camp;
 		Announce(AfterStory);
 	}
+	else if (Story.IsEmpty() && StageShown > 1 && Battle().Outcome == EOutcome::Ongoing)
+	{
+		AfterPlayback(); // carry on where the stage began
+	}
 	else if (Story.IsEmpty())
 	{
 		Screen = Battle().Outcome == EOutcome::Ongoing ? EScreen::Choosing : EScreen::Finished;
@@ -640,6 +645,7 @@ void ABattleController::Cancel()
 	{
 		const int32 Unit = Selected;
 		Chapter.Battle = MoveUndo.GetValue();
+		StageShown = Battle().Stage;
 		Stage->Sync(Battle());
 		Select(Unit);
 	}
@@ -687,6 +693,7 @@ void ABattleController::Rewind()
 	if (CanRewind())
 	{
 		Chapter.Battle = History.Pop();
+		StageShown = Battle().Stage;
 		--RewindsLeft;
 		bAuto = false;
 		bResultStoryShown = false;
@@ -834,6 +841,53 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		}
 		return EventTime > 0.9f;
 
+	case EEvent::Gate:
+		if (bFirst)
+		{
+			Stage->ShowGoal(Battle());
+			Float(Event.Unit, TEXT("Open!"), Note);
+			Announce(TEXT("Gate open: ") + Event.Text);
+		}
+		return EventTime > 0.9f;
+
+	case EEvent::Stage:
+		if (bFirst)
+		{
+			Stage->ShowGoal(Battle());
+			Announce(Event.Text);
+		}
+		return EventTime > 1.4f;
+
+	case EEvent::Metals:
+		if (bFirst)
+		{
+			Announce(FString::Printf(TEXT("The bell is poured: %s"), *Event.Text));
+			Stage->Kick(6.f);
+		}
+		return EventTime > 1.4f;
+
+	case EEvent::Enter:
+	{
+		const FUnit& U = Battle().Units[Event.Unit];
+		if (bFirst)
+		{
+			Figure->Home = Stage->TileTop(U.Pos);
+			Figure->HP = U.HP;
+			Figure->bVisible = true;
+			Figure->Root->SetRelativeLocation(Figure->Home);
+			Figure->Root->SetRelativeRotation(FRotator(0.f, -120.f, 0.f));
+			Figure->Root->SetVisibility(true, true);
+			Stage->FocusOn(U.Pos);
+			Float(Event.Unit, Event.Amount > 0 ? TEXT("Is back") : TEXT("Arrives"), Harm);
+			if (Event.Amount > 0)
+			{
+				Announce(FString::Printf(TEXT("Too far apart: %s returns to the field"), *U.Name));
+			}
+		}
+		Figure->Root->SetRelativeScale3D(FVector(FMath::Clamp(EventTime / 0.4f, 0.05f, 1.f)));
+		return EventTime > (Event.Amount > 0 ? 1.2f : 0.5f);
+	}
+
 	case EEvent::ItemTaken:
 	case EEvent::ItemDropped:
 		if (bFirst)
@@ -921,6 +975,18 @@ void ABattleController::AfterPlayback()
 		Screen = !bResultStoryShown && Story.Num() > 0 ? EScreen::Story : EScreen::Finished;
 		bResultStoryShown = true;
 		return;
+	}
+	if (B.Stage > StageShown)
+	{
+		// What is said as a stage begins. NextLine comes back here afterwards.
+		StageShown = B.Stage;
+		Story = Chapter.StageIntros.IsValidIndex(B.Stage - 1) ? Chapter.StageIntros[B.Stage - 1] : TArray<FLine>();
+		if (Story.Num() > 0)
+		{
+			Screen = EScreen::Story;
+			RefreshMarks();
+			return;
+		}
 	}
 
 	TArray<FBattleEvent> Events;
@@ -1149,7 +1215,7 @@ void ABattleController::Shot(const TCHAR* Name)
 }
 
 /** How many chapters of the campaign the tour plays. */
-static constexpr int32 LastTourChapter = 7;
+static constexpr int32 PauseTourChapter = 7; // after this one the tour looks round the camp and at two goals, then marches on
 
 /** A scripted tour through every screen, used to check the game by eye without a person at the mouse. */
 void ABattleController::TakeShots(float DeltaSeconds)
@@ -1341,7 +1407,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 			Next();
 		}
 		break;
-	case 24: // steps 24 to 28 repeat for each chapter up to LastTourChapter
+	case 24: // steps 24 to 28 repeat for each chapter, with a pause after the seventh
 		if (ShotClock > 0.5f)
 		{
 			const int32 Won = Campaign.Completed.Num();
@@ -1367,6 +1433,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		}
 		break;
 	case 27: // the fourth round, after a Toll has done its work
+		if (TourStageWords()) { break; }
 		if ((Battle().Round >= 4 && ShotClock > 1.f && Screen == EScreen::Watching) || Battle().Outcome != EOutcome::Ongoing)
 		{
 			if (ShotTries == 0) { Shot(*FString::Printf(TEXT("13_%s_toll"), *ChapterName)); }
@@ -1374,6 +1441,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		}
 		break;
 	case 28:
+		if (TourStageWords()) { break; }
 		if (Screen == EScreen::Story && Battle().Outcome != EOutcome::Ongoing)
 		{
 			while (Screen == EScreen::Story) { NextLine(); }
@@ -1393,13 +1461,25 @@ void ABattleController::TakeShots(float DeltaSeconds)
 			ShotClock = 0.f;
 			break;
 		}
+		if (IsLastBattle())
+		{
+			Check(TEXT("the last battle is won in two stages"), Battle().Outcome == EOutcome::Victory && Battle().Stage == 2);
+			ShotStep = 36;
+			ShotClock = 0.f;
+			break;
+		}
 		{
 			const int32 Won = Campaign.Completed.Num();
 			MakeCamp();
 			Check(TEXT("chapter won"), Screen == EScreen::Camp && Campaign.Completed.Num() == Won + 1);
-			Rest();
 			Next();
-			ShotStep = Won + 1 < LastTourChapter && Screen == EScreen::Camp ? 24 : ShotStep;
+			if (Banner.Contains(TEXT("join")))
+			{
+				ShotStep = 35;
+				break;
+			}
+			Rest();
+			ShotStep = Won + 1 != PauseTourChapter && Screen == EScreen::Camp ? 24 : ShotStep;
 		}
 		break;
 	case 29:
@@ -1450,16 +1530,31 @@ void ABattleController::TakeShots(float DeltaSeconds)
 	case 33:
 		if (TourGoal()) { Next(); }
 		break;
-	case 34: // the ending, as if the escort were the last chapter: win it again with this company
+	case 34: // back to the company, and on to the eighth chapter
 		if (ShotClock > 0.5f)
 		{
-			Check(TEXT("escort loads again"), StartChapter(TEXT("Test/Escort")));
+			GoToTitle();
+			ContinueGame();
 			Next();
+			ShotStep = 24;
 		}
 		break;
-	case 35:
-		if (ShotClock > 0.5f && Screen == EScreen::Choosing) { bAuto = true; }
-		if (Screen == EScreen::Finished && ShotClock > 1.f) { Next(); }
+	case 35: // someone who did not fight here has joined
+		if (ShotClock > 0.5f)
+		{
+			Check(TEXT("Kanbei joins at camp"), Banner == TEXT("Kanbei Roku joins the company") && Campaign.Hero(TEXT("kanbei")) && Roster.Num() == 14);
+			Shot(TEXT("13_Chapter09_joins"));
+			Next();
+			ShotStep = 50;
+		}
+		break;
+	case 50: // once the picture is taken
+		if (ShotClock > 0.5f)
+		{
+			Rest();
+			Next();
+			ShotStep = 24;
+		}
 		break;
 	case 36:
 		if (TourRing()) { Next(); }

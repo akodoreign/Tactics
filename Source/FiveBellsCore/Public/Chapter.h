@@ -18,6 +18,8 @@ namespace FiveBells
 		TArray<FLine> Intro;
 		TArray<FLine> Victory;
 		TArray<FLine> Defeat;
+		/** By stage of the goal, what is said as it begins. The first is always empty: that is what Intro is for. */
+		TArray<TArray<FLine>> StageIntros;
 		/** Heroes who did not fight here but are in the company once the chapter is won. */
 		TArray<FUnit> Joins;
 	};

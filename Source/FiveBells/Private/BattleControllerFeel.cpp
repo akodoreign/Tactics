@@ -56,7 +56,7 @@ EMusic ABattleController::PieceNow() const
 	{
 		return Outcome == EOutcome::Victory ? EMusic::Camp : EMusic::Title;
 	}
-	return Screen == EScreen::Story ? EMusic::Title : EMusic::Battle; // the title piece before the first move
+	return Screen == EScreen::Story && StageShown == 1 ? EMusic::Title : EMusic::Battle; // the title piece before the first move
 }
 
 /** The pad's cursor goes along, or its next step would pull the camera back. */

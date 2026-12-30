@@ -34,7 +34,7 @@ void ABattleController::RingNewBell()
 	if (BellRings == 0)
 	{
 		++BellRings;
-		UGameSound::Play(this, ESound::Toll);
+		UGameSound::Play(this, ESound::NewBell);
 		Stage->Kick(9.f);
 	}
 }

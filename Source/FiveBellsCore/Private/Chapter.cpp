@@ -120,18 +120,9 @@ namespace FiveBells
 			return static_cast<int32>(Value);
 		}
 
-		/** Reads the goal and marks the units it names. Everyone must be placed already. */
-		void ReadGoal(FReader& R, const FObj& Chapter, FBattle& B, TFunctionRef<FIntPoint(const FArr&, const FString&)> ReadTile)
+		/** Reads one goal into B.Goal and marks the units it names. Stage counts from 1; Stages is 0 for a goal that has none. */
+		void ReadOneGoal(FReader& R, const FObj& Chapter, const FObj& Obj, FBattle& B, TFunctionRef<FIntPoint(const FArr&, const FString&)> ReadTile, int32 Stage, int32 Stages)
 		{
-			if (!Chapter->HasField(TEXT("goal")))
-			{
-				if (B.GoalNeed() == 0)
-				{
-					R.Fail(TEXT("The chapter has no enemy leader"));
-				}
-				return;
-			}
-			const FObj Obj = R.Object(Chapter->TryGetField(TEXT("goal")));
 			const FString Type = R.Str(Obj, TEXT("type"));
 			if (Type.IsEmpty())
 			{
@@ -141,10 +132,17 @@ namespace FiveBells
 			FGoal& Goal = B.Goal;
 			Goal.Type = Pick<EGoal>(R, Type, { { TEXT("defeat_leader"), EGoal::DefeatLeader }, { TEXT("escort"), EGoal::Escort }, { TEXT("reach"), EGoal::Reach },
 				{ TEXT("survive"), EGoal::Survive }, { TEXT("protect"), EGoal::Protect },
-				{ TEXT("beacons"), EGoal::Beacons }, { TEXT("take_and_escape"), EGoal::TakeAndEscape } }, EGoal::DefeatLeader);
+				{ TEXT("beacons"), EGoal::Beacons }, { TEXT("take_and_escape"), EGoal::TakeAndEscape },
+				{ TEXT("seize"), EGoal::Seize }, { TEXT("defeat_together"), EGoal::DefeatTogether } }, EGoal::DefeatLeader);
+			if (Stage > 1 && !Goal.CountsLeaders() && Goal.Type != EGoal::Survive && Goal.Type != EGoal::Seize)
+			{
+				R.Fail(FString::Printf(TEXT("A \"%s\" goal can only be the first stage"), *Type));
+			}
 			const bool bTimed = Goal.Type == EGoal::Survive || Goal.Type == EGoal::Protect;
 			const bool bTiles = Goal.Type == EGoal::Escort || Goal.Type == EGoal::Reach;
 			const bool bBeacons = Goal.Type == EGoal::Beacons;
+			const bool bSeize = Goal.Type == EGoal::Seize;
+			const bool bTogether = Goal.Type == EGoal::DefeatTogether;
 			const bool bTake = Goal.Type == EGoal::TakeAndEscape;
 			const bool bAllies = Goal.Type == EGoal::Escort || Goal.Type == EGoal::Protect;
 
@@ -158,7 +156,12 @@ namespace FiveBells
 				}
 			};
 			Uses(TEXT("rounds"), bTimed || bBeacons, bTimed);
-			Uses(TEXT("tiles"), bTiles || bBeacons || bTake);
+			Uses(TEXT("tiles"), bTiles || bBeacons || bTake || bSeize);
+			Uses(TEXT("within"), bTogether);
+			Uses(TEXT("drains"), bSeize, false);
+			Uses(TEXT("objective"), Stages > 0);
+			Uses(TEXT("metals"), Stage > 1, false);
+			Uses(TEXT("intro"), Stage > 1, false);
 			Uses(TEXT("item"), bTake);
 			Uses(TEXT("name"), bTake);
 			Uses(TEXT("units"), bAllies);
@@ -166,6 +169,21 @@ namespace FiveBells
 			Uses(TEXT("need"), bAllies || bBeacons || Goal.Type == EGoal::DefeatLeader, false);
 			Goal.Need = ReadCount(R, Obj, TEXT("need"));
 			Goal.Rounds = ReadCount(R, Obj, TEXT("rounds"));
+			Goal.Within = ReadCount(R, Obj, TEXT("within"));
+			Goal.Objective = R.Str(Obj, TEXT("objective"));
+			if (Stages > 0 && Goal.Objective.IsEmpty())
+			{
+				R.Fail(TEXT("Every stage needs an objective in words"));
+			}
+			for (const TSharedPtr<FJsonValue>& Value : R.Array(Obj, TEXT("metals")))
+			{
+				FString House;
+				if (!Value->TryGetString(House) || House.IsEmpty() || Goal.Metals.Contains(House))
+				{
+					R.Fail(TEXT("The metals must be the names of different houses"));
+				}
+				Goal.Metals.Add(House);
+			}
 
 			const auto OpenTile = [&](const TSharedPtr<FJsonValue>& Value, const TCHAR* What)
 			{
@@ -180,6 +198,26 @@ namespace FiveBells
 			for (const TSharedPtr<FJsonValue>& Value : R.Array(Obj, TEXT("tiles")))
 			{
 				Goal.Tiles.AddUnique(OpenTile(Value, TEXT("Goal tile")));
+			}
+			const FArr Drains = R.Array(Obj, TEXT("drains"));
+			if (Drains.Num() > 0 && Drains.Num() != Goal.Tiles.Num())
+			{
+				R.Fail(TEXT("The goal's drains need one list for each gate"));
+			}
+			for (const TSharedPtr<FJsonValue>& Value : Drains)
+			{
+				TArray<FIntPoint>& List = Goal.Drains.AddDefaulted_GetRef();
+				const FArr* Wet = nullptr;
+				for (const TSharedPtr<FJsonValue>& Tile : Value->TryGetArray(Wet) ? *Wet : FArr())
+				{
+					const FArr* XY = nullptr;
+					const FIntPoint P = ReadTile(Tile->TryGetArray(XY) ? *XY : FArr(), TEXT("Drained tile"));
+					if (B.Grid.Contains(P) && B.Grid.At(P) != ETerrain::DeepWater && B.Grid.At(P) != ETerrain::Shallows)
+					{
+						R.Fail(FString::Printf(TEXT("Drained tile (%d,%d) is dry already"), P.X, P.Y));
+					}
+					List.AddUnique(P);
+				}
 			}
 			if (bTake)
 			{
@@ -212,7 +250,7 @@ namespace FiveBells
 				}
 			}
 
-			if ((bTiles || bBeacons || bTake) && Goal.Tiles.IsEmpty())
+			if ((bTiles || bBeacons || bTake || bSeize) && Goal.Tiles.IsEmpty())
 			{
 				R.Fail(TEXT("The goal has no tiles"));
 			}
@@ -220,7 +258,7 @@ namespace FiveBells
 			{
 				return; // the checks below need sound data
 			}
-			if (bBeacons || bTake)
+			if (bBeacons || bTake || bSeize)
 			{
 				// Any hero may do these, so ask what the company as a whole can get to.
 				TArray<FIntPoint> Wanted = Goal.Tiles;
@@ -250,7 +288,7 @@ namespace FiveBells
 				{
 					R.Fail(TEXT("The item already lies on an exit"));
 				}
-				if (bBeacons && Open < B.GoalNeed())
+				if (!bTake && Open < B.GoalNeed())
 				{
 					R.Fail(FString::Printf(TEXT("The goal needs %d but only %d can be reached"), B.GoalNeed(), Open));
 				}
@@ -263,7 +301,7 @@ namespace FiveBells
 			int32 Able = 0;
 			for (const FUnit& U : B.Units)
 			{
-				if (Goal.Type == EGoal::DefeatLeader ? U.Team != ETeam::Enemy || !U.bLeader : !U.bInGoal)
+				if (Goal.CountsLeaders() ? U.Team != ETeam::Enemy || !U.bLeader || U.bWaiting : !U.bInGoal)
 				{
 					continue;
 				}
@@ -281,7 +319,7 @@ namespace FiveBells
 				}
 				++Able;
 			}
-			const int32 Need = FMath::Max(1, B.GoalNeed());
+			const int32 Need = FMath::Max(bTogether ? 2 : 1, B.GoalNeed());
 			if (Goal.Type != EGoal::Survive && Able < Need)
 			{
 				R.Fail(FString::Printf(TEXT("The goal needs %d but only %d can meet it"), Need, Able));
@@ -290,13 +328,81 @@ namespace FiveBells
 			if (bTimed)
 			{
 				// These are always won in the last round, so by default only retreats decide the bonus.
-				if (!Chapter->HasField(TEXT("reward_rounds")))
+				if (!Chapter->HasField(TEXT("reward_rounds")) && Stage >= Stages)
 				{
 					B.RewardRounds = Goal.Rounds;
 				}
-				if (B.RewardRounds < Goal.Rounds)
+				if (B.RewardRounds < Goal.Rounds + (Stage < Stages ? 1 : 0))
 				{
 					R.Fail(TEXT("The bonus cannot be earned: reward_rounds is less than the rounds to hold"));
+				}
+			}
+		}
+	}
+
+	namespace
+	{
+		/** Reads the goal, in stages or not. Everyone must be placed already. */
+		void ReadGoal(FReader& R, const FObj& Chapter, FBattle& B, TArray<TArray<FLine>>& Intros, TFunctionRef<FIntPoint(const FArr&, const FString&)> ReadTile)
+		{
+			// Who has not come yet decides who can be asked for.
+			const auto WaitFor = [&B](int32 Stage)
+			{
+				for (FUnit& U : B.Units)
+				{
+					U.bWaiting = U.ArriveStage > Stage;
+				}
+			};
+			WaitFor(1);
+			if (!Chapter->HasField(TEXT("goal")))
+			{
+				if (B.GoalNeed() == 0)
+				{
+					R.Fail(TEXT("The chapter has no enemy leader"));
+				}
+			}
+			else
+			{
+				const FObj Obj = R.Object(Chapter->TryGetField(TEXT("goal")));
+				if (R.Str(Obj, TEXT("type")) != TEXT("stages"))
+				{
+					ReadOneGoal(R, Chapter, Obj, B, ReadTile, 1, 0);
+				}
+				else
+				{
+					const FArr Stages = R.Array(Obj, TEXT("stages"));
+					if (Stages.Num() < 2)
+					{
+						R.Fail(TEXT("A goal in stages needs at least 2 \"stages\""));
+						return;
+					}
+					TArray<FGoal> Goals;
+					int32 Rounds = 0;
+					for (int32 I = 0; I < Stages.Num(); ++I)
+					{
+						const FObj One = R.Object(Stages[I]);
+						B.Goal = FGoal();
+						WaitFor(I + 1);
+						ReadOneGoal(R, Chapter, One, B, ReadTile, I + 1, Stages.Num());
+						if (B.Goal.Rounds > 0 && B.Goal.Rounds <= Rounds)
+						{
+							R.Fail(TEXT("Rounds count from the start of the battle, so a later stage needs a later round"));
+						}
+						Rounds = FMath::Max(Rounds, B.Goal.Rounds);
+						Intros.Add(ReadLines(R, One, TEXT("intro")));
+						Goals.Add(B.Goal);
+					}
+					B.Goal = Goals[0];
+					Goals.RemoveAt(0);
+					B.Later = Goals;
+					WaitFor(1);
+				}
+			}
+			for (const FUnit& U : B.Units)
+			{
+				if (U.ArriveStage > B.Later.Num() + 1)
+				{
+					R.Fail(FString::Printf(TEXT("%s comes with stage %d, but there are only %d"), *U.Name, U.ArriveStage, B.Later.Num() + 1));
 				}
 			}
 		}
@@ -360,7 +466,16 @@ namespace FiveBells
 					{ { TEXT("stone"), EStance::Stone }, { TEXT("wind"), EStance::Wind }, { TEXT("tide"), EStance::Tide } }, EStance::Stone);
 				U.Mode = Pick<EMode>(R, R.Str(Spot, TEXT("mode")),
 					{ { TEXT("charge"), EMode::Charge }, { TEXT("zone"), EMode::Zone }, { TEXT("guard"), EMode::Guard }, { TEXT("hold"), EMode::Hold } }, EMode::Charge);
-				if (B.Grid.Tiles.IsValidIndex(B.Grid.Index(U.Pos)) && (B.UnitAt(U.Pos) || TerrainInfo(B.Grid.At(U.Pos)).FootCost == 0))
+				if (Spot->HasField(TEXT("stage")))
+				{
+					U.ArriveStage = R.Int(Spot, TEXT("stage"));
+					U.bWaiting = true;
+					if (Team != ETeam::Enemy || U.ArriveStage < 2)
+					{
+						R.Fail(FString::Printf(TEXT("%s: only foes can come with a stage, and only from the second on"), *U.Name));
+					}
+				}
+				if (B.Grid.Tiles.IsValidIndex(B.Grid.Index(U.Pos)) && ((!U.bWaiting && B.UnitAt(U.Pos)) || TerrainInfo(B.Grid.At(U.Pos)).FootCost == 0))
 				{
 					R.Fail(FString::Printf(TEXT("%s stands on a blocked tile (%d,%d)"), *Key, U.Pos.X, U.Pos.Y));
 				}
@@ -420,7 +535,7 @@ namespace FiveBells
 		{
 			R.Fail(TEXT("The chapter has no heroes"));
 		}
-		ReadGoal(R, Obj, B, ReadTile);
+		ReadGoal(R, Obj, B, Out.StageIntros, ReadTile);
 
 		for (const TSharedPtr<FJsonValue>& Value : R.Array(Obj, TEXT("joins")))
 		{
