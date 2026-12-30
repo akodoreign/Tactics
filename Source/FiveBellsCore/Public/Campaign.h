@@ -38,6 +38,20 @@ namespace FiveBells
 		bool bTalked = false; // in this camp
 	};
 
+	/** Chosen at New game and kept for the whole campaign. Steady plays every chapter exactly as its file says. */
+	enum class EDifficulty : uint8 { Gentle, Steady, Harsh, Num };
+
+	struct FDifficultyInfo
+	{
+		const TCHAR* Name;
+		const TCHAR* Key;  // in save files
+		const TCHAR* Text; // for the player
+		int32 FoeHealth;   // percent of max HP
+		int32 FoeHit;      // added to weapon hit
+		int32 Rewinds;     // per battle
+	};
+	FIVEBELLSCORE_API const FDifficultyInfo& DifficultyInfo(EDifficulty Difficulty);
+
 	/** The player's progress, and the only code allowed to change it. This is what a save file holds. */
 	struct FIVEBELLSCORE_API FCampaign
 	{
@@ -48,6 +62,7 @@ namespace FiveBells
 		TArray<FBondRecord> Bonds;
 		bool bCamping = false;
 		int32 Actions = 0; // camp actions left
+		EDifficulty Difficulty = EDifficulty::Steady;
 
 		// Queries
 		/** The first chapter not yet won, or empty when there is none. */
@@ -69,7 +84,7 @@ namespace FiveBells
 		bool Talk(const FCampaignData& Data, int32 Index);
 		bool BreakCamp();
 
-		/** Gives a freshly loaded battle's heroes their level, XP, bruises and bonds. */
+		/** Gives a freshly loaded battle's heroes their level, XP, bruises and bonds, and its foes the strength of the difficulty. */
 		void Prepare(FBattle& Battle) const;
 	};
 
@@ -86,7 +101,7 @@ namespace FiveBells
 	enum class ELoad : uint8 { None, Loaded, Unreadable };
 
 	FIVEBELLSCORE_API FString CampaignToJson(const FCampaign& Campaign);
-	/** Refuses anything damaged or out of range. bOutNewer is set when a later version of the game wrote it. */
+	/** Refuses anything damaged or out of range, and brings older versions up to date. bOutNewer is set when a later version of the game wrote it. */
 	FIVEBELLSCORE_API bool CampaignFromJson(const FString& Json, FCampaign& Out, bool& bOutNewer);
 	/** Replaces the save so that a crash at any moment leaves a complete older or newer one behind. */
 	FIVEBELLSCORE_API bool WriteSave(const FString& Path, const FCampaign& Campaign);

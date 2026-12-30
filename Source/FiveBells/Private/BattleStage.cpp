@@ -322,7 +322,10 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 
 	// A turned wooden body: robe, sash, head.
 	const float Bulk = Unit.Stats.Guard >= 6 ? 1.25f : 1.f;
-	Part(R, Cone, House, FVector(0, 0, Seat + 30), FVector(46 * Bulk, 46 * Bulk, 62));
+	// Enemy archers wear undyed cloth and a hood, and carry a quiver where the others have a banner.
+	const bool bBow = Unit.Weapon.MaxRange > 1 && !Unit.Weapon.bHeals && !Unit.Weapon.bRitual;
+	const bool bPlainArcher = bBow && Unit.Team == ETeam::Enemy && !Unit.bLeader;
+	Part(R, Cone, bPlainArcher ? FColor(196, 176, 128) : House, FVector(0, 0, Seat + 30), FVector(46 * Bulk, 46 * Bulk, 62));
 	Part(R, Cylinder, Dark, FVector(0, 0, Seat + 22), FVector(37 * Bulk, 37 * Bulk, 7));
 	Part(R, Sphere, Skin, FVector(0, 0, Seat + 62), FVector(27, 27, 27));
 	if (Unit.Role == TEXT("Lantern-keeper"))
@@ -333,6 +336,10 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 	{
 		Part(R, Sphere, FColor(40, 30, 34), FVector(-3, 0, Seat + 67), FVector(28, 29, 24)); // hair, tied high
 		Part(R, Sphere, FColor(40, 30, 34), FVector(-15, 0, Seat + 76), FVector(12, 12, 16));
+	}
+	else if (bPlainArcher)
+	{
+		Part(R, Sphere, FColor(150, 126, 84), FVector(-4, 0, Seat + 65), FVector(31, 33, 31)); // hood
 	}
 	else if (Unit.Team != ETeam::Unrested)
 	{
@@ -359,10 +366,9 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 			Part(R, Cube, FColor(244, 240, 230), Hand + FVector(6, 0, 34 - Drop), FVector(2, 13, 10), FRotator(0, 0, Drop - 13));
 		}
 	}
-	else if (Unit.Weapon.MaxRange > 1)
+	else if (bBow)
 	{
-		Part(R, Cylinder, Pole, Hand + FVector(6, 0, 22), FVector(4, 4, 44), FRotator(18, 0, 0));
-		Part(R, Cylinder, Pole, Hand + FVector(6, 0, -14), FVector(4, 4, 44), FRotator(-18, 0, 0));
+		AddBow(R, Hand, Seat);
 	}
 	else if (Unit.bMounted)
 	{
@@ -384,7 +390,7 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 		Part(R, Cube, Steel, Hand + FVector(16, 0, 12), FVector(4, 3, 52), FRotator(-40, 0, 0));
 	}
 
-	if (Unit.Team != ETeam::Unrested)
+	if (Unit.Team != ETeam::Unrested && !bPlainArcher)
 	{
 		// Back banner in the house colour, with the brass charm hanging from it.
 		Part(R, Cylinder, Pole, FVector(-20, 0, Seat + 62), FVector(3, 3, 84));
@@ -498,6 +504,7 @@ void ABattleStage::Sync(const FBattle& Battle)
 		Root->DestroyComponent();
 		Figures.Pop();
 	}
+	SetMood(Battle);
 	RebuildTerrain(Battle.Grid);
 	ShowGoal(Battle);
 	for (const FUnit& Unit : Battle.Units)
@@ -584,6 +591,10 @@ void ABattleStage::SetMarks(EMark Mark, const TArray<FIntPoint>& Tiles)
 	{
 		Group->AddInstance(FTransform(FRotator::ZeroRotator, TileTop(P) + FVector(0, 0, Lift), FVector(Size, Size, 2.f) / 100.f));
 	}
+	if (Mark == EMark::Toll)
+	{
+		PlantTollFlags(Tiles);
+	}
 }
 
 void ABattleStage::PanCamera(FVector2D Direction, float DeltaSeconds)
@@ -608,5 +619,5 @@ void ABattleStage::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	Focus = FMath::VInterpTo(Focus, FocusGoal, DeltaSeconds, 6.f);
 	const FRotator Look(Pitch, 0.f, 0.f);
-	Camera->SetWorldLocationAndRotation(Focus - Look.Vector() * Zoom, Look);
+	Camera->SetWorldLocationAndRotation(Focus - Look.Vector() * Zoom + TickFeel(DeltaSeconds), Look);
 }

@@ -227,7 +227,7 @@ namespace FiveBells
 		}
 		if (Goal.Type == EGoal::TakeAndEscape && Holder == INDEX_NONE)
 		{
-			Out.Add({ ItemAt, Goal.ItemName, false });
+			Out.Insert({ ItemAt, Goal.ItemName, false }, 0); // it comes first
 		}
 		return Out;
 	}

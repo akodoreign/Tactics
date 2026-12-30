@@ -60,6 +60,20 @@ public:
 	void ZoomCamera(float Steps);
 	void FocusOn(FIntPoint P);
 
+	// Implemented in BattleStageFeel.cpp
+	/** The great bell swings in over the marked tiles, or over the middle of the view. Then pose it with T from 0 to 1. */
+	void BeginToll(const TArray<FIntPoint>& Tiles);
+	void PoseToll(float T);
+	/** Jolts the camera, in units of distance. */
+	void Kick(float Strength);
+	/** Moves the camera to the next group of tiles the Toll has marked. Returns the tile, or one off the board if there is none. */
+	FIntPoint LookAtNextTollPlace();
+	/** The same for what the goal still needs: a beacon, the item, an exit. */
+	FIntPoint LookAtNextGoalPlace(const FiveBells::FBattle& Battle);
+	float KickScale = 1.f; // 0 keeps the camera still
+	float TollShown = 0.f; // above 0 while the bell hangs over the board
+	TArray<FIntPoint> TollTiles;
+
 	UPROPERTY()
 	TArray<FFigure> Figures;
 
@@ -89,6 +103,35 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<USceneComponent> GoalProps;
+	UPROPERTY()
+	TObjectPtr<USceneComponent> TollBell;
+	UPROPERTY()
+	TObjectPtr<UPointLightComponent> TollLight;
+	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> TollRing;
+	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> TollPoles;
+	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> TollFlags;
+
+	FVector TollAt = FVector::ZeroVector;
+	int32 TollLook = 0;
+	int32 GoalLook = 0;
+	int32 TollRounds = 3;
+	float FeelClock = 0.f;
+	float KickNow = 0.f;
+	bool bMood = false; // the battle sets the light, not the title or the camp
+	float Bright = 3.6f;
+	float MoodBright = 3.6f;
+	FLinearColor Tint = FLinearColor(1.f, 0.88f, 0.72f);
+	FLinearColor MoodTint = Tint;
+
+	void BuildTollBell();
+	void PlantTollFlags(const TArray<FIntPoint>& Tiles);
+	void SetMood(const FiveBells::FBattle& Battle);
+	void AddBow(USceneComponent* Figure, const FVector& Hand, float Seat);
+	/** Returns how far the camera is jolted this frame. */
+	FVector TickFeel(float DeltaSeconds);
 
 	FiveBells::FGrid Shown;
 	FVector Focus = FVector::ZeroVector;

@@ -24,18 +24,22 @@ The scripts find the engine from the registry. Set `UE_ROOT` to override that.
 
 ## Controls
 
-| Input | Does |
-|---|---|
-| Left click | Select a hero, move, pick a target, confirm |
-| 1, 2, 3 | Stone, Wind, Tide while aiming |
-| Enter | Attack; Continue or New game on the title screen |
-| Right click or Esc | Back, or undo the move |
-| Space | Wait |
-| E | End turn |
-| R | Rewind one action, 3 per battle |
-| F | Auto-battle on or off |
-| Hold left Shift | Fast-forward |
-| WASD or arrows, wheel | Move and zoom the camera |
+| Mouse and keyboard | Gamepad | Does |
+|---|---|---|
+| Left click | D-pad or left stick, then A | Select a hero, move, pick a target, press a button |
+| 1, 2, 3 | Left, right | Stone, Wind, Tide while aiming |
+| Enter | A | Attack; Continue or New game on the title screen |
+| Right click or Esc | B | Back, or undo the move |
+| Space | X | Wait |
+| | LB, RB | To the next hero who can act |
+| E, R, F | Y, then pick the button | End turn, rewind one action, auto-battle on or off (B stops it) |
+| O, or Esc with nothing selected | Menu | Settings |
+| Hold left Shift | Hold RT | Fast-forward |
+| WASD or arrows, wheel | Right stick, press either stick | Move and zoom the camera |
+| T | View | Look at the tiles the next Toll has marked |
+| G | LT | Look at what the goal needs: a beacon, an item, an exit |
+
+Whichever was used last is in charge, and the hints on screen follow it.
 
 ## Where things are
 
@@ -43,6 +47,7 @@ The scripts find the engine from the registry. Set `UE_ROOT` to override that.
 |---|---|
 | `Source/FiveBellsCore` | Battle rules. No actors, no UI, deterministic. |
 | `Source/FiveBells` | Board, figures, camera, input and HUD. |
+| `Source/FiveBells/Private/Synth.cpp` | Every sound and piece of music, computed at run time. The console command `FiveBells.WriteSounds` saves them as .wav files in `Saved/Sounds`. |
 | `Content/Data` | Units, chapters, chapter order and camp talks as JSON. |
 | `Docs/DESIGN.md` | Rules, formulas, story. |
 | `Docs/ROADMAP.md` | What is done and what is next. |
