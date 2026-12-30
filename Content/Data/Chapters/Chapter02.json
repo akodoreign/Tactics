@@ -1,5 +1,7 @@
 {
   "title": "Chapter 2: The Ferry Flats",
+  "harsh_levels": 3,
+  "merciless_levels": 5,
   "objective": "Bring 2 of the 3 ferries to the east landing",
   "goal": { "type": "escort", "units": ["ferry_heron", "ferry_otter", "ferry_gull"], "tiles": [[16,4],[17,4],[16,5],[17,5],[16,6],[17,6]], "need": 2 },
   "reward_rounds": 9,

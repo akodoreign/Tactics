@@ -253,7 +253,7 @@ bool FOldSaveTest::RunTest(const FString&)
 	}
 	TestFalse(TEXT("An unknown difficulty is refused"), CampaignFromJson(New.Replace(TEXT("\"steady\""), TEXT("\"sideways\"")), C, bNewer));
 	TestFalse(TEXT("Version 2 must name one"), CampaignFromJson(New.Replace(TEXT("\"difficulty\""), TEXT("\"difficulties\"")), C, bNewer));
-	TestTrue(TEXT("A refused save changes nothing"), C.Difficulty == EDifficulty::Harsh && C.Heroes.Num() == 2);
+	TestTrue(TEXT("A refused save changes nothing"), C.Difficulty == EDifficulty::Merciless && C.Heroes.Num() == 2);
 
 	const FString Path = FPaths::AutomationTransientDir() / TEXT("FiveBellsOldSave/Campaign.json");
 	FString Error;

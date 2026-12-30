@@ -1,0 +1,68 @@
+# Playtest by squirrels
+
+Whether a battle is too hard is a matter of taste. How often five different players win it is not. So five simulated players, the squirrels, play the whole campaign and write everything down.
+
+```powershell
+Scripts\Build.ps1
+Scripts\Squirrels.ps1 -Runs 50                 # everyone, every difficulty: about 4 minutes
+Scripts\Squirrels.ps1 -Runs 40 -Sweep 6 -From 2  # Harsh with foes 2 to 7 levels stronger, to find what a chapter needs
+```
+
+They run one after another and are not part of `Check.ps1`.
+
+## Who plays
+
+| Squirrel | Skill | How it plays |
+|---|---|---|
+| Acorn | beginner | Misjudges a lot, ignores danger and stances, forgets heroes, never rewinds, camps at random |
+| Scamper | hasty | Misjudges some, a little careful, uses arts on a whim |
+| Forager | average | Knows the rules, slips now and then, camps sensibly, sometimes rewinds |
+| Hoarder | careful | Makes no slips, minds every danger, uses every rewind |
+| Old Grey | expert | As Hoarder, and plays six versions of each turn through the enemy's answer before choosing |
+
+A lost chapter is tried up to six times. After that it counts as giving up, and the company moves on so that later chapters are measured too.
+
+## What they write down
+
+In `Saved\Squirrels`, one set of CSV files for each squirrel:
+
+- `battles`: result, rounds, retreats, bonus, rewinds, arts, average level.
+- `blows`: every strike, miss, answer and art, with both stances and the damage.
+- `foes`: every foe's turn: orders, health, what it did, how many heroes it could have reached, whom it chose, what that gave and cost.
+- `falls`: every hero forced out: by whom, where, and how many foes and friends were near.
+
+Turns that were rewound are kept and marked `undone`.
+
+## 30 December 2026
+
+### Before: 750 campaigns
+- Nobody but Acorn ever felt the difficulty. Everyone else won 97 to 100% of chapters at the first try, even on Harsh.
+- All foes thought alike. 97% of their hits came from the winning stance, so the player's own choice of stance hardly mattered in the enemy phase.
+- Foes with orders to hold stood still when wounded.
+
+### Changed
+- Foes have **tempers**: see "Enemy behaviour" in [DESIGN.md](DESIGN.md). Hits from the winning stance fell from 97% to 63%, so a well chosen stance now protects.
+- The wounded no longer stand and wait.
+- Strong foes showed a flaw: with few heroes left and a captain who never leaves his post, up to 1 battle in 10 of chapter 1 froze. From round 15 all foes now advance.
+- **Harsh** was set anew for each chapter, and **Merciless** added, from a sweep of foes 2 to 7 levels stronger. In chapter 2, with foes 6 levels up, a careful but untrained company lost its boats by round 3 in every battle, so that chapter stays at 5.
+
+### After: 1,000 campaigns
+Chapters won at the first try:
+
+| | Gentle | Steady | Harsh | Merciless |
+|---|---|---|---|---|
+| Acorn | 100% | 87% (74% before) | 41% | 8% |
+| Scamper | 100% | 100% | 97% | 62% |
+| Forager | 100% | 100% | 98% | 67% |
+| Hoarder | 100% | 100% | 99% | 69% |
+| Old Grey | 100% | 100% | 100% | 94% |
+
+Old Grey never gave up on a chapter on Merciless. Forager gave up on 4 of 500, Hoarder on 11, Scamper on 15 and Acorn on 382.
+
+### Worth a look next
+- There is still a wide gap between Harsh and Merciless.
+- Careful is hardly better than average on Merciless. What helps there is thinking ahead.
+- Haruka is forced out most often, Kanbei least, though Kanbei also fights least. Reeves force out more heroes than any other foe.
+- Guards still let a hero in reach go in a quarter of their turns, because their orders keep them near their post.
+
+These are simulations. They say who wins, not whether it is fun.

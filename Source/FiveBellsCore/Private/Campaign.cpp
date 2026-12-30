@@ -111,6 +111,7 @@ namespace FiveBells
 			{ TEXT("Gentle"), TEXT("gentle"), TEXT("Foes have less health and miss more often. 5 rewinds in each battle."), 80, -15, 5 },
 			{ TEXT("Steady"), TEXT("steady"), TEXT("Every battle as it was meant. 3 rewinds."), 100, 0, 3 },
 			{ TEXT("Harsh"), TEXT("harsh"), TEXT("Foes are more experienced. 1 rewind."), 100, 0, 1 },
+			{ TEXT("Merciless"), TEXT("merciless"), TEXT("Foes are veterans. For those who plan the enemy's turn as well as their own. 1 rewind."), 100, 0, 1 },
 		};
 		static_assert(UE_ARRAY_COUNT(Table) == static_cast<int32>(EDifficulty::Num));
 		return Table[static_cast<int32>(Difficulty)];
@@ -291,7 +292,7 @@ namespace FiveBells
 	void FCampaign::Prepare(FBattle& Battle) const
 	{
 		const FDifficultyInfo& Level = DifficultyInfo(Difficulty);
-		const int32 Ahead = Difficulty == EDifficulty::Harsh ? Battle.HarshLevels : 0;
+		const int32 Ahead = Difficulty == EDifficulty::Harsh ? Battle.HarshLevels : Difficulty == EDifficulty::Merciless ? Battle.MercilessLevels : 0;
 		const auto Harden = [&Level, Ahead](FUnit& U)
 		{
 			for (int32 I = 0; I < Ahead; ++I)

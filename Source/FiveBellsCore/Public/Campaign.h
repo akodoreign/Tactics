@@ -64,14 +64,14 @@ namespace FiveBells
 	};
 
 	/** Chosen at New game and kept for the whole campaign. Steady plays every chapter exactly as its file says. */
-	enum class EDifficulty : uint8 { Gentle, Steady, Harsh, Num };
+	enum class EDifficulty : uint8 { Gentle, Steady, Harsh, Merciless, Num };
 
 	struct FDifficultyInfo
 	{
 		const TCHAR* Name;
 		const TCHAR* Key;  // in save files
 		const TCHAR* Text; // for the player
-		// On Harsh, foes also gain FBattle::HarshLevels levels.
+		// On Harsh and Merciless, foes also gain FBattle::HarshLevels or MercilessLevels levels.
 		int32 FoeHealth;   // percent of max HP
 		int32 FoeHit;      // added to weapon hit
 		int32 Rewinds;     // per battle

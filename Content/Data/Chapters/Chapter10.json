@@ -1,5 +1,7 @@
 {
   "title": "Chapter 10: The Sixth Name",
+  "harsh_levels": 4,
+  "merciless_levels": 7,
   "objective": "Hold the foundry for 6 rounds, then force Chancellor Uzen to retreat",
   "goal": { "type": "stages", "stages": [
     { "type": "survive", "rounds": 6, "objective": "Hold the foundry for 6 rounds, until the bell is poured" },
@@ -14,7 +16,6 @@
   ] },
   "reward_rounds": 13,
   "reward_retreats": 1,
-  "harsh_levels": 3,
   "map": [
     "#################",
     "#..#..=====..#..#",

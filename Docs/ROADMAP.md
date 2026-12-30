@@ -15,23 +15,25 @@ Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the scr
 - [x] **10. Finish.** Settings, difficulty, gamepad, a balance pass over all ten chapters, and `Scripts\Package.ps1`, which builds and checks a Windows version that runs without the editor.
 - [x] **11. Looks and comfort.** Own materials, richer scenery and figures, light and small effects. A camera that turns, a danger view, lessons, a warning before ending a turn early, and a way out of a battle.
 - [x] **12. Arts and close-ups.** One signature art for each hero. Close-ups of whoever speaks, figures that stir, finer panels and buttons.
+- [x] **13. Squirrels.** Five simulated players of rising skill, who log every blow and every foe's turn. From their data: foes with tempers, no more standoffs, Harsh set anew and a fourth difficulty, Merciless. See [PLAYTEST.md](PLAYTEST.md).
 
 ## Next
-Every planned milestone is done. What comes next should come from people playing it. Do not invent new milestones: wait for the owner.
+Every planned milestone is done. What comes next should come from people playing it. Do not invent new milestones: wait for the owner. Ideas are parked in [IDEAS.md](IDEAS.md) and taken up one at a time. This is a marathon.
 
 ## For the owner to decide
 - Whether and where to release the game. Nothing has been published except this source code. The packaged program is not signed, so Windows will probably warn about an unknown publisher.
 
 ## Known gaps
-- Nobody has played the campaign by hand. All balance numbers come from two simulated players, one reckless and one careful.
+- Nobody has played the campaign by hand. All balance numbers come from simulated players.
 - Nobody has listened to the sound. It was only measured, and the music may be too quiet at the default volumes. The console command `FiveBells.WriteSounds` writes every clip to `Saved/Sounds`.
 - A real gamepad, full screen in a visible window, and the packaged game on a computer without Unreal have not been tried. Only chapter 1 was played in the packaged build.
 - The lessons were written without watching a new player. The play-through logs how long a frame takes: about 6 ms on the computer it was made on. Slower ones have not been tried.
 - Progress is saved at camp, not in the middle of a battle.
 - Shrines and graves stand at the north side of their tile, so with the camera turned they can stand in front of a figure.
-- The simulated players never use arts, so nobody knows yet how much easier arts make each chapter, least of all on Harsh.
+- Average players and better almost never lose on Steady, and seldom on Harsh. That may be right, since heroes are still forced out, but only people can say whether it feels too safe.
+- Chapter 10 on Merciless can drag on past 30 rounds when heroes keep away. One battle in 5,618 on Merciless did not end by round 60.
 - With 14 heroes the camp talks are far down the list.
-- Chapter 8 is short for a careful player, about 5 rounds.
+- Chapter 8 is short for a careful player, about 4 rounds.
 - A captain coming back in chapter 9, and a full set of metals ending the Toll in chapter 10, are tested but have not been seen on screen.
 - Decided by the owner: the Android file server section in `Config/DefaultEngine.ini` stays, in case of a port later. Its token is public, so generate a new one before any Android build.
 

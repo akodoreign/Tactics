@@ -344,6 +344,7 @@ void SBattleHud::Construct(const FArguments& Args)
 						? FString::Printf(TEXT("\nAlly: walks to the goal when you end the turn, if a hero is within %d tiles"), FBattle::CompanyRange)
 						: FString(TEXT("\nAlly: holds this place"));
 				}
+				S += U->Team != ETeam::Player ? FString::Printf(TEXT("\n%s: %s"), TemperName(U->Temper), TemperText(U->Temper)) : FString();
 				S += U->bBruised ? TEXT("\nBruised: less max HP until rested at camp") : TEXT("");
 				S += U->bCarrying ? TEXT("\nCarrying a comrade: -2 move") : TEXT("");
 				S += U->ResolvePhases > 0 ? TEXT("\nResolve: +2 damage") : TEXT("");

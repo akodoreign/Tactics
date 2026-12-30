@@ -110,6 +110,15 @@ bool ABattleController::TourBattle()
 		[this]() { TourPress(EKeys::Gamepad_LeftStick_Right); },
 		[this, Goal]() { TourCheck(TEXT("pad moves the cursor"), Hovered == Goal); },
 		[this]() { Shot(TEXT("2b_pad_cursor")); },
+		[this]()
+		{
+			const FUnit* Foe = Battle().Units.FindByPredicate([](const FUnit& U) { return U.Team == ETeam::Enemy && U.IsActive(); });
+			TourCheck(TEXT("there is a foe to look at"), Foe != nullptr);
+			PadTo(Foe ? Foe->Pos : Hovered);
+		},
+		[]() {},
+		[this]() { Shot(TEXT("2g_foe_temper")); },
+		[this, Goal]() { PadTo(Goal); },
 		[this]() { TourPress(EKeys::Gamepad_FaceButton_Bottom); },
 		[this, Goal]() { TourCheck(TEXT("pad moves a hero"), Battle().Units[0].Pos == Goal && CanUndo()); TourPress(EKeys::Gamepad_FaceButton_Right); },
 		[this, Home]() { TourCheck(TEXT("pad undoes it"), Battle().Units[0].Pos == Home && Screen == EScreen::Selected); TourPress(EKeys::Gamepad_FaceButton_Top); },

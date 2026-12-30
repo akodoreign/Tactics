@@ -297,6 +297,70 @@ bool FAITest::RunTest(const FString&)
 	return true;
 }
 
+FB_TEST(FTemperTest, "Rules.Tempers")
+bool FTemperTest::RunTest(const FString&)
+{
+	// One foe in the middle, one hero a step away with a friend beside them, and one alone a little further off.
+	const auto Scene = [](ETemper Temper)
+	{
+		FBattle B = Duel(13, 3);
+		B.Units[0].Pos = FIntPoint(4, 1);
+		AddAlly(B, FIntPoint(4, 2));
+		AddAlly(B, FIntPoint(10, 1));
+		for (FUnit& U : B.Units)
+		{
+			U.Stats.MaxHP = U.HP = 60;
+			U.Stance = EStance::Stone;
+		}
+		B.Units[1].Pos = B.Units[1].Post = FIntPoint(6, 1);
+		B.Units[1].Temper = Temper;
+		B.Units[1].Stance = EStance::Wind;
+		return B;
+	};
+	const auto Struck = [](FBattle& B)
+	{
+		TArray<FBattleEvent> Out;
+		B.EndPlayerPhase(Out);
+		FinishEnemyPhase(B, Out);
+		const FBattleEvent* Blow = Out.FindByPredicate([](const FBattleEvent& E) { return (E.Type == EEvent::Strike || E.Type == EEvent::Miss) && E.Unit == 1; });
+		return Blow ? Blow->Target : INDEX_NONE;
+	};
+
+	FBattle B = Scene(ETemper::Steadfast);
+	TestNotEqual(TEXT("Steadfast: the nearest"), Struck(B), 3);
+	TestEqual(TEXT("in its own stance, though Stone beats it"), B.Units[1].Stance, EStance::Wind);
+	B = Scene(ETemper::Bold);
+	TestEqual(TEXT("Bold: whoever is alone"), Struck(B), 3);
+	TestEqual(TEXT("in its own stance"), B.Units[1].Stance, EStance::Wind);
+	B = Scene(ETemper::Cunning);
+	B.Units[3].bLeader = true;
+	TestEqual(TEXT("Cunning: Sayo"), Struck(B), 3);
+	TestEqual(TEXT("in the stance that beats hers"), B.Units[1].Stance, EStance::Tide);
+	B = Scene(ETemper::Drilled);
+	B.Units[2].HP = 25;
+	TestEqual(TEXT("Drilled: whoever is hurt"), Struck(B), 2);
+	B = Scene(ETemper::Wary);
+	B.Units[1].Weapon.MaxRange = 2;
+	B.Units[3].Weapon.MaxRange = 2;
+	TestNotEqual(TEXT("Wary: not the one who can strike back"), Struck(B), 3);
+
+	// A wound ends standing about, except for those who keep their post whatever happens.
+	for (const EMode Mode : { EMode::Hold, EMode::Guard })
+	{
+		for (const ETemper Temper : { ETemper::Steadfast, ETemper::Bold })
+		{
+			FBattle C = Duel(16, 3);
+			C.Units[1].Pos = C.Units[1].Post = FIntPoint(12, 1);
+			C.Units[1].Mode = Mode;
+			C.Units[1].Temper = Temper;
+			C.Units[1].HP -= 1;
+			PassRound(C);
+			TestEqual(TEXT("The hurt come forward"), C.Units[1].Pos != FIntPoint(12, 1), Mode == EMode::Hold || Temper != ETemper::Steadfast);
+		}
+	}
+	return true;
+}
+
 FB_TEST(FDangerTest, "Rules.DangerZone")
 bool FDangerTest::RunTest(const FString&)
 {
@@ -312,6 +376,21 @@ bool FDangerTest::RunTest(const FString&)
 	TestFalse(TEXT("until their round comes"), In(6));
 	B.Round = 2;
 	TestTrue(TEXT("when they may charge"), In(6));
+	B.Units[1].ChargeRound = 0;
+	TestFalse(TEXT("One who only holds stays longer"), In(6));
+	B.Round = FBattle::PatienceRound;
+	TestTrue(TEXT("but nobody waits for ever"), In(6));
+	for (const EMode Mode : { EMode::Hold, EMode::Guard, EMode::Zone })
+	{
+		FBattle C = Duel(16, 3);
+		C.Units[1].Pos = C.Units[1].Post = FIntPoint(12, 1);
+		C.Units[1].Mode = Mode;
+		C.Round = FBattle::PatienceRound - 1;
+		PassRound(C);
+		TestEqual(TEXT("One round early, they still wait"), C.Units[1].Pos, FIntPoint(12, 1));
+		PassRound(C);
+		TestNotEqual(TEXT("then they come"), C.Units[1].Pos, FIntPoint(12, 1));
+	}
 	B.Units[1].bRetreated = true;
 	TestFalse(TEXT("The gone are no danger, and heroes never are"), B.DangerZone().Contains(true));
 	return true;

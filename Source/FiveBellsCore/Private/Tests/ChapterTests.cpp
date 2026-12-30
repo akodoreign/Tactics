@@ -1,5 +1,6 @@
 #include "Async/ParallelFor.h"
 #include "Campaign.h"
+#include "CarefulPlayer.h"
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -63,268 +64,6 @@ namespace
 		}
 		return true;
 	}
-
-	/**
-	 * Plays the way a patient person might: strikes when it pays, heals, keeps out of reach of more foes than a hero can
-	 * stand, and does what the goal asks. It sees only what the player sees. It shows what good play can earn, where
-	 * auto-battle shows what haste costs.
-	 */
-	struct FCarefulPlayer
-	{
-		FBattle& B;
-		TArray<TArray<bool>> Threat; // by unit: tiles that foe could strike next turn
-		TArray<int32> ToGoal;        // steps left to a goal tile, or empty
-		TArray<const FUnit*> Captains;   // whom to force out, while they stand; only for late and shared goals
-		TArray<TArray<int32>> ToCaptain; // steps left to each of them
-
-		explicit FCarefulPlayer(FBattle& InBattle) : B(InBattle)
-		{
-			if (B.Goal.Type == EGoal::Reach || B.Goal.Type == EGoal::Escort)
-			{
-				Measure(B.Goal.Tiles);
-			}
-		}
-
-		void Measure(const TArray<FIntPoint>& Wanted)
-		{
-			FUnit Walker = B.Units[0];
-			ToGoal.Init(MAX_int32, B.Grid.Tiles.Num());
-			for (const FIntPoint& P : Wanted)
-			{
-				Walker.Pos = P;
-				const FReach Reach = B.Grid.Search(Walker, TArray<FUnit>(), MAX_int32 / 2);
-				for (int32 I = 0; I < ToGoal.Num(); ++I)
-				{
-					ToGoal[I] = Reach.Cost[I] == INDEX_NONE ? ToGoal[I] : FMath::Min(ToGoal[I], Reach.Cost[I]);
-				}
-			}
-		}
-
-		bool Unlit(FIntPoint P) const { return B.Goal.TakesTiles() && B.Goal.Tiles.Contains(P) && !B.Lit.Contains(P); }
-
-		void Look()
-		{
-			// What these two goals want next changes as they go.
-			if (B.Goal.TakesTiles())
-			{
-				Measure(B.Goal.Tiles.FilterByPredicate([this](const FIntPoint& P) { return Unlit(P); }));
-			}
-			else if (B.Goal.Type == EGoal::TakeAndEscape)
-			{
-				Measure(B.Holder == INDEX_NONE ? TArray<FIntPoint>{ B.ItemAt } : B.Goal.Tiles);
-			}
-			Captains.Reset();
-			ToCaptain.Reset();
-			for (const FUnit& U : B.Units)
-			{
-				if (U.Team == ETeam::Enemy && U.bLeader && U.IsActive() && B.Goal.CountsLeaders() && (B.Goal.Type == EGoal::DefeatTogether || B.Stage > 1))
-				{
-					Measure({ U.Pos });
-					Captains.Add(&U);
-					ToCaptain.Add(ToGoal);
-				}
-			}
-			Threat.Reset();
-			Threat.SetNum(B.Units.Num());
-			for (const FUnit& Foe : B.Units)
-			{
-				if (!Foe.IsActive() || Foe.Team == ETeam::Player)
-				{
-					continue;
-				}
-				TArray<bool>& Tiles = Threat[Foe.Id];
-				Tiles.Init(false, B.Grid.Tiles.Num());
-				const FReach Reach = B.ReachOf(Foe.Id);
-				const bool bRooted = Foe.Mode == EMode::Hold && (Foe.ChargeRound == 0 || B.Round < Foe.ChargeRound);
-				for (int32 I = 0; I < Tiles.Num(); ++I)
-				{
-					const FIntPoint From = B.Grid.Point(I);
-					if (Reach.Cost[I] == INDEX_NONE || (bRooted && From != Foe.Pos) || (Foe.Mode == EMode::Guard && Distance(From, Foe.Post) > Foe.GuardRadius))
-					{
-						continue;
-					}
-					for (int32 J = 0; J < Tiles.Num(); ++J)
-					{
-						Tiles[J] = Tiles[J] || Foe.Weapon.Reaches(Distance(From, B.Grid.Point(J)));
-					}
-				}
-			}
-		}
-
-		/** Damage to expect at a tile if every foe who can reach it strikes there. */
-		float Danger(const FUnit& Hero, FIntPoint P, int32 Gone) const
-		{
-			const FTerrainInfo& Ground = TerrainInfo(B.Grid.At(P));
-			float Sum = 0.f;
-			for (const FUnit& Foe : B.Units)
-			{
-				if (Threat[Foe.Id].IsEmpty() || Foe.Id == Gone || !Foe.IsActive() || !Threat[Foe.Id][B.Grid.Index(P)])
-				{
-					continue;
-				}
-				const int32 Hit = FMath::Clamp(Foe.Weapon.Hit + 2 * (Foe.Stats.Skill - Hero.Stats.Speed) - Ground.Avoid, 10, 100);
-				const int32 Damage = FMath::Max(1, Foe.Stats.Power + Foe.Weapon.Might - (Foe.Weapon.bRitual ? Hero.Stats.Ward : Hero.Stats.Guard) - Ground.Guard);
-				Sum += Hit * Damage * (Foe.Stats.Speed >= Hero.Stats.Speed + 4 ? 2 : 1) / 100.f;
-			}
-			return Sum;
-		}
-
-		/** This foe could strike someone the goal names next turn. */
-		bool Stalks(const FUnit& Foe) const
-		{
-			return B.Units.ContainsByPredicate([&](const FUnit& U) { return U.bInGoal && U.IsActive() && !Threat[Foe.Id].IsEmpty() && Threat[Foe.Id][B.Grid.Index(U.Pos)]; });
-		}
-
-		/** Forcing this captain out now would start the count before anyone is near the others. */
-		bool TooSoon(const FUnit& Foe) const
-		{
-			return B.Goal.Type == EGoal::DefeatTogether && B.FirstOut == 0 && Foe.bLeader && Captains.ContainsByPredicate([&](const FUnit* Other)
-			{
-				int32 Near = 0;
-				for (const FUnit& U : B.Units)
-				{
-					Near += U.IsHero() && U.IsActive() && Distance(U.Pos, Other->Pos) <= 6 ? 1 : 0;
-				}
-				return Other->Id != Foe.Id && Near < 2;
-			});
-		}
-
-		/** How well a tile serves the goal, in the same measure as damage. */
-		float Place(const FUnit& Hero, FIntPoint P) const
-		{
-			switch (B.Goal.Type)
-			{
-			case EGoal::Reach:
-			case EGoal::Beacons:
-			case EGoal::Seize:
-				return -1.5f * ToGoal[B.Grid.Index(P)];
-			case EGoal::TakeAndEscape:
-				return B.Holder == INDEX_NONE || B.Holder == Hero.Id ? -1.5f * ToGoal[B.Grid.Index(P)]
-					: -3.f * FMath::Max(0, Distance(P, B.Units[B.Holder].Pos) - 2) - 0.5f * ToGoal[B.Grid.Index(P)];
-			case EGoal::Escort:
-			case EGoal::Protect:
-			{
-				int32 Near = MAX_int32;
-				for (const FUnit& U : B.Units)
-				{
-					Near = U.bInGoal && U.IsActive() ? FMath::Min(Near, Distance(U.Pos, P)) : Near;
-				}
-				return Near == MAX_int32 ? 0.f : -3.f * FMath::Max(0, Near - 2) - (ToGoal.Num() > 0 ? 0.5f * ToGoal[B.Grid.Index(P)] : 0.f);
-			}
-			case EGoal::Survive:
-				return -1.f * Distance(P, Hero.Post);
-			default:
-			{
-				if (Captains.Num() > 0)
-				{
-					int32 Order = 0;
-					for (const FUnit& U : B.Units)
-					{
-						Order += U.IsHero() && U.IsActive() && U.Id < Hero.Id ? 1 : 0;
-					}
-					return -1.5f * ToCaptain[Order % Captains.Num()][B.Grid.Index(P)];
-				}
-				int32 Near = 0;
-				for (const FUnit& U : B.Units)
-				{
-					Near = U.bLeader && U.Team == ETeam::Enemy && U.IsActive() ? Distance(U.Pos, P) : Near;
-				}
-				return -1.5f * Near;
-			}
-			}
-		}
-
-		bool Step(TArray<FBattleEvent>& Out)
-		{
-			Look();
-			int32 Who = INDEX_NONE;
-			int32 Target = INDEX_NONE;
-			bool bHeal = false;
-			FIntPoint To = FIntPoint::ZeroValue;
-			EStance Stance = EStance::Stone;
-			float Best = -MAX_flt;
-			for (const FUnit& Hero : B.Units)
-			{
-				if (!Hero.IsHero() || !B.CanAct(Hero.Id))
-				{
-					continue;
-				}
-				const FReach Reach = B.ReachOf(Hero.Id);
-				const auto Stand = [&](FIntPoint P, int32 Gone)
-				{
-					const float D = Danger(Hero, P, Gone);
-					return Place(Hero, P) - 0.4f * D - (D >= Hero.HP ? 15.f + (Hero.bInGoal ? 15.f : 0.f) : 0.f) + TerrainInfo(B.Grid.At(P)).Heal * (Hero.HP < Hero.Stats.MaxHP ? 1.f : 0.f);
-				};
-				const float Now = Stand(Hero.Pos, INDEX_NONE);
-				const auto Consider = [&](float Score, FIntPoint P, int32 At, bool bHealing, EStance S)
-				{
-					if (Score - Now > Best)
-					{
-						Best = Score - Now;
-						Who = Hero.Id;
-						To = P;
-						Target = At;
-						bHeal = bHealing;
-						Stance = S;
-					}
-				};
-				for (int32 I = 0; I < B.Grid.Tiles.Num(); ++I)
-				{
-					const FIntPoint P = B.Grid.Point(I);
-					const bool bGoal = !B.Goal.TakesTiles() && B.Goal.Tiles.Contains(P);
-					// Lighting a beacon or taking the item is worth a blow or two.
-					const float Gain = Unlit(P) ? (B.Lit.Num() + 1 == B.GoalNeed() ? 1000.f : 30.f)
-						: B.Goal.Type == EGoal::TakeAndEscape && B.Holder == INDEX_NONE && P == B.ItemAt ? 30.f : 0.f;
-					if (!B.CanStop(Hero.Id, Reach, P) || (bGoal && !Hero.bInGoal))
-					{
-						continue;
-					}
-					if (bGoal)
-					{
-						Consider(1000.f, P, INDEX_NONE, false, Hero.Stance);
-						continue;
-					}
-					Consider(Gain + Stand(P, INDEX_NONE), P, INDEX_NONE, false, Hero.Stance);
-					for (const FUnit& Other : B.Units)
-					{
-						if (!Other.IsActive() || Other.Id == Hero.Id || !Hero.Weapon.Reaches(Distance(P, Other.Pos)))
-						{
-							continue;
-						}
-						if (!Hero.IsHostileTo(Other))
-						{
-							const int32 Missing = Other.Stats.MaxHP - Other.HP;
-							if (Hero.Weapon.bHeals && Missing > 0)
-							{
-								Consider(Gain + Stand(P, INDEX_NONE) + FMath::Min(Missing, B.HealAmount(Hero.Id)), P, Other.Id, true, Hero.Stance);
-							}
-							continue;
-						}
-						for (int32 S = 0; S < 3; ++S)
-						{
-							const FForecast F = B.Forecast(Hero.Id, P, Other.Id, static_cast<EStance>(S));
-							const int32 Full = F.Attacker.Damage * F.Attacker.Strikes;
-							const bool bOut = Full >= Other.HP;
-							const float Sure = F.Attacker.Hit / 100.f;
-							const float Taken = F.Defender.bCanStrike ? F.Defender.Hit * F.Defender.Damage * F.Defender.Strikes / 100.f * (bOut ? 1.f - Sure : 1.f) : 0.f;
-							const float Score = Sure * FMath::Min(Full, Other.HP) + (bOut ? 14.f * Sure : 0.f) + (Stalks(Other) ? 5.f * Sure : 0.f) - Taken - (Taken > 0.f && F.Defender.Damage >= Hero.HP ? 10.f : 0.f) - (bOut && TooSoon(Other) ? 40.f : 0.f);
-							Consider(Gain + Score + Stand(P, bOut && Sure > 0.7f ? Other.Id : INDEX_NONE), P, Other.Id, false, static_cast<EStance>(S));
-						}
-					}
-				}
-			}
-			if (Who == INDEX_NONE)
-			{
-				return false;
-			}
-			B.MoveUnit(Who, To, Out);
-			if (B.Outcome == EOutcome::Ongoing && (Target == INDEX_NONE || !(bHeal ? B.Heal(Who, Target, Out) : B.Attack(Who, Target, Stance, Out))))
-			{
-				B.Wait(Who);
-			}
-			return B.Outcome == EOutcome::Ongoing;
-		}
-	};
 
 	struct FTally
 	{
@@ -580,7 +319,8 @@ bool FDifficultyBalanceTest::RunTest(const FString&)
 		FTally Careful[static_cast<int32>(EDifficulty::Num)];
 		for (int32 D = 0; D < static_cast<int32>(EDifficulty::Num); ++D)
 		{
-			if (!PlayChapter(*this, Name, static_cast<EDifficulty>(D), false, Auto[D]) || !PlayChapter(*this, Name, static_cast<EDifficulty>(D), true, Careful[D]))
+			// Haste is not meant to get through Merciless.
+			if ((D != static_cast<int32>(EDifficulty::Merciless) && !PlayChapter(*this, Name, static_cast<EDifficulty>(D), false, Auto[D])) || !PlayChapter(*this, Name, static_cast<EDifficulty>(D), true, Careful[D]))
 			{
 				return false;
 			}
@@ -594,6 +334,9 @@ bool FDifficultyBalanceTest::RunTest(const FString&)
 		TestTrue(Name + TEXT(": even haste can win on Harsh"), Harsh.Wins > 0);
 		TestTrue(Name + TEXT(": careful play always wins on Gentle"), Careful[static_cast<int32>(EDifficulty::Gentle)].Wins == 20);
 		TestTrue(Name + TEXT(": and more often than not on Harsh"), Careful[static_cast<int32>(EDifficulty::Harsh)].Wins > 10);
+		const FTally& Merciless = Careful[static_cast<int32>(EDifficulty::Merciless)];
+		// This company has had no camp and uses no arts or rewinds. Whether Merciless can be won by one that has is for Scripts\Squirrels.ps1 to show.
+		TestTrue(Name + TEXT(": Merciless is harder than Harsh"), Merciless.Wins < Careful[static_cast<int32>(EDifficulty::Harsh)].Wins);
 	}
 	return true;
 }
@@ -680,7 +423,8 @@ bool FCampaignRunTest::RunTest(const FString&)
 		}
 	};
 
-	constexpr int32 Kinds = static_cast<int32>(EDifficulty::Num) * 2;
+	// Merciless asks for arts and rewinds, which these players do not use: the squirrels play that one.
+	constexpr int32 Kinds = (static_cast<int32>(EDifficulty::Harsh) + 1) * 2;
 	TArray<FRun> All;
 	All.SetNum(Kinds * Runs);
 	ParallelFor(All.Num(), [&](int32 I)
@@ -767,6 +511,13 @@ bool FUnrestedLevelTest::RunTest(const FString&)
 	TestEqual(TEXT("or none"), Ch.Battle.UnrestedTemplate.Level, 3);
 	TestFalse(TEXT("but not for fewer than none"), Load(TEXT("\"harsh_levels\":-1,"), Ch, Error));
 	TestTrue(TEXT("with a reason"), Error.Contains(TEXT("harsh_levels")));
+	FCampaign Merciless;
+	Merciless.Difficulty = EDifficulty::Merciless;
+	TestTrue(TEXT("Merciless has a number of its own"), Load(TEXT("\"merciless_levels\":7,\"unrested_level\":3,"), Ch, Error));
+	Merciless.Prepare(Ch.Battle);
+	TestEqual(TEXT("which it adds"), Ch.Battle.UnrestedTemplate.Level, 10);
+	TestFalse(TEXT("but never less than Harsh"), Load(TEXT("\"harsh_levels\":4,\"merciless_levels\":3,"), Ch, Error));
+	TestTrue(TEXT("with a reason too"), Error.Contains(TEXT("merciless_levels")));
 
 	// The bonus: in time, and with no more retreats than the chapter allows.
 	TestTrue(TEXT("A chapter can allow a retreat"), Load(TEXT("\"reward_rounds\":4,\"reward_retreats\":1,"), Ch, Error));

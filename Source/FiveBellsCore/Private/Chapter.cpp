@@ -26,6 +26,8 @@ namespace FiveBells
 		U.House = R.Str(Obj, TEXT("house"));
 		U.bMounted = R.Bool(Obj, TEXT("mounted"));
 		U.bWader = R.Bool(Obj, TEXT("wader"));
+		U.Temper = Pick<ETemper>(R, R.Str(Obj, TEXT("temper")), { { TEXT("cunning"), ETemper::Cunning }, { TEXT("steadfast"), ETemper::Steadfast }, { TEXT("bold"), ETemper::Bold },
+			{ TEXT("wary"), ETemper::Wary }, { TEXT("drilled"), ETemper::Drilled } }, ETemper::Cunning);
 
 		const TArray<int32> Stats = R.Ints(R.Array(Obj, TEXT("stats")), FStats::Num + 1, Key + TEXT(" stats"));
 		const TArray<int32> Growth = R.Ints(R.Array(Obj, TEXT("growth")), FStats::Num, Key + TEXT(" growth"));
@@ -486,6 +488,7 @@ namespace FiveBells
 					U.LevelUp();
 				}
 				U.bLeader = R.Bool(Spot, TEXT("leader"));
+				U.Temper = U.bLeader && Team == ETeam::Enemy ? ETemper::Cunning : U.Temper;
 				U.Group = R.Int(Spot, TEXT("group"));
 				U.GuardRadius = R.Int(Spot, TEXT("radius"));
 				U.ChargeRound = R.Int(Spot, TEXT("charge_round"));
@@ -547,6 +550,11 @@ namespace FiveBells
 		if (B.HarshLevels < 0 || B.HarshLevels > 9)
 		{
 			R.Fail(TEXT("\"harsh_levels\" must be from 0 to 9"));
+		}
+		B.MercilessLevels = R.Int(Obj, TEXT("merciless_levels"), FMath::Max(B.MercilessLevels, B.HarshLevels));
+		if (B.MercilessLevels < B.HarshLevels || B.MercilessLevels > 15)
+		{
+			R.Fail(TEXT("\"merciless_levels\" must be from \"harsh_levels\" to 15"));
 		}
 		B.UnrestedTemplate = ReadUnit(R, Units, TEXT("unrested"));
 		const int32 UnrestedLevel = R.Int(Obj, TEXT("unrested_level"), 1);

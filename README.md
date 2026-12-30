@@ -60,3 +60,5 @@ Whichever was used last is in charge, and the hints on screen follow it.
 | `Content/Art` | Materials, built by `Scripts/MakeMaterials.py`. |
 | `Docs/DESIGN.md` | Rules, formulas, story. |
 | `Docs/ROADMAP.md` | What is done and what is next. |
+| `Docs/PLAYTEST.md` | What the simulated players found. `Scripts\Squirrels.ps1` sends them out again. |
+| `Docs/IDEAS.md` | Ideas waiting their turn. |

@@ -44,6 +44,18 @@ namespace FiveBells
 		bool Reaches(int32 Range) const { return Range >= MinRange && Range <= MaxRange; }
 	};
 
+	/** How a foe makes up its mind. Players are told, so that they can use it. */
+	enum class ETemper : uint8
+	{
+		Cunning,   // reads stances, goes for healers and Sayo, minds its own safety
+		Steadfast, // the nearest hero, always in its own stance; keeps its post even when hurt
+		Bold,      // whoever stands alone, whatever the danger; always in its own stance
+		Wary,      // whoever cannot strike back, from where few can reach it; always in its own stance
+		Drilled    // reads stances, and joins in on whoever is already hurt
+	};
+	FIVEBELLSCORE_API const TCHAR* TemperName(ETemper Temper);
+	FIVEBELLSCORE_API const TCHAR* TemperText(ETemper Temper);
+
 	/** What a signature art does. */
 	enum class EArt : uint8
 	{
@@ -114,6 +126,7 @@ namespace FiveBells
 		bool bPinned = false;      // cannot walk until the end of its next phase
 
 		// Enemy behaviour
+		ETemper Temper = ETemper::Cunning;
 		EMode Mode = EMode::Charge;
 		int32 Group = 0;
 		int32 GuardRadius = 0;

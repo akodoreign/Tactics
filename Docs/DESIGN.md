@@ -92,15 +92,16 @@ Each hero has one art. It works once in a battle, is not an action, and needs no
 - A new bond rank is announced when it happens.
 
 ## Difficulty
-Chosen at New game and kept for the whole campaign. Chapters are written and balanced for Steady. Heroes and allies are the same on every difficulty.
+Chosen at New game and kept for the whole campaign. The strengths come from simulated players: see [PLAYTEST.md](PLAYTEST.md). Chapters are written and balanced for Steady. Heroes and allies are the same on every difficulty.
 
 | | Foes | Rewinds per battle |
 |---|---|---|
 | Gentle | 80% max HP, -15 hit | 5 |
 | Steady | as written | 3 |
-| Harsh | 2 levels higher | 1 |
+| Harsh | 2 to 5 levels higher | 1 |
+| Merciless | 5 to 7 levels higher | 1 |
 
-Harsh uses levels because flat health and hit were uneven: they hurt most in chapter 1 and hardly at all later. A chapter can change the 2 with an optional `harsh_levels`, from 0 to 9, which touches nothing on the other difficulties. The risen dead gain the same levels. The test `Chapters.OnEveryDifficulty` holds every chapter in `Campaign.json` to the order Gentle, Steady, Harsh, and to being winnable on Harsh by careful play.
+Harsh uses levels because flat health and hit were uneven: they hurt most in chapter 1 and hardly at all later. Each chapter sets its own with `harsh_levels`, from 0 to 9 (2 if left out), and `merciless_levels`, from `harsh_levels` to 15 (5 if left out). Neither touches the other difficulties. The risen dead gain the same levels. The test `Chapters.OnEveryDifficulty` holds every chapter in `Campaign.json` to the order Gentle, Steady, Harsh, and to being winnable on Harsh by careful play. It also checks that Merciless is harder than Harsh; that it can be won is for the squirrels to show.
 
 **Joining:** a hero in a chapter's `heroes` is in the company from then on. One who did not fight there can still join when it is won, through `joins`:
 
@@ -154,9 +155,20 @@ The optional `goal` object in a chapter file says how it is won. Without one, ev
 - `Chapters/Test/Escort.json` is a small example. It is used by the tests and the scripted play-through, not the campaign.
 
 ## Enemy behaviour (no randomness)
-- **Charge** always advances. **Zone** waits until a hero comes within MOV + range of its group, or one of them is hurt, then charges for good. **Guard(r)** fights within r tiles of its post. **Hold** never moves.
+- **Charge** always advances. **Zone** waits until a hero comes within MOV + range of its group, or one of them is hurt, then charges for good. **Guard(r)** fights within r tiles of its post. **Hold** stays where it is.
+- A wound turns Hold into Charge, and Guard too unless the foe is Steadfast. From round 15 (`PatienceRound`) every foe charges, so no battle can end in a standoff. The banner says so.
 - Order: units that can force a retreat, then ranged, then the rest, then by id.
-- Each unit scores every tile, target and stance: E - C/2 + T - 150*X, where E is expected damage dealt x100, C expected damage taken x100, T = 100*terrain defence + 5*avoid, and X is how many other heroes threaten that tile. +40*hit if the attack can force a retreat, +200 against healers and Sayo, +200 against a unit the goal names.
+- Each unit scores every tile, target and stance: E - C/2 + T - W*X + L, where E is expected damage dealt x100, C expected damage taken x100, T = 100*terrain defence + 5*avoid, X is how many other heroes threaten that tile, and W and L come from its temper. +40*hit if the attack can force a retreat, +200 against a unit the goal names.
+- **Tempers** (`temper` in `Units.json`) are shown when you look at a foe, so they can be used against it. Only the Cunning and the Drilled choose a stance. The others keep the one they stand in.
+
+| Temper | Who | Danger W | Liking L |
+|---|---|---|---|
+| Cunning | every enemy leader, all captains, Uzen | 150 | +200 for healers and Sayo |
+| Steadfast | levies, wardens, Ishigane guards, the Unrested | 80 | -90 for each step to the target: the nearest |
+| Bold | outriders, wreckers, skirmishers | 0 | +350 for whoever has no friend within 2 tiles |
+| Wary | archers, all other bows, smoke-bearers | 220 | +300 for whoever cannot strike back |
+| Drilled | reeves, Shiomi spears | 80 | up to +500, the more the target is hurt |
+
 - With no target, it takes the cheapest path toward a unit the goal names, or else the nearest hero or ally.
 
 ## Campaign

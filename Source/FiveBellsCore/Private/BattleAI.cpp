@@ -2,6 +2,28 @@
 
 namespace FiveBells
 {
+	const TCHAR* TemperName(ETemper Temper)
+	{
+		static const TCHAR* const Names[] = { TEXT("Cunning"), TEXT("Steadfast"), TEXT("Bold"), TEXT("Wary"), TEXT("Drilled") };
+		return Names[static_cast<int32>(Temper)];
+	}
+
+	const TCHAR* TemperText(ETemper Temper)
+	{
+		static const TCHAR* const Texts[] = {
+			TEXT("reads your stance, and looks for healers and Sayo"),
+			TEXT("goes for whoever is nearest, and never changes stance"),
+			TEXT("goes for whoever stands alone, and never changes stance"),
+			TEXT("strikes whoever cannot strike back, and never changes stance"),
+			TEXT("reads your stance, and joins in on whoever is hurt") };
+		return Texts[static_cast<int32>(Temper)];
+	}
+
+	bool FBattle::IsRooted(const FUnit& U) const
+	{
+		return U.Mode == EMode::Hold && Round < PatienceRound && (U.ChargeRound == 0 || Round < U.ChargeRound) && U.HP >= U.Stats.MaxHP;
+	}
+
 	/** Tiles a unit could strike this turn from anywhere it can stand. */
 	TArray<bool> FBattle::ThreatOf(const FUnit& U) const
 	{
@@ -41,7 +63,7 @@ namespace FiveBells
 			{
 				continue;
 			}
-			const bool bStays = Foe.Mode == EMode::Hold && (Foe.ChargeRound == 0 || Round < Foe.ChargeRound);
+			const bool bStays = IsRooted(Foe);
 			const TArray<bool> Threat = bStays ? TArray<bool>() : ThreatOf(Foe);
 			for (int32 I = 0; I < Danger.Num(); ++I)
 			{
@@ -60,7 +82,8 @@ namespace FiveBells
 			{
 				continue;
 			}
-			if (U.ChargeRound > 0 && Round >= U.ChargeRound)
+			const bool bHurt = U.HP < U.Stats.MaxHP;
+			if (Round >= PatienceRound || (U.ChargeRound > 0 && Round >= U.ChargeRound) || (bHurt && (U.Mode == EMode::Hold || (U.Mode == EMode::Guard && U.Temper != ETemper::Steadfast))))
 			{
 				U.Mode = EMode::Charge;
 			}
@@ -71,7 +94,7 @@ namespace FiveBells
 				{
 					return Hero.Team == ETeam::Player && Hero.IsActive() && Distance(Hero.Pos, U.Pos) <= Range;
 				});
-				if (bHeroNear || U.HP < U.Stats.MaxHP)
+				if (bHeroNear || bHurt)
 				{
 					Woken.AddUnique(U.Group);
 				}
@@ -104,6 +127,8 @@ namespace FiveBells
 				continue;
 			}
 			const FTerrainInfo& Ground = TerrainInfo(Grid.Tiles[I]);
+			const bool bReads = U.Temper == ETemper::Cunning || U.Temper == ETemper::Drilled;
+			const int32 Caution = U.Temper == ETemper::Bold ? 0 : U.Temper == ETemper::Wary ? 220 : U.Temper == ETemper::Cunning ? 150 : 80;
 
 			for (const FUnit& Target : Units)
 			{
@@ -117,17 +142,39 @@ namespace FiveBells
 					Threats += H != Target.Id && Threat[H].Num() > 0 && Threat[H][I] ? 1 : 0;
 				}
 
+				int32 Liking = Target.bInGoal ? 200 : 0;
+				switch (U.Temper)
+				{
+				case ETemper::Cunning:
+					Liking += Target.Weapon.bHeals || Target.bLeader ? 200 : 0;
+					break;
+				case ETemper::Steadfast:
+					Liking -= 90 * Distance(U.Pos, Target.Pos);
+					break;
+				case ETemper::Bold:
+					Liking += Units.ContainsByPredicate([&Target](const FUnit& X) { return X.IsActive() && X.Id != Target.Id && X.Team == Target.Team && Distance(X.Pos, Target.Pos) <= 2; }) ? 0 : 350;
+					break;
+				case ETemper::Wary:
+					Liking += Target.Weapon.Reaches(Distance(Tile, Target.Pos)) ? 0 : 300;
+					break;
+				case ETemper::Drilled:
+					Liking += 500 * (Target.Stats.MaxHP - Target.HP) / Target.Stats.MaxHP;
+					break;
+				}
+
 				for (int32 S = 0; S < 3; ++S)
 				{
+					if (!bReads && S != static_cast<int32>(U.Stance))
+					{
+						continue;
+					}
 					const FForecast F = Forecast(U.Id, Tile, Target.Id, static_cast<EStance>(S));
 					const int32 Dealt = F.Attacker.Hit * F.Attacker.Damage * F.Attacker.Strikes;
 					const int32 Taken = F.Defender.bCanStrike ? F.Defender.Hit * F.Defender.Damage * F.Defender.Strikes : 0;
 					const bool bLethal = F.Attacker.Damage * F.Attacker.Strikes >= Target.HP;
 
-					int32 Score = Dealt - Taken / 2 + 100 * Ground.Guard + 5 * Ground.Avoid - 150 * Threats;
+					int32 Score = Dealt - Taken / 2 + 100 * Ground.Guard + 5 * Ground.Avoid - Caution * Threats + Liking;
 					Score += bLethal ? 40 * F.Attacker.Hit : 0;
-					Score += Target.Weapon.bHeals || Target.bLeader ? 200 : 0;
-					Score += Target.bInGoal ? 200 : 0;
 					if (!Best.bValid || Score > Best.Score)
 					{
 						Best = { true, bLethal, Score, Tile, Target.Id, static_cast<EStance>(S) };

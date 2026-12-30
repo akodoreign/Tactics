@@ -1,10 +1,11 @@
 {
   "title": "Chapter 9: Three Letters at the Ford",
+  "harsh_levels": 3,
+  "merciless_levels": 6,
   "objective": "Force all three captains out within 3 rounds of each other",
   "goal": { "type": "defeat_together", "within": 3 },
   "reward_rounds": 12,
   "reward_retreats": 1,
-  "harsh_levels": 1,
   "map": [
     "HH.F....==....F.HH",
     "H.......==.......H",

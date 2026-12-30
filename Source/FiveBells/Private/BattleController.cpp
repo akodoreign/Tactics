@@ -1152,7 +1152,7 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 	case EEvent::PhaseStart:
 		if (bFirst)
 		{
-			Announce(Event.Team == ETeam::Player ? FString::Printf(TEXT("Round %d"), Event.Amount) : TEXT("Enemy phase"));
+			Announce(Event.Team == ETeam::Player ? FString::Printf(TEXT("Round %d%s"), Event.Amount, Event.Amount == FBattle::PatienceRound ? TEXT(": the foes lose patience") : TEXT("")) : TEXT("Enemy phase"));
 			for (int32 I = 0; I < Stage->Figures.Num(); ++I)
 			{
 				Stage->SetSpent(I, false);
