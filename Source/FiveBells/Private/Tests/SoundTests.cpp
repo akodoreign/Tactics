@@ -259,6 +259,13 @@ bool FGoalFeelTest::RunTest(const FString&)
 		Heard.Add(Sound);
 	}
 	TestEqual(TEXT("and each its own"), Heard.Num(), 3);
+	for (const EEvent Type : { EEvent::Gate, EEvent::Stage, EEvent::Metals })
+	{
+		FBattleEvent Event;
+		Event.Type = Type;
+		ESound Sound = ESound::Num;
+		TestTrue(TEXT("a gate, a stage and the pouring are heard"), SoundOf(Event, Sound));
+	}
 
 	const TArray<FGoalPlace> Places = GoalPlaces({ { FIntPoint(1, 1), TEXT("book"), false }, { FIntPoint(2, 1), TEXT("EXIT"), false }, { FIntPoint(20, 1), TEXT("EXIT"), false },
 		{ FIntPoint(20, 2), TEXT("EXIT"), false }, { FIntPoint(9, 9), TEXT("LIT"), true } });

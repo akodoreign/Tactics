@@ -180,6 +180,12 @@ void ABattleStage::Build(const FBattle& Battle)
 	for (const FUnit& Unit : Battle.Units)
 	{
 		AddFigure(Unit);
+		if (!Unit.IsActive())
+		{
+			// Not here yet: the figure waits out of sight until its stage begins.
+			Figures.Last().bVisible = false;
+			Figures.Last().Root->SetVisibility(false, true);
+		}
 	}
 	ShowGoal(Battle);
 	const FUnit* Lead = Battle.Units.FindByPredicate([](const FUnit& U) { return U.Team == ETeam::Player && U.bLeader; });
@@ -614,6 +620,17 @@ void ABattleStage::ShowGoal(const FBattle& Battle)
 				Glow(At + FVector(-20, 0, 150), 3000.f, 600.f)->AttachToComponent(GoalProps, FAttachmentTransformRules::KeepWorldTransform);
 			}
 		}
+	}
+	for (const FGoalMark& Mark : Battle.Goal.Type == EGoal::Seize ? Battle.GoalMarks() : TArray<FGoalMark>())
+	{
+		// A sluice at the back of the tile: two posts, a beam, and a red board that stands high once the gate is open.
+		const FVector At = TileTop(Mark.Tile) + FVector(36, 0, 0);
+		for (const float Side : { -34.f, 34.f })
+		{
+			Part(GoalProps, Cylinder, FColor(96, 66, 42), At + FVector(0, Side, 55), FVector(10, 10, 110));
+		}
+		Part(GoalProps, Cylinder, FColor(70, 72, 80), At + FVector(0, 0, 108), FVector(12, 12, 84), FRotator(0, 0, 90));
+		Part(GoalProps, Cube, FColor(190, 70, 44), At + FVector(0, 0, Mark.bDone ? 82 : 28), FVector(7, 58, 50));
 	}
 	if (Battle.Goal.Type == EGoal::TakeAndEscape && Battle.Holder == INDEX_NONE)
 	{

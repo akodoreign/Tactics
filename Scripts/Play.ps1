@@ -7,7 +7,7 @@ if ($Shots) {
     New-Item -ItemType Directory -Force $Shots | Out-Null
     $Arguments += @("`"-AutoShot=$((Resolve-Path $Shots).Path)`"", '-RenderOffScreen', '-unattended', '-nosound')
     $Game = Start-Process "$UE\Engine\Binaries\Win64\UnrealEditor.exe" $Arguments -PassThru
-    if (-not $Game.WaitForExit(240000)) { $Game.Kill(); Write-Output 'The game did not finish in 4 minutes and was stopped.'; exit 1 }
+    if (-not $Game.WaitForExit(480000)) { $Game.Kill(); Write-Output 'The game did not finish in 8 minutes and was stopped.'; exit 1 }
     exit $Game.ExitCode
 }
 & "$UE\Engine\Binaries\Win64\UnrealEditor.exe" @Arguments

@@ -257,11 +257,12 @@ void SBattleHud::Construct(const FArguments& Args)
 	const TSharedRef<SWidget> Header = Panel(
 		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Label(17, Gold, [](C X) { return X.Chapter.Title; }, true)]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[Label(12, Paper, [](C X) { return X.Chapter.Objective; })]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[Label(12, Paper, [](C X) { return X.Battle().Goal.Objective.IsEmpty() ? X.Chapter.Objective : X.Battle().Goal.Objective; })]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 2)[Label(12, FLinearColor(1.f, 0.55f, 0.2f), [](C X) { return X.Battle().GoalProgress(); }, true)]
 		+ SVerticalBox::Slot().AutoHeight()[Label(12, Dim, [](C X)
 		{
-			return FString::Printf(TEXT("Round %d     Rewinds %d     Bonus camp action: win by round %d with no retreats"), X.Battle().Round, X.RewindsLeft, X.Battle().RewardRounds);
+			const FString Now = FString::Printf(TEXT("Round %d     Rewinds %d"), X.Battle().Round, X.RewindsLeft);
+			return X.IsLastBattle() ? Now : Now + FString::Printf(TEXT("     Bonus camp action: win by round %d with no retreats"), X.Battle().RewardRounds); // no camp follows the last battle
 		})], OnBoard);
 
 	const TSharedRef<SWidget> TollPanel = Panel(
