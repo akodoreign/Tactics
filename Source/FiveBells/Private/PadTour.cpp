@@ -178,16 +178,18 @@ bool ABattleController::TourEnding()
 		[this]() { TourPlace = Story.Num(); TourPress(EKeys::Escape); },
 		[this]() { TourCheck(TEXT("settings open in the closing scene"), bSettingsOpen); TourPress(EKeys::SpaceBar); TourPress(EKeys::Gamepad_FaceButton_Left); },
 		[this]() { TourCheck(TEXT("and hold the scene still"), bSettingsOpen && Story.Num() == TourPlace); TourPress(EKeys::Escape); },
-		[this]() { TourCheck(TEXT("back to the same line"), !bSettingsOpen && Screen == EScreen::Story && bAtEnding && Story.Num() == TourPlace); TourPress(EKeys::Gamepad_FaceButton_Bottom); },
+		[this]() { TourCheck(TEXT("back to the same line"), !bSettingsOpen && Screen == EScreen::Story && bAtEnding && Story.Num() == TourPlace && BellRings == 0); TourPress(EKeys::Gamepad_FaceButton_Bottom); },
 		[this]()
 		{
 			TourCheck(TEXT("pad reads on"), Story.Num() == TourPlace - 1);
+			TourCheck(TEXT("the new bell rings, over the warm piece"), BellRings == 1 && PieceNow() == EMusic::Camp);
 			while (Story.Num() > 1) { NextLine(); }
 			TourPress(EKeys::Gamepad_FaceButton_Bottom);
 		},
 		[this]()
 		{
 			TourPlace = Pages.Num();
+			TourCheck(TEXT("and only once"), BellRings == 1 && PieceNow() == EMusic::Camp);
 			TourCheck(TEXT("ending pages"), Screen == EScreen::Ending && Pages.Num() >= 3 && Hud->HasPadFocus());
 			Shot(TEXT("15_ending_metals"));
 		},

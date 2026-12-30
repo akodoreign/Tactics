@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include "Settings.h"
+#include "Synth.h"
 #include "BattleController.generated.h"
 
 class SBattleHud;
@@ -108,6 +109,8 @@ public:
 	void March();
 	void PickStance(FiveBells::EStance Stance);
 	void NextLine();
+	/** Moves the camera to the tiles the next Toll has marked. */
+	void LookAtToll();
 	bool IsAuto() const { return bAuto; }
 	void OpenSettings();
 	void CloseSettings();
@@ -136,11 +139,13 @@ private:
 	int32 QueueAt = 0;
 	float EventTime = 0.f;
 	float EventStep = 0.f; // how far EventTime moved this frame
+	float HoldTime = 0.f;  // the board holds still this long after a blow
 	bool bEventStarted = false;
 	bool bAuto = false;
 	bool bResultStoryShown = false;
 	bool bAtCamp = false;
 	bool bAtEnding = false;
+	int32 BellRings = 0; // of the new bell, in this telling of the ending
 	bool bHasSave = false;
 	FString ChapterName;
 	FString SavePath;
@@ -189,9 +194,11 @@ private:
 	int32 TourPlace = 0;
 	FString TourSave;
 	FiveBells::EStance TourStance = FiveBells::EStance::Stone;
+	bool bTouredToll = false;
 	bool bTouredBattle = false;
 	bool bTouredAim = false;
 	bool TourTitle();
+	bool TourToll(); // in BattleControllerFeel.cpp
 	bool TourBattle();
 	bool TourAim();
 	bool TourCamp();
@@ -226,6 +233,8 @@ private:
 	void OpenCamp();
 	/** The closing scene and the pages after it. Changes nothing in the save, so it can be seen again. */
 	void PlayEnding();
+	/** Once, when the first line of the closing scene has been read. */
+	void RingNewBell();
 	void CampChanged(const FString& What);
 	bool Save();
 	void Select(int32 Unit);
@@ -235,6 +244,19 @@ private:
 	void Play(TArray<FiveBells::FBattleEvent>&& Events);
 	/** Shows the current event. Returns true when it has finished. */
 	bool ShowEvent(const FiveBells::FBattleEvent& Event, bool bFirst);
+	// Implemented in BattleControllerFeel.cpp
+	bool ShowRetreat(const FiveBells::FBattleEvent& Event, bool bFirst);
+	bool ShowToll(const FiveBells::FBattleEvent& Event, bool bFirst);
+	void LandBlow(const FiveBells::FBattleEvent& Blow);
+	bool IsShot(const FiveBells::FBattleEvent& Blow) const;
+	void StartEventSound(const FiveBells::FBattleEvent& Event);
+	void StepSound(int32 Leg);
+	void TickSound();
+	/** The music that belongs to this screen. */
+	FiveBells::EMusic PieceNow() const;
+	void SetVolumes();
+	/** A sample of the effects at their new volume. The music needs none: it is playing. */
+	void HearSetting(FiveBells::ESetting Which);
 	void AfterPlayback();
 	void RefreshMarks();
 	void Float(int32 Unit, const FString& Text, FLinearColor Color);

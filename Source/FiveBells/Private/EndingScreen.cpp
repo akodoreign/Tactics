@@ -1,4 +1,5 @@
 #include "BattleController.h"
+#include "GameSound.h"
 
 using namespace FiveBells;
 
@@ -21,10 +22,21 @@ void ABattleController::PlayEnding()
 	Stage->DressTitle(Bell, false);
 	bAtCamp = false;
 	bAtEnding = true;
+	BellRings = 0;
 	Pages = EndingPages(Campaign, Data.Ending, Roster);
 	Story = Data.Ending.Lines;
 	Screen = EScreen::Story;
 	RefreshMarks();
+}
+
+void ABattleController::RingNewBell()
+{
+	if (BellRings == 0)
+	{
+		++BellRings;
+		UGameSound::Play(this, ESound::Toll);
+		Stage->Kick(9.f);
+	}
 }
 
 void ABattleController::NextPage()
@@ -34,6 +46,7 @@ void ABattleController::NextPage()
 		return;
 	}
 	Pages.RemoveAt(0);
+	UGameSound::Play(this, ESound::Page);
 	if (Pages.IsEmpty())
 	{
 		GoToTitle();

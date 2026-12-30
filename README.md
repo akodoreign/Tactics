@@ -36,6 +36,7 @@ The scripts find the engine from the registry. Set `UE_ROOT` to override that.
 | O, or Esc with nothing selected | Menu | Settings |
 | Hold left Shift | Hold RT | Fast-forward |
 | WASD or arrows, wheel | Right stick, press either stick | Move and zoom the camera |
+| T | View | Look at the tiles the next Toll has marked |
 
 Whichever was used last is in charge, and the hints on screen follow it.
 
@@ -45,6 +46,7 @@ Whichever was used last is in charge, and the hints on screen follow it.
 |---|---|
 | `Source/FiveBellsCore` | Battle rules. No actors, no UI, deterministic. |
 | `Source/FiveBells` | Board, figures, camera, input and HUD. |
+| `Source/FiveBells/Private/Synth.cpp` | Every sound and piece of music, computed at run time. The console command `FiveBells.WriteSounds` saves them as .wav files in `Saved/Sounds`. |
 | `Content/Data` | Units, chapters, chapter order and camp talks as JSON. |
 | `Docs/DESIGN.md` | Rules, formulas, story. |
 | `Docs/ROADMAP.md` | What is done and what is next. |

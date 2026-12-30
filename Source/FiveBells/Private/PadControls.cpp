@@ -19,6 +19,7 @@ void ABattleController::BindPad()
 	InputComponent->BindKey(EKeys::Gamepad_RightShoulder, IE_Pressed, this, &ABattleController::PadNextHero);
 	InputComponent->BindKey(EKeys::Gamepad_LeftThumbstick, IE_Pressed, this, &ABattleController::ZoomOut);
 	InputComponent->BindKey(EKeys::Gamepad_RightThumbstick, IE_Pressed, this, &ABattleController::ZoomIn);
+	InputComponent->BindKey(EKeys::Gamepad_Special_Left, IE_Pressed, this, &ABattleController::LookAtToll);
 	InputComponent->BindKey(EKeys::Gamepad_Special_Right, IE_Pressed, this, &ABattleController::OpenSettings);
 	InputComponent->BindKey(EKeys::O, IE_Pressed, this, &ABattleController::OpenSettings);
 	for (const EInputEvent Event : { IE_Pressed, IE_Repeat })

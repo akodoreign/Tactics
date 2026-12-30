@@ -84,6 +84,7 @@ void ABattleController::StepSetting(ESetting Which, int32 Direction)
 	if (Which < ESetting::Num && Settings.Step(Which, Direction))
 	{
 		SettingsChanged();
+		HearSetting(Which);
 	}
 }
 
@@ -97,6 +98,7 @@ void ABattleController::PressSetting()
 	}
 	Settings.Cycle(Which);
 	SettingsChanged();
+	HearSetting(Which);
 }
 
 void ABattleController::SettingsChanged()
