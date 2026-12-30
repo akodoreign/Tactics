@@ -6,9 +6,20 @@
   "fumi":     { "name": "Tomoshibi Fumi",  "role": "Lantern-keeper", "house": "Tomoshibi", "stats": [18,7,6,6,2,8,5], "growth": [60,50,40,40,20,60], "weapon": { "name": "Paper lantern", "might": 3, "hit": 90, "crit": 0, "range": [1,2], "ritual": true, "heals": true } },
   "haruka":   { "name": "Nobori Haruka",   "role": "Rider",        "house": "Nobori",    "stats": [22,7,6,8,5,2,7], "growth": [80,45,40,50,35,20],  "mounted": true, "weapon": { "name": "Long lance", "might": 6, "hit": 80, "crit": 5 } },
 
+  "jinpachi": { "name": "Tomoshibi Jinpachi", "role": "Ward-caster", "house": "Tomoshibi", "stats": [19,8,7,5,2,9,5], "growth": [60,55,45,35,20,60], "weapon": { "name": "Ward slips", "might": 4, "hit": 85, "crit": 5, "range": [1,2], "ritual": true } },
+  "suzu":     { "name": "Nobori Suzu",     "role": "Horse archer", "house": "Nobori",   "stats": [20,6,8,8,3,3,7], "growth": [65,45,50,55,25,20],  "mounted": true, "weapon": { "name": "Saddle bow", "might": 5, "hit": 80, "crit": 5, "range": [2,2] } },
+  "tsuzura":  { "name": "Tsuzura",         "role": "Scout",        "house": "Unhoused", "stats": [20,6,9,10,3,4,6], "growth": [70,40,55,60,25,30], "weapon": { "name": "Paper knife", "might": 5, "hit": 90, "crit": 15 } },
+
   "levy":     { "name": "Levy",     "role": "Spear",  "house": "Raiders", "stats": [20,6,4,5,4,1,5], "growth": [70,40,30,30,30,15], "weapon": { "name": "Levy spear", "might": 7, "hit": 80, "crit": 0 } },
   "archer":   { "name": "Archer",   "role": "Bow",    "house": "Raiders", "stats": [17,5,6,6,3,2,5], "growth": [60,40,45,40,20,20], "weapon": { "name": "Short bow", "might": 7, "hit": 80, "crit": 0, "range": [2,2] } },
   "warden":   { "name": "Warden",   "role": "Maul",   "house": "Raiders", "stats": [24,7,4,3,6,0,4], "growth": [100,50,25,15,45,10], "weapon": { "name": "Maul", "might": 8, "hit": 70, "crit": 0 } },
   "outrider": { "name": "Outrider", "role": "Rider",  "house": "Raiders", "stats": [21,6,5,7,4,2,7], "growth": [75,40,35,45,30,15], "mounted": true, "weapon": { "name": "Lance", "might": 7, "hit": 75, "crit": 0 } },
-  "unrested": { "name": "Unrested", "role": "Restless dead", "house": "Unrested", "stats": [22,7,3,4,3,6,4], "growth": [80,45,20,25,20,40], "weapon": { "name": "Claws", "might": 6, "hit": 75, "crit": 0 } }
+  "smoke":    { "name": "Smoke-bearer", "role": "Censer", "house": "Raiders", "stats": [17,5,5,5,2,5,5], "growth": [60,45,40,35,20,40], "weapon": { "name": "Smoke censer", "might": 5, "hit": 80, "crit": 0, "range": [1,2], "ritual": true } },
+  "skirmisher": { "name": "Skirmisher", "role": "Mounted bow", "house": "Raiders", "stats": [18,5,6,7,3,2,7], "growth": [60,40,40,45,20,20], "mounted": true, "weapon": { "name": "Rider's bow", "might": 6, "hit": 75, "crit": 0, "range": [2,2] } },
+  "reeve":    { "name": "Reeve",    "role": "Halberd", "house": "Registry", "stats": [23,7,5,5,5,3,5], "growth": [90,45,35,30,40,25], "weapon": { "name": "Halberd", "might": 7, "hit": 78, "crit": 0 } },
+  "unrested": { "name": "Unrested", "role": "Restless dead", "house": "Unrested", "stats": [22,7,3,4,3,6,4], "growth": [80,45,20,25,20,40], "weapon": { "name": "Claws", "might": 6, "hit": 75, "crit": 0 } },
+
+  "lantern_west": { "name": "West lantern", "role": "Shrine lantern", "house": "Tomoshibi", "stats": [36,0,0,7,5,6,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Flame", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } },
+  "lantern_east": { "name": "East lantern", "role": "Shrine lantern", "house": "Tomoshibi", "stats": [36,0,0,7,5,6,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Flame", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } },
+  "lantern_pond": { "name": "Pond lantern", "role": "Shrine lantern", "house": "Tomoshibi", "stats": [36,0,0,7,5,6,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Flame", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } }
 }
