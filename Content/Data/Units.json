@@ -29,7 +29,7 @@
 
   "ridge_captain": { "name": "Ishigane Captain", "role": "Captain", "house": "Ishigane", "stats": [27,8,6,4,7,2,4], "growth": [100,50,40,25,45,20], "weapon": { "name": "Ridge glaive", "might": 7, "hit": 80, "crit": 0, "range": [1,2] } },
   "ridge_guard":   { "name": "Ishigane Guard",   "role": "Maul",    "house": "Ishigane", "stats": [24,7,4,3,6,0,4], "growth": [90,45,30,15,45,10], "weapon": { "name": "Maul", "might": 8, "hit": 75, "crit": 0 } },
-  "tide_captain":  { "name": "Shiomi Captain",   "role": "Captain", "house": "Shiomi",   "stats": [24,7,7,7,5,3,5], "growth": [85,45,45,45,35,25], "wader": true, "weapon": { "name": "Boathook", "might": 7, "hit": 85, "crit": 0 } },
+  "tide_captain":  { "name": "Shiomi Captain",   "role": "Spear", "house": "Shiomi",   "stats": [24,7,7,7,5,3,5], "growth": [85,45,45,45,35,25], "wader": true, "weapon": { "name": "Boathook", "might": 7, "hit": 85, "crit": 0 } },
   "tide_spear":    { "name": "Shiomi Spear",     "role": "Spear",   "house": "Shiomi",   "stats": [21,6,5,6,4,2,5], "growth": [75,40,35,40,30,20], "wader": true, "weapon": { "name": "Tide spear", "might": 7, "hit": 80, "crit": 0 } },
   "silk_captain":  { "name": "Kurehana Captain", "role": "Captain", "house": "Kurehana", "stats": [22,7,9,8,4,4,5], "growth": [75,45,55,50,25,30], "weapon": { "name": "Dyer's sabre", "might": 7, "hit": 90, "crit": 10 } },
   "silk_bow":      { "name": "Kurehana Bow",     "role": "Bow",     "house": "Kurehana", "stats": [17,6,7,7,3,3,5], "growth": [60,40,50,45,20,25], "weapon": { "name": "Lacquered bow", "might": 6, "hit": 85, "crit": 5, "range": [2,2] } },

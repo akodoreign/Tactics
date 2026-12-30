@@ -15,6 +15,7 @@ namespace FiveBells
 		Charm,                                     // the brass charm that calls a retreat
 		LevelUp, HeroPhase, EnemyPhase,
 		Toll,                                      // the cracked bell
+		NewBell,                                   // the whole one, at the end
 		Water, Fog, Rise,                          // what the bell brings
 		Rewind,                                    // the bell backward
 		Victory, Defeat,

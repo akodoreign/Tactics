@@ -300,6 +300,16 @@ namespace SynthParts
 		}
 	}
 
+	/** The bell cast at the end: the same pitch and the same voices, but none has a twin, so it does not waver, and nothing chokes the upper ones. */
+	void WholeBell(FTape& Tape, float Start, float Prime, float Gain)
+	{
+		const FPartial Cast[] = {
+			{ 0.5f, 0.7f, 18.f }, { 1.f, 0.95f, 13.f }, { 1.19f, 0.8f, 10.f }, { 1.5f, 0.45f, 8.f }, { 2.f, 1.4f, 9.f },
+			{ 2.61f, 0.6f, 5.5f }, { 3.f, 0.55f, 4.5f }, { 4.f, 0.4f, 3.f }, { 5.38f, 0.17f, 1.6f }, { 6.8f, 0.1f, 0.9f } };
+		Tape.Ring(Start, Prime, Cast, Gain, 0.f, 0.004f);
+		Tape.Drum(Start, Prime * 0.62f, Gain * 0.7f, 0.18f, 1.2f, 0.f, 11); // the same wooden beam
+	}
+
 	/** Five notes to the octave, so any two of them get along. */
 	struct FScale
 	{
@@ -367,7 +377,7 @@ namespace SynthParts
 const TCHAR* SoundName(ESound Sound)
 {
 	static const TCHAR* Names[] = { TEXT("Click"), TEXT("Select"), TEXT("Cancel"), TEXT("Page"), TEXT("Step"), TEXT("Strike"), TEXT("Critical"), TEXT("Miss"),
-		TEXT("Bow"), TEXT("Heal"), TEXT("Charm"), TEXT("LevelUp"), TEXT("HeroPhase"), TEXT("EnemyPhase"), TEXT("Toll"), TEXT("Water"), TEXT("Fog"),
+		TEXT("Bow"), TEXT("Heal"), TEXT("Charm"), TEXT("LevelUp"), TEXT("HeroPhase"), TEXT("EnemyPhase"), TEXT("Toll"), TEXT("NewBell"), TEXT("Water"), TEXT("Fog"),
 		TEXT("Rise"), TEXT("Rewind"), TEXT("Victory"), TEXT("Defeat") };
 	static_assert(UE_ARRAY_COUNT(Names) == static_cast<int32>(ESound::Num));
 	return Names[static_cast<int32>(Sound)];
@@ -503,9 +513,17 @@ FClip MakeSound(ESound Sound)
 		return X.Finish(0.46f);
 	}
 	case ESound::Toll:
+	case ESound::NewBell:
 	{
 		FTape X(8.f, false);
-		GreatBell(X, 0.f, Midi(50), 1.f);
+		if (Sound == ESound::Toll)
+		{
+			GreatBell(X, 0.f, Midi(50), 1.f);
+		}
+		else
+		{
+			WholeBell(X, 0.f, Midi(50), 1.f);
+		}
 		for (int32 I = 0; I < X.Num(); ++I)
 		{
 			// It would hum for a quarter of a minute; the game moves on sooner.

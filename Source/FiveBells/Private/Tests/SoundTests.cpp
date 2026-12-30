@@ -136,6 +136,43 @@ bool FSoundBellTest::RunTest(const FString&)
 	return true;
 }
 
+FB_FEEL_TEST(FSoundNewBellTest, "Sound.TheNewBellIsWhole")
+bool FSoundNewBellTest::RunTest(const FString&)
+{
+	const FClip Cracked = MakeSound(ESound::Toll);
+	const FClip Whole = MakeSound(ESound::NewBell);
+	const double Prime = 146.83;
+	for (const double Ratio : { 0.5, 1.0, 1.19, 2.0 })
+	{
+		const double On = Tone(Whole, Prime * Ratio, 0.5f, 2.f);
+		const double Beside = FMath::Max(Tone(Whole, Prime * Ratio * 0.93, 0.5f, 2.f), Tone(Whole, Prime * Ratio * 1.075, 0.5f, 2.f));
+		TestTrue(FString::Printf(TEXT("It has the old bell's voice at %.2f"), Ratio), On > Beside * 4.0 && Tone(Cracked, Prime * Ratio, 0.5f, 2.f) > 0.0);
+	}
+	// A voice with a close twin swells again after it has faded. One alone only fades.
+	const auto Swell = [Prime](const FClip& Clip, double Ratio)
+	{
+		double Least = 1.0, Most = 0.0;
+		for (float At = 0.4f; At < 4.f; At += 0.1f)
+		{
+			const double Now = Tone(Clip, Prime * Ratio, At, At + 0.3f);
+			Least = FMath::Min(Least, Now);
+			Most = FMath::Max(Most, Now / Least);
+		}
+		return Most;
+	};
+	for (const double Ratio : { 1.0, 2.0 })
+	{
+		const double Old = Swell(Cracked, Ratio), New = Swell(Whole, Ratio);
+		AddInfo(FString::Printf(TEXT("Swell at %.0f: cracked %.3f, whole %.3f"), Ratio, Old, New));
+		TestTrue(TEXT("The cracked bell wavers"), Old > 1.3);
+		TestTrue(TEXT("The new one does not"), New < 1.05);
+	}
+	const int32 Second = FClip::Rate * 2;
+	const float Start = Measure(Whole, 0, Second).Power, Late = Measure(Whole, Second * 3, Second * 4).Power, Last = Measure(Whole, Second * 6, Second * 7).Power;
+	TestTrue(TEXT("It sings on and dies away"), Late > 0.01f && Late < Start && Last < Late * 0.7f);
+	return true;
+}
+
 FB_FEEL_TEST(FSoundReadTest, "Sound.Playback")
 bool FSoundReadTest::RunTest(const FString&)
 {

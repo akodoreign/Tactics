@@ -99,7 +99,7 @@ void UGameSound::PlayNow(ESound Sound, float Volume, float Pitch)
 	if (UAudioComponent* One = Start(Sounds[static_cast<int32>(Sound)], Level, Pitch, true))
 	{
 		One->Play();
-		if (Sound == ESound::Toll)
+		if (Sound == ESound::Toll || Sound == ESound::NewBell)
 		{
 			QuietUntil = GetGameInstance()->GetWorld()->GetRealTimeSeconds() + 3.5;
 		}

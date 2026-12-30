@@ -142,7 +142,7 @@ Painted wooden figures on a diorama board: simple turned shapes, one strong colo
 Everything is computed when the game starts, from decaying sines, filtered noise and plucked-string loops. No recordings and no downloads. Tunes are written by a random walk over a five-note scale with a fixed seed.
 
 - **Music:** a slow piece for the title and story, a warm one for camp, after a win and through the ending, a drummed one for battle. Each loops without a seam and steps back while the bell rings.
-- **The great bell** is the one sound allowed to be loud. Rewind plays a higher one backward.
+- **The great bell** is the one sound allowed to be loud. The bell cast in the ending has the same pitch and voices without the wavering or the rattle. Rewind plays a higher one backward.
 - **Levels:** the loudest effect and any piece of music together stay below full scale. Several effects at once can still add up past it.
 
 ## Research behind this
