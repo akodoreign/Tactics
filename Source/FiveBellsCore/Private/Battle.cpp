@@ -565,7 +565,9 @@ namespace FiveBells
 			U.Braced = 0;
 			U.bCarrying = U.bCarryNext;
 			U.bCarryNext = false;
-			const int32 Amount = FMath::Min(TerrainInfo(Grid.At(U.Pos)).Heal, U.Stats.MaxHP - U.HP);
+			// Foes who have lost patience find no rest, or one on a shrine could outlast a tired company for ever.
+			const int32 Rest = U.Team == ETeam::Enemy && Round >= PatienceRound ? 0 : TerrainInfo(Grid.At(U.Pos)).Heal;
+			const int32 Amount = FMath::Min(Rest, U.Stats.MaxHP - U.HP);
 			if (Amount > 0)
 			{
 				U.HP += Amount;

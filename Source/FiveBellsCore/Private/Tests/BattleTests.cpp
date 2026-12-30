@@ -396,6 +396,31 @@ bool FDangerTest::RunTest(const FString&)
 	return true;
 }
 
+FB_TEST(FShrineRestTest, "Rules.ShrinesTireOfFoes")
+bool FShrineRestTest::RunTest(const FString&)
+{
+	// Out of each other's reach, both hurt and both on a shrine. Returns what a round there gives them.
+	const auto Rest = [](int32 Round)
+	{
+		FBattle B = Duel(16, 3);
+		B.Units[1].Pos = B.Units[1].Post = FIntPoint(12, 1);
+		for (FUnit& U : B.Units)
+		{
+			B.Grid.Tiles[B.Grid.Index(U.Pos)] = ETerrain::Shrine;
+			U.Stats.Move = 0;
+			U.HP = 5;
+		}
+		B.Round = Round;
+		PassRound(B);
+		return FIntPoint(B.Units[0].HP - 5, B.Units[1].HP - 5);
+	};
+	const int32 Heal = TerrainInfo(ETerrain::Shrine).Heal;
+	TestTrue(TEXT("Shrines heal"), Heal > 0);
+	TestEqual(TEXT("both sides, at first"), Rest(1), FIntPoint(Heal, Heal));
+	TestEqual(TEXT("but only heroes once the foes lose patience"), Rest(FBattle::PatienceRound), FIntPoint(Heal, 0));
+	return true;
+}
+
 FB_TEST(FBondRankTest, "Rules.BondRanksAreAnnounced")
 bool FBondRankTest::RunTest(const FString&)
 {
