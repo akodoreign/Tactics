@@ -1081,7 +1081,8 @@ void ABattleController::PlayerTick(float DeltaSeconds)
 float ABattleController::PlaySpeed() const
 {
 	const bool bTour = !ShotFolder.IsEmpty() && ShotStep >= 5 && ShotStep != 7;
-	return bTour ? 5.f : IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::Gamepad_RightTrigger) ? 3.f : Settings.PlaySpeed();
+	// The march through the later chapters is long, so its battles run faster still.
+	return bTour ? (ShotStep == 27 || ShotStep == 28 ? 14.f : 5.f) : IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::Gamepad_RightTrigger) ? 3.f : Settings.PlaySpeed();
 }
 
 void ABattleController::Shot(const TCHAR* Name)
@@ -1089,6 +1090,9 @@ void ABattleController::Shot(const TCHAR* Name)
 	FScreenshotRequest::RequestScreenshot(ShotFolder / Name + TEXT(".png"), true, false);
 	UE_LOG(LogFiveBells, Display, TEXT("AutoShot %s: round %d, screen %d"), Name, Battle().Round, static_cast<int32>(Screen));
 }
+
+/** How many chapters of the campaign the tour plays. */
+static constexpr int32 LastTourChapter = 7;
 
 /** A scripted tour through every screen, used to check the game by eye without a person at the mouse. */
 void ABattleController::TakeShots(float DeltaSeconds)
@@ -1272,72 +1276,122 @@ void ABattleController::TakeShots(float DeltaSeconds)
 	case 22:
 		if (ShotClock > 1.f) { Shot(TEXT("12_goal_result")); Next(); }
 		break;
-	case 23:
+	case 23: // back to the real company, and on through the campaign
 		if (ShotClock > 0.5f)
 		{
-			Check(TEXT("lanterns load"), StartChapter(TEXT("Chapter05")) && Battle().Goal.Type == EGoal::Protect);
-			while (Screen == EScreen::Story) { NextLine(); }
+			GoToTitle();
+			ContinueGame();
 			Next();
 		}
 		break;
-	case 24:
-		if (ShotClock > 3.f) { Shot(TEXT("13_lanterns")); Next(); }
-		break;
-	case 29:
-		if (ShotClock > 0.5f) // back to the hall as it is at the start, with the item still in place
+	case 24: // steps 24 to 28 repeat for each chapter up to LastTourChapter
+		if (ShotClock > 0.5f)
 		{
-			StartChapter(TEXT("Chapter07"));
-			while (Screen == EScreen::Story) { NextLine(); }
-			Stage->FocusOn(Battle().ItemAt + FIntPoint(4, 3));
+			const int32 Won = Campaign.Completed.Num();
+			March();
+			Check(TEXT("march"), Screen == EScreen::Story && Data.Chapters.IsValidIndex(Won) && ChapterName == Data.Chapters[Won] && !Campaign.bCamping);
+			ShotTries = 0;
 			Next();
 		}
 		break;
-	case 30:
-		if (ShotClock > 3.f) { Shot(TEXT("16_item_at_rest")); Next(); }
-		break;
-	case 31:
-		if (TourGoal()) { Next(); }
-		break;
-	case 25: // put a hero beside a beacon and walk onto it, then undo and walk again
-	case 27: // the same for the item
+	case 25:
 		if (ShotClock > 0.5f)
 		{
-			const bool bBeacons = ShotStep == 25;
-			bool bOk = StartChapter(bBeacons ? TEXT("Chapter06") : TEXT("Chapter07"));
 			while (Screen == EScreen::Story) { NextLine(); }
-			FBattle& B = Chapter.Battle;
-			const FIntPoint To = bBeacons ? B.Goal.Tiles[0] : B.ItemAt;
-			const auto Done = [&]() { return bBeacons ? B.Lit.Num() == 1 : B.Holder == 0; };
-			for (const FIntPoint& Side : { FIntPoint(0, 1), FIntPoint(1, 0), FIntPoint(-1, 0) })
-			{
-				if (B.Units[0].Pos != To + Side && !B.UnitAt(To + Side) && TerrainInfo(B.Grid.At(To + Side)).FootCost > 0)
-				{
-					B.Units[0].Pos = To + Side;
-					break;
-				}
-			}
-			Stage->Sync(B);
-			Select(0);
-			Hovered = To;
-			Click();
-			bOk &= Done();
-			Screen = EScreen::Selected;
-			Queue.Reset();
-			Cancel();
-			bOk &= !Done();
-			Hovered = To;
-			Click();
-			bOk &= Done();
-			Hovered = FIntPoint(-1, -1);
-			Stage->FocusOn(bBeacons ? FIntPoint(14, 4) : FIntPoint(13, 4));
-			Stage->ZoomCamera(-20.f);
-			Check(bBeacons ? TEXT("beacon and undo") : TEXT("item and undo"), bOk);
 			Next();
 		}
 		break;
 	case 26:
+		if (ShotClock > 3.f)
+		{
+			if (ShotTries == 0) { Shot(*FString::Printf(TEXT("13_%s_start"), *ChapterName)); }
+			bAuto = true;
+			Next();
+		}
+		break;
+	case 27: // the fourth round, after a Toll has done its work
+		if ((Battle().Round >= 4 && ShotClock > 1.f && Screen == EScreen::Watching) || Battle().Outcome != EOutcome::Ongoing)
+		{
+			if (ShotTries == 0) { Shot(*FString::Printf(TEXT("13_%s_toll"), *ChapterName)); }
+			Next();
+		}
+		break;
 	case 28:
-		if (ShotClock > 3.f) { Shot(ShotStep == 26 ? TEXT("14_beacon") : TEXT("15_item")); Next(); }
+		if (Screen == EScreen::Story && Battle().Outcome != EOutcome::Ongoing)
+		{
+			while (Screen == EScreen::Story) { NextLine(); }
+		}
+		if (Screen != EScreen::Finished)
+		{
+			break;
+		}
+		if (Battle().Outcome == EOutcome::Defeat && ShotTries < 5)
+		{
+			// Auto-battle may lose. Try again as a person would, with other luck than the fixed seed gives.
+			++ShotTries;
+			Retry();
+			Chapter.Battle.Random.Initialize(7 + ShotTries);
+			Check(TEXT("try again"), Screen == EScreen::Story && Battle().Outcome == EOutcome::Ongoing);
+			ShotStep = 25;
+			ShotClock = 0.f;
+			break;
+		}
+		{
+			const int32 Won = Campaign.Completed.Num();
+			MakeCamp();
+			Check(TEXT("chapter won"), Screen == EScreen::Camp && Campaign.Completed.Num() == Won + 1);
+			Rest();
+			Next();
+			ShotStep = Won + 1 < LastTourChapter && Screen == EScreen::Camp ? 24 : ShotStep;
+		}
+		break;
+	case 29:
+		if (ShotClock > 3.f)
+		{
+			Check(TEXT("twelve at camp"), Roster.Num() == 12);
+			Shot(TEXT("14_camp_twelve"));
+			Next();
+		}
+		break;
+	case 30: // put a hero beside a beacon and walk onto it, then undo and walk again
+		if (ShotClock > 0.5f)
+		{
+			bool bOk = StartChapter(TEXT("Chapter06"));
+			while (Screen == EScreen::Story) { NextLine(); }
+			FBattle& B = Chapter.Battle;
+			const FIntPoint To = B.Goal.Tiles[0];
+			B.Units[0].Pos = To + FIntPoint(-1, 0);
+			Stage->Sync(B);
+			Select(0);
+			Hovered = To;
+			Click();
+			bOk &= B.Lit.Num() == 1;
+			Screen = EScreen::Selected;
+			Queue.Reset();
+			Cancel();
+			bOk &= B.Lit.Num() == 0;
+			Hovered = To;
+			Click();
+			bOk &= B.Lit.Num() == 1;
+			Hovered = FIntPoint(-1, -1);
+			Stage->ZoomCamera(-20.f);
+			Check(TEXT("beacon and undo"), bOk);
+			Next();
+		}
+		break;
+	case 31:
+		if (ShotClock > 3.f) { Shot(TEXT("15_beacon")); Next(); }
+		break;
+	case 32: // the way to an item and the exits, then taking it, all with a pad
+		if (ShotClock > 0.5f)
+		{
+			StartChapter(TEXT("Chapter07"));
+			while (Screen == EScreen::Story) { NextLine(); }
+			Next();
+		}
+		break;
+	case 33:
+		if (TourGoal()) { Next(); }
 		break;
 	default:
 		if (ShotClock > 1.5f) { QuitGame(); }

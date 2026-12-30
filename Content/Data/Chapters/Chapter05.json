@@ -2,6 +2,7 @@
   "title": "Chapter 5: Three Lanterns",
   "objective": "Keep two of the three lanterns lit through round 8",
   "goal": { "type": "protect", "units": ["lantern_west", "lantern_east", "lantern_pond"], "need": 2, "rounds": 8 },
+  "unrested_level": 4,
   "map": [
     "HHF....==....FFHH",
     "HF.....==.....FFH",
@@ -18,13 +19,16 @@
     "FF.......==..FHHH"
   ],
   "heroes": [
-    { "unit": "sayo",     "at": [7,7],  "level": 4 },
-    { "unit": "gorou",    "at": [7,5],  "level": 4 },
-    { "unit": "nagi",     "at": [9,8],  "level": 4, "stance": "tide" },
-    { "unit": "itsuki",   "at": [8,6],  "level": 4, "stance": "wind" },
-    { "unit": "fumi",     "at": [8,7],  "level": 4, "stance": "tide" },
-    { "unit": "haruka",   "at": [10,7], "level": 4, "stance": "wind" },
-    { "unit": "jinpachi", "at": [5,7],  "level": 4, "stance": "tide" }
+    { "unit": "sayo",     "at": [7,7],  "level": 5 },
+    { "unit": "gorou",    "at": [7,5],  "level": 5 },
+    { "unit": "nagi",     "at": [9,8],  "level": 5, "stance": "tide" },
+    { "unit": "itsuki",   "at": [8,6],  "level": 5, "stance": "wind" },
+    { "unit": "fumi",     "at": [8,7],  "level": 5, "stance": "tide" },
+    { "unit": "haruka",   "at": [10,7], "level": 5, "stance": "wind" },
+    { "unit": "jinpachi", "at": [5,7],  "level": 5, "stance": "tide" },
+    { "unit": "rokuta",   "at": [10,9], "level": 5, "stance": "tide" },
+    { "unit": "sumire",   "at": [9,6], "level": 5, "stance": "wind" },
+    { "unit": "hatsu",    "at": [4,7], "level": 5 }
   ],
   "allies": [
     { "unit": "lantern_west", "at": [4,6] },
@@ -32,19 +36,26 @@
     { "unit": "lantern_pond", "at": [7,9] }
   ],
   "foes": [
-    { "unit": "levy",     "at": [7,2],  "level": 4, "stance": "wind", "mode": "charge" },
-    { "unit": "levy",     "at": [8,2],  "level": 4, "mode": "charge" },
-    { "unit": "archer",   "at": [6,1],  "level": 4, "stance": "tide", "mode": "charge" },
-    { "unit": "smoke",    "at": [9,1],  "level": 4, "stance": "tide", "mode": "charge" },
-    { "unit": "warden",   "at": [0,7],  "level": 4, "mode": "charge" },
-    { "unit": "levy",     "at": [0,8],  "level": 4, "stance": "wind", "mode": "charge" },
-    { "unit": "outrider", "at": [16,7], "level": 4, "stance": "wind", "mode": "hold", "charge_round": 2 },
-    { "unit": "archer",   "at": [16,8], "level": 4, "mode": "hold", "charge_round": 2 },
-    { "unit": "levy",     "at": [9,12], "level": 4, "stance": "tide", "mode": "hold", "charge_round": 3 },
-    { "unit": "smoke",    "at": [10,12], "level": 4, "mode": "hold", "charge_round": 3 },
-    { "unit": "warden",   "at": [8,0],  "level": 8, "stance": "tide", "mode": "hold", "charge_round": 5, "leader": true, "name": "Captain Hamaji" }
+    { "unit": "levy",     "at": [7,2],  "level": 5, "stance": "wind", "mode": "charge" },
+    { "unit": "levy",     "at": [8,2],  "level": 5, "mode": "charge" },
+    { "unit": "archer",   "at": [6,1],  "level": 5, "stance": "tide", "mode": "charge" },
+    { "unit": "smoke",    "at": [9,1],  "level": 5, "stance": "tide", "mode": "charge" },
+    { "unit": "warden",   "at": [0,7],  "level": 5, "mode": "charge" },
+    { "unit": "levy",     "at": [0,8],  "level": 5, "stance": "wind", "mode": "charge" },
+    { "unit": "outrider", "at": [16,7], "level": 5, "stance": "wind", "mode": "hold", "charge_round": 2 },
+    { "unit": "archer",   "at": [16,8], "level": 5, "mode": "hold", "charge_round": 2 },
+    { "unit": "levy",     "at": [9,12], "level": 5, "stance": "tide", "mode": "hold", "charge_round": 3 },
+    { "unit": "smoke",    "at": [10,12], "level": 5, "mode": "hold", "charge_round": 3 },
+    { "unit": "skirmisher", "at": [7,0],  "level": 5, "stance": "wind", "mode": "hold", "charge_round": 4 },
+    { "unit": "skirmisher", "at": [15,8], "level": 5, "mode": "hold", "charge_round": 4 },
+    { "unit": "warden",   "at": [8,0],  "level": 9, "stance": "tide", "mode": "hold", "charge_round": 5, "leader": true, "name": "Captain Hamaji" }
   ],
   "bonds": [
+    { "pair": ["sayo", "gorou"], "points": 10 },
+    { "pair": ["nagi", "haruka"], "points": 10 },
+    { "pair": ["nagi", "rokuta"], "points": 10 },
+    { "pair": ["itsuki", "sumire"], "points": 10 },
+    { "pair": ["gorou", "hatsu"], "points": 10 },
     { "pair": ["fumi", "jinpachi"], "points": 10 }
   ],
   "tolls": [
@@ -52,6 +63,7 @@
     { "round": 6, "effect": "restless_rising", "tiles": [[3,3],[12,3]] }
   ],
   "intro": [
+    { "who": "Tomoshibi Fumi", "text": "My old shrine copies every crest it is shown. If anyone can put a name to the sixth, they can. Mind the soup." },
     { "who": "Tomoshibi Jinpachi", "text": "Visitors! Good evening. We are surrounded, the oil is low, and I have burned the soup." },
     { "who": "Tomoshibi Fumi", "text": "Jinpachi. How many are at the gates?" },
     { "who": "Tomoshibi Jinpachi", "text": "All of them, I think. I counted twice, hoping to be wrong the first time." },

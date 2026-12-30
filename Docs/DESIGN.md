@@ -75,7 +75,7 @@ Chosen at New game and kept for the whole campaign. Chapters are written and bal
 Takes effect at the start of the player phase in rounds 3, 6, 9 and so on.
 1. **Rising Tide:** marked tiles go one step wetter for 3 rounds.
 2. **Grave Fog:** for 3 rounds, attacks from range 2+ have -25 hit.
-3. **Restless Rising:** Unrested climb from marked graves and attack either side.
+3. **Restless Rising:** Unrested climb from marked graves and attack either side. A chapter's optional `unrested_level` sets their level; it is 1 when left out.
 4. **Turning:** every unit's stance changes to the one that beat it.
 5. **Deep Ring:** this round, MOV -2 (minimum 2), and units that have not moved have +3 DEF.
 

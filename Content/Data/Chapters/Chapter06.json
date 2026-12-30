@@ -1,8 +1,8 @@
 {
   "title": "Chapter 6: Beacons on the Plain",
-  "objective": "Light all three beacons by the end of round 10",
-  "goal": { "type": "beacons", "tiles": [[9,2],[18,2],[16,9]], "need": 3, "rounds": 10 },
-  "reward_rounds": 8,
+  "objective": "Light all three beacons by the end of round 8",
+  "goal": { "type": "beacons", "tiles": [[9,2],[18,2],[16,9]], "need": 3, "rounds": 8 },
+  "reward_rounds": 7,
   "map": [
     "..F......H......F...",
     ".F......HHH......F..",
@@ -19,36 +19,45 @@
     "..FFF....WW....FFF.."
   ],
   "heroes": [
-    { "unit": "sayo",     "at": [2,5], "level": 5 },
-    { "unit": "gorou",    "at": [3,5], "level": 5 },
-    { "unit": "nagi",     "at": [3,7], "level": 5, "stance": "tide" },
-    { "unit": "itsuki",   "at": [2,4], "level": 5, "stance": "wind" },
-    { "unit": "fumi",     "at": [1,5], "level": 5, "stance": "tide" },
-    { "unit": "haruka",   "at": [3,3], "level": 5, "stance": "wind" },
-    { "unit": "jinpachi", "at": [2,6], "level": 5, "stance": "tide" },
-    { "unit": "suzu",     "at": [4,6], "level": 5, "stance": "wind" }
+    { "unit": "sayo",     "at": [2,5], "level": 6 },
+    { "unit": "gorou",    "at": [3,5], "level": 6 },
+    { "unit": "nagi",     "at": [3,7], "level": 6, "stance": "tide" },
+    { "unit": "itsuki",   "at": [2,4], "level": 6, "stance": "wind" },
+    { "unit": "fumi",     "at": [1,5], "level": 6, "stance": "tide" },
+    { "unit": "haruka",   "at": [3,3], "level": 6, "stance": "wind" },
+    { "unit": "jinpachi", "at": [2,6], "level": 6, "stance": "tide" },
+    { "unit": "suzu",     "at": [4,6], "level": 6, "stance": "wind" },
+    { "unit": "rokuta",   "at": [4,8], "level": 6, "stance": "tide" },
+    { "unit": "sumire",   "at": [3,4], "level": 6, "stance": "wind" },
+    { "unit": "hatsu",    "at": [4,5], "level": 6 }
   ],
   "foes": [
-    { "unit": "levy",       "at": [9,3],   "level": 4, "mode": "guard", "radius": 2 },
-    { "unit": "archer",     "at": [10,2],  "level": 4, "stance": "tide", "mode": "guard", "radius": 1 },
-    { "unit": "outrider",   "at": [12,5],  "level": 4, "stance": "wind", "mode": "zone", "group": 1 },
-    { "unit": "outrider",   "at": [13,6],  "level": 4, "mode": "zone", "group": 1 },
-    { "unit": "skirmisher", "at": [13,4],  "level": 4, "stance": "tide", "mode": "zone", "group": 1 },
-    { "unit": "skirmisher", "at": [13,8],  "level": 4, "stance": "wind", "mode": "charge" },
-    { "unit": "levy",       "at": [18,3],  "level": 4, "stance": "wind", "mode": "guard", "radius": 2 },
-    { "unit": "archer",     "at": [18,1],  "level": 4, "mode": "guard", "radius": 2 },
-    { "unit": "warden",     "at": [16,10], "level": 4, "stance": "tide", "mode": "guard", "radius": 2 },
-    { "unit": "archer",     "at": [17,10], "level": 4, "mode": "guard", "radius": 2 },
-    { "unit": "outrider",   "at": [15,5],  "level": 8, "stance": "tide", "mode": "hold", "charge_round": 4, "leader": true, "name": "Captain Tobei" }
+    { "unit": "levy",       "at": [9,3],   "level": 6, "mode": "guard", "radius": 2 },
+    { "unit": "archer",     "at": [10,2],  "level": 6, "stance": "tide", "mode": "guard", "radius": 1 },
+    { "unit": "outrider",   "at": [12,5],  "level": 6, "stance": "wind", "mode": "zone", "group": 1 },
+    { "unit": "outrider",   "at": [13,6],  "level": 6, "mode": "zone", "group": 1 },
+    { "unit": "skirmisher", "at": [13,4],  "level": 6, "stance": "tide", "mode": "zone", "group": 1 },
+    { "unit": "skirmisher", "at": [13,8],  "level": 6, "stance": "wind", "mode": "charge" },
+    { "unit": "levy",       "at": [18,3],  "level": 6, "stance": "wind", "mode": "guard", "radius": 2 },
+    { "unit": "archer",     "at": [18,1],  "level": 6, "mode": "guard", "radius": 2 },
+    { "unit": "warden",     "at": [16,10], "level": 6, "stance": "tide", "mode": "guard", "radius": 2 },
+    { "unit": "archer",     "at": [17,10], "level": 6, "mode": "guard", "radius": 2 },
+    { "unit": "levy",       "at": [8,3],   "level": 6, "stance": "wind", "mode": "guard", "radius": 2 },
+    { "unit": "smoke",      "at": [17,8],  "level": 6, "stance": "wind", "mode": "guard", "radius": 2 },
+    { "unit": "outrider",   "at": [15,5],  "level": 10, "stance": "tide", "mode": "hold", "charge_round": 4, "leader": true, "name": "Captain Tobei" }
   ],
   "bonds": [
+    { "pair": ["sayo", "gorou"], "points": 10 },
+    { "pair": ["nagi", "haruka"], "points": 10 },
+    { "pair": ["nagi", "rokuta"], "points": 10 },
+    { "pair": ["itsuki", "sumire"], "points": 10 },
+    { "pair": ["gorou", "hatsu"], "points": 10 },
     { "pair": ["fumi", "jinpachi"], "points": 10 },
     { "pair": ["haruka", "suzu"], "points": 10 }
   ],
   "tolls": [
     { "round": 3, "effect": "deep_ring" },
-    { "round": 6, "effect": "rising_tide", "tiles": [[9,6],[10,6],[9,8],[10,8]] },
-    { "round": 9, "effect": "turning" }
+    { "round": 6, "effect": "rising_tide", "tiles": [[9,6],[10,6],[9,8],[10,8]] }
   ],
   "intro": [
     { "who": "Nobori Suzu", "text": "You! With the bell! Can any of you ride? Never mind, can any of you run?" },
@@ -58,7 +67,7 @@
     { "who": "Nobori Haruka", "text": "One fire means war. Three together mean council: every rider sheathes their lance and comes to talk. No one has lit three since before I was born." },
     { "who": "Captain Tobei", "text": "And no one will tonight. The order is sealed. I do not have to like it." },
     { "who": "Nobori Suzu", "text": "I have flint, tinder and a very fast horse. Stand on a beacon and I will show you the rest!" },
-    { "who": "Tomoshibi Jinpachi", "text": "Ten rounds, then sunrise. I give us nine good ones and a disappointment." }
+    { "who": "Tomoshibi Jinpachi", "text": "Eight rounds, then sunrise. I give us seven good ones and a disappointment." }
   ],
   "victory": [
     { "who": "Captain Tobei", "text": "Three fires. Then I am a rider at a council, not a captain in a war. I am not sorry." },

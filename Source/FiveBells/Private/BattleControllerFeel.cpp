@@ -110,7 +110,7 @@ void ABattleController::StartEventSound(const FBattleEvent& Event)
 bool ABattleController::IsShot(const FBattleEvent& Blow) const
 {
 	const FWeapon& Weapon = Battle().Units[Blow.Unit].Weapon;
-	return Weapon.MaxRange > 1 && !Weapon.bRitual;
+	return Weapon.MinRange > 1 && !Weapon.bRitual; // a harpoon also stabs, so it lunges
 }
 
 /** The moment a blow arrives: a sound, a jolt, and the board holds its breath. */
@@ -208,7 +208,7 @@ bool ABattleController::TourGoal()
 		[]() {},
 		[]() {},
 		[]() {},
-		[this, Seen]() { TourCheck(TEXT("item and exits are out of view"), !Seen(Battle().ItemAt) && !Seen(Battle().Goal.Tiles[0])); Shot(TEXT("17_goal_pointers")); },
+		[this, Seen]() { TourCheck(TEXT("item and exits are out of view"), !Seen(Battle().ItemAt) && !Seen(Battle().Goal.Tiles[0])); Shot(TEXT("16_goal_pointers")); },
 		[this]() { TourPress(EKeys::G); },
 		[]() {},
 		[]() {},
@@ -217,7 +217,7 @@ bool ABattleController::TourGoal()
 		[]() {},
 		[]() {},
 		[]() {},
-		[this, Seen]() { TourCheck(TEXT("the pad's LT shows the exits"), bPad && Seen(Battle().Goal.Tiles[0])); Shot(TEXT("18_exits")); },
+		[this, Seen]() { TourCheck(TEXT("the pad's LT shows the exits"), bPad && Seen(Battle().Goal.Tiles[0])); Shot(TEXT("17_exits")); },
 		[this]()
 		{
 			Chapter.Battle.Units[0].Pos = Battle().ItemAt + FIntPoint(0, 1);

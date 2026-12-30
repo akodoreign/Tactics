@@ -1,0 +1,74 @@
+{
+  "title": "Chapter 2: The Ferry Flats",
+  "objective": "Bring 2 of the 3 ferries to the east landing",
+  "goal": { "type": "escort", "units": ["ferry_heron", "ferry_otter", "ferry_gull"], "tiles": [[16,4],[17,4],[16,5],[17,5],[16,6],[17,6]], "need": 2 },
+  "reward_rounds": 9,
+  "map": [
+    "FF....H.....FF..HH",
+    "F..FF.......F....H",
+    "......HH......S...",
+    "==================",
+    "~~~~~~~~..~~~~~~==",
+    "~~WW~~~~~~~~WW~~==",
+    "~~~~~~.~~~~~~~~~==",
+    "WWWW~~~~WWWW~~~~~~",
+    "....~~......~~....",
+    "..F.........F..H..",
+    ".FF..HH.....FF.HHF",
+    "FF...H......F....F"
+  ],
+  "heroes": [
+    { "unit": "sayo",   "at": [2,3], "level": 2 },
+    { "unit": "gorou",  "at": [4,3], "level": 2 },
+    { "unit": "nagi",   "at": [4,5], "level": 2, "stance": "tide" },
+    { "unit": "itsuki", "at": [3,2], "level": 2, "stance": "wind" },
+    { "unit": "fumi",   "at": [1,3], "level": 2, "stance": "tide" },
+    { "unit": "haruka", "at": [3,3], "level": 2, "stance": "wind" },
+    { "unit": "rokuta", "at": [4,6], "level": 2, "stance": "tide" }
+  ],
+  "allies": [
+    { "unit": "ferry_heron", "at": [1,4], "level": 2 },
+    { "unit": "ferry_otter", "at": [1,5], "level": 2 },
+    { "unit": "ferry_gull",  "at": [1,6], "level": 2 }
+  ],
+  "foes": [
+    { "unit": "levy",     "at": [10,3], "level": 2, "stance": "wind", "mode": "zone", "group": 1 },
+    { "unit": "archer",   "at": [11,2], "level": 2, "mode": "zone", "group": 1 },
+    { "unit": "wrecker",  "at": [9,6],  "level": 2, "stance": "tide", "mode": "zone", "group": 2 },
+    { "unit": "wrecker",  "at": [11,6], "level": 2, "mode": "zone", "group": 2 },
+    { "unit": "archer",   "at": [9,8],  "level": 2, "stance": "wind", "mode": "guard", "radius": 2 },
+    { "unit": "outrider", "at": [12,1], "level": 1, "stance": "tide", "mode": "hold", "charge_round": 4 },
+    { "unit": "wrecker",  "at": [13,8], "level": 1, "stance": "wind", "mode": "hold", "charge_round": 5 },
+    { "unit": "warden",   "at": [15,4], "level": 4, "stance": "wind", "mode": "guard", "radius": 2, "leader": true, "name": "Toll-captain Isago" }
+  ],
+  "bonds": [
+    { "pair": ["sayo", "gorou"], "points": 10 },
+    { "pair": ["nagi", "haruka"], "points": 10 },
+    { "pair": ["nagi", "rokuta"], "points": 10 }
+  ],
+  "tolls": [
+    { "round": 3, "effect": "rising_tide", "tiles": [[4,7],[5,7],[6,7],[7,7],[8,4],[9,4]] },
+    { "round": 6, "effect": "turning" },
+    { "round": 9, "effect": "rising_tide", "tiles": [[12,7],[13,7],[10,5],[11,5]] },
+    { "round": 12, "effect": "grave_fog" },
+    { "round": 15, "effect": "deep_ring" }
+  ],
+  "intro": [
+    { "who": "Shiomi Rokuta", "text": "Low tide, three ferries, and no water to float them. My crews are hauling by hand. You want passage? Then you want to help push." },
+    { "who": "Arai Sayo", "text": "Who are the people on the bank with hooks?" },
+    { "who": "Shiomi Rokuta", "text": "Toll collectors, they say. The toll went up this morning. Now it is the boats." },
+    { "who": "Toll-captain Isago", "text": "By sealed order, nothing crosses to the south. Hand over the ferries and keep your charms quiet." },
+    { "who": "Shiomi Nagi", "text": "Cousin, whatever you were going to charge us, halve it." },
+    { "who": "Shiomi Rokuta", "text": "Get two boats to the east landing and you ride at a third off. Lose none and we may discuss soup." },
+    { "who": "Tomoshibi Fumi", "text": "The bell will pull the tide in on the third round. Keep the boats off the marked water." }
+  ],
+  "victory": [
+    { "who": "Toll-captain Isago", "text": "Enough. I was paid to stop boats, not to sink with them. The wax on my order is on your deck, if you want it." },
+    { "who": "Kurehana Itsuki", "text": "The same seal as Dogen's. A chancellor who fears ferries." },
+    { "who": "Shiomi Rokuta", "text": "I carried an envoy under that seal two days ago. She went up the maple pass and tipped badly. I am coming with you. We can settle my rate on the way." },
+    { "who": "Arai Sayo", "text": "Then we follow her, before somebody closes the pass as well." }
+  ],
+  "defeat": [
+    { "who": "Shiomi Rokuta", "text": "Boats can be patched, and so can we. The tide goes out again tomorrow. I will only charge you once." }
+  ]
+}
