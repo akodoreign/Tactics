@@ -11,9 +11,9 @@ Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the scr
 - [x] **6. Chapters 2 to 4.** Rokuta, Sumire and Hatsu join. Tests play the whole campaign in order with one company.
 - [x] **7. Sound and feel.** Generated sound effects and music, a bell for the Toll, hit pauses, retreat and Toll animation, distinct archers, pointers to marked tiles.
 - [x] **8. Chapters 5 to 7.** Jinpachi, Suzu and Tsuzura join. Lanterns to protect, beacons to light, and a book to steal.
+- [x] **9. Chapters 8 to 10.** Orie and Kanbei Roku join. Gates to seize, captains to force out together, a last battle in two stages, and the ending.
 
 ## Next
-- [ ] **9. Chapters 8 to 10.** Done: the ending, and heroes who join on a win. Left: the three chapters and their goals. Orie and Kanbei Roku join.
 - [ ] **10. Finish.** Done: settings, difficulty, gamepad. Left, once all ten chapters are in: balance pass, packaged release.
 
 ## Team
@@ -30,7 +30,8 @@ Any other session: if a `team/*` branch has a commit from the last 5 hours, or t
 - Gamepad control has only been tried with simulated key presses, and full screen never in a visible window. A person with a real pad should try both.
 - Harsh is probably too hard: auto-battle wins chapter 1 only 4 times in 20. Gentle and Harsh are first guesses until the balance pass.
 - Nobody has listened to the sound yet. It was only measured, and the music may be too quiet at the default volumes. The console command `FiveBells.WriteSounds` writes every clip to `Saved/Sounds`.
-- The ending has only been reached through a stand-in chapter, not by winning chapter 10. The new bell still uses the cracked bell's sound.
+- Nobody has played the campaign by hand. Chapter 8 is short, chapter 9 costs the most retreats, and the camp bonus is rare in both.
+- A captain coming back in chapter 9, and a full set of metals ending the Toll in chapter 10, are tested but have not been seen on screen.
 - Harsh hardly changes chapters 5 and 7 for auto-battle, though chapter 1 is very hard on it. The balance pass should even this out.
 
 ## Rules for the work
