@@ -1,3 +1,4 @@
+#include "Async/ParallelFor.h"
 #include "Campaign.h"
 #include "Misc/AutomationTest.h"
 
@@ -16,38 +17,51 @@ bool FLateDifficultyTest::RunTest(const FString&)
 			const FString What = Name + TEXT(" ") + DifficultyInfo(Difficulty).Name;
 			FCampaign Campaign;
 			Campaign.Difficulty = Difficulty;
-			int32 Wins = 0;
 			constexpr int32 Runs = 20;
-			for (int32 Seed = 1; Seed <= Runs; ++Seed)
+			FChapter Ch;
+			FString Error;
+			if (!LoadChapterFile(Name, 1, Ch, Error))
 			{
-				FChapter Ch;
-				FString Error;
-				if (!LoadChapterFile(Name, Seed, Ch, Error))
+				AddError(Error);
+				return false;
+			}
+			const FBattle Written = Ch.Battle;
+			Campaign.Prepare(Ch.Battle);
+			const FBattle& B = Ch.Battle;
+			for (const FUnit& U : B.Units)
+			{
+				const int32 Change = U.Stats.MaxHP - Written.Units[U.Id].Stats.MaxHP;
+				TestTrue(What + TEXT(": ") + U.Name, U.Team == ETeam::Player ? Change == 0 : Difficulty == EDifficulty::Harsh ? Change > 0 : Change < 0);
+			}
+			TestTrue(What + TEXT(" has the same goal"), B.GoalProgress() == Written.GoalProgress() && B.GoalNeed() == Written.GoalNeed() && B.Goal.Rounds == Written.Goal.Rounds);
+
+			// The battles share nothing, so they are played side by side.
+			TArray<EOutcome> Ends;
+			Ends.Init(EOutcome::Ongoing, Runs);
+			ParallelFor(Runs, [&](int32 I)
+			{
+				FChapter Mine;
+				FString Why;
+				if (!LoadChapterFile(Name, I + 1, Mine, Why))
 				{
-					AddError(Error);
-					return false;
+					return; // left ongoing, which fails below
 				}
-				FBattle& B = Ch.Battle;
-				const FBattle Written = B;
-				Campaign.Prepare(B);
-				if (Seed == 1)
-				{
-					for (const FUnit& U : B.Units)
-					{
-						const int32 Change = U.Stats.MaxHP - Written.Units[U.Id].Stats.MaxHP;
-						TestTrue(What + TEXT(": ") + U.Name, U.Team == ETeam::Player ? Change == 0 : Difficulty == EDifficulty::Harsh ? Change > 0 : Change < 0);
-					}
-					TestTrue(What + TEXT(" has the same goal"), B.GoalProgress() == Written.GoalProgress() && B.GoalNeed() == Written.GoalNeed() && B.Goal.Rounds == Written.Goal.Rounds);
-				}
+				FBattle& Battle = Mine.Battle;
+				Campaign.Prepare(Battle);
 				TArray<FBattleEvent> Out;
-				while (B.Outcome == EOutcome::Ongoing && B.Round <= 60)
+				while (Battle.Outcome == EOutcome::Ongoing && Battle.Round <= 60)
 				{
-					while (B.StepAutoPlay(Out)) {}
-					B.EndPlayerPhase(Out);
-					while (B.StepEnemyPhase(Out)) {}
+					while (Battle.StepAutoPlay(Out)) {}
+					Battle.EndPlayerPhase(Out);
+					while (Battle.StepEnemyPhase(Out)) {}
 				}
-				TestNotEqual(What + TEXT(" ends"), B.Outcome, EOutcome::Ongoing);
-				Wins += B.Outcome == EOutcome::Victory ? 1 : 0;
+				Ends[I] = Battle.Outcome;
+			}, EParallelForFlags::Unbalanced);
+			int32 Wins = 0;
+			for (const EOutcome End : Ends)
+			{
+				TestNotEqual(What + TEXT(" ends"), End, EOutcome::Ongoing);
+				Wins += End == EOutcome::Victory ? 1 : 0;
 			}
 			AddInfo(FString::Printf(TEXT("Balance: %s auto-battle won %d of %d"), *What, Wins, Runs));
 		}

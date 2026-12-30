@@ -1,3 +1,4 @@
+#include "Async/ParallelFor.h"
 #include "Campaign.h"
 #include "Misc/AutomationTest.h"
 
@@ -292,72 +293,118 @@ namespace
 	{
 		int32 Wins = 0;
 		int32 Rewards = 0;
+		int32 Retreats = 0;
 	};
 
-	/** Many seeds, each twice: every battle ends, no state is impossible, and a seed always plays out the same way. */
-	bool PlayChapter(FAutomationTestBase& Test, const TCHAR* Name, bool bCareful, FTally& Tally)
+	int32 HeroesOut(const FBattle& B)
 	{
-		constexpr int32 Runs = 20;
-		constexpr int32 LastRound = 60;
-		int32 Rounds = 0;
-		int32 Retreats = 0;
-		int32 MostOut = 0;
-		for (int32 Seed = 1; Seed <= Runs; ++Seed)
+		int32 Out = 0;
+		for (const FUnit& U : B.Units)
 		{
-			FString First;
-			for (int32 Pass = 0; Pass < 2; ++Pass)
-			{
-				FChapter Ch;
-				FString Error;
-				if (!LoadChapterFile(Name, Seed, Ch, Error))
-				{
-					Test.AddError(Error);
-					return false;
-				}
-				FBattle& B = Ch.Battle;
-				FCarefulPlayer Player(B);
-				while (B.Outcome == EOutcome::Ongoing && B.Round <= LastRound)
-				{
-					TArray<FBattleEvent> Out;
-					while (bCareful ? Player.Step(Out) : B.StepAutoPlay(Out)) {}
-					B.EndPlayerPhase(Out);
-					while (B.StepEnemyPhase(Out)) {}
-					for (const FUnit& U : B.Units)
-					{
-						if (U.HP < 0 || U.HP > U.Stats.MaxHP || (U.IsActive() && B.UnitAt(U.Pos) != &U))
-						{
-							Test.AddError(FString::Printf(TEXT("%s seed %d round %d: %s is in an impossible state"), Name, Seed, B.Round, *U.Name));
-							return false;
-						}
-					}
-				}
-				Test.TestNotEqual(FString::Printf(TEXT("%s seed %d ends"), Name, Seed), B.Outcome, EOutcome::Ongoing);
+			Out += U.IsHero() && U.bRetreated ? 1 : 0;
+		}
+		return Out;
+	}
 
-				FString End = FString::Printf(TEXT("round %d outcome %d seed %d"), B.Round, static_cast<int32>(B.Outcome), B.Random.GetCurrentSeed());
-				for (const FUnit& U : B.Units)
+	/** Plays a battle to its end, or to a round no battle should reach. Error is set if a state is impossible, Stall if there is no end. */
+	void PlayOut(FBattle& B, bool bCareful, FString& Error, FString& Stall)
+	{
+		constexpr int32 LastRound = 60;
+		FCarefulPlayer Player(B);
+		while (B.Outcome == EOutcome::Ongoing && B.Round <= LastRound)
+		{
+			TArray<FBattleEvent> Out;
+			while (bCareful ? Player.Step(Out) : B.StepAutoPlay(Out)) {}
+			B.EndPlayerPhase(Out);
+			while (B.StepEnemyPhase(Out)) {}
+			for (const FUnit& U : B.Units)
+			{
+				if (U.HP < 0 || U.HP > U.Stats.MaxHP || (U.IsActive() && B.UnitAt(U.Pos) != &U))
 				{
-					End += FString::Printf(TEXT("|%d,%d hp%d xp%d"), U.Pos.X, U.Pos.Y, U.HP, U.Level * 100 + U.XP);
+					Error = FString::Printf(TEXT("round %d: %s is in an impossible state"), B.Round, *U.Name);
+					return;
 				}
-				if (Pass > 0)
-				{
-					Test.TestEqual(TEXT("The same seed plays out the same way"), End, First);
-					continue;
-				}
-				First = End;
-				Tally.Wins += B.Outcome == EOutcome::Victory ? 1 : 0;
-				Tally.Rewards += B.EarnedReward() ? 1 : 0;
-				Rounds += B.Round;
-				int32 HeroesOut = 0;
-				for (const FUnit& U : B.Units)
-				{
-					HeroesOut += U.IsHero() && U.bRetreated ? 1 : 0;
-				}
-				Retreats += HeroesOut;
-				MostOut = FMath::Max(MostOut, HeroesOut);
 			}
 		}
-		Test.AddInfo(FString::Printf(TEXT("Balance: %s %s won %d of %d (%d with the bonus), %.1f rounds, %.1f hero retreats on average and %d at most"),
-			Name, bCareful ? TEXT("careful play") : TEXT("auto-battle"), Tally.Wins, Runs, Tally.Rewards, static_cast<float>(Rounds) / Runs, static_cast<float>(Retreats) / Runs, MostOut));
+		if (B.Outcome == EOutcome::Ongoing)
+		{
+			Stall = TEXT("the battle does not end, with");
+			for (const FUnit& U : B.Units)
+			{
+				if (U.IsActive())
+				{
+					Stall += FString::Printf(TEXT(" %s at %d,%d (%d HP),"), *U.Name, U.Pos.X, U.Pos.Y, U.HP);
+				}
+			}
+			Stall += TEXT(" ") + B.GoalProgress();
+		}
+	}
+
+	/**
+	 * Many seeds, each twice: every battle ends, no state is impossible, and a seed always plays out the same way.
+	 * Battles share nothing, so they are played side by side and only judged afterwards.
+	 */
+	bool PlayChapter(FAutomationTestBase& Test, const FString& Name, EDifficulty Difficulty, bool bCareful, FTally& Tally)
+	{
+		constexpr int32 Runs = 20;
+		struct FPlayed
+		{
+			FString Error;
+			FString End;
+			int32 Rounds = 0;
+			int32 Out = 0;
+			bool bWon = false;
+			bool bReward = false;
+		};
+		TArray<FPlayed> Played;
+		Played.SetNum(Runs * 2);
+		ParallelFor(Played.Num(), [&](int32 I)
+		{
+			FPlayed& P = Played[I];
+			FChapter Ch;
+			if (!LoadChapterFile(Name, I / 2 + 1, Ch, P.Error))
+			{
+				return;
+			}
+			FBattle& B = Ch.Battle;
+			FCampaign Fresh;
+			Fresh.Difficulty = Difficulty;
+			Fresh.Prepare(B);
+			PlayOut(B, bCareful, P.Error, P.Error);
+			P.End = FString::Printf(TEXT("round %d outcome %d seed %d"), B.Round, static_cast<int32>(B.Outcome), B.Random.GetCurrentSeed());
+			for (const FUnit& U : B.Units)
+			{
+				P.End += FString::Printf(TEXT("|%d,%d hp%d xp%d"), U.Pos.X, U.Pos.Y, U.HP, U.Level * 100 + U.XP);
+			}
+			P.Rounds = B.Round;
+			P.Out = HeroesOut(B);
+			P.bWon = B.Outcome == EOutcome::Victory;
+			P.bReward = B.EarnedReward();
+		}, EParallelForFlags::Unbalanced);
+
+		int32 Rounds = 0;
+		int32 MostOut = 0;
+		for (int32 I = 0; I < Played.Num(); ++I)
+		{
+			const FPlayed& P = Played[I];
+			if (!P.Error.IsEmpty())
+			{
+				Test.AddError(FString::Printf(TEXT("%s on %s, seed %d: %s"), *Name, DifficultyInfo(Difficulty).Name, I / 2 + 1, *P.Error));
+				return false;
+			}
+			if (I % 2 > 0)
+			{
+				Test.TestEqual(TEXT("The same seed plays out the same way"), P.End, Played[I - 1].End);
+				continue;
+			}
+			Tally.Wins += P.bWon ? 1 : 0;
+			Tally.Rewards += P.bReward ? 1 : 0;
+			Tally.Retreats += P.Out;
+			Rounds += P.Rounds;
+			MostOut = FMath::Max(MostOut, P.Out);
+		}
+		Test.AddInfo(FString::Printf(TEXT("Balance: %s on %s, %s won %d of %d (%d with the bonus), %.1f rounds, %.1f hero retreats on average and %d at most"), *Name, DifficultyInfo(Difficulty).Name,
+			bCareful ? TEXT("careful play") : TEXT("auto-battle"), Tally.Wins, Runs, Tally.Rewards, static_cast<float>(Rounds) / Runs, static_cast<float>(Tally.Retreats) / Runs, MostOut));
 		return true;
 	}
 
@@ -365,7 +412,7 @@ namespace
 	bool CheckBalance(FAutomationTestBase& Test, const TCHAR* Name)
 	{
 		FTally Auto, Careful;
-		if (!PlayChapter(Test, Name, false, Auto) || !PlayChapter(Test, Name, true, Careful))
+		if (!PlayChapter(Test, Name, EDifficulty::Steady, false, Auto) || !PlayChapter(Test, Name, EDifficulty::Steady, true, Careful))
 		{
 			return false;
 		}
@@ -430,6 +477,41 @@ bool FChapter06PlayTest::RunTest(const FString&) { return CheckBalance(*this, TE
 FB_CHAPTER_TEST(FChapter07PlayTest, "07.PlaysToTheEnd")
 bool FChapter07PlayTest::RunTest(const FString&) { return CheckBalance(*this, TEXT("Chapter07")); }
 
+/** Every chapter in the campaign: Gentle is easier than Steady, Harsh is harder, and Harsh can still be won by playing well. */
+FB_CHAPTER_TEST(FDifficultyBalanceTest, "OnEveryDifficulty")
+bool FDifficultyBalanceTest::RunTest(const FString&)
+{
+	FCampaignData Data;
+	FString Error;
+	if (!LoadCampaignData(Data, Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	for (const FString& Name : Data.Chapters)
+	{
+		FTally Auto[static_cast<int32>(EDifficulty::Num)];
+		FTally Careful[static_cast<int32>(EDifficulty::Num)];
+		for (int32 D = 0; D < static_cast<int32>(EDifficulty::Num); ++D)
+		{
+			if (!PlayChapter(*this, Name, static_cast<EDifficulty>(D), false, Auto[D]) || !PlayChapter(*this, Name, static_cast<EDifficulty>(D), true, Careful[D]))
+			{
+				return false;
+			}
+		}
+		const FTally& Gentle = Auto[static_cast<int32>(EDifficulty::Gentle)];
+		const FTally& Steady = Auto[static_cast<int32>(EDifficulty::Steady)];
+		const FTally& Harsh = Auto[static_cast<int32>(EDifficulty::Harsh)];
+		TestTrue(Name + TEXT(": haste wins no less often on Gentle, and no more often on Harsh"), Gentle.Wins >= Steady.Wins && Steady.Wins >= Harsh.Wins);
+		TestTrue(Name + TEXT(": haste costs less on Gentle"), Gentle.Retreats < Steady.Retreats);
+		TestTrue(Name + TEXT(": and more on Harsh"), Harsh.Retreats > Steady.Retreats);
+		TestTrue(Name + TEXT(": even haste can win on Harsh"), Harsh.Wins > 0);
+		TestTrue(Name + TEXT(": careful play always wins on Gentle"), Careful[static_cast<int32>(EDifficulty::Gentle)].Wins == 20);
+		TestTrue(Name + TEXT(": and more often than not on Harsh"), Careful[static_cast<int32>(EDifficulty::Harsh)].Wins > 10);
+	}
+	return true;
+}
+
 /** The whole campaign as one company, with real levels, bruises and bonds carried over, so chapters are not only judged on their own. */
 FB_CHAPTER_TEST(FCampaignRunTest, "InOrder")
 bool FCampaignRunTest::RunTest(const FString&)
@@ -443,75 +525,116 @@ bool FCampaignRunTest::RunTest(const FString&)
 	}
 	constexpr int32 Runs = 10;
 	constexpr int32 MaxTries = 5;
-	for (const bool bCareful : { false, true })
+	struct FStop
 	{
-		TArray<int32> Levels, Retreats, Rewards, Losses;
-		for (TArray<int32>* Sum : { &Levels, &Retreats, &Rewards, &Losses })
+		int32 Level = 0;
+		int32 Losses = 0;
+		int32 Out = 0;
+		bool bWon = false;
+		bool bReward = false;
+	};
+	struct FRun
+	{
+		FString Error;
+		FString Stall;
+		TArray<FStop> Stops;
+	};
+	const auto Play = [&Data](int32 Seed, EDifficulty Difficulty, bool bCareful, FRun& Run)
+	{
+		FCampaign Company;
+		Company.Difficulty = Difficulty;
+		for (const FString& Name : Data.Chapters)
 		{
-			Sum->Init(0, Data.Chapters.Num());
-		}
-		for (int32 Run = 1; Run <= Runs; ++Run)
-		{
-			FCampaign Company;
-			for (int32 N = 0; N < Data.Chapters.Num(); ++N)
+			FStop& Stop = Run.Stops.AddDefaulted_GetRef();
+			for (int32 Try = 0; Try < MaxTries && !Stop.bWon; ++Try)
 			{
-				bool bWon = false;
-				for (int32 Try = 0; Try < MaxTries && !bWon; ++Try)
+				FChapter Ch;
+				if (!LoadChapterFile(Name, Seed + 1000 * Try, Ch, Run.Error))
 				{
-					FChapter Ch;
-					if (!LoadChapterFile(Data.Chapters[N], Run + 1000 * Try, Ch, Error))
-					{
-						AddError(Error);
-						return false;
-					}
-					FBattle& B = Ch.Battle;
-					Company.Prepare(B);
-					const int32 Level = B.Units[0].Level;
-					FCarefulPlayer Player(B);
-					while (B.Outcome == EOutcome::Ongoing && B.Round <= 60)
-					{
-						TArray<FBattleEvent> Out;
-						while (bCareful ? Player.Step(Out) : B.StepAutoPlay(Out)) {}
-						B.EndPlayerPhase(Out);
-						while (B.StepEnemyPhase(Out)) {}
-					}
-					bWon = Company.CompleteChapter(Data.Chapters[N], B);
-					Losses[N] += bWon ? 0 : 1;
-					if (bWon)
-					{
-						Levels[N] += Level;
-						Rewards[N] += B.EarnedReward() ? 1 : 0;
-						for (const FUnit& U : B.Units)
-						{
-							Retreats[N] += U.IsHero() && U.bRetreated ? 1 : 0;
-						}
-					}
+					return;
 				}
-				if (!TestTrue(FString::Printf(TEXT("Run %d gets past %s"), Run, *Data.Chapters[N]), bWon))
+				FBattle& B = Ch.Battle;
+				Company.Prepare(B);
+				Stop.Level = B.Units[0].Level;
+				FString Stall;
+				PlayOut(B, bCareful, Run.Error, Stall);
+				if (!Stall.IsEmpty())
+				{
+					Run.Stall = Name + TEXT(": ") + Stall; // counts as a loss, and is reported
+				}
+				if (!Run.Error.IsEmpty())
+				{
+					Run.Error = Name + TEXT(": ") + Run.Error;
+					return;
+				}
+				Stop.bWon = Company.CompleteChapter(Name, B);
+				Stop.Losses += Stop.bWon ? 0 : 1;
+				Stop.bReward = B.EarnedReward();
+				Stop.Out = HeroesOut(B);
+			}
+			if (!Stop.bWon)
+			{
+				return;
+			}
+			Company.Rest();
+			while (Company.Actions > 0)
+			{
+				// Train whoever is furthest behind.
+				const FHeroRecord* Behind = nullptr;
+				for (const FHeroRecord& H : Company.Heroes)
+				{
+					Behind = Company.CanTrain(H.Key) && (!Behind || H.Level < Behind->Level) ? &H : Behind;
+				}
+				if (!Behind || !Company.Train(FString(Behind->Key)))
 				{
 					break;
 				}
-				Company.Rest();
-				while (Company.Actions > 0)
-				{
-					// Train whoever is furthest behind.
-					const FHeroRecord* Behind = nullptr;
-					for (const FHeroRecord& H : Company.Heroes)
-					{
-						Behind = Company.CanTrain(H.Key) && (!Behind || H.Level < Behind->Level) ? &H : Behind;
-					}
-					if (!Behind || !Company.Train(FString(Behind->Key)))
-					{
-						break;
-					}
-				}
-				Company.BreakCamp();
 			}
+			Company.BreakCamp();
 		}
+	};
+
+	constexpr int32 Kinds = static_cast<int32>(EDifficulty::Num) * 2;
+	TArray<FRun> All;
+	All.SetNum(Kinds * Runs);
+	ParallelFor(All.Num(), [&](int32 I)
+	{
+		const int32 Kind = I / Runs;
+		Play(I % Runs + 1, static_cast<EDifficulty>(Kind / 2), Kind % 2 == 1, All[I]);
+	}, EParallelForFlags::Unbalanced);
+
+	for (int32 Kind = 0; Kind < Kinds; ++Kind)
+	{
+		const FString Who = FString::Printf(TEXT("%s, %s"), DifficultyInfo(static_cast<EDifficulty>(Kind / 2)).Name, Kind % 2 == 1 ? TEXT("careful") : TEXT("auto"));
 		for (int32 N = 0; N < Data.Chapters.Num(); ++N)
 		{
-			AddInfo(FString::Printf(TEXT("Balance: in order, %s, %s: Sayo arrives at level %.1f, %d losses, %.1f hero retreats, bonus in %d of %d"), bCareful ? TEXT("careful") : TEXT("auto"),
-				*Data.Chapters[N], static_cast<float>(Levels[N]) / Runs, Losses[N], static_cast<float>(Retreats[N]) / Runs, Rewards[N], Runs));
+			FStop Sum;
+			int32 Rewards = 0;
+			for (int32 R = 0; R < Runs; ++R)
+			{
+				const FRun& Run = All[Kind * Runs + R];
+				if (!Run.Error.IsEmpty())
+				{
+					AddError(FString::Printf(TEXT("%s, run %d: %s"), *Who, R + 1, *Run.Error));
+					return false;
+				}
+				if (N == 0 && !Run.Stall.IsEmpty())
+				{
+					AddInfo(FString::Printf(TEXT("Balance: STALLED: %s, run %d, %s"), *Who, R + 1, *Run.Stall));
+				}
+				if (!Run.Stops.IsValidIndex(N))
+				{
+					continue; // stopped at an earlier chapter, which has been reported
+				}
+				const FStop& Stop = Run.Stops[N];
+				TestTrue(FString::Printf(TEXT("%s: run %d gets past %s"), *Who, R + 1, *Data.Chapters[N]), Stop.bWon);
+				Sum.Level += Stop.Level;
+				Sum.Losses += Stop.Losses;
+				Sum.Out += Stop.bWon ? Stop.Out : 0;
+				Rewards += Stop.bReward ? 1 : 0;
+			}
+			AddInfo(FString::Printf(TEXT("Balance: in order, %s, %s: Sayo arrives at level %.1f, %d losses, %.1f hero retreats, bonus in %d of %d"), *Who, *Data.Chapters[N],
+				static_cast<float>(Sum.Level) / Runs, Sum.Losses, static_cast<float>(Sum.Out) / Runs, Rewards, Runs));
 		}
 	}
 	return true;
@@ -550,9 +673,14 @@ bool FUnrestedLevelTest::RunTest(const FString&)
 	Harsh.Difficulty = EDifficulty::Harsh;
 	Load(TEXT("\"unrested_level\":3,"), Ch, Error);
 	Harsh.Prepare(Ch.Battle);
-	TestEqual(TEXT("Harsh keeps the level"), Ch.Battle.UnrestedTemplate.Level, 3);
-	TestEqual(TEXT("and adds 15% to the health of that level"), Ch.Battle.UnrestedTemplate.Stats.MaxHP, 25);
-	TestEqual(TEXT("which the risen start with"), Ch.Battle.UnrestedTemplate.HP, 25);
+	TestEqual(TEXT("Harsh adds two levels, unless the chapter says otherwise"), Ch.Battle.UnrestedTemplate.Level, 5);
+	TestEqual(TEXT("20 + 4 * 0.8, started at a half"), Ch.Battle.UnrestedTemplate.Stats.MaxHP, 23);
+	TestEqual(TEXT("which the risen start with"), Ch.Battle.UnrestedTemplate.HP, 23);
+	TestTrue(TEXT("A chapter can ask for fewer"), Load(TEXT("\"harsh_levels\":0,\"unrested_level\":3,"), Ch, Error));
+	Harsh.Prepare(Ch.Battle);
+	TestEqual(TEXT("or none"), Ch.Battle.UnrestedTemplate.Level, 3);
+	TestFalse(TEXT("but not for fewer than none"), Load(TEXT("\"harsh_levels\":-1,"), Ch, Error));
+	TestTrue(TEXT("with a reason"), Error.Contains(TEXT("harsh_levels")));
 
 	TestFalse(TEXT("Level 0 is refused"), Load(TEXT("\"unrested_level\":0,"), Ch, Error));
 	TestTrue(TEXT("with a reason"), Error.Contains(TEXT("unrested_level")));

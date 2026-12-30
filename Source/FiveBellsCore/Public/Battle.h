@@ -26,6 +26,7 @@ namespace FiveBells
 		int32 Round = 1;
 		ETeam Phase = ETeam::Player; // Player or Enemy; the Unrested act in the enemy phase
 		int32 RewardRounds = 0;
+		int32 HarshLevels = 2; // how many levels Harsh adds to this chapter's foes
 		EOutcome Outcome = EOutcome::Ongoing;
 		TArray<FIntPoint> Lit;       // beacons lit so far; nothing puts them out
 		int32 Holder = INDEX_NONE;   // the hero with the goal's item

@@ -3,7 +3,7 @@
   "objective": "Hold out for 9 rounds",
   "goal": { "type": "survive", "rounds": 9 },
   "reward_rounds": 9,
-  "unrested_level": 3,
+  "unrested_level": 4,
   "map": [
     "######HHHH######",
     "##g...H..H...g##",
@@ -34,13 +34,17 @@
     { "unit": "archer",   "at": [0,5],   "level": 4, "mode": "charge" },
     { "unit": "levy",     "at": [14,6],  "level": 4, "stance": "tide", "mode": "charge" },
     { "unit": "archer",   "at": [15,5],  "level": 4, "stance": "wind", "mode": "charge" },
-    { "unit": "outrider", "at": [4,11],  "level": 4, "stance": "tide", "mode": "hold", "charge_round": 4 },
-    { "unit": "outrider", "at": [11,11], "level": 4, "mode": "hold", "charge_round": 4 },
-    { "unit": "warden",   "at": [4,1],   "level": 4, "stance": "wind", "mode": "hold", "charge_round": 5 },
-    { "unit": "archer",   "at": [11,1],  "level": 4, "stance": "tide", "mode": "hold", "charge_round": 5 },
-    { "unit": "levy",     "at": [0,6],   "level": 3, "stance": "tide", "mode": "hold", "charge_round": 6 },
-    { "unit": "levy",     "at": [15,7],  "level": 3, "stance": "wind", "mode": "hold", "charge_round": 6 },
-    { "unit": "warden",   "at": [15,6],  "level": 7, "mode": "hold", "charge_round": 6, "leader": true, "name": "Overseer Tokuma" }
+    { "unit": "outrider", "at": [4,11],  "level": 4, "stance": "tide", "mode": "hold", "charge_round": 3 },
+    { "unit": "outrider", "at": [11,11], "level": 4, "mode": "hold", "charge_round": 3 },
+    { "unit": "warden",   "at": [4,1],   "level": 4, "stance": "wind", "mode": "hold", "charge_round": 4 },
+    { "unit": "archer",   "at": [11,1],  "level": 4, "stance": "tide", "mode": "hold", "charge_round": 4 },
+    { "unit": "levy",     "at": [0,6],   "level": 3, "stance": "tide", "mode": "hold", "charge_round": 5 },
+    { "unit": "levy",     "at": [15,7],  "level": 3, "stance": "wind", "mode": "hold", "charge_round": 5 },
+    { "unit": "archer",   "at": [0,4],   "level": 4, "stance": "wind", "mode": "hold", "charge_round": 2 },
+    { "unit": "archer",   "at": [15,4],  "level": 4, "stance": "tide", "mode": "hold", "charge_round": 2 },
+    { "unit": "warden",   "at": [8,11],  "level": 4, "stance": "wind", "mode": "hold", "charge_round": 3 },
+    { "unit": "levy",     "at": [7,0],   "level": 4, "mode": "hold", "charge_round": 4 },
+    { "unit": "warden",   "at": [15,6],  "level": 7, "mode": "hold", "charge_round": 5, "leader": true, "name": "Overseer Tokuma" }
   ],
   "bonds": [
     { "pair": ["sayo", "gorou"], "points": 10 },

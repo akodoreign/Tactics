@@ -1080,8 +1080,10 @@ void ABattleController::PlayerTick(float DeltaSeconds)
 	}
 
 	// The tour marches through whole battles, too many to show one event a frame. It slows down for its pictures.
-	const bool bMarch = !ShotFolder.IsEmpty() && ShotStep >= 23 && bAuto && !(ShotStep == 27 && Battle().Round >= 4);
-	for (int32 Pass = 0; Pass < (bMarch ? 8 : 1); ++Pass)
+	const auto IsMarch = [this]() { return !ShotFolder.IsEmpty() && ShotStep >= 23 && bAuto && !(ShotStep == 27 && Battle().Round >= 4); };
+	const bool bMarch = IsMarch();
+	StepPlayback(DeltaSeconds);
+	for (int32 Pass = 1; Pass < 32 && IsMarch(); ++Pass)
 	{
 		StepPlayback(DeltaSeconds);
 	}

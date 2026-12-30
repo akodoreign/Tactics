@@ -401,6 +401,11 @@ namespace FiveBells
 				Toll.Tiles.Add(ReadTile(Tile->AsArray(), TEXT("Toll tile")));
 			}
 		}
+		B.HarshLevels = R.Int(Obj, TEXT("harsh_levels"), B.HarshLevels);
+		if (B.HarshLevels < 0 || B.HarshLevels > 9)
+		{
+			R.Fail(TEXT("\"harsh_levels\" must be from 0 to 9"));
+		}
 		B.UnrestedTemplate = ReadUnit(R, Units, TEXT("unrested"));
 		const int32 UnrestedLevel = R.Int(Obj, TEXT("unrested_level"), 1);
 		if (UnrestedLevel < 1 || UnrestedLevel > 99)

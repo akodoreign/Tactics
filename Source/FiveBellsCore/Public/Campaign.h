@@ -71,6 +71,7 @@ namespace FiveBells
 		const TCHAR* Name;
 		const TCHAR* Key;  // in save files
 		const TCHAR* Text; // for the player
+		// On Harsh, foes also gain FBattle::HarshLevels levels.
 		int32 FoeHealth;   // percent of max HP
 		int32 FoeHit;      // added to weapon hit
 		int32 Rewinds;     // per battle
