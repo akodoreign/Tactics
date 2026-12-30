@@ -1,0 +1,74 @@
+{
+  "title": "Chapter 4: The Mine That Woke",
+  "objective": "Hold out for 9 rounds",
+  "goal": { "type": "survive", "rounds": 9 },
+  "reward_rounds": 9,
+  "map": [
+    "######HHHH######",
+    "##g...H..H...g##",
+    "#g............g#",
+    "#....##..##....#",
+    "H....#....#....H",
+    "...=...SS...=...",
+    "================",
+    "H....#....#....H",
+    "#....##..##....#",
+    "#g............g#",
+    "##g...F..F...g##",
+    "####..FFFF..####"
+  ],
+  "heroes": [
+    { "unit": "sayo",   "at": [7,6], "level": 4 },
+    { "unit": "gorou",  "at": [5,6], "level": 4 },
+    { "unit": "nagi",   "at": [8,7], "level": 4, "stance": "tide" },
+    { "unit": "itsuki", "at": [6,4], "level": 4, "stance": "wind" },
+    { "unit": "fumi",   "at": [7,5], "level": 4, "stance": "tide" },
+    { "unit": "haruka", "at": [9,6], "level": 4, "stance": "wind" },
+    { "unit": "rokuta", "at": [7,7], "level": 4, "stance": "tide" },
+    { "unit": "sumire", "at": [8,4], "level": 4, "stance": "wind" },
+    { "unit": "hatsu",  "at": [10,6], "level": 4 }
+  ],
+  "foes": [
+    { "unit": "levy",     "at": [1,6],   "level": 4, "stance": "wind", "mode": "charge" },
+    { "unit": "archer",   "at": [0,5],   "level": 4, "mode": "charge" },
+    { "unit": "levy",     "at": [14,6],  "level": 4, "stance": "tide", "mode": "charge" },
+    { "unit": "archer",   "at": [15,5],  "level": 4, "stance": "wind", "mode": "charge" },
+    { "unit": "outrider", "at": [4,11],  "level": 4, "stance": "tide", "mode": "hold", "charge_round": 4 },
+    { "unit": "outrider", "at": [11,11], "level": 4, "mode": "hold", "charge_round": 4 },
+    { "unit": "warden",   "at": [4,1],   "level": 4, "stance": "wind", "mode": "hold", "charge_round": 5 },
+    { "unit": "archer",   "at": [11,1],  "level": 4, "stance": "tide", "mode": "hold", "charge_round": 5 },
+    { "unit": "warden",   "at": [15,6],  "level": 7, "mode": "hold", "charge_round": 7, "leader": true, "name": "Overseer Tokuma" }
+  ],
+  "bonds": [
+    { "pair": ["sayo", "gorou"], "points": 10 },
+    { "pair": ["nagi", "haruka"], "points": 10 },
+    { "pair": ["nagi", "rokuta"], "points": 10 },
+    { "pair": ["itsuki", "sumire"], "points": 10 },
+    { "pair": ["gorou", "hatsu"], "points": 10 }
+  ],
+  "tolls": [
+    { "round": 3, "effect": "restless_rising", "tiles": [[2,1],[13,1],[2,10],[13,10]] },
+    { "round": 6, "effect": "restless_rising", "tiles": [[1,2],[14,2],[1,9],[14,9]] },
+    { "round": 9, "effect": "restless_rising", "tiles": [[2,1],[14,2],[1,9],[13,10]] },
+    { "round": 12, "effect": "turning" },
+    { "round": 15, "effect": "deep_ring" }
+  ],
+  "intro": [
+    { "who": "Ishigane Hatsu", "text": "Mind the step, close the gate, wipe your boots. There are forty miners asleep behind me and I will not have them woken." },
+    { "who": "Ishigane Gorou", "text": "Aunt Hatsu. You look well." },
+    { "who": "Ishigane Hatsu", "text": "I look ten days without a bath. You are thin. Who is feeding you?" },
+    { "who": "Overseer Tokuma", "text": "This mine is to be sealed by order, with whatever is in it. Stand away from the gate." },
+    { "who": "Arai Sayo", "text": "There are people in there!" },
+    { "who": "Tomoshibi Fumi", "text": "And others under it. Every third toll the graves open. They will not care whose side we are on." },
+    { "who": "Ishigane Hatsu", "text": "The night crew digs through to the far side by the ninth round. Until then nobody passes this door. Eat something first." }
+  ],
+  "victory": [
+    { "who": "Ishigane Hatsu", "text": "That is the last of them out, and the dead have sat down. Look at that. Like children after a tantrum." },
+    { "who": "Tomoshibi Fumi", "text": "They were not after us. See the rock face. They have all been scratching the same crest." },
+    { "who": "Arai Sayo", "text": "Five houses, five crests. This is a sixth. My father had it on the inside of his tool chest." },
+    { "who": "Ishigane Hatsu", "text": "Then somebody has some explaining to do. Fetch my shield, Gorou. I am coming to hear it." }
+  ],
+  "defeat": [
+    { "who": "Ishigane Hatsu", "text": "Up you get. The inner door held, and so did the miners. Breathe, drink this, and we go again." }
+  ]
+}

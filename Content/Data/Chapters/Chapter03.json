@@ -1,0 +1,72 @@
+{
+  "title": "Chapter 3: The Maple Pass",
+  "objective": "Take Sayo and the envoy's letter to the north gate",
+  "goal": { "type": "reach", "tiles": [[13,0],[14,0]], "unit": "sayo" },
+  "reward_rounds": 9,
+  "map": [
+    "##HH..FF...##==#",
+    "#H....F....#.==#",
+    "......F.......=.",
+    "..FF.......HH.=.",
+    ".FF...S....H..=.",
+    "....===========.",
+    "....=....FF...F.",
+    "HH..=...FF....FF",
+    "H...=..g..g....F",
+    "#=====......HH..",
+    "#=...F.....HHHH.",
+    "F=..FFF...FHH###"
+  ],
+  "heroes": [
+    { "unit": "sayo",   "at": [2,9],  "level": 3 },
+    { "unit": "gorou",  "at": [4,8],  "level": 3 },
+    { "unit": "nagi",   "at": [5,9],  "level": 3, "stance": "tide" },
+    { "unit": "itsuki", "at": [3,9],  "level": 3, "stance": "wind" },
+    { "unit": "fumi",   "at": [2,10], "level": 3, "stance": "tide" },
+    { "unit": "haruka", "at": [3,10], "level": 3, "stance": "wind" },
+    { "unit": "rokuta", "at": [4,9],  "level": 3, "stance": "tide" },
+    { "unit": "sumire", "at": [5,8],  "level": 3, "stance": "wind" }
+  ],
+  "foes": [
+    { "unit": "levy",     "at": [6,5],   "level": 3, "stance": "wind", "mode": "zone", "group": 1 },
+    { "unit": "archer",   "at": [7,4],   "level": 3, "mode": "zone", "group": 1 },
+    { "unit": "levy",     "at": [9,6],   "level": 3, "stance": "tide", "mode": "zone", "group": 2 },
+    { "unit": "archer",   "at": [9,7],   "level": 3, "stance": "wind", "mode": "zone", "group": 2 },
+    { "unit": "outrider", "at": [14,9],  "level": 3, "stance": "tide", "mode": "hold", "charge_round": 2 },
+    { "unit": "outrider", "at": [1,3],   "level": 3, "mode": "hold", "charge_round": 3 },
+    { "unit": "archer",   "at": [11,3],  "level": 3, "stance": "tide", "mode": "guard", "radius": 2 },
+    { "unit": "levy",     "at": [13,3],  "level": 3, "mode": "guard", "radius": 3 },
+    { "unit": "warden",   "at": [14,2],  "level": 6, "stance": "tide", "mode": "guard", "radius": 1, "leader": true, "name": "Captain Murasa" }
+  ],
+  "bonds": [
+    { "pair": ["sayo", "gorou"], "points": 10 },
+    { "pair": ["nagi", "haruka"], "points": 10 },
+    { "pair": ["nagi", "rokuta"], "points": 10 },
+    { "pair": ["itsuki", "sumire"], "points": 10 }
+  ],
+  "tolls": [
+    { "round": 3, "effect": "grave_fog" },
+    { "round": 6, "effect": "restless_rising", "tiles": [[7,8],[10,8]] },
+    { "round": 9, "effect": "deep_ring" },
+    { "round": 12, "effect": "turning" },
+    { "round": 15, "effect": "grave_fog" }
+  ],
+  "intro": [
+    { "who": "Kurehana Sumire", "text": "Good evening. Please excuse the arrows. My envoy's charm has rung and her bearers have carried her clear, but her letter is still here, and so are they." },
+    { "who": "Kurehana Itsuki", "text": "Sumire. You are bleeding on your good sleeves." },
+    { "who": "Kurehana Sumire", "text": "I have noted who did it. There are nine of them. It is a short list." },
+    { "who": "Captain Murasa", "text": "The letter stays in the pass. Lay it on the road and walk home." },
+    { "who": "Arai Sayo", "text": "If so many people want it burned, I want it read. I will carry it to the north gate." },
+    { "who": "Ishigane Gorou", "text": "You run, miss. We shall be in everyone's way." },
+    { "who": "Tomoshibi Fumi", "text": "Fog on the third round. Archers will hate it. Go then, if you can." }
+  ],
+  "victory": [
+    { "who": "Arai Sayo", "text": "It says Ishigane miners cracked the bell, and it bears a witness's name. My father's. He was already dead on the day it was signed." },
+    { "who": "Kurehana Sumire", "text": "Then my house was asked to carry a lie, politely, in our own best ink. I should like to meet the person who dictated it." },
+    { "who": "Ishigane Gorou", "text": "The mine it names is my family's. No word has come out of it for ten days." },
+    { "who": "Arai Sayo", "text": "Then that is where we go." }
+  ],
+  "defeat": [
+    { "who": "Kurehana Sumire", "text": "They have the road, not the letter. I sewed it into a hem. Do sit down, all of you. We will try again when you can stand." }
+  ]
+}
