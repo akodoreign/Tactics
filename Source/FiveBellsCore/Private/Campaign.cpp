@@ -9,7 +9,7 @@ namespace FiveBells
 {
 	namespace
 	{
-		constexpr int32 SaveVersion = 1;
+		constexpr int32 SaveVersion = 2; // 2 added the difficulty
 		constexpr int32 CampActions = 2;
 		constexpr int32 MaxLevel = 99;
 
@@ -105,6 +105,17 @@ namespace FiveBells
 		};
 	}
 
+	const FDifficultyInfo& DifficultyInfo(EDifficulty Difficulty)
+	{
+		static const FDifficultyInfo Table[] = {
+			{ TEXT("Gentle"), TEXT("gentle"), TEXT("Foes have less health and miss more often. 5 rewinds in each battle."), 85, -10, 5 },
+			{ TEXT("Steady"), TEXT("steady"), TEXT("Every battle as it was meant. 3 rewinds."), 100, 0, 3 },
+			{ TEXT("Harsh"), TEXT("harsh"), TEXT("Foes have more health and miss less often. 1 rewind."), 115, 10, 1 },
+		};
+		static_assert(UE_ARRAY_COUNT(Table) == static_cast<int32>(EDifficulty::Num));
+		return Table[static_cast<int32>(Difficulty)];
+	}
+
 	int32 BruisePenalty(int32 MaxHP)
 	{
 		return FMath::Max(2, MaxHP / 10);
@@ -179,7 +190,7 @@ namespace FiveBells
 		}
 		for (const FUnit& U : Battle.Units)
 		{
-			if (U.Team != ETeam::Player)
+			if (!U.IsHero())
 			{
 				continue;
 			}
@@ -198,7 +209,7 @@ namespace FiveBells
 		{
 			const FUnit& A = Battle.Units[Bond.A];
 			const FUnit& B = Battle.Units[Bond.B];
-			if (A.Team == ETeam::Player && B.Team == ETeam::Player)
+			if (A.IsHero() && B.IsHero())
 			{
 				PairOf(Bonds, KeyOf(A), KeyOf(B)).Points = Bond.Points;
 			}
@@ -265,16 +276,28 @@ namespace FiveBells
 
 	void FCampaign::Prepare(FBattle& Battle) const
 	{
+		const FDifficultyInfo& Level = DifficultyInfo(Difficulty);
+		const auto Harden = [&Level](FUnit& U)
+		{
+			U.Stats.MaxHP = FMath::Max(1, U.Stats.MaxHP * Level.FoeHealth / 100);
+			U.HP = U.Stats.MaxHP;
+			U.Weapon.Hit += Level.FoeHit;
+		};
+		Harden(Battle.UnrestedTemplate);
 		TMap<FString, int32> Ids;
 		for (FUnit& U : Battle.Units)
 		{
-			if (U.Team == ETeam::Player)
+			if (U.IsHero())
 			{
 				Ids.Add(KeyOf(U), U.Id);
 				if (const FHeroRecord* H = Hero(KeyOf(U)))
 				{
 					Restore(U, *H);
 				}
+			}
+			else if (U.Team == ETeam::Enemy || U.Team == ETeam::Unrested)
+			{
+				Harden(U);
 			}
 		}
 		for (const FBondRecord& Record : Bonds)
@@ -372,6 +395,7 @@ namespace FiveBells
 	{
 		const FObj Root = MakeShared<FJsonObject>();
 		Root->SetNumberField(TEXT("version"), SaveVersion);
+		Root->SetStringField(TEXT("difficulty"), DifficultyInfo(Campaign.Difficulty).Key);
 
 		FArr Completed, Heroes, Bonds;
 		for (const FString& Name : Campaign.Completed)
@@ -425,6 +449,20 @@ namespace FiveBells
 		}
 
 		FCampaign C;
+		if (Version >= 2) // version 1 had no choice, and played as Steady does
+		{
+			const FString Key = R.Text(Root->TryGetField(TEXT("difficulty")));
+			int32 Found = 0;
+			while (Found < static_cast<int32>(EDifficulty::Num) && Key != DifficultyInfo(static_cast<EDifficulty>(Found)).Key)
+			{
+				++Found;
+			}
+			if (Found == static_cast<int32>(EDifficulty::Num))
+			{
+				return false;
+			}
+			C.Difficulty = static_cast<EDifficulty>(Found);
+		}
 		for (const TSharedPtr<FJsonValue>& Value : R.Array(Root, TEXT("completed")))
 		{
 			C.Completed.AddUnique(R.Text(Value));

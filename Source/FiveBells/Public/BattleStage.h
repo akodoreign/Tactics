@@ -29,7 +29,7 @@ struct FFigure
 	bool bVisible = true;
 };
 
-enum class EMark : uint8 { Move, Attack, Heal, Toll, Cursor, Num };
+enum class EMark : uint8 { Move, Attack, Heal, Goal, Toll, Cursor, Num };
 
 /** The diorama: board, scenery, figures, lights and camera. It shows a battle and decides nothing. */
 UCLASS()

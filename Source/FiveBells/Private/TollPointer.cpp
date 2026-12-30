@@ -57,7 +57,7 @@ void PaintTollPointers(const ABattleController& C, const FGeometry& Geometry, FS
 		FSlateDrawElement::MakeLines(Out, Layer, Geometry.ToPaintGeometry(), Arrow, ESlateDrawEffect::None, FLinearColor(0, 0, 0, 0.8f), true, 11.f);
 		FSlateDrawElement::MakeLines(Out, Layer + 1, Geometry.ToPaintGeometry(), Arrow, ESlateDrawEffect::None, FLinearColor(0.6f, 0.25f, 1.f), true, 6.f);
 
-		const FString Text = FString::Printf(TEXT("%s (T)"), TollName(Next->Effect));
+		const FString Text = FString::Printf(TEXT("%s (%s)"), TollName(Next->Effect), C.IsPad() ? TEXT("View") : TEXT("T"));
 		const FSlateFontInfo Font = FCoreStyle::GetDefaultFontStyle("Bold", 13, FFontOutlineSettings(1, FLinearColor::Black));
 		const FVector2D Box(FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(Text, Font));
 		FVector2D Corner = Tip - Way * 34.f - Box / 2;

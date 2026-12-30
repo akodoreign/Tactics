@@ -14,7 +14,7 @@
 
 using namespace FiveBells;
 
-DEFINE_LOG_CATEGORY_STATIC(LogFiveBells, Log, All);
+DEFINE_LOG_CATEGORY(LogFiveBells);
 
 namespace
 {
@@ -23,6 +23,7 @@ namespace
 	const FLinearColor Note(1.f, 0.9f, 0.6f);
 	constexpr float StepTime = 0.11f;   // seconds per tile walked
 	constexpr float StrikeTime = 0.55f;
+	constexpr float ArriveTime = 0.9f;
 }
 
 ABattleController::ABattleController()
@@ -37,15 +38,19 @@ void ABattleController::BeginPlay()
 	SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
 	FParse::Value(FCommandLine::Get(), TEXT("AutoShot="), ShotFolder);
 	SavePath = FPaths::ProjectSavedDir() / TEXT("SaveGames/Campaign.json");
+	SettingsPath = FPaths::ProjectSavedDir() / TEXT("Settings.json");
 	if (!ShotFolder.IsEmpty())
 	{
-		// The scripted tour starts clean and never touches the player's own save.
+		// The scripted tour starts clean and never touches the player's own save or settings.
 		SavePath = ShotFolder / TEXT("Campaign.json");
+		SettingsPath = ShotFolder / TEXT("Settings.json");
+		IFileManager::Get().Delete(*SettingsPath, false, false, true);
 		for (const TCHAR* Suffix : { TEXT(""), TEXT(".tmp"), TEXT(".bak"), TEXT(".old") })
 		{
 			IFileManager::Get().Delete(*(SavePath + Suffix), false, false, true);
 		}
 	}
+	LoadSettings();
 	if (LoadCampaignData(Data, LoadError))
 	{
 		GoToTitle();
@@ -122,7 +127,7 @@ bool ABattleController::StartChapter(const FString& Name)
 	Chapter = MoveTemp(Loaded);
 	Campaign.Prepare(Chapter.Battle);
 	ChapterName = Name;
-	RewindsLeft = 3;
+	RewindsLeft = DifficultyInfo(Campaign.Difficulty).Rewinds;
 	bResultStoryShown = false;
 	bAtCamp = false;
 	ShowStage();
@@ -156,7 +161,7 @@ void ABattleController::GoToTitle()
 	bHasSave = Found == ELoad::Loaded;
 	const int32 Won = Campaign.Completed.Num();
 	TitleNote = Found == ELoad::Unreadable ? Problem + TEXT(" A new game will keep the old file beside it.")
-		: bHasSave ? FString::Printf(TEXT("%d chapter%s won, %s"), Won, Won == 1 ? TEXT("") : TEXT("s"), Campaign.bCamping ? TEXT("the company is at camp") : TEXT("on the road"))
+		: bHasSave ? FString::Printf(TEXT("%s, %d chapter%s won, %s"), DifficultyInfo(Campaign.Difficulty).Name, Won, Won == 1 ? TEXT("") : TEXT("s"), Campaign.bCamping ? TEXT("the company is at camp") : TEXT("on the road"))
 		: FString();
 
 	FCampaign Alone;
@@ -196,21 +201,23 @@ void ABattleController::ContinueGame()
 
 void ABattleController::NewGame()
 {
-	if (Screen != EScreen::Title)
+	bAskNewGame = Screen == EScreen::Title;
+}
+
+void ABattleController::StartNewGame(EDifficulty Difficulty)
+{
+	if (Screen != EScreen::Title || !bAskNewGame)
 	{
 		return;
 	}
-	if (bHasSave && !bAskNewGame)
-	{
-		bAskNewGame = true;
-		return;
-	}
+	bAskNewGame = false;
 	if (!SetSaveAside(SavePath))
 	{
 		TitleNote = TEXT("The old save could not be moved aside, so nothing was changed.");
 		return;
 	}
 	Campaign = FCampaign();
+	Campaign.Difficulty = Difficulty;
 	bHasSave = false;
 	StartChapter(Campaign.NextChapter(Data));
 }
@@ -340,7 +347,7 @@ void ABattleController::SetupInputComponent()
 	Super::SetupInputComponent();
 	InputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed, this, &ABattleController::Click);
 	InputComponent->BindKey(EKeys::RightMouseButton, IE_Pressed, this, &ABattleController::RightClick);
-	InputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &ABattleController::Cancel);
+	InputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &ABattleController::Escape);
 	InputComponent->BindKey(EKeys::Enter, IE_Pressed, this, &ABattleController::Confirm);
 	InputComponent->BindKey(EKeys::SpaceBar, IE_Pressed, this, &ABattleController::WaitHere);
 	InputComponent->BindKey(EKeys::E, IE_Pressed, this, &ABattleController::EndTurn);
@@ -352,6 +359,7 @@ void ABattleController::SetupInputComponent()
 	InputComponent->BindKey(EKeys::MouseScrollUp, IE_Pressed, this, &ABattleController::ZoomIn);
 	InputComponent->BindKey(EKeys::MouseScrollDown, IE_Pressed, this, &ABattleController::ZoomOut);
 	InputComponent->BindKey(EKeys::T, IE_Pressed, this, &ABattleController::LookAtToll);
+	BindPad();
 }
 
 void ABattleController::NextLine()
@@ -438,6 +446,12 @@ void ABattleController::Click()
 			MoveUndo = Chapter.Battle;
 			TArray<FBattleEvent> Events;
 			Chapter.Battle.MoveUnit(Selected, Hovered, Events);
+			if (B.Outcome != EOutcome::Ongoing)
+			{
+				// Arriving won the battle, so the move is final. A rewind can still take it back.
+				SaveHistory();
+				Selected = INDEX_NONE;
+			}
 			Play(MoveTemp(Events));
 			return;
 		}
@@ -532,6 +546,11 @@ void ABattleController::Confirm()
 		NextLine();
 		return;
 	}
+	if (Screen == EScreen::Title && bAskNewGame)
+	{
+		StartNewGame(EDifficulty::Steady);
+		return;
+	}
 	if (Screen == EScreen::Title && bHasSave)
 	{
 		ContinueGame();
@@ -552,6 +571,16 @@ void ABattleController::Confirm()
 	Chapter.Battle.Attack(Selected, Target, AimStance, Events);
 	Deselect();
 	Play(MoveTemp(Events));
+}
+
+void ABattleController::Escape()
+{
+	if (Screen == EScreen::Choosing || Screen == EScreen::Camp || (Screen == EScreen::Title && !bAskNewGame))
+	{
+		OpenSettings();
+		return;
+	}
+	Cancel();
 }
 
 void ABattleController::Cancel()
@@ -736,6 +765,23 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 	case EEvent::Retreat:
 		return ShowRetreat(Event, bFirst);
 
+	case EEvent::Arrive:
+	{
+		if (bFirst)
+		{
+			Float(Event.Unit, TEXT("Safe"), Mend);
+		}
+		const float T = EventTime / ArriveTime;
+		Figure->Root->SetRelativeScale3D(FVector(FMath::Clamp(1.4f - T, 0.05f, 1.f)));
+		if (T >= 1.f)
+		{
+			Figure->bVisible = false;
+			Figure->Root->SetVisibility(false, true);
+			return true;
+		}
+		return false;
+	}
+
 	case EEvent::Heal:
 		if (bFirst)
 		{
@@ -916,6 +962,7 @@ void ABattleController::RefreshMarks()
 	Stage->SetMarks(EMark::Move, Move);
 	Stage->SetMarks(EMark::Attack, Attack);
 	Stage->SetMarks(EMark::Heal, Heal);
+	Stage->SetMarks(EMark::Goal, B.Goal.Tiles);
 	Stage->SetMarks(EMark::Toll, Toll);
 	Stage->SetMarks(EMark::Cursor, B.Grid.Contains(Hovered) ? TArray<FIntPoint>{ Hovered } : TArray<FIntPoint>());
 }
@@ -951,10 +998,12 @@ void ABattleController::PlayerTick(float DeltaSeconds)
 
 	const float Right = float(IsInputKeyDown(EKeys::D) || IsInputKeyDown(EKeys::Right)) - float(IsInputKeyDown(EKeys::A) || IsInputKeyDown(EKeys::Left));
 	const float Up = float(IsInputKeyDown(EKeys::W) || IsInputKeyDown(EKeys::Up)) - float(IsInputKeyDown(EKeys::S) || IsInputKeyDown(EKeys::Down));
-	if (IsBattle() && (Right != 0.f || Up != 0.f))
+	if (IsBattle() && !bSettingsOpen && (Right != 0.f || Up != 0.f))
 	{
 		Stage->PanCamera(FVector2D(Right, Up), DeltaSeconds);
 	}
+
+	PadTick(DeltaSeconds);
 
 	FVector Origin, Direction;
 	FIntPoint Now(-1, -1);
@@ -962,13 +1011,17 @@ void ABattleController::PlayerTick(float DeltaSeconds)
 	{
 		Now = Stage->TileAt(Origin - Direction * (Origin.Z / Direction.Z));
 	}
-	if (Now != Hovered && ShotFolder.IsEmpty())
+	if (!bPad && Now != Hovered && ShotFolder.IsEmpty())
 	{
 		Hovered = Now;
 		RefreshMarks();
 	}
 
-	if (Screen == EScreen::Watching)
+	if (bSettingsOpen)
+	{
+		// The battle waits.
+	}
+	else if (Screen == EScreen::Watching)
 	{
 		if (QueueAt < Queue.Num())
 		{
@@ -1008,7 +1061,7 @@ void ABattleController::PlayerTick(float DeltaSeconds)
 float ABattleController::PlaySpeed() const
 {
 	const bool bTour = !ShotFolder.IsEmpty() && ShotStep >= 5 && ShotStep != 7;
-	return bTour ? 5.f : IsInputKeyDown(EKeys::LeftShift) ? 3.f : 1.f;
+	return bTour ? 5.f : IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::Gamepad_RightTrigger) ? 3.f : Settings.PlaySpeed();
 }
 
 void ABattleController::Shot(const TCHAR* Name)
@@ -1029,12 +1082,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		if (ShotClock > 4.f) { Shot(TEXT("0_title")); Next(); }
 		break;
 	case -1:
-		if (ShotClock > 0.5f)
-		{
-			Check(TEXT("title without a save"), Screen == EScreen::Title && !CanContinue());
-			NewGame();
-			Next();
-		}
+		if (TourTitle()) { Next(); }
 		break;
 	case 0:
 		if (ShotClock > 4.f) { Shot(TEXT("1_story")); Next(); }
@@ -1051,8 +1099,10 @@ void ABattleController::TakeShots(float DeltaSeconds)
 	case 2:
 		if (ShotClock > 1.f) { Shot(TEXT("2_selected")); Next(); }
 		break;
-	case 3: // walk Sayo up the road, then check that undo puts the hero back
-		if (ShotClock > 0.5f) { Hovered = FIntPoint(6, 5); Click(); Next(); }
+	case 3: // the same with a pad, then walk Sayo up the road, then check that undo puts the hero back
+		if (!bTouredToll) { bTouredToll = TourToll(); }
+		else if (!bTouredBattle) { bTouredBattle = TourBattle(); }
+		else if (ShotClock > 0.5f) { Hovered = FIntPoint(6, 5); Click(); Next(); }
 		break;
 	case 4:
 		if (Screen == EScreen::Selected && ShotClock > 1.f)
@@ -1096,8 +1146,9 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		}
 		break;
 	case 7:
-		if (ShotClock > 0.5f && Screen == EScreen::Aiming) { Confirm(); }
-		if (ShotClock > 1.2f) { Shot(TEXT("4_combat")); Next(); }
+		if (!bTouredAim) { bTouredAim = TourAim(); break; }
+		if (ShotClock > 0.5f && Screen == EScreen::Aiming) { TourPress(EKeys::Gamepad_FaceButton_Bottom); }
+		if (ShotClock > 0.8f) { TourPutDownPad(); Shot(TEXT("4_combat")); Next(); }
 		break;
 	case 8: // then check that a rewind restores the round exactly
 		if (Screen == EScreen::Choosing)
@@ -1128,9 +1179,13 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		if (ShotClock > 1.f) { Shot(TEXT("7_result")); Next(); }
 		break;
 	case 13:
-		if (ShotClock > 0.5f)
+		if (Screen == EScreen::Finished && ShotClock > 0.5f && ShotClock < 5.f)
 		{
-			MakeCamp();
+			TourPress(EKeys::Gamepad_FaceButton_Bottom);
+		}
+		else if (Screen == EScreen::Camp || ShotClock > 5.f)
+		{
+			UsePad(false);
 			Check(TEXT("make camp"), Screen == EScreen::Camp && Campaign.Completed.Num() == 1 && CanContinue());
 			Next();
 		}
@@ -1139,7 +1194,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		if (ShotClock > 3.f) { Shot(TEXT("8_camp")); Next(); }
 		break;
 	case 15:
-		if (ShotClock > 0.5f)
+		if (TourCamp())
 		{
 			const TArray<int32> Open = Campaign.OpenTalks(Data);
 			if (Open.Num() > 0) { Talk(Open[0]); }
@@ -1169,6 +1224,33 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		break;
 	case 18:
 		if (ShotClock > 3.f) { Shot(TEXT("10_camp_spent")); Next(); }
+		break;
+	case 19: // an escort: goal tiles, progress and an ally's panel
+		if (ShotClock > 0.5f)
+		{
+			Check(TEXT("escort loads"), StartChapter(TEXT("Test/Escort")) && Battle().Units[3].bAlly);
+			Hovered = Battle().Units[3].Pos;
+			RefreshMarks();
+			Next();
+		}
+		break;
+	case 20:
+		if (ShotClock > 3.f) { Shot(TEXT("11_goal")); Next(); }
+		break;
+	case 21:
+		if (ShotClock > 0.5f && Screen == EScreen::Choosing && !bAuto)
+		{
+			Hovered = FIntPoint(-1, -1);
+			bAuto = true;
+		}
+		if (Screen == EScreen::Finished)
+		{
+			Check(TEXT("escort plays to an end"), Battle().Outcome != EOutcome::Ongoing);
+			Next();
+		}
+		break;
+	case 22:
+		if (ShotClock > 1.f) { Shot(TEXT("12_goal_result")); Next(); }
 		break;
 	default:
 		if (ShotClock > 1.5f) { QuitGame(); }

@@ -2,6 +2,7 @@
 #include "BattleController.h"
 #include "BattleFeel.h"
 #include "GameSound.h"
+#include "InputCoreTypes.h"
 
 using namespace FiveBells;
 
@@ -11,8 +12,29 @@ namespace
 	constexpr float TollSeconds = 2.8f;
 }
 
+void ABattleController::SetVolumes()
+{
+	if (UGameSound* Sound = UGameSound::Get(this))
+	{
+		// These already count the master volume in, so the sound's own master stays at full.
+		Sound->SetMusicVolume(Settings.MusicGain());
+		Sound->SetEffectsVolume(Settings.EffectsGain());
+	}
+}
+
+void ABattleController::HearSetting(ESetting Which)
+{
+	SetVolumes();
+	if (Which == ESetting::Master || Which == ESetting::Effects)
+	{
+		UGameSound::Play(this, ESound::Strike);
+	}
+}
+
+/** Runs behind the settings screen too: the battle waits there, but the music plays on so its volume can be judged. */
 void ABattleController::TickSound()
 {
+	SetVolumes();
 	UGameSound* Sound = UGameSound::Get(this);
 	if (!Sound)
 	{
@@ -141,4 +163,30 @@ bool ABattleController::ShowToll(const FBattleEvent& Event, bool bFirst)
 	}
 	Stage->PoseToll(FMath::Min(1.f, EventTime / TollSeconds));
 	return EventTime >= TollSeconds;
+}
+
+/** With the camera sent far from the marked tiles, an arrow points to them and T goes there. */
+bool ABattleController::TourToll()
+{
+	const auto Seen = [this]()
+	{
+		int32 Width = 0, Height = 0;
+		GetViewportSize(Width, Height);
+		return Stage->TollTiles.ContainsByPredicate([&](const FIntPoint& P)
+		{
+			FVector2D At;
+			return ProjectWorldLocationToScreen(Stage->TileTop(P), At, true) && At.X > 0 && At.Y > 0 && At.X < Width && At.Y < Height;
+		});
+	};
+	return RunTour({
+		[this]() { BannerTime = 0.f; Stage->FocusOn(FIntPoint(0, 0)); },
+		[]() {},
+		[]() {},
+		[this, Seen]() { TourCheck(TEXT("marked tiles are out of view"), Stage->TollTiles.Num() > 0 && !Seen()); Shot(TEXT("2e_toll_pointer")); },
+		[this]() { TourPress(EKeys::T); },
+		[]() {},
+		[]() {},
+		[this, Seen]() { TourCheck(TEXT("T brings them into view"), Seen()); Stage->FocusOn(Battle().Units[0].Pos + FIntPoint(3, 0)); },
+		[]() {},
+	});
 }

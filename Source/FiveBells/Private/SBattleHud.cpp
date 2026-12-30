@@ -3,6 +3,7 @@
 #include "GameSound.h"
 #include "TollPointer.h"
 #include "Fonts/FontMeasure.h"
+#include "SPadButton.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
@@ -105,7 +106,7 @@ TSharedRef<SWidget> SBattleHud::Button(FText_ Text, FCheck Enabled, TFunction<vo
 {
 	return SNew(SBox).Padding(4.f)
 		[
-			SNew(SButton)
+			SNew(SPadButton)
 			.IsFocusable(false)
 			.ButtonColorAndOpacity(FLinearColor(0.3f, 0.09f, 0.07f))
 			.ContentPadding(FMargin(14.f, 7.f))
@@ -121,7 +122,7 @@ TSharedRef<SWidget> SBattleHud::Button(FText_ Text, FCheck Enabled, TFunction<vo
 			})
 			[
 				SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 12)).ColorAndOpacity(Paper)
-				.Text_Lambda([Owner = Owner, Text]() { return Owner.IsValid() ? FText::FromString(Text(*Owner)) : FText::GetEmpty(); })
+				.Text_Lambda([Owner = Owner, Text]() { return Owner.IsValid() ? FText::FromString(Owner->Hint(Text(*Owner))) : FText::GetEmpty(); })
 			]
 		];
 }
@@ -227,6 +228,7 @@ TSharedRef<SWidget> SBattleHud::CampPanel(const ABattleController& C) const
 			[
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Title screen"), Always, &ABattleController::GoToTitle)]
+				+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Settings"), Always, &ABattleController::OpenSettings)]
 				+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("March"), [bRoad](X_) { return bRoad; }, &ABattleController::March)]
 			]
 		], [](X_ X) { return X.Screen == EScreen::Camp; });
@@ -240,6 +242,7 @@ void SBattleHud::Tick(const FGeometry& Geometry, const double Now, const float D
 		CampShown = Owner->CampRevision;
 		CampBox->SetContent(CampPanel(*Owner));
 	}
+	ChoosePad(0);
 }
 
 void SBattleHud::Construct(const FArguments& Args)
@@ -255,6 +258,7 @@ void SBattleHud::Construct(const FArguments& Args)
 		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Label(17, Gold, [](C X) { return X.Chapter.Title; }, true)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[Label(12, Paper, [](C X) { return X.Chapter.Objective; })]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 2)[Label(12, FLinearColor(1.f, 0.55f, 0.2f), [](C X) { return X.Battle().GoalProgress(); }, true)]
 		+ SVerticalBox::Slot().AutoHeight()[Label(12, Dim, [](C X)
 		{
 			return FString::Printf(TEXT("Round %d     Rewinds %d     Bonus camp action: win by round %d with no retreats"), X.Battle().Round, X.RewindsLeft, X.Battle().RewardRounds);
@@ -287,7 +291,7 @@ void SBattleHud::Construct(const FArguments& Args)
 			{
 				const FUnit* U = HoveredUnit(X);
 				return U ? FString::Printf(TEXT("%s, %s     Level %d%s"), *U->Role, *U->House, U->Level,
-					U->Team == ETeam::Player ? *FString::Printf(TEXT("     XP %d"), U->XP) : TEXT("")) : FString();
+					U->IsHero() ? *FString::Printf(TEXT("     XP %d"), U->XP) : TEXT("")) : FString();
 			})]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 5)[Label(14, Paper, [](C X)
 			{
@@ -307,8 +311,14 @@ void SBattleHud::Construct(const FArguments& Args)
 				{
 					return FString();
 				}
-				FString S = FString::Printf(TEXT("%s: might %d, hit %d, range %d"), *U->Weapon.Name, U->Weapon.Might, U->Weapon.Hit, U->Weapon.MinRange);
+				FString S = U->Weapon.MaxRange == 0 ? U->Weapon.Name : FString::Printf(TEXT("%s: might %d, hit %d, range %d"), *U->Weapon.Name, U->Weapon.Might, U->Weapon.Hit, U->Weapon.MinRange);
 				S += U->Weapon.MaxRange > U->Weapon.MinRange ? FString::Printf(TEXT("-%d"), U->Weapon.MaxRange) : FString();
+				if (U->bAlly)
+				{
+					S += X.Battle().Goal.Type == EGoal::Escort && U->bInGoal
+						? FString::Printf(TEXT("\nAlly: walks to the goal when you end the turn, if a hero is within %d tiles"), FBattle::CompanyRange)
+						: FString(TEXT("\nAlly: holds this place"));
+				}
 				S += U->bBruised ? TEXT("\nBruised: less max HP until rested at camp") : TEXT("");
 				S += U->bCarrying ? TEXT("\nCarrying a comrade: -2 move") : TEXT("");
 				S += U->ResolvePhases > 0 ? TEXT("\nResolve: +2 damage") : TEXT("");
@@ -365,13 +375,14 @@ void SBattleHud::Construct(const FArguments& Args)
 
 	const TSharedRef<SWidget> Actions =
 		SNew(SHorizontalBox)
-		.Visibility(ShowIf(InBattle))
+		.Visibility(ShowIf([InBattle](C X) { return InBattle(X) && X.Screen != EScreen::Aiming; })) // the forecast has its own buttons
 		+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Wait (Space)"), [](C X) { return X.Screen == EScreen::Selected; }, &ABattleController::WaitHere)]
 		+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Undo move (Esc)"), [](C X) { return X.CanUndo(); }, &ABattleController::Cancel)]
 		+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Rewind (R)"), [](C X) { return X.CanRewind(); }, &ABattleController::Rewind)]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6, 0)[Label(12, Paper, [](C X) { return FString(X.IsAuto() ? TEXT("Auto-battle on") : TEXT("")); })]
 		+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Auto (F)"), Always, &ABattleController::ToggleAuto)]
-		+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("End turn (E)"), [](C X) { return X.CanEndTurn(); }, &ABattleController::EndTurn)];
+		+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("End turn (E)"), [](C X) { return X.CanEndTurn(); }, &ABattleController::EndTurn)]
+		+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Settings (O)"), Always, &ABattleController::OpenSettings)];
 
 	const TSharedRef<SWidget> StoryPanel = Panel(
 		SNew(SBox).WidthOverride(860.f).MinDesiredHeight(110.f)
@@ -379,7 +390,7 @@ void SBattleHud::Construct(const FArguments& Args)
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Label(18, Gold, [](C X) { return X.Story.Num() > 0 ? X.Story[0].Who : FString(); }, true)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Label(16, Paper, [](C X) { return X.Story.Num() > 0 ? X.Story[0].Text : FString(); }, false, 820.f)]
-			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Label(11, Dim, [](C) { return FString(TEXT("Click to continue")); })]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Label(11, Dim, [](C X) { return FString(X.IsPad() ? TEXT("Press A to continue") : TEXT("Click to continue")); })]
 		], [](C X) { return X.Screen == EScreen::Story; });
 
 	const TSharedRef<SWidget> Result = Panel(
@@ -390,10 +401,10 @@ void SBattleHud::Construct(const FArguments& Args)
 		}, true)]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 8)[Label(15, Paper, [](C X)
 		{
-			FString S = FString::Printf(TEXT("Rounds: %d\n"), X.Battle().Round);
+			FString S = FString::Printf(TEXT("%s\nRounds: %d\n"), *X.Battle().GoalProgress(), X.Battle().Round);
 			for (const FUnit& U : X.Battle().Units)
 			{
-				if (U.Team == ETeam::Player)
+				if (U.IsHero())
 				{
 					S += FString::Printf(TEXT("%s: level %d, %s\n"), *U.Name, U.Level, !U.bRetreated ? TEXT("held the field")
 						: X.Battle().Outcome == EOutcome::Victory ? TEXT("retreated, and is bruised") : TEXT("retreated, and will be back"));
@@ -416,6 +427,7 @@ void SBattleHud::Construct(const FArguments& Args)
 			+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Rewind"), [](C X) { return X.CanRewind(); }, &ABattleController::Rewind)]
 		], [](C X) { return X.Screen == EScreen::Finished; });
 
+	const FCheck TitleMenu = [](C X) { return !X.bAskNewGame; };
 	const TSharedRef<SWidget> TitlePanel =
 		SNew(SBox).WidthOverride(560.f).Visibility(ShowIf([](C X) { return X.Screen == EScreen::Title; }))
 		[
@@ -424,18 +436,20 @@ void SBattleHud::Construct(const FArguments& Args)
 			+ SVerticalBox::Slot().AutoHeight().Padding(4, 0, 0, 26)[Label(22, Paper, [](C) { return FString(TEXT("Clan War Tactics")); })]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
 			[
-				SNew(SBox).WidthOverride(320.f).Visibility(ShowIf([](C X) { return X.CanContinue(); }))[Button(TEXT("Continue (Enter)"), Always, &ABattleController::ContinueGame)]
+				SNew(SBox).WidthOverride(320.f).Visibility(ShowIf([](C X) { return X.CanContinue() && !X.bAskNewGame; }))[Button(TEXT("Continue (Enter)"), Always, &ABattleController::ContinueGame)]
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
 			[
-				SNew(SBox).WidthOverride(320.f)
+				SNew(SBox).WidthOverride(320.f).Visibility(ShowIf(TitleMenu))
 				[
-					Button([](C X) { return FString(X.bAskNewGame ? TEXT("Replace your save? Click again") : X.CanContinue() ? TEXT("New game") : TEXT("New game (Enter)")); },
+					Button([](C X) { return FString(X.CanContinue() ? TEXT("New game") : TEXT("New game (Enter)")); },
 						Always, [](ABattleController& X) { X.NewGame(); })
 				]
 			]
-			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[SNew(SBox).WidthOverride(320.f)[Button(TEXT("Quit"), Always, &ABattleController::QuitGame)]]
-			+ SVerticalBox::Slot().AutoHeight().Padding(4, 12)[Label(13, Paper, [](C X) { return X.TitleNote; }, false, 540.f)]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[SNew(SBox).WidthOverride(320.f).Visibility(ShowIf(TitleMenu))[Button(TEXT("Settings (O)"), Always, &ABattleController::OpenSettings)]]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[SNew(SBox).WidthOverride(320.f).Visibility(ShowIf(TitleMenu))[Button(TEXT("Quit"), Always, &ABattleController::QuitGame)]]
+			+ SVerticalBox::Slot().AutoHeight().Padding(4, 12)[Label(13, Paper, [](C X) { return X.bAskNewGame ? FString() : X.TitleNote; }, false, 540.f)]
+			+ SVerticalBox::Slot().AutoHeight()[DifficultyPanel()]
 		];
 
 	ChildSlot
@@ -454,6 +468,7 @@ void SBattleHud::Construct(const FArguments& Args)
 		[
 			SNew(SVerticalBox)
 			.Visibility(EVisibility::SelfHitTestInvisible)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(4.f)[PadHelp()]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(4.f)[GroundPanel]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Actions]
 		]
@@ -461,6 +476,7 @@ void SBattleHud::Construct(const FArguments& Args)
 		[
 			Label(22, FLinearColor(1.f, 0.4f, 0.3f), [](C X) { return X.LoadError; }, true, 900.f)
 		]
+		+ SOverlay::Slot()[SettingsPanel()]
 	];
 }
 
@@ -498,6 +514,15 @@ int32 SBattleHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, con
 			}
 		}
 
+		for (const FIntPoint& Tile : C->Battle().Goal.Tiles)
+		{
+			FVector2D At;
+			if (C->IsBattle() && !C->Battle().UnitAt(Tile) && ToHud(C->GetStage()->TileTop(Tile), At))
+			{
+				Text(Layer, TEXT("GOAL"), At, 11, FLinearColor(1.f, 0.7f, 0.35f));
+			}
+		}
+
 		for (const FFigure& Figure : Figures)
 		{
 			if (!C->IsBattle())
@@ -520,6 +545,11 @@ int32 SBattleHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, con
 			// The stance letter sits beside the bar, always visible.
 			Bar(FVector2D(-Size.X / 2 - 19, -9), FVector2D(17, 17), StanceColor(Figure.Stance) * 0.4f, Layer);
 			Text(Layer + 1, FString(StanceName(Figure.Stance)).Left(1), At + FVector2D(-Size.X / 2 - 9, -1), 10, FLinearColor::White);
+			const int32 Id = static_cast<int32>(&Figure - Figures.GetData());
+			if (C->Battle().Units.IsValidIndex(Id) && C->Battle().Units[Id].bInGoal)
+			{
+				Text(Layer + 1, C->Battle().Units[Id].Name, At + FVector2D(0, 14), 10, FLinearColor(1.f, 0.7f, 0.35f));
+			}
 		}
 
 		for (const FFloater& F : C->Floaters)
@@ -543,5 +573,5 @@ int32 SBattleHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, con
 			Text(Layer + 4, C->Banner, FVector2D(Full.X / 2, Full.Y * 0.3f), 32, FLinearColor(Gold.R, Gold.G, Gold.B, Alpha));
 		}
 	}
-	return SCompoundWidget::OnPaint(Args, Geometry, Cull, Out, Layer + 5, Style, bEnabled);
+	return PaintPad(Out, SCompoundWidget::OnPaint(Args, Geometry, Cull, Out, Layer + 5, Style, bEnabled));
 }

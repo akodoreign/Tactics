@@ -1,0 +1,26 @@
+{
+  "title": "Test: Two Porters",
+  "objective": "Bring a porter to the eastern road",
+  "goal": { "type": "escort", "units": ["porter"], "tiles": [[11,2],[11,1]], "need": 1 },
+  "reward_rounds": 9,
+  "map": [
+    "FF....H.....",
+    "............",
+    "============",
+    "....##......",
+    "FF......F..H"
+  ],
+  "heroes": [
+    { "unit": "sayo",  "at": [2,2] },
+    { "unit": "gorou", "at": [3,1] },
+    { "unit": "nagi",  "at": [3,3], "stance": "tide" }
+  ],
+  "allies": [
+    { "unit": "porter", "at": [1,2], "name": "Porter Ume" },
+    { "unit": "porter", "at": [1,1], "name": "Porter Kiku" }
+  ],
+  "foes": [
+    { "unit": "levy",   "at": [8,2], "mode": "charge" },
+    { "unit": "archer", "at": [9,4], "mode": "guard", "radius": 2 }
+  ]
+}

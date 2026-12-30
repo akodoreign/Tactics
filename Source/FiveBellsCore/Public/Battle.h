@@ -13,7 +13,11 @@ namespace FiveBells
 	 */
 	struct FIVEBELLSCORE_API FBattle
 	{
+		/** An escorted ally sets off only with a hero this near. */
+		static constexpr int32 CompanyRange = 3;
+
 		FGrid Grid;
+		FGoal Goal;
 		TArray<FUnit> Units;
 		TArray<FBond> Bonds;
 		TArray<FTollEvent> Tolls;
@@ -39,15 +43,19 @@ namespace FiveBells
 		bool IsFoggy() const { return Round <= FogUntil; }
 		bool IsDeepRing() const { return Round == DeepRingRound; }
 		bool EarnedReward() const;
+		/** How many of the goal's units are needed, with "all" worked out. */
+		int32 GoalNeed() const;
+		/** Where the goal stands, in words for the player. */
+		FString GoalProgress() const;
 
 		// Commands. Each returns false and changes nothing if it is not allowed.
 		bool MoveUnit(int32 Id, FIntPoint Goal, TArray<FBattleEvent>& Out);
 		bool Attack(int32 Id, int32 Target, EStance Stance, TArray<FBattleEvent>& Out);
 		bool Heal(int32 Id, int32 Target, TArray<FBattleEvent>& Out);
 		bool Wait(int32 Id);
-		/** Auto-battle: the next ready hero takes its strongest attack, or walks at the enemy leader. False when no hero is ready. */
+		/** Auto-battle: the next ready hero takes its strongest attack, or walks where the goal needs it. False when no hero is ready. */
 		bool StepAutoPlay(TArray<FBattleEvent>& Out);
-		/** Ends the player phase and starts the enemy phase. */
+		/** Allies take their steps, then the enemy phase starts, unless a step won the battle. */
 		bool EndPlayerPhase(TArray<FBattleEvent>& Out);
 		/** Runs one enemy activation. Returns false once the enemy phase is over and the next round has begun. */
 		bool StepEnemyPhase(TArray<FBattleEvent>& Out);
@@ -83,12 +91,23 @@ namespace FiveBells
 		void BeginPhase(ETeam Team, TArray<FBattleEvent>& Out);
 		void EndPhaseFor(ETeam Team);
 		void ApplyToll(const FTollEvent& Toll, TArray<FBattleEvent>& Out);
-		void CheckOutcome(TArray<FBattleEvent>& Out);
+		/** bHeld: the enemy phase of this round is over. */
+		void CheckOutcome(TArray<FBattleEvent>& Out, bool bHeld = false);
+		void Walk(FUnit& U, const FReach& Reach, FIntPoint To, TArray<FBattleEvent>& Out);
+		void StepAllies(TArray<FBattleEvent>& Out);
 
 		// Enemy decisions
 		void UpdateModes();
 		FPlan BestPlan(const FUnit& U, const TArray<TArray<bool>>& Threat) const;
 		FIntPoint ApproachTile(const FUnit& U) const;
+		/** The last tile of the path that the unit can stop on this turn. */
+		FIntPoint Along(const FUnit& U, const TArray<FIntPoint>& Path) const;
+		/** This turn's part of the cheapest way to a wanted tile. Heads for a blocked one if none is open. OutCost is INDEX_NONE if there is no way at all. */
+		FIntPoint StepToward(const FUnit& U, TFunctionRef<bool(FIntPoint)> Wanted, int32& OutCost) const;
+		/** Goal tiles are kept clear for whoever has to reach them. */
+		bool MustKeepClear(const FUnit& U, FIntPoint P) const;
+		/** Where auto-battle sends a hero who has nobody to attack. */
+		FIntPoint AutoStep(const FUnit& Hero) const;
 		TArray<bool> ThreatOf(const FUnit& U) const;
 	};
 }

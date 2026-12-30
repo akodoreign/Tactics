@@ -50,6 +50,7 @@ namespace FiveBells
 		switch (Event.Type)
 		{
 		case EEvent::Retreat:      Out = ESound::Charm; return true;
+		case EEvent::Arrive:
 		case EEvent::Heal:         Out = ESound::Heal; return true;
 		case EEvent::LevelUp:      Out = ESound::LevelUp; return true;
 		case EEvent::Toll:         Out = ESound::Toll; return true;
