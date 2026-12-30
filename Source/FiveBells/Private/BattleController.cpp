@@ -1226,6 +1226,83 @@ void ABattleController::TakeShots(float DeltaSeconds)
 	case 22:
 		if (ShotClock > 1.f) { Shot(TEXT("12_goal_result")); Next(); }
 		break;
+	case 23: // back to the real company, and on through the campaign
+		if (ShotClock > 0.5f)
+		{
+			GoToTitle();
+			ContinueGame();
+			Next();
+		}
+		break;
+	case 24: // steps 24 to 28 repeat for each chapter up to the fourth
+		if (ShotClock > 0.5f)
+		{
+			const int32 Won = Campaign.Completed.Num();
+			March();
+			Check(TEXT("march"), Screen == EScreen::Story && Data.Chapters.IsValidIndex(Won) && ChapterName == Data.Chapters[Won] && !Campaign.bCamping);
+			ShotTries = 0;
+			Next();
+		}
+		break;
+	case 25:
+		if (ShotClock > 0.5f)
+		{
+			while (Screen == EScreen::Story) { NextLine(); }
+			Next();
+		}
+		break;
+	case 26:
+		if (ShotClock > 3.f)
+		{
+			if (ShotTries == 0) { Shot(*FString::Printf(TEXT("13_%s_start"), *ChapterName)); }
+			bAuto = true;
+			Next();
+		}
+		break;
+	case 27: // the fourth round, after a Toll has done its work
+		if ((Battle().Round >= 4 && ShotClock > 1.f && Screen == EScreen::Watching) || Battle().Outcome != EOutcome::Ongoing)
+		{
+			if (ShotTries == 0) { Shot(*FString::Printf(TEXT("13_%s_toll"), *ChapterName)); }
+			Next();
+		}
+		break;
+	case 28:
+		if (Screen == EScreen::Story && Battle().Outcome != EOutcome::Ongoing)
+		{
+			while (Screen == EScreen::Story) { NextLine(); }
+		}
+		if (Screen != EScreen::Finished)
+		{
+			break;
+		}
+		if (Battle().Outcome == EOutcome::Defeat && ShotTries < 5)
+		{
+			// Auto-battle may lose. Try again as a person would, with other luck than the fixed seed gives.
+			++ShotTries;
+			Retry();
+			Chapter.Battle.Random.Initialize(7 + ShotTries);
+			Check(TEXT("try again"), Screen == EScreen::Story && Battle().Outcome == EOutcome::Ongoing);
+			ShotStep = 25;
+			ShotClock = 0.f;
+			break;
+		}
+		{
+			const int32 Won = Campaign.Completed.Num();
+			MakeCamp();
+			Check(TEXT("chapter won"), Screen == EScreen::Camp && Campaign.Completed.Num() == Won + 1);
+			Rest();
+			Next();
+			ShotStep = Won + 1 < 4 && Screen == EScreen::Camp ? 24 : ShotStep;
+		}
+		break;
+	case 29:
+		if (ShotClock > 3.f)
+		{
+			Check(TEXT("nine at camp"), Roster.Num() == 9);
+			Shot(TEXT("14_camp_nine"));
+			Next();
+		}
+		break;
 	default:
 		if (ShotClock > 1.5f) { QuitGame(); }
 		break;

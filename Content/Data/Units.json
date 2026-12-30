@@ -11,9 +11,9 @@
   "sumire":   { "name": "Kurehana Sumire", "role": "Twin-blade",   "house": "Kurehana",  "stats": [19,6,9,10,4,4,6], "growth": [65,40,60,60,25,30], "weapon": { "name": "Paired dye-knives", "might": 4, "hit": 90, "crit": 15 } },
   "hatsu":    { "name": "Ishigane Hatsu",  "role": "Shieldbearer", "house": "Ishigane",  "stats": [27,7,6,4,9,5,4], "growth": [105,45,40,20,50,40], "weapon": { "name": "Mine-door shield", "might": 6, "hit": 80, "crit": 0 } },
 
-  "ferry_heron": { "name": "The Heron", "role": "Boat", "house": "Shiomi", "stats": [24,4,4,3,6,4,4], "growth": [80,20,20,15,40,30], "wader": true, "weapon": { "name": "Boat hook", "might": 4, "hit": 70, "crit": 0 } },
-  "ferry_otter": { "name": "The Otter", "role": "Boat", "house": "Shiomi", "stats": [24,4,4,3,6,4,4], "growth": [80,20,20,15,40,30], "wader": true, "weapon": { "name": "Boat hook", "might": 4, "hit": 70, "crit": 0 } },
-  "ferry_gull":  { "name": "The Gull",  "role": "Boat", "house": "Shiomi", "stats": [24,4,4,3,6,4,4], "growth": [80,20,20,15,40,30], "wader": true, "weapon": { "name": "Boat hook", "might": 4, "hit": 70, "crit": 0 } },
+  "ferry_heron": { "name": "The Heron", "role": "Boat", "house": "Shiomi", "stats": [28,4,4,5,7,4,4], "growth": [80,20,20,15,40,30], "wader": true, "weapon": { "name": "Boat hook", "might": 4, "hit": 70, "crit": 0 } },
+  "ferry_otter": { "name": "The Otter", "role": "Boat", "house": "Shiomi", "stats": [28,4,4,5,7,4,4], "growth": [80,20,20,15,40,30], "wader": true, "weapon": { "name": "Boat hook", "might": 4, "hit": 70, "crit": 0 } },
+  "ferry_gull":  { "name": "The Gull",  "role": "Boat", "house": "Shiomi", "stats": [28,4,4,5,7,4,4], "growth": [80,20,20,15,40,30], "wader": true, "weapon": { "name": "Boat hook", "might": 4, "hit": 70, "crit": 0 } },
 
   "levy":     { "name": "Levy",     "role": "Spear",  "house": "Raiders", "stats": [20,6,4,5,4,1,5], "growth": [70,40,30,30,30,15], "weapon": { "name": "Levy spear", "might": 7, "hit": 80, "crit": 0 } },
   "archer":   { "name": "Archer",   "role": "Bow",    "house": "Raiders", "stats": [17,5,6,6,3,2,5], "growth": [60,40,45,40,20,20], "weapon": { "name": "Short bow", "might": 7, "hit": 80, "crit": 0, "range": [2,2] } },

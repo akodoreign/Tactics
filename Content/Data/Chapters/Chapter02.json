@@ -36,10 +36,10 @@
     { "unit": "archer",   "at": [11,2], "level": 2, "mode": "zone", "group": 1 },
     { "unit": "wrecker",  "at": [9,6],  "level": 2, "stance": "tide", "mode": "zone", "group": 2 },
     { "unit": "wrecker",  "at": [11,6], "level": 2, "mode": "zone", "group": 2 },
-    { "unit": "archer",   "at": [9,8],  "level": 2, "stance": "wind", "mode": "guard", "radius": 3 },
-    { "unit": "outrider", "at": [12,1], "level": 2, "stance": "tide", "mode": "hold", "charge_round": 3 },
-    { "unit": "wrecker",  "at": [13,8], "level": 2, "stance": "wind", "mode": "hold", "charge_round": 4 },
-    { "unit": "warden",   "at": [15,4], "level": 5, "stance": "wind", "mode": "guard", "radius": 2, "leader": true, "name": "Toll-captain Isago" }
+    { "unit": "archer",   "at": [9,8],  "level": 2, "stance": "wind", "mode": "guard", "radius": 2 },
+    { "unit": "outrider", "at": [12,1], "level": 1, "stance": "tide", "mode": "hold", "charge_round": 4 },
+    { "unit": "wrecker",  "at": [13,8], "level": 1, "stance": "wind", "mode": "hold", "charge_round": 5 },
+    { "unit": "warden",   "at": [15,4], "level": 4, "stance": "wind", "mode": "guard", "radius": 2, "leader": true, "name": "Toll-captain Isago" }
   ],
   "bonds": [
     { "pair": ["sayo", "gorou"], "points": 10 },
