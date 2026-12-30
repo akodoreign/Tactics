@@ -26,7 +26,7 @@ A sixth, founding house, Naruko, had its names filed off the bells. Sayo's late 
 - **Resolve:** allies with bond rank 2+ get +2 damage until the end of their next turn.
 - **After the battle:** a retreated hero keeps earned XP, misses the +20 survival XP, and is Bruised (max HP -max(2, HP/10), not stacking) until rested at camp.
 - **Losing:** the battle is lost only if every hero retreats or the objective fails. The chapter can then be tried again; nothing from the lost attempt is kept, good or bad.
-- **Rewind:** 3 per battle. The random seed is part of the saved state, so repeating the same action gives the same result.
+- **Rewind:** 3 per battle on Steady. The random seed is part of the saved state, so repeating the same action gives the same result.
 
 ## Combat (integers, floor division)
 - Hit = clamp(weapon hit + SKL*2 - foe SPD*2 - terrain avoid + stance + bonds, 10, 100)
@@ -58,7 +58,18 @@ After each won chapter the company has 2 actions, or 3 if the chapter's bonus wa
 Many retreats make Rest the obvious first action, which is their real price: one less Train or Talk.
 A chapter's `level` and `bonds` are minimums for heroes who arrive with less.
 
-**Save file:** `Saved/SaveGames/Campaign.json`. It stores levels, not stats, so changing `Units.json` also changes old saves. Damaged files are refused whole, with the previous save as a fallback. A new game keeps the old file as `.old`.
+**Save file:** `Saved/SaveGames/Campaign.json`. It stores the difficulty, and levels rather than stats, so changing `Units.json` also changes old saves. Damaged files are refused whole, with the previous save as a fallback. A new game keeps the old file as `.old`. Version 1 saves, from before there was a difficulty, load as Steady.
+
+**Settings file:** `Saved/Settings.json`: battle speed, window and volumes, the same for every campaign. Anything damaged goes back to its default.
+
+## Difficulty
+Chosen at New game and kept for the whole campaign. Chapters are written and balanced for Steady. The numbers for the other two are a first guess, still to be balanced. Heroes and allies are the same on every difficulty.
+
+| | Foe max HP | Foe hit | Rewinds per battle |
+|---|---|---|---|
+| Gentle | 85% | -10 | 5 |
+| Steady | as written | as written | 3 |
+| Harsh | 115% | +10 | 1 |
 
 ## The Toll
 Takes effect at the start of the player phase in rounds 3, 6, 9 and so on.
@@ -111,7 +122,19 @@ The optional `goal` object in a chapter file says how it is won. Without one, ev
 | 10 | Recasting the bell | Hold the foundry, then defeat Uzen | bonds add each house's metal |
 
 ## Look
-Painted wooden figures on a diorama board: simple turned shapes, one strong colour per house, a banner on each back.
+Painted wooden figures on a diorama board: simple turned shapes, one strong colour per house, a banner on each back. Enemy archers break the rule so they can be told from levies at a distance: pale cloth, a hood, a bow as tall as they are, and a quiver instead of the banner.
+
+- **Blows** stop the board for 0.05 to 0.2 seconds, longer for a critical hit or one that forces a retreat.
+- **Retreat:** the charm rings and the figure rocks back, a comrade comes over, then it hops off the field.
+- **The Toll:** the cracked bell swings in over the marked tiles, the light dims, and a ring runs across the board and lifts each figure as it passes. Grave Fog and Deep Ring tint the light while they last.
+- **Marked tiles** glow and carry a violet flag. When all of a group are out of view, an arrow at the edge of the screen points to them, and T goes there.
+
+## Sound
+Everything is computed when the game starts, from decaying sines, filtered noise and plucked-string loops. No recordings and no downloads. Tunes are written by a random walk over a five-note scale with a fixed seed.
+
+- **Music:** a slow piece for the title and story, a warm one for camp and after a win, a drummed one for battle. Each loops without a seam and steps back while the bell rings.
+- **The great bell** is the one sound allowed to be loud. Rewind plays a higher one backward.
+- **Levels:** the loudest effect and any piece of music together stay below full scale. Several effects at once can still add up past it.
 
 ## Research behind this
 Reviewers of tactics games without permanent loss say it welcomes newcomers but can lower tension ([RPGFan](https://rpgfan.com/review/triangle-strategy), [Destructoid](https://www.destructoid.com/review-triangle-strategy/)). Temporary wounds are a middle ground ([Game Developer](https://gamedeveloper.com/design/encouraging-the-player-to-have-a-deep-bench-darkest-dungeon)), and setbacks that persist discourage reloading ([Game Developer](https://www.gamedeveloper.com/design/gameplay-setbacks-as-a-tool-for-creating-impactful-moments)). Period material: [bell, conch and drum signals](https://en.wikipedia.org/wiki/Military_communication_in_feudal_Japan), [sea lords' toll barriers](https://en.wikipedia.org/wiki/Murakami_clan), [lanterns that guide spirits home](https://www.nippon.com/en/articles/-/16752). These came from search summaries, not full reads.

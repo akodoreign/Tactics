@@ -1,0 +1,47 @@
+#pragma once
+
+#include "CoreMinimal.h"
+
+/**
+ * Every sound in the game, computed from sines, noise and plucked-string loops. Nothing is recorded or loaded.
+ * Pure functions of their argument: the same call always gives the same samples. Safe on any thread.
+ */
+namespace FiveBells
+{
+	enum class ESound : uint8
+	{
+		Click, Select, Cancel, Page,               // hands on the board
+		Step, Strike, Critical, Miss, Bow, Heal,   // the fight
+		Charm,                                     // the brass charm that calls a retreat
+		LevelUp, HeroPhase, EnemyPhase,
+		Toll,                                      // the cracked bell
+		Water, Fog, Rise,                          // what the bell brings
+		Rewind,                                    // the bell backward
+		Victory, Defeat,
+		Num
+	};
+
+	enum class EMusic : uint8 { None, Title, Camp, Battle, Num };
+
+	struct FClip
+	{
+		static constexpr int32 Rate = 44100;
+		static constexpr int32 Channels = 2;
+
+		TArray<int16> Samples; // left, right, left, right
+		bool bLoop = false;
+
+		int32 Frames() const { return Samples.Num() / Channels; }
+		float Seconds() const { return float(Frames()) / Rate; }
+	};
+
+	FIVEBELLS_API const TCHAR* SoundName(ESound Sound);
+	FIVEBELLS_API const TCHAR* MusicName(EMusic Music);
+	FIVEBELLS_API FClip MakeSound(ESound Sound);
+	/** A seamless loop. Notes that ring past the end carry on over the start. */
+	FIVEBELLS_API FClip MakeMusic(EMusic Music);
+	/** Copies the next samples and moves At along. Past the end it writes silence, or starts over if the clip loops. */
+	FIVEBELLS_API void ReadClip(const FClip& Clip, int32& At, int16* Out, int32 Count);
+	/** The clip as the bytes of a .wav file. */
+	FIVEBELLS_API TArray<uint8> ToWav(const FClip& Clip);
+}

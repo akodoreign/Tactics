@@ -494,6 +494,16 @@ bool FUnrestedLevelTest::RunTest(const FString&)
 		TestEqual(TEXT("with full HP"), B.Units[1].HP, 22);
 		TestEqual(TEXT("5 + 2 * 0.5, started at a half"), B.Units[1].Stats.Power, 6);
 	}
+
+	// Difficulty hardens the dead on top of their level.
+	FCampaign Harsh;
+	Harsh.Difficulty = EDifficulty::Harsh;
+	Load(TEXT("\"unrested_level\":3,"), Ch, Error);
+	Harsh.Prepare(Ch.Battle);
+	TestEqual(TEXT("Harsh keeps the level"), Ch.Battle.UnrestedTemplate.Level, 3);
+	TestEqual(TEXT("and adds 15% to the health of that level"), Ch.Battle.UnrestedTemplate.Stats.MaxHP, 25);
+	TestEqual(TEXT("which the risen start with"), Ch.Battle.UnrestedTemplate.HP, 25);
+
 	TestFalse(TEXT("Level 0 is refused"), Load(TEXT("\"unrested_level\":0,"), Ch, Error));
 	TestTrue(TEXT("with a reason"), Error.Contains(TEXT("unrested_level")));
 	return true;
