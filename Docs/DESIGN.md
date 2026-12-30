@@ -63,7 +63,7 @@ A chapter's `level` and `bonds` are minimums for heroes who arrive with less.
 **Settings file:** `Saved/Settings.json`: battle speed, window and volumes, the same for every campaign. Anything damaged goes back to its default.
 
 ## Difficulty
-Chosen at New game and kept for the whole campaign. Chapters are written and balanced for Steady. The numbers for the other two are a first guess, still to be balanced.
+Chosen at New game and kept for the whole campaign. Chapters are written and balanced for Steady. The numbers for the other two are a first guess, still to be balanced. Heroes and allies are the same on every difficulty.
 
 | | Foe max HP | Foe hit | Rewinds per battle |
 |---|---|---|---|
@@ -79,11 +79,33 @@ Takes effect at the start of the player phase in rounds 3, 6, 9 and so on.
 4. **Turning:** every unit's stance changes to the one that beat it.
 5. **Deep Ring:** this round, MOV -2 (minimum 2), and units that have not moved have +3 DEF.
 
+## Goals
+The optional `goal` object in a chapter file says how it is won. Without one, every enemy leader must be forced out.
+
+| `type` | Fields | Won when | Lost when |
+|---|---|---|---|
+| `defeat_leader` | `need` | that many enemy leaders are out | |
+| `escort` | `units`, `tiles`, `need` | that many of the named allies have reached a tile | too few are left to do it |
+| `reach` | `unit`, `tiles` | that hero ends a move on a tile | that hero retreats |
+| `survive` | `rounds` | that round's enemy phase is over | |
+| `protect` | `units`, `need`, `rounds` | the same, with that many of the named allies standing | too few are left standing |
+
+    "goal": { "type": "escort", "units": ["porter"], "tiles": [[11,2],[11,1]], "need": 1 }
+
+- `need` is optional and means all when left out. Every goal is also lost when no hero is left. An enemy leader is required only by `defeat_leader`; in any other chapter, forcing one out wins nothing by itself.
+- **Allies** go in an `allies` array, with the same fields as `heroes`. A key in `units` covers every ally with that key. They fight back but never start a fight; `"unarmed": true` in `Units.json` replaces the weapon for those who cannot.
+- **How allies move:** the player does not command them. When the turn ends, each escorted ally walks toward the nearest free goal tile, the closest one first, but only if a hero is within 3 tiles. Staying away holds it back. On a goal tile it is safe and leaves the field, which frees the tile. All other allies hold their place.
+- Allies retreat like anyone else. They earn no XP or bonds, never join the company, and do not count for the bonus or as a hero left standing.
+- `survive` and `protect` always end in their last round, so `reward_rounds` is `rounds` when left out and may not be less.
+- Enemies value a unit the goal names at +200, and Charge marches on the nearest such unit it can get to before any other. Auto-battle attacks what it can reach; otherwise heroes walk to the goal, walk ahead of the escorted, stay by the protected, or stand fast.
+- Bad data is refused with a reason: unknown types, missing or unused fields, blocked tiles, tiles nobody named can get to, or more needed than there are.
+- `Chapters/Test/Escort.json` is a small example. It is used by the tests and the scripted play-through, not the campaign.
+
 ## Enemy behaviour (no randomness)
 - **Charge** always advances. **Zone** waits until a hero comes within MOV + range of its group, or one of them is hurt, then charges for good. **Guard(r)** fights within r tiles of its post. **Hold** never moves.
 - Order: units that can force a retreat, then ranged, then the rest, then by id.
-- Each unit scores every tile, target and stance: E - C/2 + T - 150*X, where E is expected damage dealt x100, C expected damage taken x100, T = 100*terrain defence + 5*avoid, and X is how many other heroes threaten that tile. +40*hit if the attack can force a retreat, +200 against healers and Sayo.
-- With no target, it takes the cheapest path toward the nearest hero.
+- Each unit scores every tile, target and stance: E - C/2 + T - 150*X, where E is expected damage dealt x100, C expected damage taken x100, T = 100*terrain defence + 5*avoid, and X is how many other heroes threaten that tile. +40*hit if the attack can force a retreat, +200 against healers and Sayo, +200 against a unit the goal names.
+- With no target, it takes the cheapest path toward a unit the goal names, or else the nearest hero or ally.
 
 ## Campaign
 | Ch | Story | Objective | Joins |

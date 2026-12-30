@@ -97,6 +97,9 @@ bool FPadCursorTest::RunTest(const FString&)
 	TestEqual(TEXT("Enemies are passed over"), NextReadyHero(B, FIntPoint(0, 0), 1), 2);
 	TestEqual(TEXT("Round the end"), NextReadyHero(B, FIntPoint(3, 0), 1), 0);
 	TestEqual(TEXT("and the other way"), NextReadyHero(B, FIntPoint(0, 0), -1), 3);
+	B.Units[2].bAlly = true;
+	TestEqual(TEXT("Allies move by themselves, so they are passed over"), NextReadyHero(B, FIntPoint(0, 0), 1), 3);
+	B.Units[2].bAlly = false;
 	B.Units[2].bActed = true;
 	B.Units[3].bRetreated = true;
 	TestEqual(TEXT("Only the ready count, even if it is the same one"), NextReadyHero(B, FIntPoint(0, 0), 1), 0);
@@ -155,6 +158,37 @@ bool FDifficultyTest::RunTest(const FString&)
 	}
 	TestTrue(TEXT("The dead who rise later follow suit"), Gentle.UnrestedTemplate.Stats.MaxHP < Harsh.UnrestedTemplate.Stats.MaxHP);
 	TestTrue(TEXT("Rewinds"), DifficultyInfo(EDifficulty::Gentle).Rewinds > 3 && DifficultyInfo(EDifficulty::Steady).Rewinds == 3 && DifficultyInfo(EDifficulty::Harsh).Rewinds < 3);
+
+	for (const EDifficulty Difficulty : { EDifficulty::Gentle, EDifficulty::Harsh })
+	{
+		FChapter Plain, Changed;
+		if (!LoadChapterFile(TEXT("Test/Escort"), 1, Plain, Error) || !LoadChapterFile(TEXT("Test/Escort"), 1, Changed, Error))
+		{
+			AddError(Error);
+			return false;
+		}
+		// An armed ally too, so that hit has something to change.
+		for (FChapter* Ch : { &Plain, &Changed })
+		{
+			FUnit Guest = Ch->Battle.Units[0];
+			Guest.Id = Ch->Battle.Units.Num();
+			Guest.bAlly = true;
+			Ch->Battle.Units.Add(Guest);
+		}
+		FCampaign C;
+		C.Difficulty = Difficulty;
+		C.Prepare(Changed.Battle);
+		int32 Allies = 0;
+		for (int32 I = 0; I < Plain.Battle.Units.Num(); ++I)
+		{
+			const FUnit& Was = Plain.Battle.Units[I];
+			const FUnit& Is = Changed.Battle.Units[I];
+			const bool bSame = Is.Stats.MaxHP == Was.Stats.MaxHP && Is.HP == Was.HP && Is.Weapon.Hit == Was.Weapon.Hit;
+			TestEqual(Was.Name + TEXT(" changes only if a foe"), !bSame, Was.Team == ETeam::Enemy);
+			Allies += Was.bAlly ? 1 : 0;
+		}
+		TestEqual(TEXT("Allies were there to check"), Allies, 3);
+	}
 
 	constexpr int32 Runs = 20;
 	TArray<int32> Wins, Retreats;

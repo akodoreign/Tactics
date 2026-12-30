@@ -107,6 +107,7 @@ namespace FiveBells
 					int32 Score = Dealt - Taken / 2 + 100 * Ground.Guard + 5 * Ground.Avoid - 150 * Threats;
 					Score += bLethal ? 40 * F.Attacker.Hit : 0;
 					Score += Target.Weapon.bHeals || Target.bLeader ? 200 : 0;
+					Score += Target.bInGoal ? 200 : 0;
 					if (!Best.bValid || Score > Best.Score)
 					{
 						Best = { true, bLethal, Score, Tile, Target.Id, static_cast<EStance>(S) };
@@ -142,35 +143,199 @@ namespace FiveBells
 
 		// Cheapest route to a tile next to the closest foe, then as far along it as this turn allows.
 		const FReach Far = Grid.Search(U, Units, MAX_int32 / 2);
-		int32 Goal = INDEX_NONE;
-		for (const FUnit& Foe : Units)
+		const auto NearestBeside = [&](TFunctionRef<bool(const FUnit&)> Wanted)
 		{
-			// Raiders march on the heroes; only the Unrested go looking for anyone.
-			if (!Foe.IsActive() || !U.IsHostileTo(Foe) || (U.Team == ETeam::Enemy && Foe.Team != ETeam::Player))
+			int32 Best = INDEX_NONE;
+			for (const FUnit& Foe : Units)
 			{
-				continue;
-			}
-			for (int32 I = 0; I < Grid.Tiles.Num(); ++I)
-			{
-				if (Far.Cost[I] != INDEX_NONE && Distance(Grid.Point(I), Foe.Pos) == 1 && (Goal == INDEX_NONE || Far.Cost[I] < Far.Cost[Goal]))
+				// Raiders march on the player's side; only the Unrested go looking for anyone.
+				if (!Foe.IsActive() || !U.IsHostileTo(Foe) || (U.Team == ETeam::Enemy && Foe.Team != ETeam::Player) || !Wanted(Foe))
 				{
-					Goal = I;
+					continue;
+				}
+				for (int32 I = 0; I < Grid.Tiles.Num(); ++I)
+				{
+					if (Far.Cost[I] != INDEX_NONE && Distance(Grid.Point(I), Foe.Pos) == 1 && (Best == INDEX_NONE || Far.Cost[I] < Far.Cost[Best]))
+					{
+						Best = I;
+					}
 				}
 			}
-		}
-		if (Goal == INDEX_NONE)
+			return Best;
+		};
+		// Raiders go for whoever the goal names, if there is a way to one.
+		int32 Nearest = U.Team == ETeam::Enemy ? NearestBeside([](const FUnit& Foe) { return Foe.bInGoal; }) : INDEX_NONE;
+		if (Nearest == INDEX_NONE)
 		{
-			return U.Pos;
+			Nearest = NearestBeside([](const FUnit&) { return true; });
 		}
-		const TArray<FIntPoint> Path = Grid.PathTo(Far, Grid.Point(Goal));
+		return Nearest == INDEX_NONE ? U.Pos : Along(U, Grid.PathTo(Far, Grid.Point(Nearest)));
+	}
+
+	FIntPoint FBattle::Along(const FUnit& U, const TArray<FIntPoint>& Path) const
+	{
+		const FReach Now = ReachOf(U.Id);
 		for (int32 I = Path.Num() - 1; I >= 0; --I)
 		{
-			if (CanStop(U.Id, Now, Path[I]))
+			if (CanStop(U.Id, Now, Path[I]) && !MustKeepClear(U, Path[I]))
 			{
 				return Path[I];
 			}
 		}
 		return U.Pos;
+	}
+
+	FIntPoint FBattle::StepToward(const FUnit& U, TFunctionRef<bool(FIntPoint)> Wanted, int32& OutCost) const
+	{
+		OutCost = INDEX_NONE;
+		for (const bool bOpen : { true, false })
+		{
+			const FReach Far = Grid.Search(U, bOpen ? Units : TArray<FUnit>(), MAX_int32 / 2);
+			int32 Best = INDEX_NONE;
+			for (int32 I = 0; I < Grid.Tiles.Num(); ++I)
+			{
+				const FIntPoint P = Grid.Point(I);
+				if (Far.Cost[I] == INDEX_NONE || !Wanted(P) || (bOpen && P != U.Pos && UnitAt(P)))
+				{
+					continue;
+				}
+				if (Best == INDEX_NONE || Far.Cost[I] < Far.Cost[Best])
+				{
+					Best = I;
+				}
+			}
+			if (Best != INDEX_NONE)
+			{
+				OutCost = Far.Cost[Best];
+				return Along(U, Grid.PathTo(Far, Grid.Point(Best)));
+			}
+		}
+		return U.Pos;
+	}
+
+	bool FBattle::MustKeepClear(const FUnit& U, FIntPoint P) const
+	{
+		return U.Team == ETeam::Player && !U.bInGoal && Goal.Tiles.Contains(P);
+	}
+
+	void FBattle::StepAllies(TArray<FBattleEvent>& Out)
+	{
+		if (Goal.Type != EGoal::Escort)
+		{
+			return; // everyone else holds where they are
+		}
+		TArray<int32> Waiting;
+		for (const FUnit& U : Units)
+		{
+			if (U.bInGoal && U.IsActive())
+			{
+				Waiting.Add(U.Id);
+			}
+		}
+		// The one closest to safety walks first and clears the way for the rest.
+		while (Waiting.Num() > 0 && Outcome == EOutcome::Ongoing)
+		{
+			int32 First = INDEX_NONE;
+			int32 FirstCost = MAX_int32;
+			FIntPoint To = FIntPoint::ZeroValue;
+			for (const int32 Id : Waiting)
+			{
+				int32 Cost = INDEX_NONE;
+				const FIntPoint Step = StepToward(Units[Id], [this](FIntPoint P) { return Goal.Tiles.Contains(P); }, Cost);
+				if (Cost != INDEX_NONE && Cost < FirstCost)
+				{
+					First = Id;
+					FirstCost = Cost;
+					To = Step;
+				}
+			}
+			if (First == INDEX_NONE)
+			{
+				return;
+			}
+			Waiting.Remove(First);
+			FUnit& U = Units[First];
+			const bool bCompany = Units.ContainsByPredicate([&U](const FUnit& Hero) { return Hero.IsHero() && Hero.IsActive() && Distance(Hero.Pos, U.Pos) <= CompanyRange; });
+			if (!bCompany || To == U.Pos)
+			{
+				continue;
+			}
+			Walk(U, ReachOf(First), To, Out);
+			if (Goal.Tiles.Contains(U.Pos))
+			{
+				U.bArrived = true;
+				FBattleEvent& E = Out.AddDefaulted_GetRef();
+				E.Type = EEvent::Arrive;
+				E.Unit = First;
+				CheckOutcome(Out);
+			}
+		}
+	}
+
+	FIntPoint FBattle::AutoStep(const FUnit& Hero) const
+	{
+		const FReach Reach = ReachOf(Hero.Id);
+		int32 Cost = INDEX_NONE;
+		if (Goal.Type == EGoal::Reach)
+		{
+			return StepToward(Hero, [this](FIntPoint P) { return Goal.Tiles.Contains(P); }, Cost);
+		}
+		if (Goal.Type == EGoal::DefeatLeader)
+		{
+			const FUnit* Leader = Units.FindByPredicate([](const FUnit& U) { return U.Team == ETeam::Enemy && U.bLeader && U.IsActive(); });
+			FIntPoint Step = Hero.Pos;
+			for (int32 I = 0; Leader && I < Grid.Tiles.Num(); ++I)
+			{
+				const FIntPoint P = Grid.Point(I);
+				if (CanStop(Hero.Id, Reach, P) && Distance(P, Leader->Pos) < Distance(Step, Leader->Pos))
+				{
+					Step = P;
+				}
+			}
+			return Step;
+		}
+
+		// Keep company with the nearest unit the goal names. In Survive there is none, so stand fast.
+		const FUnit* Ward = nullptr;
+		for (const FUnit& U : Units)
+		{
+			if (U.bInGoal && U.IsActive() && (!Ward || Distance(U.Pos, Hero.Pos) < Distance(Ward->Pos, Hero.Pos)))
+			{
+				Ward = &U;
+			}
+		}
+		if (!Ward)
+		{
+			return Hero.Pos;
+		}
+		const auto IsNear = [Ward](FIntPoint P) { return Distance(P, Ward->Pos) < CompanyRange; };
+		if (Goal.Type == EGoal::Escort)
+		{
+			// Walk ahead of the ward, on the side the goal is.
+			int32 Best = INDEX_NONE;
+			int32 BestLeft = MAX_int32;
+			for (int32 I = 0; I < Grid.Tiles.Num(); ++I)
+			{
+				const FIntPoint P = Grid.Point(I);
+				if (!IsNear(P) || !CanStop(Hero.Id, Reach, P) || MustKeepClear(Hero, P))
+				{
+					continue;
+				}
+				for (const FIntPoint& Tile : Goal.Tiles)
+				{
+					if (Distance(P, Tile) < BestLeft)
+					{
+						Best = I;
+						BestLeft = Distance(P, Tile);
+					}
+				}
+			}
+			if (Best != INDEX_NONE)
+			{
+				return Grid.Point(Best);
+			}
+		}
+		return IsNear(Hero.Pos) ? Hero.Pos : StepToward(Hero, IsNear, Cost);
 	}
 
 	bool FBattle::StepEnemyPhase(TArray<FBattleEvent>& Out)
@@ -185,7 +350,7 @@ namespace FiveBells
 		Threat.SetNum(Units.Num());
 		for (const FUnit& Hero : Units)
 		{
-			if (Hero.Team == ETeam::Player && Hero.IsActive())
+			if (Hero.IsHero() && Hero.IsActive())
 			{
 				Threat[Hero.Id] = ThreatOf(Hero);
 			}
@@ -213,6 +378,11 @@ namespace FiveBells
 
 		if (Actor == INDEX_NONE)
 		{
+			CheckOutcome(Out, true);
+			if (Outcome != EOutcome::Ongoing)
+			{
+				return false;
+			}
 			EndPhaseFor(ETeam::Enemy);
 			++Round;
 			BeginPhase(ETeam::Player, Out);
@@ -234,30 +404,35 @@ namespace FiveBells
 
 	bool FBattle::StepAutoPlay(TArray<FBattleEvent>& Out)
 	{
-		const FUnit* Hero = Units.FindByPredicate([this](const FUnit& U) { return U.Team == ETeam::Player && CanAct(U.Id); });
-		const FUnit* Leader = Units.FindByPredicate([](const FUnit& U) { return U.Team == ETeam::Enemy && U.bLeader && U.IsActive(); });
-		if (!Hero || !Leader)
+		const FUnit* Hero = Units.FindByPredicate([this](const FUnit& U) { return U.IsHero() && CanAct(U.Id); });
+		if (!Hero)
 		{
 			return false;
 		}
 
 		const int32 Id = Hero->Id;
 		const FReach Reach = ReachOf(Id);
+		if (Goal.Type == EGoal::Reach && Hero->bInGoal)
+		{
+			// Nothing is worth more than arriving.
+			for (const FIntPoint& P : Goal.Tiles)
+			{
+				if (MoveUnit(Id, P, Out))
+				{
+					return true;
+				}
+			}
+		}
 		int32 BestScore = 0;
 		int32 Target = INDEX_NONE;
 		FIntPoint Tile = Hero->Pos;
-		FIntPoint Step = Hero->Pos;
 		EStance Stance = Hero->Stance;
 		for (int32 I = 0; I < Grid.Tiles.Num(); ++I)
 		{
 			const FIntPoint P = Grid.Point(I);
-			if (!CanStop(Id, Reach, P) || (Hero->bMoved && P != Hero->Pos))
+			if (!CanStop(Id, Reach, P) || (Hero->bMoved ? P != Hero->Pos : MustKeepClear(*Hero, P)))
 			{
 				continue;
-			}
-			if (Distance(P, Leader->Pos) < Distance(Step, Leader->Pos))
-			{
-				Step = P;
 			}
 			for (const FUnit& Foe : Units)
 			{
@@ -282,7 +457,7 @@ namespace FiveBells
 
 		if (!Hero->bMoved)
 		{
-			MoveUnit(Id, Target != INDEX_NONE ? Tile : Step, Out);
+			MoveUnit(Id, Target != INDEX_NONE ? Tile : AutoStep(*Hero), Out);
 		}
 		if (Target == INDEX_NONE || !Attack(Id, Target, Stance, Out))
 		{

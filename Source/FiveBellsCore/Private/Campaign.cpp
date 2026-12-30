@@ -190,7 +190,7 @@ namespace FiveBells
 		}
 		for (const FUnit& U : Battle.Units)
 		{
-			if (U.Team != ETeam::Player)
+			if (!U.IsHero())
 			{
 				continue;
 			}
@@ -209,7 +209,7 @@ namespace FiveBells
 		{
 			const FUnit& A = Battle.Units[Bond.A];
 			const FUnit& B = Battle.Units[Bond.B];
-			if (A.Team == ETeam::Player && B.Team == ETeam::Player)
+			if (A.IsHero() && B.IsHero())
 			{
 				PairOf(Bonds, KeyOf(A), KeyOf(B)).Points = Bond.Points;
 			}
@@ -287,7 +287,7 @@ namespace FiveBells
 		TMap<FString, int32> Ids;
 		for (FUnit& U : Battle.Units)
 		{
-			if (U.Team == ETeam::Player)
+			if (U.IsHero())
 			{
 				Ids.Add(KeyOf(U), U.Id);
 				if (const FHeroRecord* H = Hero(KeyOf(U)))

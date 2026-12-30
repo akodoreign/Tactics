@@ -255,6 +255,7 @@ void SBattleHud::Construct(const FArguments& Args)
 		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Label(17, Gold, [](C X) { return X.Chapter.Title; }, true)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[Label(12, Paper, [](C X) { return X.Chapter.Objective; })]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 2)[Label(12, FLinearColor(1.f, 0.55f, 0.2f), [](C X) { return X.Battle().GoalProgress(); }, true)]
 		+ SVerticalBox::Slot().AutoHeight()[Label(12, Dim, [](C X)
 		{
 			return FString::Printf(TEXT("Round %d     Rewinds %d     Bonus camp action: win by round %d with no retreats"), X.Battle().Round, X.RewindsLeft, X.Battle().RewardRounds);
@@ -287,7 +288,7 @@ void SBattleHud::Construct(const FArguments& Args)
 			{
 				const FUnit* U = HoveredUnit(X);
 				return U ? FString::Printf(TEXT("%s, %s     Level %d%s"), *U->Role, *U->House, U->Level,
-					U->Team == ETeam::Player ? *FString::Printf(TEXT("     XP %d"), U->XP) : TEXT("")) : FString();
+					U->IsHero() ? *FString::Printf(TEXT("     XP %d"), U->XP) : TEXT("")) : FString();
 			})]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 5)[Label(14, Paper, [](C X)
 			{
@@ -307,8 +308,14 @@ void SBattleHud::Construct(const FArguments& Args)
 				{
 					return FString();
 				}
-				FString S = FString::Printf(TEXT("%s: might %d, hit %d, range %d"), *U->Weapon.Name, U->Weapon.Might, U->Weapon.Hit, U->Weapon.MinRange);
+				FString S = U->Weapon.MaxRange == 0 ? U->Weapon.Name : FString::Printf(TEXT("%s: might %d, hit %d, range %d"), *U->Weapon.Name, U->Weapon.Might, U->Weapon.Hit, U->Weapon.MinRange);
 				S += U->Weapon.MaxRange > U->Weapon.MinRange ? FString::Printf(TEXT("-%d"), U->Weapon.MaxRange) : FString();
+				if (U->bAlly)
+				{
+					S += X.Battle().Goal.Type == EGoal::Escort && U->bInGoal
+						? FString::Printf(TEXT("\nAlly: walks to the goal when you end the turn, if a hero is within %d tiles"), FBattle::CompanyRange)
+						: FString(TEXT("\nAlly: holds this place"));
+				}
 				S += U->bBruised ? TEXT("\nBruised: less max HP until rested at camp") : TEXT("");
 				S += U->bCarrying ? TEXT("\nCarrying a comrade: -2 move") : TEXT("");
 				S += U->ResolvePhases > 0 ? TEXT("\nResolve: +2 damage") : TEXT("");
@@ -391,10 +398,10 @@ void SBattleHud::Construct(const FArguments& Args)
 		}, true)]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 8)[Label(15, Paper, [](C X)
 		{
-			FString S = FString::Printf(TEXT("Rounds: %d\n"), X.Battle().Round);
+			FString S = FString::Printf(TEXT("%s\nRounds: %d\n"), *X.Battle().GoalProgress(), X.Battle().Round);
 			for (const FUnit& U : X.Battle().Units)
 			{
-				if (U.Team == ETeam::Player)
+				if (U.IsHero())
 				{
 					S += FString::Printf(TEXT("%s: level %d, %s\n"), *U.Name, U.Level, !U.bRetreated ? TEXT("held the field")
 						: X.Battle().Outcome == EOutcome::Victory ? TEXT("retreated, and is bruised") : TEXT("retreated, and will be back"));
@@ -504,6 +511,15 @@ int32 SBattleHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, con
 			}
 		}
 
+		for (const FIntPoint& Tile : C->Battle().Goal.Tiles)
+		{
+			FVector2D At;
+			if (C->IsBattle() && !C->Battle().UnitAt(Tile) && ToHud(C->GetStage()->TileTop(Tile), At))
+			{
+				Text(Layer, TEXT("GOAL"), At, 11, FLinearColor(1.f, 0.7f, 0.35f));
+			}
+		}
+
 		for (const FFigure& Figure : Figures)
 		{
 			if (!C->IsBattle())
@@ -526,6 +542,11 @@ int32 SBattleHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, con
 			// The stance letter sits beside the bar, always visible.
 			Bar(FVector2D(-Size.X / 2 - 19, -9), FVector2D(17, 17), StanceColor(Figure.Stance) * 0.4f, Layer);
 			Text(Layer + 1, FString(StanceName(Figure.Stance)).Left(1), At + FVector2D(-Size.X / 2 - 9, -1), 10, FLinearColor::White);
+			const int32 Id = static_cast<int32>(&Figure - Figures.GetData());
+			if (C->Battle().Units.IsValidIndex(Id) && C->Battle().Units[Id].bInGoal)
+			{
+				Text(Layer + 1, C->Battle().Units[Id].Name, At + FVector2D(0, 14), 10, FLinearColor(1.f, 0.7f, 0.35f));
+			}
 		}
 
 		for (const FFloater& F : C->Floaters)
