@@ -233,6 +233,13 @@ namespace FiveBells
 		{
 			Out.Insert({ ItemAt, Goal.ItemName, false }, 0); // it comes first
 		}
+		for (const FUnit& U : Units)
+		{
+			if (Goal.Type == EGoal::DefeatTogether && U.Team == ETeam::Enemy && U.bLeader && U.IsActive())
+			{
+				Out.Add({ U.Pos, TEXT("CAPTAIN"), false });
+			}
+		}
 		return Out;
 	}
 
@@ -274,6 +281,7 @@ namespace FiveBells
 			E.Type = Goal.Type == EGoal::Seize ? EEvent::Gate : EEvent::Beacon;
 			E.Unit = U.Id;
 			E.Amount = Lit.Num();
+			E.Text = FString::Printf(TEXT("%d of %d"), Lit.Num(), GoalNeed());
 			if (Goal.Type == EGoal::Seize)
 			{
 				OpenGate(U.Pos, Out);

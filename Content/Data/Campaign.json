@@ -1,5 +1,5 @@
 {
-  "chapters": ["Chapter01", "Chapter02", "Chapter03", "Chapter04", "Chapter05", "Chapter06", "Chapter07"],
+  "chapters": ["Chapter01", "Chapter02", "Chapter03", "Chapter04", "Chapter05", "Chapter06", "Chapter07", "Chapter08", "Chapter09", "Chapter10"],
   "talks": [
     { "pair": ["sayo", "gorou"], "lines": [
       { "who": "Arai Sayo", "text": "Gorou, when a bell cracks, the founder hears it first. Why did my father tell no one?" },

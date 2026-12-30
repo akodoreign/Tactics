@@ -73,6 +73,8 @@ namespace
 		FBattle& B;
 		TArray<TArray<bool>> Threat; // by unit: tiles that foe could strike next turn
 		TArray<int32> ToGoal;        // steps left to a goal tile, or empty
+		TArray<const FUnit*> Captains;   // whom to force out, while they stand; only for late and shared goals
+		TArray<TArray<int32>> ToCaptain; // steps left to each of them
 
 		explicit FCarefulPlayer(FBattle& InBattle) : B(InBattle)
 		{
@@ -109,6 +111,17 @@ namespace
 			else if (B.Goal.Type == EGoal::TakeAndEscape)
 			{
 				Measure(B.Holder == INDEX_NONE ? TArray<FIntPoint>{ B.ItemAt } : B.Goal.Tiles);
+			}
+			Captains.Reset();
+			ToCaptain.Reset();
+			for (const FUnit& U : B.Units)
+			{
+				if (U.Team == ETeam::Enemy && U.bLeader && U.IsActive() && B.Goal.CountsLeaders() && (B.Goal.Type == EGoal::DefeatTogether || B.Stage > 1))
+				{
+					Measure({ U.Pos });
+					Captains.Add(&U);
+					ToCaptain.Add(ToGoal);
+				}
 			}
 			Threat.Reset();
 			Threat.SetNum(B.Units.Num());
@@ -161,6 +174,20 @@ namespace
 			return B.Units.ContainsByPredicate([&](const FUnit& U) { return U.bInGoal && U.IsActive() && !Threat[Foe.Id].IsEmpty() && Threat[Foe.Id][B.Grid.Index(U.Pos)]; });
 		}
 
+		/** Forcing this captain out now would start the count before anyone is near the others. */
+		bool TooSoon(const FUnit& Foe) const
+		{
+			return B.Goal.Type == EGoal::DefeatTogether && B.FirstOut == 0 && Foe.bLeader && Captains.ContainsByPredicate([&](const FUnit* Other)
+			{
+				int32 Near = 0;
+				for (const FUnit& U : B.Units)
+				{
+					Near += U.IsHero() && U.IsActive() && Distance(U.Pos, Other->Pos) <= 6 ? 1 : 0;
+				}
+				return Other->Id != Foe.Id && Near < 2;
+			});
+		}
+
 		/** How well a tile serves the goal, in the same measure as damage. */
 		float Place(const FUnit& Hero, FIntPoint P) const
 		{
@@ -187,6 +214,15 @@ namespace
 				return -1.f * Distance(P, Hero.Post);
 			default:
 			{
+				if (Captains.Num() > 0)
+				{
+					int32 Order = 0;
+					for (const FUnit& U : B.Units)
+					{
+						Order += U.IsHero() && U.IsActive() && U.Id < Hero.Id ? 1 : 0;
+					}
+					return -1.5f * ToCaptain[Order % Captains.Num()][B.Grid.Index(P)];
+				}
 				int32 Near = 0;
 				for (const FUnit& U : B.Units)
 				{
@@ -270,7 +306,7 @@ namespace
 							const bool bOut = Full >= Other.HP;
 							const float Sure = F.Attacker.Hit / 100.f;
 							const float Taken = F.Defender.bCanStrike ? F.Defender.Hit * F.Defender.Damage * F.Defender.Strikes / 100.f * (bOut ? 1.f - Sure : 1.f) : 0.f;
-							const float Score = Sure * FMath::Min(Full, Other.HP) + (bOut ? 14.f * Sure : 0.f) + (Stalks(Other) ? 5.f * Sure : 0.f) - Taken - (Taken > 0.f && F.Defender.Damage >= Hero.HP ? 10.f : 0.f);
+							const float Score = Sure * FMath::Min(Full, Other.HP) + (bOut ? 14.f * Sure : 0.f) + (Stalks(Other) ? 5.f * Sure : 0.f) - Taken - (Taken > 0.f && F.Defender.Damage >= Hero.HP ? 10.f : 0.f) - (bOut && TooSoon(Other) ? 40.f : 0.f);
 							Consider(Gain + Score + Stand(P, bOut && Sure > 0.7f ? Other.Id : INDEX_NONE), P, Other.Id, false, static_cast<EStance>(S));
 						}
 					}
@@ -421,6 +457,55 @@ bool FChapter07DataTest::RunTest(const FString&)
 {
 	return CheckChapterData(*this, TEXT("Chapter07"), { TEXT("sayo"), TEXT("gorou"), TEXT("nagi"), TEXT("itsuki"), TEXT("fumi"), TEXT("haruka"), TEXT("rokuta"), TEXT("sumire"), TEXT("hatsu"), TEXT("jinpachi"), TEXT("suzu"), TEXT("tsuzura") }, 7, EGoal::TakeAndEscape);
 }
+
+FB_CHAPTER_TEST(FChapter08DataTest, "08.Data")
+bool FChapter08DataTest::RunTest(const FString&)
+{
+	return CheckChapterData(*this, TEXT("Chapter08"), { TEXT("sayo"), TEXT("gorou"), TEXT("nagi"), TEXT("itsuki"), TEXT("fumi"), TEXT("haruka"), TEXT("rokuta"), TEXT("sumire"), TEXT("hatsu"), TEXT("jinpachi"), TEXT("suzu"), TEXT("tsuzura"), TEXT("orie") }, 8, EGoal::Seize);
+}
+
+FB_CHAPTER_TEST(FChapter09DataTest, "09.Data")
+bool FChapter09DataTest::RunTest(const FString&)
+{
+	return CheckChapterData(*this, TEXT("Chapter09"), { TEXT("sayo"), TEXT("gorou"), TEXT("nagi"), TEXT("itsuki"), TEXT("fumi"), TEXT("haruka"), TEXT("rokuta"), TEXT("sumire"), TEXT("hatsu"), TEXT("jinpachi"), TEXT("suzu"), TEXT("tsuzura"), TEXT("orie") }, 9, EGoal::DefeatTogether);
+}
+
+FB_CHAPTER_TEST(FChapter10DataTest, "10.Data")
+bool FChapter10DataTest::RunTest(const FString&)
+{
+	const bool bSound = CheckChapterData(*this, TEXT("Chapter10"), { TEXT("sayo"), TEXT("gorou"), TEXT("nagi"), TEXT("itsuki"), TEXT("fumi"), TEXT("haruka"), TEXT("rokuta"), TEXT("sumire"), TEXT("hatsu"), TEXT("jinpachi"), TEXT("suzu"), TEXT("tsuzura"), TEXT("orie"), TEXT("kanbei") }, 10, EGoal::Survive);
+	FChapter Ch;
+	FCampaignData Data;
+	FString Error;
+	if (!LoadChapterFile(TEXT("Chapter10"), 1, Ch, Error) || !LoadCampaignData(Data, Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	TArray<FString> Told;
+	for (const FMetal& Metal : Data.Ending.Metals)
+	{
+		Told.Add(Metal.House);
+	}
+	TestTrue(TEXT("Uzen comes with the second stage"), Ch.Battle.Later.Num() == 1 && Ch.StageIntros.Num() == 2 && Ch.StageIntros[1].Num() > 0
+		&& Ch.Battle.Units.ContainsByPredicate([](const FUnit& U) { return U.Key == FName(TEXT("uzen")) && U.bLeader && U.bWaiting; }));
+	TestTrue(TEXT("The same houses give metal as in the ending"), Ch.Battle.Later.Num() == 1 && Ch.Battle.Later[0].Metals == Told);
+	TestEqual(TEXT("The ending follows it"), Data.Ending.After, FString(TEXT("Chapter10")));
+	for (const FLine& Epilogue : Data.Ending.Epilogues)
+	{
+		TestTrue(Epilogue.Who + TEXT(" is here to have an epilogue"), Ch.Battle.Units.ContainsByPredicate([&](const FUnit& U) { return U.IsHero() && U.Key == FName(*Epilogue.Who); }));
+	}
+	return bSound;
+}
+
+FB_CHAPTER_TEST(FChapter08PlayTest, "08.PlaysToTheEnd")
+bool FChapter08PlayTest::RunTest(const FString&) { return CheckBalance(*this, TEXT("Chapter08")); }
+
+FB_CHAPTER_TEST(FChapter09PlayTest, "09.PlaysToTheEnd")
+bool FChapter09PlayTest::RunTest(const FString&) { return CheckBalance(*this, TEXT("Chapter09")); }
+
+FB_CHAPTER_TEST(FChapter10PlayTest, "10.PlaysToTheEnd")
+bool FChapter10PlayTest::RunTest(const FString&) { return CheckBalance(*this, TEXT("Chapter10")); }
 
 FB_CHAPTER_TEST(FChapter05PlayTest, "05.PlaysToTheEnd")
 bool FChapter05PlayTest::RunTest(const FString&) { return CheckBalance(*this, TEXT("Chapter05")); }
