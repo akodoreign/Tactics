@@ -13,6 +13,7 @@ namespace FiveBells
 	enum class EMode : uint8 { Charge, Zone, Guard, Hold };
 	enum class EToll : uint8 { RisingTide, GraveFog, RestlessRising, Turning, DeepRing };
 	enum class EOutcome : uint8 { Ongoing, Victory, Defeat };
+	enum class EGoal : uint8 { DefeatLeader, Escort, Reach, Survive, Protect };
 
 	struct FStats
 	{
@@ -66,6 +67,9 @@ namespace FiveBells
 		bool bLeader = false; // enemy captain, or the hero the enemy wants most
 		bool bRetreated = false; // carried from the field; never dead
 		bool bBruised = false;   // retreated in an earlier chapter and not rested since; max HP is lower
+		bool bAlly = false;      // a guest on the player's side: moves by itself, never joins the company
+		bool bInGoal = false;    // named by the goal, so both sides care about it
+		bool bArrived = false;   // escorted to safety and off the field
 
 		// Turn state
 		bool bMoved = false;
@@ -81,7 +85,9 @@ namespace FiveBells
 		int32 ChargeRound = 0; // 0 = never
 		FIntPoint Post = FIntPoint::ZeroValue;
 
-		bool IsActive() const { return !bRetreated; }
+		bool IsActive() const { return !bRetreated && !bArrived; }
+		/** One of the company, not a guest. */
+		bool IsHero() const { return Team == ETeam::Player && !bAlly; }
 		/** One level of growth. No luck involved: the remainder carries over to the next level. */
 		FIVEBELLSCORE_API void LevelUp();
 		bool IsHostileTo(const FUnit& Other) const { return Team != Other.Team; }
@@ -116,9 +122,18 @@ namespace FiveBells
 		TArray<FIntPoint> Tiles;
 	};
 
+	/** How the battle is won. A default goal is won by forcing every enemy leader out. */
+	struct FGoal
+	{
+		EGoal Type = EGoal::DefeatLeader;
+		int32 Need = 0;   // how many leaders or allies; 0 = all of them
+		int32 Rounds = 0; // Survive and Protect: held once this round's enemy phase is over
+		TArray<FIntPoint> Tiles; // Escort and Reach
+	};
+
 	enum class EEvent : uint8
 	{
-		Move, Strike, Miss, Retreat, Heal, XP, LevelUp, Stance, Toll, TilesChanged, Spawn, PhaseStart, Victory, Defeat
+		Move, Strike, Miss, Retreat, Heal, XP, LevelUp, Stance, Toll, TilesChanged, Spawn, PhaseStart, Arrive, Victory, Defeat
 	};
 
 	/** What happened, in order, for the presentation layer to play back. */
