@@ -272,6 +272,44 @@ namespace FiveBells
 		}
 	}
 
+	FIntPoint FBattle::LeaveRoom(const FUnit& Hero, FIntPoint Step) const
+	{
+		if (Goal.Type != EGoal::Reach && Goal.Type != EGoal::TakeAndEscape)
+		{
+			return Step;
+		}
+		const FUnit* Named = Units.FindByPredicate([](const FUnit& U) { return U.bInGoal && U.IsActive(); });
+		if (!Named || Named->Id == Hero.Id)
+		{
+			return Step;
+		}
+		FBattle Then = *this;
+		const auto Stuck = [&](FIntPoint P)
+		{
+			Then.Units[Hero.Id].Pos = P;
+			int32 Cost = INDEX_NONE;
+			const FUnit& Walker = Then.Units[Named->Id];
+			return Then.StepToward(Walker, [this](FIntPoint T) { return Goal.Tiles.Contains(T); }, Cost) == Walker.Pos;
+		};
+		if (!Stuck(Step))
+		{
+			return Step;
+		}
+		const FReach Reach = ReachOf(Hero.Id);
+		TArray<FIntPoint> Others;
+		for (int32 I = 0; I < Grid.Tiles.Num(); ++I)
+		{
+			const FIntPoint P = Grid.Point(I);
+			if (CanStop(Hero.Id, Reach, P) && !MustKeepClear(Hero, P))
+			{
+				Others.Add(P);
+			}
+		}
+		Others.StableSort([Step](const FIntPoint& A, const FIntPoint& B) { return Distance(A, Step) < Distance(B, Step); });
+		const FIntPoint* Clear = Others.FindByPredicate([&](const FIntPoint& P) { return !Stuck(P); });
+		return Clear ? *Clear : Step; // if nothing this hero does helps, it is foes who are in the way
+	}
+
 	FIntPoint FBattle::AutoStep(const FUnit& Hero) const
 	{
 		const FReach Reach = ReachOf(Hero.Id);
@@ -510,7 +548,7 @@ namespace FiveBells
 
 		if (!Hero->bMoved)
 		{
-			MoveUnit(Id, Target != INDEX_NONE ? Tile : AutoStep(*Hero), Out);
+			MoveUnit(Id, Target != INDEX_NONE ? Tile : LeaveRoom(*Hero, AutoStep(*Hero)), Out);
 		}
 		if (Target == INDEX_NONE || !Attack(Id, Target, Stance, Out))
 		{
