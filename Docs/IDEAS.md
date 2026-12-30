@@ -6,6 +6,5 @@ One idea at a time moves from here to "Next" in [ROADMAP.md](ROADMAP.md), when t
 
 | Idea | From | Notes |
 |---|---|---|
-| Save in the middle of a battle | gap list | Today progress is saved at camp only |
-| Foes with arts of their own | building arts | Captains first. Needs a new round of squirrels |
-| Shrines and graves that turn with the camera | gap list | They can stand in front of a figure |
+| Guards who strike a hero in reach and then step back to their post | squirrels | They let one go in a quarter of their turns |
+| A squirrel that learns from its own logs | squirrels | Thinking ahead helps far more than being careful |
