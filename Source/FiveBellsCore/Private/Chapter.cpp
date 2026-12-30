@@ -34,6 +34,12 @@ namespace FiveBells
 		U.Move = Stats[FStats::Num];
 		U.HP = U.Stats.MaxHP;
 
+		if (R.Bool(Obj, TEXT("unarmed")))
+		{
+			U.Weapon.Name = TEXT("Unarmed");
+			U.Weapon.MinRange = U.Weapon.MaxRange = 0; // reaches nobody
+			return U;
+		}
 		const FObj* Weapon = nullptr;
 		if (!Obj->TryGetObjectField(TEXT("weapon"), Weapon))
 		{
@@ -100,6 +106,142 @@ namespace FiveBells
 				R.Fail(TEXT("The map is empty"));
 			}
 		}
+
+		/** A whole number of at least 1, or 0 if the field is absent. Anything else is refused. */
+		int32 ReadCount(FReader& R, const FObj& Obj, const TCHAR* Field)
+		{
+			double Value = 0;
+			if (Obj->HasField(Field) && (!Obj->HasTypedField<EJson::Number>(Field) || !Obj->TryGetNumberField(Field, Value)
+				|| Value < 1 || Value > 1000 || Value != FMath::FloorToDouble(Value)))
+			{
+				R.Fail(FString::Printf(TEXT("The goal's \"%s\" must be a whole number of at least 1"), Field));
+				return 0;
+			}
+			return static_cast<int32>(Value);
+		}
+
+		/** Reads the goal and marks the units it names. Everyone must be placed already. */
+		void ReadGoal(FReader& R, const FObj& Chapter, FBattle& B, TFunctionRef<FIntPoint(const FArr&, const FString&)> ReadTile)
+		{
+			if (!Chapter->HasField(TEXT("goal")))
+			{
+				if (B.GoalNeed() == 0)
+				{
+					R.Fail(TEXT("The chapter has no enemy leader"));
+				}
+				return;
+			}
+			const FObj Obj = R.Object(Chapter->TryGetField(TEXT("goal")));
+			const FString Type = R.Str(Obj, TEXT("type"));
+			if (Type.IsEmpty())
+			{
+				R.Fail(TEXT("The goal has no type"));
+				return;
+			}
+			FGoal& Goal = B.Goal;
+			Goal.Type = Pick<EGoal>(R, Type, { { TEXT("defeat_leader"), EGoal::DefeatLeader }, { TEXT("escort"), EGoal::Escort }, { TEXT("reach"), EGoal::Reach },
+				{ TEXT("survive"), EGoal::Survive }, { TEXT("protect"), EGoal::Protect } }, EGoal::DefeatLeader);
+			const bool bTimed = Goal.Type == EGoal::Survive || Goal.Type == EGoal::Protect;
+			const bool bTiles = Goal.Type == EGoal::Escort || Goal.Type == EGoal::Reach;
+			const bool bAllies = Goal.Type == EGoal::Escort || Goal.Type == EGoal::Protect;
+
+			// A field the goal does not use is a mistake in the data, not something to pass over.
+			const auto Uses = [&](const TCHAR* Field, bool bUsed, bool bRequired = true)
+			{
+				const bool bHas = Obj->HasField(Field);
+				if ((bHas && !bUsed) || (!bHas && bUsed && bRequired))
+				{
+					R.Fail(FString::Printf(TEXT("A \"%s\" goal %s \"%s\""), *Type, bUsed ? TEXT("needs") : TEXT("does not use"), Field));
+				}
+			};
+			Uses(TEXT("rounds"), bTimed);
+			Uses(TEXT("tiles"), bTiles);
+			Uses(TEXT("units"), bAllies);
+			Uses(TEXT("unit"), Goal.Type == EGoal::Reach);
+			Uses(TEXT("need"), bAllies || Goal.Type == EGoal::DefeatLeader, false);
+			Goal.Need = ReadCount(R, Obj, TEXT("need"));
+			Goal.Rounds = ReadCount(R, Obj, TEXT("rounds"));
+
+			for (const TSharedPtr<FJsonValue>& Value : R.Array(Obj, TEXT("tiles")))
+			{
+				const FArr* XY = nullptr;
+				const FIntPoint P = ReadTile(Value->TryGetArray(XY) ? *XY : FArr(), TEXT("Goal tile"));
+				if (B.Grid.Contains(P) && TerrainInfo(B.Grid.At(P)).FootCost == 0)
+				{
+					R.Fail(FString::Printf(TEXT("Goal tile (%d,%d) is blocked"), P.X, P.Y));
+				}
+				Goal.Tiles.AddUnique(P);
+			}
+
+			const FArr Names = Goal.Type == EGoal::Reach ? FArr{ Obj->TryGetField(TEXT("unit")) } : R.Array(Obj, TEXT("units"));
+			for (const TSharedPtr<FJsonValue>& Value : Names)
+			{
+				FString Key;
+				bool bFound = false;
+				if (Value.IsValid() && Value->TryGetString(Key) && !Key.IsEmpty())
+				{
+					for (FUnit& U : B.Units)
+					{
+						if (U.Key == FName(*Key) && (bAllies ? U.bAlly : U.IsHero()))
+						{
+							U.bInGoal = bFound = true;
+						}
+					}
+				}
+				if (!bFound)
+				{
+					R.Fail(FString::Printf(TEXT("The goal names \"%s\", who is not one of this chapter's %s"), *Key, bAllies ? TEXT("allies") : TEXT("heroes")));
+				}
+			}
+
+			if (bTiles && Goal.Tiles.IsEmpty())
+			{
+				R.Fail(TEXT("The goal has no tiles"));
+			}
+			if (!R.Error.IsEmpty())
+			{
+				return; // the checks below need sound data
+			}
+			int32 Able = 0;
+			for (const FUnit& U : B.Units)
+			{
+				if (Goal.Type == EGoal::DefeatLeader ? U.Team != ETeam::Enemy || !U.bLeader : !U.bInGoal)
+				{
+					continue;
+				}
+				if (bTiles)
+				{
+					if (Goal.Tiles.Contains(U.Pos))
+					{
+						R.Fail(U.Name + TEXT(" already stands on a goal tile"));
+					}
+					const FReach Reach = B.Grid.Search(U, TArray<FUnit>(), MAX_int32 / 2);
+					if (U.Move == 0 || !Goal.Tiles.ContainsByPredicate([&](const FIntPoint& P) { return Reach.Cost[B.Grid.Index(P)] != INDEX_NONE; }))
+					{
+						continue; // could never get there
+					}
+				}
+				++Able;
+			}
+			const int32 Need = FMath::Max(1, B.GoalNeed());
+			if (Goal.Type != EGoal::Survive && Able < Need)
+			{
+				R.Fail(FString::Printf(TEXT("The goal needs %d but only %d can meet it"), Need, Able));
+			}
+
+			if (bTimed)
+			{
+				// These are always won in the last round, so by default only retreats decide the bonus.
+				if (!Chapter->HasField(TEXT("reward_rounds")))
+				{
+					B.RewardRounds = Goal.Rounds;
+				}
+				if (B.RewardRounds < Goal.Rounds)
+				{
+					R.Fail(TEXT("The bonus cannot be earned: reward_rounds is less than the rounds to hold"));
+				}
+			}
+		}
 	}
 
 	bool LoadChapter(const FString& UnitsJson, const FString& ChapterJson, int32 Seed, FChapter& Out, FString& OutError)
@@ -132,7 +274,7 @@ namespace FiveBells
 			return P;
 		};
 
-		const auto Place = [&](const TCHAR* Field, ETeam Team)
+		const auto Place = [&](const TCHAR* Field, ETeam Team, bool bAlly = false)
 		{
 			for (const TSharedPtr<FJsonValue>& Value : R.Array(Obj, Field))
 			{
@@ -141,6 +283,11 @@ namespace FiveBells
 				FUnit U = ReadUnit(R, Units, Key);
 				U.Id = B.Units.Num();
 				U.Team = Team;
+				U.bAlly = bAlly;
+				if (bAlly && B.Units.ContainsByPredicate([&U](const FUnit& X) { return X.IsHero() && X.Key == U.Key; }))
+				{
+					R.Fail(FString::Printf(TEXT("\"%s\" is both a hero and an ally"), *Key));
+				}
 				U.Name = R.Str(Spot, TEXT("name"), *U.Name);
 				U.Pos = U.Post = ReadTile(R.Array(Spot, TEXT("at")), Key + TEXT(" position"));
 				for (int32 Level = R.Int(Spot, TEXT("level"), 1); U.Level < Level;)
@@ -163,6 +310,7 @@ namespace FiveBells
 			}
 		};
 		Place(TEXT("heroes"), ETeam::Player);
+		Place(TEXT("allies"), ETeam::Player, true);
 		Place(TEXT("foes"), ETeam::Enemy);
 
 		for (const TSharedPtr<FJsonValue>& Value : R.Array(Obj, TEXT("bonds")))
@@ -172,7 +320,7 @@ namespace FiveBells
 			for (const TSharedPtr<FJsonValue>& Name : R.Array(Entry, TEXT("pair")))
 			{
 				const FName Key(*Name->AsString());
-				Ids.Add(B.Units.IndexOfByPredicate([Key](const FUnit& U) { return U.Key == Key; }));
+				Ids.Add(B.Units.IndexOfByPredicate([Key](const FUnit& U) { return U.IsHero() && U.Key == Key; }));
 			}
 			if (Ids.Num() != 2 || Ids.Contains(INDEX_NONE))
 			{
@@ -201,10 +349,11 @@ namespace FiveBells
 		{
 			U.bLeader |= U.Key == FName(TEXT("sayo"));
 		}
-		if (!B.Units.ContainsByPredicate([](const FUnit& U) { return U.Team == ETeam::Enemy && U.bLeader; }))
+		if (!B.Units.ContainsByPredicate([](const FUnit& U) { return U.IsHero(); }))
 		{
-			R.Fail(TEXT("The chapter has no enemy leader"));
+			R.Fail(TEXT("The chapter has no heroes"));
 		}
+		ReadGoal(R, Obj, B, ReadTile);
 
 		OutError = R.Error;
 		return OutError.IsEmpty();
