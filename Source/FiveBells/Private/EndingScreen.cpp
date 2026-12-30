@@ -1,0 +1,41 @@
+#include "BattleController.h"
+
+using namespace FiveBells;
+
+void ABattleController::PlayEnding()
+{
+	if (!LoadRoster(Campaign, Roster, LoadError))
+	{
+		return; // the HUD shows LoadError
+	}
+	// Two loose rows in front of the bell, the closest places first.
+	const FIntPoint Bell(5, 4);
+	const FIntPoint Places[] = { { -1, 1 }, { 1, 1 }, { -2, 1 }, { 2, 1 }, { 0, 2 }, { -2, 0 }, { 2, 0 }, { -1, 2 }, { 1, 2 }, { -3, 1 }, { 3, 1 }, { -2, 2 }, { 2, 2 }, { -3, 0 } };
+	TArray<FUnit> Standing = Roster;
+	Standing.SetNum(FMath::Min(Standing.Num(), static_cast<int32>(UE_ARRAY_COUNT(Places))));
+	for (FUnit& U : Standing)
+	{
+		U.Pos = Bell + Places[U.Id];
+	}
+	ShowScene({ TEXT("FFFFFFFFFFF"), TEXT("FHFFFFFFFHF"), TEXT("FF.......FF"), TEXT("F...===...F"), TEXT("....===...."), TEXT("....===...."), TEXT("F...===...F"), TEXT("....===....") }, Standing);
+	Stage->DressTitle(Bell, false);
+	bAtCamp = false;
+	bAtEnding = true;
+	Pages = EndingPages(Campaign, Data.Ending, Roster);
+	Story = Data.Ending.Lines;
+	Screen = EScreen::Story;
+	RefreshMarks();
+}
+
+void ABattleController::NextPage()
+{
+	if (Screen != EScreen::Ending)
+	{
+		return;
+	}
+	Pages.RemoveAt(0);
+	if (Pages.IsEmpty())
+	{
+		GoToTitle();
+	}
+}

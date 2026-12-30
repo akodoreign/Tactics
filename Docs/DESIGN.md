@@ -60,6 +60,15 @@ A chapter's `level` and `bonds` are minimums for heroes who arrive with less.
 
 **Save file:** `Saved/SaveGames/Campaign.json`. It stores levels, not stats, so changing `Units.json` also changes old saves. Damaged files are refused whole, with the previous save as a fallback. A new game keeps the old file as `.old`.
 
+**Joining:** a hero in a chapter's `heroes` is in the company from then on. One who did not fight there can still join when it is won, through `joins`:
+
+    "joins": [ { "unit": "kanbei", "level": 8 } ]
+
+## Ending
+The `ending` in `Campaign.json` plays when the chapter named in `after` is won, and again whenever that finished save is continued. It changes nothing in the save.
+- **Metals:** a house gives its metal if one of its heroes has a bond of rank 2 or more with a hero of another house. Sayo's bronze is always there. It is worked out from the saved bonds.
+- **Epilogues:** one line for each hero in the company.
+
 ## The Toll
 Takes effect at the start of the player phase in rounds 3, 6, 9 and so on.
 1. **Rising Tide:** marked tiles go one step wetter for 3 rounds.

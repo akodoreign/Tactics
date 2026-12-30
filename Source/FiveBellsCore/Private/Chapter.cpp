@@ -355,6 +355,22 @@ namespace FiveBells
 		}
 		ReadGoal(R, Obj, B, ReadTile);
 
+		for (const TSharedPtr<FJsonValue>& Value : R.Array(Obj, TEXT("joins")))
+		{
+			const FObj Entry = R.Object(Value);
+			FUnit U = ReadUnit(R, Units, R.Str(Entry, TEXT("unit")));
+			for (int32 Level = R.Int(Entry, TEXT("level"), 1); U.Level < Level;)
+			{
+				U.LevelUp();
+			}
+			const auto Same = [&U](const FUnit& X) { return X.Key == U.Key; };
+			if (Out.Joins.ContainsByPredicate(Same) || B.Units.ContainsByPredicate([&](const FUnit& X) { return X.IsHero() && Same(X); }))
+			{
+				R.Fail(FString::Printf(TEXT("\"%s\" cannot join twice"), *U.Key.ToString()));
+			}
+			Out.Joins.Add(U);
+		}
+
 		OutError = R.Error;
 		return OutError.IsEmpty();
 	}

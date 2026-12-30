@@ -48,7 +48,7 @@ public:
 	/** Evening light, a fire to sit round, and the camera set beside the panel that covers the right of the screen. */
 	void DressCamp(FIntPoint Fire);
 	/** The cracked bell in its frame, for the title screen. */
-	void DressTitle(FIntPoint Bell);
+	void DressTitle(FIntPoint Bell, bool bCracked = true);
 	void SetSpent(int32 Unit, bool bSpent);
 
 	FVector TileTop(FIntPoint P) const;

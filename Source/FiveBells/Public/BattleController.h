@@ -18,7 +18,8 @@ enum class EScreen : uint8
 	Watching,  // events are playing, or the enemy is moving
 	Finished,  // the result panel
 	Title,
-	Camp       // between chapters
+	Camp,      // between chapters
+	Ending     // the pages after the closing scene
 };
 
 struct FFloater
@@ -61,6 +62,7 @@ public:
 	FString NextTitle;               // of the chapter after this camp; empty when there is none yet
 	FString TitleNote;
 	bool bAskNewGame = false; // New game was pressed once and would replace a save
+	TArray<FiveBells::FEndingPage> Pages; // of the ending, the one on screen first
 	int32 CampRevision = 0;   // changes whenever the camp panel must be drawn again
 
 	const FiveBells::FBattle& Battle() const { return Chapter.Battle; }
@@ -68,8 +70,10 @@ public:
 	bool CanUndo() const { return Screen == EScreen::Selected && MoveUndo.IsSet(); }
 	bool CanRewind() const { return RewindsLeft > 0 && History.Num() > 0 && (Screen == EScreen::Choosing || Screen == EScreen::Finished); }
 	/** The board shows a battle, not the title or the camp. */
-	bool IsBattle() const { return Screen != EScreen::Title && Screen != EScreen::Camp && !bAtCamp; }
+	bool IsBattle() const { return Screen != EScreen::Title && Screen != EScreen::Camp && !bAtCamp && !bAtEnding; }
 	bool CanContinue() const { return bHasSave; }
+	/** Winning this battle finishes the story. */
+	bool IsLastBattle() const { return !Data.Ending.After.IsEmpty() && ChapterName == Data.Ending.After; }
 	bool CanEndTurn() const { return Screen == EScreen::Choosing || Screen == EScreen::Selected; }
 
 	// Commands, from keys or HUD buttons
@@ -84,7 +88,9 @@ public:
 	void NewGame();
 	void QuitGame();
 	void GoToTitle();
+	/** Banks the won battle, then makes camp, or after the last one rings the bell. */
 	void MakeCamp();
+	void NextPage();
 	void Rest();
 	void Train(const FString& Hero);
 	void Talk(int32 Index);
@@ -112,6 +118,7 @@ private:
 	bool bAuto = false;
 	bool bResultStoryShown = false;
 	bool bAtCamp = false;
+	bool bAtEnding = false;
 	bool bHasSave = false;
 	FString ChapterName;
 	FString SavePath;
@@ -139,6 +146,8 @@ private:
 	/** Shows a small scene of its own instead of a battle. */
 	void ShowScene(const TArray<FString>& Map, const TArray<FiveBells::FUnit>& Units);
 	void OpenCamp();
+	/** The closing scene and the pages after it. Changes nothing in the save, so it can be seen again. */
+	void PlayEnding();
 	void CampChanged(const FString& What);
 	bool Save();
 	void Select(int32 Unit);

@@ -85,6 +85,7 @@
     ] }
   ],
   "ending": {
+    "after": "Chapter10",
     "title": "Six Bells",
     "lines": [
       { "who": "Arai Sayo", "text": "It is only metal until somebody rings it. Orie, you first." },

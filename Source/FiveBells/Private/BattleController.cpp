@@ -125,6 +125,7 @@ bool ABattleController::StartChapter(const FString& Name)
 	RewindsLeft = 3;
 	bResultStoryShown = false;
 	bAtCamp = false;
+	bAtEnding = false;
 	ShowStage();
 	Story = Chapter.Intro;
 	Screen = Story.Num() > 0 ? EScreen::Story : EScreen::Choosing;
@@ -150,13 +151,14 @@ bool ABattleController::Save()
 void ABattleController::GoToTitle()
 {
 	bAtCamp = false;
+	bAtEnding = false;
 	bAskNewGame = false;
 	FString Problem;
 	const ELoad Found = ReadSave(SavePath, Campaign, Problem);
 	bHasSave = Found == ELoad::Loaded;
 	const int32 Won = Campaign.Completed.Num();
 	TitleNote = Found == ELoad::Unreadable ? Problem + TEXT(" A new game will keep the old file beside it.")
-		: bHasSave ? FString::Printf(TEXT("%d chapter%s won, %s"), Won, Won == 1 ? TEXT("") : TEXT("s"), Campaign.bCamping ? TEXT("the company is at camp") : TEXT("on the road"))
+		: bHasSave ? FString::Printf(TEXT("%d chapter%s won, %s"), Won, Won == 1 ? TEXT("") : TEXT("s"), Campaign.HasEnded(Data) ? TEXT("the bell is cast") : Campaign.bCamping ? TEXT("the company is at camp") : TEXT("on the road"))
 		: FString();
 
 	FCampaign Alone;
@@ -184,7 +186,11 @@ void ABattleController::ContinueGame()
 		return;
 	}
 	const FString Next = Campaign.NextChapter(Data);
-	if (Campaign.bCamping || Next.IsEmpty())
+	if (Campaign.HasEnded(Data))
+	{
+		PlayEnding();
+	}
+	else if (Campaign.bCamping || Next.IsEmpty())
 	{
 		OpenCamp();
 	}
@@ -222,13 +228,35 @@ void ABattleController::QuitGame()
 
 void ABattleController::MakeCamp()
 {
-	if (Screen == EScreen::Finished && Campaign.CompleteChapter(ChapterName, Battle()))
+	if (Screen == EScreen::Finished && Campaign.CompleteChapter(ChapterName, Battle(), Chapter.Joins))
 	{
 		const bool bSaved = Save();
-		OpenCamp();
+		FString Joined;
+		for (const FUnit& U : Chapter.Joins)
+		{
+			Joined += (Joined.IsEmpty() ? TEXT("") : TEXT(" and ")) + U.Name;
+		}
+		const int32 Many = Chapter.Joins.Num();
+		if (Campaign.HasEnded(Data))
+		{
+			PlayEnding();
+			if (!bSaved && Pages.Num() > 0)
+			{
+				// A banner would pass unseen behind the closing scene.
+				Pages.Last().Lines.Add(TEXT("Your progress could not be saved."));
+			}
+		}
+		else
+		{
+			OpenCamp();
+		}
 		if (!bSaved)
 		{
 			Announce(TEXT("Your progress could not be saved"));
+		}
+		else if (Many > 0)
+		{
+			Announce(Joined + (Many > 1 ? TEXT(" join the company") : TEXT(" joins the company")));
 		}
 	}
 }
@@ -363,7 +391,11 @@ void ABattleController::NextLine()
 	{
 		Story.RemoveAt(0);
 	}
-	if (Story.IsEmpty() && bAtCamp)
+	if (Story.IsEmpty() && bAtEnding)
+	{
+		Screen = EScreen::Ending;
+	}
+	else if (Story.IsEmpty() && bAtCamp)
 	{
 		Screen = EScreen::Camp;
 		Announce(AfterStory);
@@ -532,6 +564,11 @@ void ABattleController::Confirm()
 	if (Screen == EScreen::Story)
 	{
 		NextLine();
+		return;
+	}
+	if (Screen == EScreen::Ending)
+	{
+		NextPage();
 		return;
 	}
 	if (Screen == EScreen::Title && bHasSave)
@@ -1225,6 +1262,50 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		break;
 	case 22:
 		if (ShotClock > 1.f) { Shot(TEXT("12_goal_result")); Next(); }
+		break;
+	case 23: // the ending, as if that had been the last chapter
+		if (ShotClock > 0.5f)
+		{
+			Data.Ending.After = ChapterName;
+			for (const FLine& Epilogue : Data.Ending.Epilogues) // with everyone there to see if they fit
+			{
+				if (!Campaign.Hero(Epilogue.Who)) { Campaign.Heroes.AddDefaulted_GetRef().Key = Epilogue.Who; }
+			}
+			MakeCamp();
+			Check(TEXT("ring the bell"), Screen == EScreen::Story && bAtEnding && Campaign.HasEnded(Data));
+			Next();
+		}
+		break;
+	case 24:
+		if (ShotClock > 3.f) { Shot(TEXT("13_ending")); Next(); }
+		break;
+	case 25:
+		if (ShotClock > 0.5f)
+		{
+			while (Screen == EScreen::Story) { NextLine(); }
+			Check(TEXT("ending pages"), Screen == EScreen::Ending && Pages.Num() >= 3);
+			Next();
+		}
+		break;
+	case 26:
+		if (ShotClock > 1.f) { Shot(TEXT("14_ending_metals")); Next(); }
+		break;
+	case 27:
+		if (ShotClock > 0.5f) { NextPage(); Next(); }
+		break;
+	case 28:
+		if (ShotClock > 1.f) { Shot(TEXT("15_ending_heroes")); Next(); }
+		break;
+	case 29: // to the title, then a finished save tells it again
+		if (ShotClock > 0.5f)
+		{
+			while (Screen == EScreen::Ending) { NextPage(); }
+			const FString Before = CampaignToJson(Campaign);
+			Check(TEXT("the ending leads to the title"), Screen == EScreen::Title && CanContinue());
+			ContinueGame();
+			Check(TEXT("a finished save tells the ending again"), Screen == EScreen::Story && bAtEnding && CampaignToJson(Campaign) == Before);
+			Next();
+		}
 		break;
 	default:
 		if (ShotClock > 1.5f) { QuitGame(); }
