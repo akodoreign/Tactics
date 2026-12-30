@@ -8,10 +8,10 @@ Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the scr
 - [x] **3. Playable chapter 1.** Board, figures, camera, HUD, forecast, dialogue, undo, rewind, result screen.
 - [x] **4. Campaign.** Title screen, chapter order, save file. Heroes keep level, XP, stats and bonds between chapters. Bruised after a retreat. Camp with 2 actions, 3 with the bonus: Rest, Train, Talk.
 - [x] **5. New objectives.** Escort, reach a tile, survive N rounds, protect, with allies who move by themselves.
+- [x] **7. Sound and feel.** Generated sound effects and music, a bell for the Toll, hit pauses, retreat and Toll animation, distinct archers, pointers to marked tiles.
 
 ## Next
 - [ ] **6. Chapters 2 to 4.** Rokuta, Sumire and Hatsu join. Each chapter plays to an end in the auto-battle test.
-- [ ] **7. Sound and feel.** Original generated sound effects and music, a bell for the Toll, hit pauses, better retreat and Toll animation.
 - [ ] **8. Chapters 5 to 7.** Jinpachi, Suzu and Tsuzura join. Beacons and item objectives.
 - [ ] **9. Chapters 8 to 10.** Orie and Kanbei Roku join. The ending.
 - [ ] **10. Finish.** Done: settings, difficulty, gamepad. Left, once all ten chapters are in: balance pass, packaged release.
@@ -22,15 +22,14 @@ Any other session: if a `team/*` branch has a commit from the last 5 hours, or t
 
 ## Known gaps
 - Balance numbers come from auto-battle, which plays recklessly. No person has playtested yet.
-- Enemy figures share one look; archers and levies are hard to tell apart at a distance.
 - Bond gains are not shown during battle, only the totals at camp.
-- The Toll's marked tiles are easy to miss when they are off camera.
 - The scripted play-through cannot press March until chapter 2 exists. Add that step with milestone 6. It does not cover losing and trying again either.
 - Progress is saved at camp, not in the middle of a battle.
 - Decided by the owner: the Android file server section in `Config/DefaultEngine.ini` stays, in case of a port later. Its token is public, so generate a new one before any Android build.
 - Only a won escort has been seen on screen. Reach, survive, protect and a lost goal are covered by tests alone until chapters use them.
 - Gamepad control has only been tried with simulated key presses, and full screen never in a visible window. A person with a real pad should try both.
 - Harsh is probably too hard: auto-battle wins chapter 1 only 4 times in 20. Gentle and Harsh are first guesses until the balance pass.
+- Nobody has listened to the sound yet. It was only measured, and the music may be too quiet at the default volumes. The console command `FiveBells.WriteSounds` writes every clip to `Saved/Sounds`.
 
 ## Rules for the work
 - Everything stays original: no names, characters, places, plots, art or music from any existing game or setting.
