@@ -58,6 +58,7 @@ with open(out, "wb") as file:
     file.write(struct.pack("<4sii", b"FIG1", len(P), len(F)))
     for data, kind in ((P, "<f4"), (N, "<f4"), (U, "<f4"), (F, "<i4")):
         file.write(np.ascontiguousarray(data).astype(kind).tobytes())
+    file.write(np.load(folder / "hold.npy").astype("<f4").tobytes())        # the kind of blow, and where the hand is
 print("FIGURE", Path(out).name, len(P), "points", len(F), "triangles, height", round(float(P[:, 2].max()), 1))
 
 if picture:

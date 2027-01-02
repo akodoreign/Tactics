@@ -97,6 +97,9 @@ public:
 	void StepBack(float Times) { Zoom = ZoomGoal *= Times; }
 	/** Someone on the way, this many tiles along. Amount goes from 0, standing, to 1, in full stride. */
 	void SetStride(int32 Unit, float Tiles, float Amount);
+	/** Someone in the middle of a blow, from 0 to 1 and landing at BlowLands, or bent back by one. */
+	void SetBlow(int32 Unit, float Part, float Hit = 0.f);
+	static constexpr float BlowLands = 0.4f;
 	void Lean(bool bIn) { Closer = bIn ? 0.8f : 1.f; }
 	/** Which way on the board a direction on the screen is, as the camera now stands. */
 	FIntPoint OnBoard(FIntPoint Direction) const;

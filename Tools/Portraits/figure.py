@@ -28,6 +28,11 @@ HANDS = {                                                   # where the hands ar
     "ladle": ((12.5, 77, -12.5), (9, 75, 10.5)), "herbs": ((12, 78, -12.5), (12, 72, 9.5)), "pack": ((12, 77, -12.5), (9, 73, 9.5)), "parasol": ((13, 78, -12.5), (8, 73, 9.5)), "silent": ((12, 76, -12), (9, 74, 9)), "fan": ((13, 82, -11.5), (9, 74, 9.5)), "notes": ((12.5, 75, -12), (13.5, 80, 6.5)), "long": ((14, 75, -2.2), (12.5, 71, 2.0)), "chime": ((13, 75, -12.5), (9, 78, 10)), "knives": ((12, 77, -13), (12, 77, 13)), "fists": ((13, 82, -9), (15, 78, 9)), "shield": ((8, 73, -11.5), (13, 70, 5)),
     "lantern": ((11, 75, -11.5), (9, 73, 8)), "slips": ((13, 80, -11), (8, 74, 10)), "brush": ((11, 75, -11.5), (8, 74, 8)), "censer": ((13, 77, -11), (7, 73, 10)),
     "lance": ((11, 74, -12), (11, 72, 6)), "none": ((6, 68, -11), (6, 68, 11))}
+# What a point belongs to, told by where in its patch of colour it looks (see M_Figure), and how each kind of thing is used in a blow.
+BODY, TOOL, RIGHT_ARM, LEFT_ARM, LEFT_TOOL = 16, 4, 9, 23, 28
+CHOP, THRUST, SHOT, RAISE, PUNCH, CHOP_BOTH = range(1, 7)
+BLOWS = {"spear": THRUST, "harpoon": THRUST, "hook": THRUST, "lance": THRUST, "pack": THRUST, "herbs": THRUST, "bow": SHOT, "lantern": RAISE, "slips": RAISE, "brush": RAISE, "censer": RAISE, "silent": RAISE,
+         "fists": PUNCH, "shield": PUNCH, "none": PUNCH, "long": CHOP_BOTH, "knives": CHOP_BOTH}           # everything else chops
 HEAD = 1.16                                                 # from above, faces need to be a little larger than life
 
 
@@ -276,10 +281,11 @@ def groups(person, kind, mounted, coat):
     lift = np.array((0, SADDLE if mounted else 0., 0))
     out = []
 
-    def take(body, flip, move=lift, change=lambda q: q):
+    def take(body, flip, move=lift, change=lambda q: q, part=BODY):
         if body.p:
             q, f, c = (np.concatenate(v) for v in (body.p, body.f, body.c))
-            out.append((change(q) * (turn if flip else 1) + move, f[:, ::-1] if flip else f, c))
+            q = change(q)
+            out.append((q * (turn if flip else 1) + move, f[:, ::-1] if flip else f, c, part(q) if callable(part) else np.full(len(q), part)))
 
     dress = Body()
     person.dress(dress)
@@ -293,7 +299,7 @@ def groups(person, kind, mounted, coat):
     take(dress, True, change=slim)
     if hasattr(dress, "chest"):
         q, f = dress.chest
-        out.append((slim(q) * turn + lift, f[:, ::-1], np.broadcast_to(np.array(person.SKIN, float), q.shape)))
+        out.append((slim(q) * turn + lift, f[:, ::-1], np.broadcast_to(np.array(person.SKIN, float), q.shape), np.full(len(q), BODY)))
 
     own, shoe = Body(), (52, 42, 42)
     rings(own, ((84.2, 7.0, 5.9, .4), (77.5, 7.2, 5.9, .3)), sash)
@@ -336,7 +342,9 @@ def groups(person, kind, mounted, coat):
         q[:, 1] = np.maximum(q[:, 1], GROUND + .3)
         return q
     wide = max(row[1] for row in person.SHOULDERS)
+    take(own, False)
     for s, hand in ((-1, right), (1, left)):
+        own = Body()
         joint = np.array((-.2, 94.2, s * wide * .58))
         shoulder = np.array((-.3, 92.9, s * wide * .80))
         elbow = (shoulder + hand) / 2 + (-3.2, -3.0, s * 3.2)
@@ -344,13 +352,18 @@ def groups(person, kind, mounted, coat):
         limb(own, [hand + (elbow - hand) * .26, hand + (elbow - hand) * .19, hand + (elbow - hand) * .12], (4.6, 4.6, 4.5), (244, 238, 226))
         limb(own, [hand + (elbow - hand) * .30, hand], (1.5, 1.4), person.SKIN)
         ball(own, hand, (2.1, 2.3, 2.1), person.SKIN)
-    take(own, False)
-    take(tools, False, change=larger)
+        take(own, False, part=RIGHT_ARM if s < 0 else LEFT_ARM)
+
+    def held(q):
+        """What is slung on the back stays there. The rest goes with the hand on its side."""
+        side = np.where(q[:, 2] > 2.5, LEFT_TOOL, TOOL) if kind in ("bow", "shield", "notes", "herbs", "knives") else np.full(len(q), TOOL)
+        return np.where((q[:, 0] < -4) & (kind in ("bow", "pack")), BODY, side)
+    take(tools, False, change=larger, part=held)
     if mounted:
         ride = Body()
         horse(ride, *coat)
         take(ride, False, 0, lambda q: (q - (2, GROUND, 0)) * (HORSE, HORSE, HORSE) + (2, GROUND, 0))
-    return out, lift
+    return out, lift, (left if kind == "bow" else right) + lift
 
 
 def write(person, kind, folder, mounted=False, coat=((150, 104, 66), (66, 44, 34), (150, 52, 46))):
@@ -369,7 +382,7 @@ def write(person, kind, folder, mounted=False, coat=((150, 104, 66), (66, 44, 34
             swatches[color] = (x + 16) / SHEET, (y + 16) / SHEET
         return swatches[color]
 
-    plain, lift = groups(person, kind, mounted, coat)
+    plain, lift, hand = groups(person, kind, mounted, coat)
     parts = {}
     for name, part, across in zip(("skin", "hair"), person.build(), (0, .5)):
         q, uv, _, f, _ = part.join()
@@ -377,10 +390,10 @@ def write(person, kind, folder, mounted=False, coat=((150, 104, 66), (66, 44, 34
             q[:, 1] = np.minimum(q[:, 1], person.hat(np.hypot(q[:, 0] + .2, q[:, 2])))
         parts[name] = grown(q) + lift, np.clip(uv, 0, 1) * .5 + (across, 0), f
     points, places, faces, n = [], [], [], 0
-    for q, f, c in plain:
+    for q, f, c, part in plain:
         colors, back = np.unique(np.clip(np.round(c), 0, 255).astype(int), axis=0, return_inverse=True)
         points.append(q)
-        places.append(np.array([swatch(tuple(v)) for v in colors])[back.ravel()])
+        places.append(np.array([swatch(tuple(v)) for v in colors])[back.ravel()] + np.stack(((part - 16) / SHEET, 0 * part), 1))
         faces.append(f + n)
         n += len(q)
     parts["body"] = np.concatenate(points), np.concatenate(places), np.concatenate(faces)
@@ -388,6 +401,7 @@ def write(person, kind, folder, mounted=False, coat=((150, 104, 66), (66, 44, 34
         if not (np.isfinite(q).all() and np.isfinite(uv).all()):
             sys.exit(f"the {name} has points that are nowhere")
         np.savez(folder / f"{name}.npz", p=q - (0, GROUND, 0), uv=uv, f=f)
+    np.save(folder / "hold.npy", np.array((BLOWS.get(kind, CHOP), hand[0], hand[2], hand[1] - GROUND), np.float32))
     cv2.imwrite(str(folder / "sheet.png"), sheet[..., ::-1])
 
 

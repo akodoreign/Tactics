@@ -621,6 +621,7 @@ void ABattleStage::Sync(const FBattle& Battle)
 		Figure.Root->SetRelativeLocation(Figure.Home);
 		Figure.Root->SetVisibility(Figure.bVisible, true);
 		SetStride(Unit.Id, 0.f, 0.f);
+		SetBlow(Unit.Id, 0.f);
 		SetSpent(Unit.Id, Unit.bActed && Unit.Team == ETeam::Player && Battle.Phase == ETeam::Player);
 	}
 }

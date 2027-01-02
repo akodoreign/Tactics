@@ -151,6 +151,9 @@ def fresh(name):
 
 FIGURE_MOVES = """
 float3 Out = 0;
+// Which part this point belongs to, see figure.py. Only the plain colours in the lower half of the picture say so.
+float Cell = UV.y > 0.5 ? frac(UV.x * 1024 / 32.0) * 32 : 16;
+float Tool = Cell < 6.5, ArmR = Cell > 6.5 && Cell < 12.5, ArmL = Cell > 19.5 && Cell < 25.5, ToolL = Cell > 25.5;
 float S = sin(Phase), C = cos(Phase);
 if (Rides > 0.5)
 {
@@ -162,15 +165,61 @@ if (Rides > 0.5)
 }
 else
 {
-    // Left and right by turns. What is held in front of the right leg does not belong to it.
-    float Held = smoothstep(5, 8, P.x) * smoothstep(8, 10, -P.y);
+    // Left and right by turns. What is held beside a leg does not belong to it.
+    float Held = max(Tool, ToolL);
     float W = saturate((46 - P.z) / 38) * (1 - Held);
     float Side = clamp(P.y / 4, -1, 1);
     Out.x = W * (Side * (S * 21 - 6.5) - 1) + max(0, P.z - 46) * 0.07;
     Out.z = W * max(0, Side * C) * 9 - (1 - W) * 2.4 * S * S;
     Out.y = (1 - W) * 0.9 * S;
 }
-return Out * Walk;
+Out *= Walk;
+
+float Hip = 46 + 25 * Rides;
+if (Blow > 0)
+{
+    float Kind = Hand.w;
+    float Up = smoothstep(0, 0.28, Blow) * (1 - smoothstep(0.30, 0.42, Blow));      // drawing back
+    float Down = smoothstep(0.30, 0.42, Blow) * (1 - smoothstep(0.55, 1, Blow));    // the blow, and its end
+    float Long = smoothstep(0, 0.28, Blow) * (1 - smoothstep(0.6, 1, Blow));        // all the while
+    float3 Shoulder = float3(-0.3, P.y, Hip + 20);
+    float3 D = P - Shoulder;
+    float Reach = saturate(-D.z / 19);
+    float Right = max(Tool, ArmR), Left = max(ToolL, ArmL);
+    if (Kind == 1 || Kind == 6)
+    {
+        float A = -1.75 * Up + 0.5 * Down;
+        Out += (Kind == 6 ? max(Right, Left) : Right) * float3((cos(A) - 1) * D.x + sin(A) * D.z, 0, (cos(A) - 1) * D.z - sin(A) * D.x);
+    }
+    else if (Kind == 2)
+    {
+        float A = (Rides > 0.5 ? 0.25 : 1.35) * Long, Push = -8 * Up + 17 * Down;
+        float3 H = P - Hand.xyz;
+        Out += Tool * float3((cos(A) - 1) * H.x + sin(A) * H.z + Push, 0, (cos(A) - 1) * H.z - sin(A) * H.x);
+        Out.x += (ArmR + 0.4 * Left) * Reach * Push;
+    }
+    else if (Kind == 3)
+    {
+        Out.x += ArmR * Reach * (-9 * Up + 3 * Down);
+    }
+    else if (Kind == 4)
+    {
+        float A = -0.95 * Long;
+        float3 H = Hand.xyz - Shoulder;
+        float3 Go = Tool > 0.5 ? H : D;
+        Out += Right * float3((cos(A) - 1) * Go.x + sin(A) * Go.z, 0, (cos(A) - 1) * Go.z - sin(A) * Go.x);
+    }
+    else
+    {
+        float Push = -7 * Up + 15 * Down;
+        Out.x += max(max(Tool, ToolL), (ArmR + ArmL) * Reach) * Push;
+    }
+    Out.x += max(0, P.z - Hip) * (Kind == 3 ? -0.10 * Long : -0.12 * Up + 0.24 * Down);
+}
+// Struck: bent back from the knees up.
+Out.x -= max(0, P.z - Hip * 0.5) * 0.30 * Hit;
+Out.z -= saturate(P.z / Hip) * 3.5 * Hit;
+return Out;
 """
 
 
@@ -247,7 +296,8 @@ def figure():
     m = fresh("M_Figure")
     # Legs are bent here and not by bones. Units are those of the .fig files: soles at 0, hips at 46, a horse's belly at 37.
     here = node(m, unreal.MaterialExpressionLocalPosition, -900, 900)
-    moved = custom(m, FIGURE_MOVES, FLOAT3, 900, P=(here, ""), Walk=(number(m, "Walk", 0.0, 1000), ""), Phase=(number(m, "Phase", 0.0, 1100), ""), Rides=(number(m, "Rides", 0.0, 1200), ""))
+    moved = custom(m, FIGURE_MOVES, FLOAT3, 900, P=(here, ""), UV=(node(m, unreal.MaterialExpressionTextureCoordinate, -900, 1300), ""), Blow=(number(m, "Blow", 0.0, 1400), ""), Hit=(number(m, "Hit", 0.0, 1500), ""),
+                   Hand=(node(m, unreal.MaterialExpressionVectorParameter, -900, 1600, parameter_name="Hand", default_value=unreal.LinearColor(13, -12, 48, 1)), "RGBA"), Walk=(number(m, "Walk", 0.0, 1000), ""), Phase=(number(m, "Phase", 0.0, 1100), ""), Rides=(number(m, "Rides", 0.0, 1200), ""))
     turn = node(m, unreal.MaterialExpressionTransform, -150, 900, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
     LIB.connect_material_expressions(moved, "", turn, "")
     wire(turn, MP.MP_WORLD_POSITION_OFFSET)

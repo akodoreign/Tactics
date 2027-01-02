@@ -20,10 +20,12 @@ namespace
 	{
 		TStrongObjectPtr<UStaticMesh> Mesh;
 		TStrongObjectPtr<UTexture2D> Sheet;
+		FLinearColor Hand = FLinearColor(13, -12, 48, 1); // where the weapon is held, and the kind of blow it is made for
 	};
 
-	/** Reads the .fig that figure_blender.py wrote: "FIG1", the numbers of points and triangles, then points, normals, places in the picture and triangles. */
-	UStaticMesh* ReadFigure(const FString& Path)
+	/** Reads the .fig that figure_blender.py wrote: "FIG1", the numbers of points and triangles, then points, normals, places in the picture and triangles, and last
+	 *  the kind of blow and the place of the hand. */
+	UStaticMesh* ReadFigure(const FString& Path, FLinearColor& Hand)
 	{
 		TArray<uint8> Bytes;
 		if (!FFileHelper::LoadFileToArray(Bytes, *Path) || Bytes.Num() < 12 || FMemory::Memcmp(Bytes.GetData(), "FIG1", 4) != 0)
@@ -33,7 +35,7 @@ namespace
 		int32 Points = 0, Triangles = 0;
 		FMemory::Memcpy(&Points, Bytes.GetData() + 4, 4);
 		FMemory::Memcpy(&Triangles, Bytes.GetData() + 8, 4);
-		if (Points < 3 || Triangles < 1 || Points > 200000 || Triangles > 200000 || Bytes.Num() != 12 + Points * 32 + Triangles * 12)
+		if (Points < 3 || Triangles < 1 || Points > 200000 || Triangles > 200000 || Bytes.Num() != 28 + Points * 32 + Triangles * 12)
 		{
 			return nullptr;
 		}
@@ -41,6 +43,8 @@ namespace
 		const FVector3f* Normal = At + Points;
 		const FVector2f* Place = reinterpret_cast<const FVector2f*>(Normal + Points);
 		const int32* Corner = reinterpret_cast<const int32*>(Place + Points);
+		const float* Hold = reinterpret_cast<const float*>(Corner + Triangles * 3);
+		Hand = FLinearColor(Hold[1], Hold[2], Hold[3], Hold[0]);
 
 		FMeshDescription Mesh;
 		FStaticMeshAttributes Attributes(Mesh);
@@ -98,7 +102,7 @@ namespace
 		if (FPaths::FileExists(File + TEXT(".fig")) && FFileHelper::LoadFileToArray(Bytes, *(File + TEXT(".png"))))
 		{
 			New.Sheet.Reset(FImageUtils::ImportBufferAsTexture2D(Bytes));
-			New.Mesh.Reset(ReadFigure(File + TEXT(".fig")));
+			New.Mesh.Reset(ReadFigure(File + TEXT(".fig"), New.Hand));
 		}
 		return New;
 	}
@@ -144,6 +148,15 @@ void ABattleStage::SetStride(int32 Unit, float Tiles, float Amount)
 	}
 }
 
+void ABattleStage::SetBlow(int32 Unit, float Part, float Hit)
+{
+	if (UMaterialInstanceDynamic* Skin = Figures[Unit].Skin)
+	{
+		Skin->SetScalarParameterValue(TEXT("Blow"), Part);
+		Skin->SetScalarParameterValue(TEXT("Hit"), Hit);
+	}
+}
+
 bool ABattleStage::AddPerson(FFigure& Figure, const FUnit& Unit)
 {
 	const FPerson& Person = PersonOf(Unit.Key.ToString().ToLower());
@@ -156,6 +169,7 @@ bool ABattleStage::AddPerson(FFigure& Figure, const FUnit& Unit)
 	Figure.Skin = Skin;
 	Skin->SetScalarParameterValue(TEXT("Shade"), 1.35f);
 	Skin->SetScalarParameterValue(TEXT("Rides"), Unit.bMounted ? 1.f : 0.f);
+	Skin->SetVectorParameterValue(TEXT("Hand"), Person.Hand);
 	Figure.bMounted = Unit.bMounted;
 	UStaticMeshComponent* Component = NewObject<UStaticMeshComponent>(this);
 	Component->SetStaticMesh(Person.Mesh.Get());

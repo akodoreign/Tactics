@@ -25,7 +25,7 @@ namespace
 	constexpr float WalkTime = 0.23f;   // seconds per tile, at a run
 	constexpr float RideTime = 0.17f;   // and at a trot
 	constexpr float HopTime = 0.11f;    // and for a plain piece, moved as if by hand
-	constexpr float StrikeTime = 0.55f;
+	constexpr float StrikeTime = 0.68f;
 	constexpr float ArriveTime = 0.9f;
 }
 
@@ -1151,10 +1151,12 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		}
 		const float T = FMath::Clamp(EventTime / StrikeTime, 0.f, 1.f);
 		const FVector Way = (Foe.Home - Figure->Home).GetSafeNormal();
-		const float Lunge = FMath::Sin(FMath::Min(1.f, T * 2.f) * PI) * (IsShot(Event) ? -9.f : 34.f);
+		constexpr float Lands = ABattleStage::BlowLands;
+		const float Lunge = (FMath::SmoothStep(Lands * 0.4f, Lands, T) - FMath::SmoothStep(0.55f, 1.f, T)) * (IsShot(Event) ? -9.f : 34.f);
+		Stage->SetBlow(Event.Unit, T < 1.f ? T : 0.f);
 		Figure->Root->SetRelativeLocation(Figure->Home + Way * Lunge);
-		const bool bLanded = EventTime >= StrikeTime * 0.25f;
-		if (bLanded && EventTime - EventStep < StrikeTime * 0.25f)
+		const bool bLanded = EventTime >= StrikeTime * Lands;
+		if (bLanded && EventTime - EventStep < StrikeTime * Lands)
 		{
 			LandBlow(Event);
 			if (Event.Type == EEvent::Strike)
@@ -1168,6 +1170,8 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 			}
 		}
 		const float Shake = bLanded ? FMath::Sin(T * PI * 6.f) * (1.f - T) * 10.f : 0.f;
+		const float Bent = bLanded && Event.Type == EEvent::Strike ? FMath::SmoothStep(Lands, Lands + 0.06f, T) - FMath::SmoothStep(0.6f, 1.f, T) : 0.f;
+		Stage->SetBlow(Event.Target, 0.f, Bent);
 		const FVector Side(-Way.Y, Way.X, 0.f);
 		Foe.Root->SetRelativeLocation(Foe.Home + (Event.Type == EEvent::Miss ? Side * FMath::Sin(T * PI) * 22.f : Way * Shake));
 		if (T >= 1.f)
@@ -2004,7 +2008,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		}
 		break;
 	case 93: // every page of the camp, the last time with everyone who could ever sit there
-		if (ShotClock > 0.6f && TouredSides < 6)
+		if (ShotClock > 0.6f && TouredSides < 8)
 		{
 			if (TouredSides == 4)
 			{
@@ -2017,6 +2021,11 @@ void ABattleController::TakeShots(float DeltaSeconds)
 			for (int32 I = 0; TouredSides == 5 && I < Stage->Figures.Num(); ++I)
 			{
 				Stage->SetStride(I, I * 0.19f, 1.f); // each of them caught at another moment of a run
+			}
+			for (int32 I = 0; TouredSides > 5 && I < Stage->Figures.Num(); ++I)
+			{
+				Stage->SetStride(I, 0.f, 0.f);
+				Stage->SetBlow(I, I == 20 ? 0.f : TouredSides == 6 ? 0.29f : 0.43f, I == 20 ? 1.f : 0.f); // drawing back, then the blow
 			}
 			ShotStep = 94;
 			ShotClock = 0.f;
