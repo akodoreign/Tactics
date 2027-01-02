@@ -146,6 +146,7 @@ namespace FiveBells
 		bool bInGoal = false;    // named by the goal, so both sides care about it
 		bool bArrived = false;   // escorted to safety and off the field
 		int32 ArriveStage = 0;   // a foe who comes with this stage of the goal; 0 = there from the start
+		int32 ArriveRound = 0;   // or as this round begins; 0 = not tied to one
 		bool bWaiting = false;   // not come yet
 		bool bReturned = false;  // a captain who was forced out and came back; worth no more XP for it
 

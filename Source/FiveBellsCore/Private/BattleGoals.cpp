@@ -183,6 +183,27 @@ namespace FiveBells
 		E.Amount = bBack ? 1 : 0;
 	}
 
+	void FBattle::LetIn(TArray<FBattleEvent>& Out)
+	{
+		for (FUnit& U : Units)
+		{
+			if (U.bWaiting && U.ArriveStage <= Stage && U.ArriveRound <= Round)
+			{
+				Enter(U, false, Out);
+			}
+		}
+	}
+
+	int32 FBattle::NextArrival() const
+	{
+		int32 Next = 0;
+		for (const FUnit& U : Units)
+		{
+			Next = U.bWaiting && U.ArriveStage <= Stage && U.ArriveRound > Round && (Next == 0 || U.ArriveRound < Next) ? U.ArriveRound : Next;
+		}
+		return Next;
+	}
+
 	void FBattle::BringBack(TArray<FBattleEvent>& Out)
 	{
 		FirstOut = 0;
@@ -236,12 +257,6 @@ namespace FiveBells
 				Tolls.RemoveAll([this](const FTollEvent& Toll) { return Toll.Round > Round; }); // the cracked bell is answered
 			}
 		}
-		for (FUnit& U : Units)
-		{
-			if (U.bWaiting && U.ArriveStage <= Stage)
-			{
-				Enter(U, false, Out);
-			}
-		}
+		LetIn(Out);
 	}
 }

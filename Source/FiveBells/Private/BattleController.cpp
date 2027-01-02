@@ -660,6 +660,7 @@ void ABattleController::TickLife()
 			if (Now != INDEX_NONE)
 			{
 				Stage->CloseUp(Stage->Figures[Now].Home);
+				Stage->ClearView(Now);
 			}
 		}
 	}

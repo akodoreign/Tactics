@@ -762,8 +762,36 @@ void ABattleStage::CloseUp(const FVector& At)
 	ZoomGoal = 920.f;
 }
 
+void ABattleStage::ClearView(int32 Speaker)
+{
+	for (const int32 I : Aside)
+	{
+		if (Figures.IsValidIndex(I))
+		{
+			Figures[I].Root->SetVisibility(Figures[I].bVisible, true);
+		}
+	}
+	Aside.Reset();
+	if (!Figures.IsValidIndex(Speaker))
+	{
+		return;
+	}
+	const FVector Near = Nearer(100.f).GetSafeNormal2D();
+	for (int32 I = 0; I < Figures.Num(); ++I)
+	{
+		const FVector Off = Figures[I].Home - Figures[Speaker].Home;
+		const float Ahead = FVector::DotProduct(Off, Near);
+		if (I != Speaker && Figures[I].bVisible && Ahead > 30.f && Ahead < 340.f && (Off - Near * Ahead).Size2D() < 80.f)
+		{
+			Figures[I].Root->SetVisibility(false, true);
+			Aside.Add(I);
+		}
+	}
+}
+
 void ABattleStage::EndCloseUp()
 {
+	ClearView(INDEX_NONE);
 	if (Before.IsSet())
 	{
 		FocusGoal = Before->Focus;

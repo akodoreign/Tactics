@@ -240,6 +240,12 @@ namespace FiveBells
 
 	FString FBattle::GoalProgress() const
 	{
+		const int32 More = Outcome == EOutcome::Ongoing ? NextArrival() : 0;
+		return GoalCount() + (More > 0 ? FString::Printf(TEXT("     More foes in round %d"), More) : FString());
+	}
+
+	FString FBattle::GoalCount() const
+	{
 		int32 LeadersOut = 0;
 		int32 Safe = 0;
 		int32 Standing = 0;
@@ -621,6 +627,7 @@ namespace FiveBells
 					Out.AddDefaulted_GetRef().Type = EEvent::TilesChanged;
 				}
 			}
+			LetIn(Out);
 			for (int32 I = 0; I < Tolls.Num(); ++I)
 			{
 				if (Tolls[I].Round == Round)
@@ -814,7 +821,7 @@ namespace FiveBells
 				E.Amount = Held;
 				E.Text = FString::Printf(TEXT("Ground held: %d of %d"), Held, Goal.Rounds);
 			}
-			bWon = Held >= Goal.Rounds || !Units.ContainsByPredicate([](const FUnit& U) { return U.Team != ETeam::Player && U.IsActive(); }); // nobody is left to contest it
+			bWon = Held >= Goal.Rounds || !Units.ContainsByPredicate([this](const FUnit& U) { return U.Team != ETeam::Player && (U.IsActive() || (U.bWaiting && U.ArriveStage <= Stage)); }); // nobody is left to contest it, or still to come
 			bFailed = !bWon && Units.FilterByPredicate([this](const FUnit& U)
 			{
 				return U.IsHero() && U.IsActive() && Goal.Tiles.ContainsByPredicate([&](const FIntPoint& P) { const FTerrainInfo& Ground = TerrainInfo(Grid.At(P)); return (U.bMounted ? Ground.MountedCost : Ground.FootCost) > 0; });

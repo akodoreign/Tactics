@@ -165,6 +165,27 @@ bool FStageHoldTest::RunTest(const FString&)
 	return true;
 }
 
+FB_STAGE_TEST(FStageArrivalTest, "Arrivals")
+bool FStageArrivalTest::RunTest(const FString&)
+{
+	FBattle B = StageBattle(*this, TEXT("{\"type\":\"hold_ground\",\"tiles\":[[2,1],[2,0]],\"need\":2,\"rounds\":5}"),
+		TEXT("[{\"unit\":\"levy\",\"at\":[11,0],\"mode\":\"hold\"},{\"unit\":\"levy\",\"at\":[11,1],\"mode\":\"hold\",\"round\":3}]"));
+	if (B.Units.Num() != 5)
+	{
+		return false;
+	}
+	TestTrue(TEXT("The second one is not here yet, and is announced"), B.Units[4].bWaiting && B.NextArrival() == 3 && B.GoalProgress().Contains(TEXT("More foes in round 3")));
+	StageFell(B, 3);
+	TestEqual(TEXT("With more to come, an empty field is not won"), B.Outcome, EOutcome::Ongoing);
+	StagePass(B);
+	TestTrue(TEXT("Not in the second round"), B.Units[4].bWaiting);
+	const TArray<FBattleEvent> Out = StagePass(B);
+	TestTrue(TEXT("but in the third"), !B.Units[4].bWaiting && StageCount(Out, EEvent::Enter) == 1 && B.NextArrival() == 0);
+	StageFell(B, 4);
+	TestEqual(TEXT("When nobody is left and nobody will come, it is"), B.Outcome, EOutcome::Victory);
+	return true;
+}
+
 FB_STAGE_TEST(FStageSeizeTest, "Seize")
 bool FStageSeizeTest::RunTest(const FString&)
 {

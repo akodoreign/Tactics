@@ -91,6 +91,9 @@ public:
 	/** Moves in on someone who is speaking. EndCloseUp goes back to where the camera was. */
 	void CloseUp(const FVector& At);
 	void EndCloseUp();
+	/** Hides whoever stands between the camera and this figure while it speaks. INDEX_NONE brings them all back. */
+	void ClearView(int32 Speaker);
+	TArray<int32> Aside;
 	/** Which way a figure looks to face the camera, turned a little aside. */
 	float FacingCamera() const { return Yaw + 180.f - 24.f; }
 	/** A little closer while blows are struck. */

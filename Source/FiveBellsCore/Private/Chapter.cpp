@@ -395,7 +395,7 @@ namespace FiveBells
 			{
 				for (FUnit& U : B.Units)
 				{
-					U.bWaiting = U.ArriveStage > Stage;
+					U.bWaiting = U.ArriveStage > Stage || U.ArriveRound > 1;
 				}
 			};
 			WaitFor(1);
@@ -524,6 +524,15 @@ namespace FiveBells
 					if (Team != ETeam::Enemy || U.ArriveStage < 2)
 					{
 						R.Fail(FString::Printf(TEXT("%s: only foes can come with a stage, and only from the second on"), *U.Name));
+					}
+				}
+				if (Spot->HasField(TEXT("round")))
+				{
+					U.ArriveRound = R.Int(Spot, TEXT("round"));
+					U.bWaiting = true;
+					if (Team != ETeam::Enemy || U.ArriveRound < 2 || U.ArriveRound >= FBattle::PatienceRound)
+					{
+						R.Fail(FString::Printf(TEXT("%s: only foes can come in a later round, and not after round %d"), *U.Name, FBattle::PatienceRound - 1));
 					}
 				}
 				if (B.Grid.Tiles.IsValidIndex(B.Grid.Index(U.Pos)) && ((!U.bWaiting && B.UnitAt(U.Pos)) || TerrainInfo(B.Grid.At(U.Pos)).FootCost == 0))

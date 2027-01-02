@@ -2,7 +2,7 @@
   "title": "Chapter 13: Her Side of the Water",
   "hour": "night",
   "harsh_levels": 3,
-  "merciless_levels": 9,
+  "merciless_levels": 7,
   "objective": "Bring 3 of the 4 villagers to the south road",
   "goal": { "type": "escort", "units": ["villager"], "tiles": [[6,11],[7,11],[8,11],[9,11]], "need": 3 },
   "reward_rounds": 9,
@@ -34,22 +34,22 @@
     { "unit": "tsuzura", "at": [4,6], "level": 14, "stance": "wind" }
   ],
   "allies": [
-    { "unit": "villager", "at": [6,3], "level": 14 },
-    { "unit": "villager", "at": [7,3], "level": 14 },
-    { "unit": "villager", "at": [6,4], "level": 14 },
-    { "unit": "villager", "at": [7,4], "level": 14 }
+    { "unit": "villager", "at": [6,3], "level": 17 },
+    { "unit": "villager", "at": [7,3], "level": 17 },
+    { "unit": "villager", "at": [6,4], "level": 17 },
+    { "unit": "villager", "at": [7,4], "level": 17 }
   ],
   "foes": [
-    { "unit": "duellist", "at": [11,3], "level": 16, "mode": "charge", "name": "Hired Sword" },
-    { "unit": "duellist", "at": [2,3], "level": 16, "stance": "tide", "mode": "charge", "name": "Hired Sword" },
+    { "unit": "duellist", "at": [13,4], "level": 16, "mode": "hold", "charge_round": 2, "name": "Hired Sword" },
+    { "unit": "duellist", "at": [0,3], "level": 16, "stance": "tide", "mode": "hold", "charge_round": 2, "name": "Hired Sword" },
     { "unit": "bulwark", "at": [12,6], "level": 16, "stance": "wind", "mode": "charge", "name": "Hired Shield" },
     { "unit": "bulwark", "at": [1,6], "level": 16, "mode": "charge", "name": "Hired Shield" },
-    { "unit": "archer", "at": [8,1], "level": 16, "stance": "wind", "mode": "charge", "name": "Hired Bow" },
-    { "unit": "archer", "at": [13,3], "level": 16, "mode": "charge", "name": "Hired Bow" },
+    { "unit": "archer", "at": [11,1], "level": 16, "stance": "wind", "mode": "hold", "charge_round": 2, "name": "Hired Bow" },
+    { "unit": "archer", "at": [13,3], "level": 16, "mode": "hold", "charge_round": 2, "name": "Hired Bow" },
     { "unit": "levy", "at": [4,9], "level": 16, "stance": "tide", "mode": "hold", "charge_round": 3, "name": "Hired Spear" },
     { "unit": "levy", "at": [11,9], "level": 16, "mode": "hold", "charge_round": 3, "name": "Hired Spear" },
     { "unit": "wrecker", "at": [7,9], "level": 16, "stance": "wind", "mode": "hold", "charge_round": 3, "name": "Hired Hook" },
-    { "unit": "skirmisher", "at": [15,5], "level": 16, "stance": "wind", "mode": "hold", "charge_round": 4, "name": "Hired Rider" }
+    { "unit": "skirmisher", "at": [15,5], "level": 16, "stance": "wind", "mode": "charge", "round": 4, "name": "Hired Rider" }
   ],
   "unrested_level": 14,
   "tolls": [

@@ -852,7 +852,7 @@ int32 SBattleHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, con
 				break;
 			}
 			FVector2D At;
-			if (!Figure.bVisible || Figure.HP <= 0 || !ToHud(Figure.Root->GetComponentLocation() + C->GetStage()->Nearer(34.f), At))
+			if (!Figure.bVisible || !Figure.Root->IsVisible() || Figure.HP <= 0 || !ToHud(Figure.Root->GetComponentLocation() + C->GetStage()->Nearer(34.f), At))
 			{
 				continue;
 			}
@@ -883,7 +883,7 @@ int32 SBattleHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, con
 			// Each hero's face floats over them, so that they are quickly found.
 			const FUnit& U = C->Battle().Units[I];
 			FVector2D At;
-			const FSlateBrush* Token = U.IsHero() && Figures[I].bVisible && Figures[I].HP > 0 ? TokenOf(U.Name) : nullptr;
+			const FSlateBrush* Token = U.IsHero() && Figures[I].bVisible && Figures[I].Root->IsVisible() && Figures[I].HP > 0 ? TokenOf(U.Name) : nullptr;
 			if (Token && ToHud(Figures[I].Root->GetComponentLocation() + FVector(0, 0, U.bMounted ? 148.f : 132.f), At))
 			{
 				const FVector2D Size(40, 40);

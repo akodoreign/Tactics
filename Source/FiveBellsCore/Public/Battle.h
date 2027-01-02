@@ -79,8 +79,11 @@ namespace FiveBells
 		/** What a fall into cold water costs. */
 		static int32 SplashDamage(const FUnit& U) { return (U.Stats.MaxHP + 1) / 2; }
 		bool IsCourier(const FUnit& U) const;
+		/** The round in which more foes come, or 0. They are announced, like everything else. */
+		int32 NextArrival() const;
 		/** Where the goal stands, in words for the player. */
 		FString GoalProgress() const;
+		FString GoalCount() const;
 		/** What to point out on the board for this goal, as it stands now. */
 		TArray<FGoalMark> GoalMarks() const;
 		/** Which of these houses give metal: Kanae's own, and any with a hero bound to another house. */
@@ -169,6 +172,8 @@ namespace FiveBells
 		/** Swaps in the next stage's goal and lets in the foes who come with it. */
 		void NextStage(TArray<FBattleEvent>& Out);
 		void Enter(FUnit& U, bool bBack, TArray<FBattleEvent>& Out);
+		/** Lets in everyone whose stage and round have come. */
+		void LetIn(TArray<FBattleEvent>& Out);
 		/** The nearest tile someone can stand on, or INDEX_NONE. Ties go to the lowest tile index. */
 		int32 FreeTileNear(FIntPoint P) const;
 

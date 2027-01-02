@@ -84,7 +84,7 @@ class Sode(Person):
         at = np.array((-4.2, 118.2, 0.))                        # a planting peg for a hairpin
         body.rod([at + (0, -.6, -4.8), at + (0, .2, 0), at + (0, 1.0, 4.8)], .36, (150, 108, 66), 9)
         for s in (1, -1):
-            self.band(body, ((s * 6.0, 95.6, .6), (s * 5.2, 91.6, .9), (s * 4.6, 88.0, 1.0), (s * 4.2, 84.0, 1.0)), 2.2, .25, (116, 92, 70))
+            self.band(body, ((s * 3.9, 96.9, 1.0), (s * 4.0, 94.0, 1.0), (s * 4.1, 90.0, 1.0), (s * 4.2, 84.0, 1.0)), 2.0, .25, (116, 92, 70))
         self.charm(body, 92.0)
 
 
@@ -128,9 +128,6 @@ class Chota(Person):
         self.collar(body, (244, 238, 222), (70, 98, 148), robe)
         t = np.linspace(-180, 180, 80)
         for i, color in enumerate(((70, 98, 148), (238, 232, 214), (70, 98, 148))):
-            body.rod([self.lie.on(d, 112.1 + .7 * i + .3 * np.cos(np.radians(d)), 1.0) for d in t], .44, color, 10)
+            body.rod([self.lie.on(d, 112.3 + .78 * i + .3 * np.cos(np.radians(d)), 1.9) for d in t], .62, color, 10)
         self.band(body, ((5.3, 95.5, .6), (3.0, 92.4, .95), (.2, 88.6, 1.0), (-2.8, 84.0, 1.0)), 1.3, .2, (150, 60, 48))
-        for s, lean in ((1, .3), (-1, -.3)):                    # drumsticks in the collar
-            at = self.on_trunk(-3.4 + .9 * s, 91.6, 1.4)
-            body.rod([at, at + (.5, 5.6, lean)], .30, (226, 196, 140), 8)
         self.charm(body, 92.0)
