@@ -255,6 +255,7 @@ class Hair:
     def __init__(self, lie, whorl, tones, seed=7, shine=("light",)):
         self.part, self.dice, self.locks = Part(), np.random.default_rng(seed), 0
         self.lie, self.whorl, self.tones, self.shine = lie, np.array(whorl, float), tones, shine
+        self.guides = []                                # the middle of every lock, for the game to move
 
     def lock(self, points, wide, thick, tone="plain", rows=23, taper=1.2, root=.5, waist=.55, tag=0, bare=False, blade=None,
              body=None, shine=None, blunt=0., calm=.38):
@@ -266,6 +267,7 @@ class Hair:
         path = spline(points, rows)
         for _ in range(5):
             path[1:-1] = (path[:-2] + 2 * path[1:-1] + path[2:]) / 4
+        self.guides.append(path * (1, 1, -1))
         t = np.linspace(0, 1, rows)
         ahead = np.gradient(path, axis=0)
         ahead /= np.linalg.norm(ahead, axis=1, keepdims=True)
@@ -945,4 +947,6 @@ class Head:
         self.add_face(face)
         self.add_ears(face)
         self.add_things(face)
-        return self.mirror((face, self.make_hair().part))
+        hair = self.make_hair()
+        self.guides = hair.guides
+        return self.mirror((face, hair.part))

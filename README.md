@@ -65,3 +65,8 @@ Whichever was used last is in charge, and the hints on screen follow it.
 | `Docs/ROADMAP.md` | What is done and what is next. |
 | `Docs/PLAYTEST.md` | What the simulated players found. `Scripts\Squirrels.ps1` sends them out again. |
 | `Docs/IDEAS.md` | Ideas waiting their turn. |
+
+## Credits
+
+- The hair in the close-ups moves by a formula of the owner of this repository, published here by their leave: `Source/FiveBellsCore/Public/HairMotion.h`.
+- The faces and hairstyles are made by formulas from github.com/akodoreign/Traveler (Apache License 2.0): `Tools/Portraits`.

@@ -7,6 +7,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+import guides
+
 from head_model import AXIS, Canvas, Head, Part, grid_faces, outward, spline
 
 
@@ -162,6 +164,7 @@ class Bust(Head):
             np.savez(folder / "chest.npz", p=self.lifted(p) * (1, 1, -1), f=f[:, ::-1], c=np.broadcast_to(self.SKIN, p.shape))
         for name, sheet in (("skin", self.paint_skin()), ("hair", self.paint_hair())):
             cv2.imwrite(str(folder / f"{name}.png"), sheet[..., ::-1])
+        guides.save(self.guides, folder / "guides.json")
         # The same once more with closed eyes, in a folder of its own.
         shut = folder / "shut"
         shutil.rmtree(shut, ignore_errors=True)

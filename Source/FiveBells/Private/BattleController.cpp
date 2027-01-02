@@ -583,6 +583,22 @@ void ABattleController::CycleZoom()
 	}
 }
 
+double ABattleController::Wind() const
+{
+	const FBattle& B = Battle();
+	int32 Hills = 0, Walls = 0;
+	for (const ETerrain T : B.Grid.Tiles)
+	{
+		Hills += T == ETerrain::Hill ? 1 : 0;
+		Walls += T == ETerrain::Wall ? 1 : 0;
+	}
+	const double All = FMath::Max(1, B.Grid.Tiles.Num());
+	const FTollEvent* Next = IsBattle() ? B.NextToll() : nullptr;
+	double Out = 1.5 + FMath::Min(1.5, 8 * Hills / All) + (Next && Next->Round == B.Round + 1 ? 1.5 : 0.0);
+	Out *= 1 - FMath::Min(0.7, 2.2 * Walls / All);
+	return IsBattle() && B.IsFoggy() ? Out * 0.3 : Out;
+}
+
 void ABattleController::LookAtTile(FIntPoint P)
 {
 	if (Stage)

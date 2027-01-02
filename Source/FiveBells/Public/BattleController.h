@@ -113,6 +113,8 @@ public:
 	void AskEndTurn();
 	void EndTurn();
 	void LookAtTile(FIntPoint P);
+	/** How hard it blows here, in metres a second: more among hills and when a Toll is near, little between walls and in fog. */
+	double Wind() const;
 	void ToggleSmallMap() { bSmallMap = !bSmallMap; }
 	void ToggleDanger();
 	bool CanUseArt() const { return Screen == EScreen::Selected && Battle().CanUseArt(Selected); }

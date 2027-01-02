@@ -707,7 +707,16 @@ void SBattleHud::Construct(const FArguments& Args)
 			const ABattleController* X = Owner.Get();
 			const FString Name = X && X->LoadError.IsEmpty() ? Who(*X) : FString();
 			const double Now = FSlateApplication::Get().GetCurrentTime();
-			return Name.IsEmpty() ? nullptr : LivingOf(Name, X->Battle().Units, Now, X->bEyesShut || IsBlinking(Name, Now));
+			if (Name.IsEmpty())
+			{
+				return nullptr;
+			}
+			FLife Life;
+			Life.Seconds = Now;
+			Life.Wind = X->Wind();
+			Life.bShut = X->bEyesShut || IsBlinking(Name, Now);
+			Life.bSpeaks = X->Screen != EScreen::Story || X->Story.Num() == 0 || X->Story[0].Who == Name;
+			return LivingOf(Name, X->Battle().Units, Life);
 		};
 		const auto Light = [Owner = Owner, Who]()
 		{

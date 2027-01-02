@@ -365,10 +365,11 @@ def mark():
 
 
 PORTRAIT = """
-// Loose hair swings like a pendulum, its ends a little behind the rest. Lids lie over the eyes for a blink.
-float W = Texture2DSample(Loose, LooseSampler, UV).r;
-float T = Seconds * 1.3 - UV.y * 2.6;
-float2 D = float2((sin(T) + 0.45 * sin(T * 1.73 + 1.1)) * 0.0060, cos(T * 2) * 0.0009) * W * Sway;
+// Each place of loose hair goes as far as HairMotion.cpp says: red the fringe, green and blue the sides, grey the back. Lids lie over the eyes for a blink.
+float3 W = Texture2DSample(Loose, LooseSampler, UV).rgb;
+float Behind = min(W.r, min(W.g, W.b));
+W -= Behind;
+float2 D = Front.xy * W.r + Front.zw * W.g + Rear.xy * W.b + Rear.zw * Behind;
 float4 C = Texture2DSample(Face, FaceSampler, UV - D);
 float4 L = Texture2DSample(Lids, LidsSampler, UV);
 C.rgb = lerp(C.rgb, L.rgb, L.a * Shut);
@@ -382,8 +383,10 @@ def portrait():
     m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
     plain = unreal.load_asset("/Engine/EngineResources/Black")
     sheets = {name: (node(m, unreal.MaterialExpressionTextureObjectParameter, -900, 300 * i, parameter_name=name, texture=plain), "") for i, name in enumerate(("Face", "Lids", "Loose"))}
-    out = custom(m, PORTRAIT, unreal.CustomMaterialOutputType.CMOT_FLOAT4, 0, UV=(node(m, unreal.MaterialExpressionTextureCoordinate, -900, 900), ""), Seconds=(number(m, "Seconds", 0.0, 1000), ""),
-                 Sway=(number(m, "Sway", 1.0, 1100), ""), Shut=(number(m, "Shut", 0.0, 1200), ""), **sheets)
+    out = custom(m, PORTRAIT, unreal.CustomMaterialOutputType.CMOT_FLOAT4, 0, UV=(node(m, unreal.MaterialExpressionTextureCoordinate, -900, 900), ""), 
+                 Front=(node(m, unreal.MaterialExpressionVectorParameter, -900, 1000, parameter_name="Front", default_value=unreal.LinearColor(0, 0, 0, 0)), "RGBA"),
+                 Rear=(node(m, unreal.MaterialExpressionVectorParameter, -900, 1100, parameter_name="Rear", default_value=unreal.LinearColor(0, 0, 0, 0)), "RGBA"),
+                 Shut=(number(m, "Shut", 0.0, 1200), ""), **sheets)
     light = node(m, unreal.MaterialExpressionVertexColor, -400, 500)
     for mask, prop, y in (((True, True, True, False), MP.MP_EMISSIVE_COLOR, 0), ((False, False, False, True), MP.MP_OPACITY, 400)):
         r, g, b, a = mask

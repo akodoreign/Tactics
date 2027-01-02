@@ -7,6 +7,6 @@ public class FiveBells : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "FiveBellsCore" });
-		PrivateDependencyModuleNames.AddRange(new string[] { "ApplicationCore", "AudioExtensions", "ImageCore", "MeshDescription", "StaticMeshDescription", "ProceduralMeshComponent", "Slate", "SlateCore" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "ApplicationCore", "AudioExtensions", "ImageCore", "Json", "MeshDescription", "StaticMeshDescription", "ProceduralMeshComponent", "Slate", "SlateCore" });
 	}
 }

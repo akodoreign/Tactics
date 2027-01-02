@@ -1,12 +1,16 @@
 #include "Portraits.h"
 
 #include "Brushes/SlateImageBrush.h"
+#include "Dom/JsonObject.h"
 #include "Engine/Texture2D.h"
+#include "HairMotion.h"
 #include "ImageCore.h"
 #include "ImageUtils.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 #include "UObject/StrongObjectPtr.h"
 
 namespace
@@ -41,15 +45,22 @@ const FSlateBrush* Picture(const FString& File)
 
 namespace
 {
-const FSlateBrush* PictureOf(const FString& Name, const TArray<FiveBells::FUnit>& Units, const TCHAR* Kind)
+/** The name of their files: their own, or that of their kind. */
+FString FileOf(const FString& Name, const TArray<FiveBells::FUnit>& Units)
 {
 	const FString Own = Name.ToLower().Replace(TEXT(" "), TEXT("_"));
 	if (Picture(Own))
 	{
-		return Picture(Own + Kind);
+		return Own;
 	}
 	const FiveBells::FUnit* U = Name.IsEmpty() ? nullptr : Units.FindByPredicate([&Name](const FiveBells::FUnit& X) { return X.Name == Name; });
-	return U ? Picture(U->Key.ToString().ToLower() + Kind) : nullptr;
+	return U ? U->Key.ToString().ToLower() : FString();
+}
+
+const FSlateBrush* PictureOf(const FString& Name, const TArray<FiveBells::FUnit>& Units, const TCHAR* Kind)
+{
+	const FString File = FileOf(Name, Units);
+	return File.IsEmpty() ? nullptr : Picture(File + Kind);
 }
 }
 
@@ -63,12 +74,99 @@ const FSlateBrush* BlinkOf(const FString& Name, const TArray<FiveBells::FUnit>& 
 	return PictureOf(Name, Units, TEXT("_blink"));
 }
 
-const FSlateBrush* LivingOf(const FString& Name, const TArray<FiveBells::FUnit>& Units, double Seconds, bool bShut)
+namespace
+{
+/** The hair of one head: its guide curves, and where on the face each belongs. */
+struct FHead
+{
+	FiveBells::FHairMotion Hair;
+	TArray<int32> Places[4]; // the fringe, the side with z > 0, the other one, and the back
+	FVector Lean[4] = { FVector::ZeroVector, FVector::ZeroVector, FVector::ZeroVector, FVector::ZeroVector }; // where a steady wind holds each
+	double Then = -1;
+	double Angle = 0;
+
+	void Read(const FString& File)
+	{
+		FString Json;
+		TSharedPtr<FJsonObject> Obj;
+		if (!FFileHelper::LoadFileToString(Json, *(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / File)) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Obj))
+		{
+			return;
+		}
+		const TCHAR* const Names[] = { TEXT("fringe"), TEXT("right"), TEXT("left"), TEXT("back") };
+		for (int32 I = 0; I < 4; ++I)
+		{
+			const TArray<TSharedPtr<FJsonValue>>* Curves = nullptr;
+			for (const TSharedPtr<FJsonValue>& Curve : Obj->TryGetArrayField(Names[I], Curves) ? *Curves : TArray<TSharedPtr<FJsonValue>>())
+			{
+				TArray<FVector> Points;
+				double Long = 0;
+				for (const TSharedPtr<FJsonValue>& Value : Curve->AsArray())
+				{
+					const TArray<TSharedPtr<FJsonValue>>& At = Value->AsArray();
+					if (At.Num() == 3)
+					{
+						Points.Add(FVector(At[0]->AsNumber(), At[1]->AsNumber(), At[2]->AsNumber()));
+						Long += Points.Num() > 1 ? (Points.Last() - Points[Points.Num() - 2]).Size() : 0;
+					}
+				}
+				using FiveBells::EHairKind;
+				Places[I].Add(Hair.Add(I == 0 ? EHairKind::Fringe : Long < 14 ? EHairKind::Side : I == 3 && Long > 18 ? EHairKind::Tail : EHairKind::Long, Points));
+			}
+		}
+		Hair.Settle();
+	}
+
+	void Live(const FLife& Life)
+	{
+		if (Then < 0 || Life.Seconds - Then > 1)
+		{
+			Then = Life.Seconds - 0.05; // it was not on show
+		}
+		FiveBells::FHairAir Air;
+		Air.Wind = Life.Wind;
+		// Whoever speaks moves their head a little, and whoever listens turns it away.
+		for (constexpr double Delta = 1.0 / 120; Then + Delta <= Life.Seconds; Then += Delta)
+		{
+			const double Goal = Life.bSpeaks ? 0.10 * FMath::Sin(Then * 1.9) * FMath::Sin(Then * 0.7) : -0.16;
+			Angle += (Goal - Angle) * (1 - FMath::Exp(-6 * Delta));
+			Hair.Step(Delta, Then, Angle, Air);
+			for (int32 I = 0; I < 4; ++I)
+			{
+				Lean[I] += (Gone(I) - Lean[I]) * (Delta / 2.5);
+			}
+		}
+	}
+
+	FVector Gone(int32 Place) const
+	{
+		FVector Sum = FVector::ZeroVector;
+		for (const int32 Guide : Places[Place])
+		{
+			Sum += Hair.Offset(Guide) / Places[Place].Num();
+		}
+		return Sum;
+	}
+
+	/** Where one place of the picture goes, as a part of its width and height. The camera stands 24 degrees to one side and sees 39.1 units from top to bottom. */
+	FVector2D Shift(int32 Place) const
+	{
+		const FVector Sum = Gone(Place) - Lean[Place] * 0.8; // the swing more than the lean, or a steady wind would use up the little room there is
+		// In a breeze real hair moves by a pixel here, so the swing is drawn larger than life, as weapons are. But a flat picture
+		// tears if its hair goes too far over what is behind it, so it follows less and less.
+		const auto Soft = [](double Far) { constexpr double Times = 4, Most = 0.0075; return Most * FMath::Tanh(Times * Far / Most); };
+		return FVector2D(Soft((0.407 * Sum.X - 0.914 * Sum.Z) / (39.1 * 800 / 960)), Soft(-Sum.Y / 39.1));
+	}
+};
+}
+
+const FSlateBrush* LivingOf(const FString& Name, const TArray<FiveBells::FUnit>& Units, const FLife& Life)
 {
 	struct FAlive
 	{
 		TStrongObjectPtr<UMaterialInstanceDynamic> Skin;
 		FSlateBrush Brush;
+		FHead Head;
 		bool bLids = false;
 	};
 	static TMap<FString, TUniquePtr<FAlive>> Kept;
@@ -99,12 +197,18 @@ const FSlateBrush* LivingOf(const FString& Name, const TArray<FiveBells::FUnit>&
 		};
 		Give(TEXT("Face"), Still);
 		Alive->bLids = Give(TEXT("Lids"), BlinkOf(Name, Units));
-		Alive->Skin->SetScalarParameterValue(TEXT("Sway"), Give(TEXT("Loose"), PictureOf(Name, Units, TEXT("_loose"))) ? 1.f : 0.f);
+		if (Give(TEXT("Loose"), PictureOf(Name, Units, TEXT("_loose"))))
+		{
+			Alive->Head.Read(FileOf(Name, Units) + TEXT("_hair.json"));
+		}
 		Alive->Brush.SetResourceObject(Alive->Skin.Get());
 		Alive->Brush.ImageSize = Still->ImageSize;
 	}
-	Alive->Skin->SetScalarParameterValue(TEXT("Seconds"), FMath::Fmod(Seconds, 3600.));
-	Alive->Skin->SetScalarParameterValue(TEXT("Shut"), bShut && Alive->bLids ? 1.f : 0.f);
+	Alive->Head.Live(Life);
+	const FVector2D Fringe = Alive->Head.Shift(0), One = Alive->Head.Shift(1), Other = Alive->Head.Shift(2), Back = Alive->Head.Shift(3);
+	Alive->Skin->SetVectorParameterValue(TEXT("Front"), FLinearColor(Fringe.X, Fringe.Y, One.X, One.Y));
+	Alive->Skin->SetVectorParameterValue(TEXT("Rear"), FLinearColor(Other.X, Other.Y, Back.X, Back.Y));
+	Alive->Skin->SetScalarParameterValue(TEXT("Shut"), Life.bShut && Alive->bLids ? 1.f : 0.f);
 	return &Alive->Brush;
 }
 

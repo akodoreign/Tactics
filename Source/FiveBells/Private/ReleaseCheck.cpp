@@ -70,7 +70,7 @@ void UReleaseCheck::CheckData(const ABattleController& Game)
 {
 	Check(TEXT("is a packaged game: ") + FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir()), FPlatformProperties::RequiresCookedData());
 	Check(TEXT("portraits load"), PortraitOf(TEXT("Arai Kanae")) != nullptr);
-	const FSlateBrush* Alive = LivingOf(TEXT("Arai Kanae"), {}, 1., true);
+	const FSlateBrush* Alive = LivingOf(TEXT("Arai Kanae"), {}, FLife());
 	Check(TEXT("and come alive"), Alive && Alive != PortraitOf(TEXT("Arai Kanae")));
 	Check(TEXT("figures are there"), FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Figures/sayo.fig")));
 	Check(TEXT("campaign data loads ") + Game.LoadError, Game.LoadError.IsEmpty() && Game.Data.Chapters.Num() > 0);

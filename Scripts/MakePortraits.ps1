@@ -45,6 +45,7 @@ foreach ($Name in $Who -split ',') {
     & $Blender -b --python-exit-code 1 -P "$Tools\render.py" -- $Work "$Work\loose.png" 200 240 -24 loose | Out-Null
     & $Python -B "$Tools\loose.py" "$Work\loose.png" "$Out\$($File)_loose.png"
     if ($LASTEXITCODE -ne 0) { Write-Output "$Name has hair that cannot move"; exit 1 }
+    Copy-Item "$Work\guides.json" "$Out\$($File)_hair.json"
     Write-Output "$File.png"
 }
 exit 0

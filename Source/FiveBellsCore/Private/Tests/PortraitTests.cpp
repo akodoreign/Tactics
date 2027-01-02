@@ -45,6 +45,7 @@ bool FPortraitTest::RunTest(const FString&)
 		// The same file name as PortraitOf uses.
 		TestTrue(Name, FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / Name.ToLower().Replace(TEXT(" "), TEXT("_")) + TEXT(".png")));
 		TestTrue(Name + TEXT(" has a map of loose hair"), FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / Name.ToLower().Replace(TEXT(" "), TEXT("_")) + TEXT("_loose.png")));
+		TestTrue(Name + TEXT(" has guides for that hair"), FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / Name.ToLower().Replace(TEXT(" "), TEXT("_")) + TEXT("_hair.json")));
 		TestTrue(Name + TEXT(" can blink"), FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / Name.ToLower().Replace(TEXT(" "), TEXT("_")) + TEXT("_blink.png")));
 	}
 	TestTrue(TEXT("There are foes to look for"), Kinds.Num() >= 12);

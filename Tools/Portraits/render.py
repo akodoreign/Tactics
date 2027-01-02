@@ -2,7 +2,7 @@
 
     blender -b -P render.py -- FOLDER OUT.png WIDTH HEIGHT [turn in degrees] [loose]
 
-With "loose" it draws how freely each bit of hair hangs, white on black, for the game to move it.
+With "loose" it draws how freely each bit of hair hangs, in a colour for its place, for the game to move it.
 """
 import sys
 from pathlib import Path
@@ -10,6 +10,9 @@ from pathlib import Path
 import bpy
 import numpy as np
 from mathutils import Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from guides import places
 
 folder, out, wide, high, *more = sys.argv[sys.argv.index("--") + 1:]
 folder, turn, loose = Path(folder), float(more[0]) if more else 24., "loose" in more
@@ -77,11 +80,13 @@ def flat():
 def model(name, material, ink, width):
     d = dict(np.load(folder / f"{name}.npz"))
     if loose:                                               # held at the crown, free at the tips, and all else black in front of it
-        p, free = d["p"], np.zeros(len(d["p"]))
+        p, free = d["p"], np.zeros((len(d["p"]), 3))
         if name == "hair":
             far = np.linalg.norm((p - (-.5, 109.4, 0)) * (1, .9, 1), axis=1)
-            free = np.clip(np.maximum((113.5 - p[:, 1]) / 13, (far - 9.6) / 7), 0, 1)
-        d = {"p": p, "f": d["f"], "c": np.repeat(free[:, None], 3, 1) ** (1 / 2.2) * 255}
+            hang = np.clip(np.maximum((113.5 - p[:, 1]) / 13, (far - 9.6) / 7), 0, 1)[:, None]
+            at = places(p)                                  # red the fringe, green and blue the sides, grey what hangs behind
+            free = hang * np.clip(at[:, :3] + at[:, 3:], 0, 1)
+        d = {"p": p, "f": d["f"], "c": free ** (1 / 2.2) * 255}
         material, width = flat(), .001
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata((d["p"][:, [0, 2, 1]] * (1, -1, 1)).tolist(), [], d["f"].astype(int).tolist())

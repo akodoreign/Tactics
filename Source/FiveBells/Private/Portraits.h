@@ -11,8 +11,17 @@ struct FSlateBrush;
  */
 const FSlateBrush* PortraitOf(const FString& Name, const TArray<FiveBells::FUnit>& Units = {});
 
-/** The same portrait, alive: its hair sways, and its eyes can shut. Null while there is none. */
-const FSlateBrush* LivingOf(const FString& Name, const TArray<FiveBells::FUnit>& Units, double Seconds, bool bShut);
+/** What moves a living portrait: a time, whether the eyes are shut, the wind, and whether this is the one who speaks. */
+struct FLife
+{
+	double Seconds = 0;
+	double Wind = 1.5;
+	bool bShut = false;
+	bool bSpeaks = true;
+};
+
+/** The same portrait, alive: its hair moves by the formula in HairMotion.h, and its eyes can shut. Null while there is none. */
+const FSlateBrush* LivingOf(const FString& Name, const TArray<FiveBells::FUnit>& Units, const FLife& Life);
 
 /** What to lay over a portrait while the eyes are shut. Null if it cannot blink. */
 const FSlateBrush* BlinkOf(const FString& Name, const TArray<FiveBells::FUnit>& Units = {});
