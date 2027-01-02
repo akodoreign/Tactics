@@ -68,7 +68,8 @@ namespace FiveBells
 		Pin,   // a foe cannot walk in its next phase
 		Shove, // a foe beside this hero is pushed straight back
 		Swap,  // changes places with a friend, and is braced
-		Expose // a foe takes more damage until its next phase
+		Expose, // a foe takes more damage until its next phase
+		Encore // a friend who has acted may move and act again
 	};
 
 	/** A scroll that teaches a way of fighting. Whoever carries it fights that way. */

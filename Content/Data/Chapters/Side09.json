@@ -1,0 +1,64 @@
+{
+  "title": "Side Road: Tea With the Enemy",
+  "harsh_levels": 2,
+  "merciless_levels": 7,
+  "objective": "Hold the teahouse for 6 rounds, until the game is over",
+  "goal": { "type": "survive", "rounds": 6 },
+  "reward_rounds": 6,
+  "map": [
+    "F...==.....FFFF",
+    "....==.....F...",
+    ".WWWBBWWWWWWW..",
+    "WWWWBBWWWWWWWW.",
+    "WW~.==....~WWW.",
+    "WW....##..BBB==",
+    "WW..H.##..BBB==",
+    "WW~........~WW.",
+    "WWW~~....~~WWW.",
+    "WWWWW~~~~WWWW..",
+    "F...~~~~~~....F"
+  ],
+  "heroes": [
+    { "unit": "shizue", "at": [5,7], "level": 8 },
+    { "unit": "hatsu",  "at": [9,5], "level": 8 },
+    { "unit": "fumi",   "at": [6,7], "level": 8, "stance": "tide" },
+    { "unit": "rokuta", "at": [4,5], "level": 8, "stance": "tide" },
+    { "unit": "suzu",   "at": [8,7], "level": 8, "stance": "wind" }
+  ],
+  "foes": [
+    { "unit": "reeve",    "at": [4,1],   "level": 8, "mode": "charge" },
+    { "unit": "levy",     "at": [5,1],   "level": 8, "stance": "wind", "mode": "charge" },
+    { "unit": "sealbow",  "at": [5,0],   "level": 7, "mode": "charge" },
+    { "unit": "reeve",    "at": [13,5],  "level": 8, "stance": "tide", "mode": "charge" },
+    { "unit": "levy",     "at": [13,6],  "level": 8, "mode": "charge" },
+    { "unit": "smoke",    "at": [14,5],  "level": 7, "stance": "wind", "mode": "charge" },
+    { "unit": "levy",     "at": [5,10],  "level": 8, "stance": "tide", "mode": "hold", "charge_round": 2 },
+    { "unit": "levy",     "at": [8,10],  "level": 8, "stance": "tide", "mode": "hold", "charge_round": 2 },
+    { "unit": "outrider", "at": [14,6],  "level": 8, "stance": "wind", "mode": "hold", "charge_round": 3 },
+    { "unit": "archer",   "at": [4,0],   "level": 8, "mode": "hold", "charge_round": 3 },
+    { "unit": "warden",   "at": [6,1],   "level": 11, "mode": "hold", "charge_round": 4, "name": "General Kaji" }
+  ],
+  "unrested_level": 6,
+  "tolls": [
+    { "round": 2, "effect": "rising_tide", "tiles": [[3,7],[4,8],[9,8],[10,7]] },
+    { "round": 4, "effect": "grave_fog" },
+    { "round": 6, "effect": "deep_ring" }
+  ],
+  "intro": [
+    { "who": "Shizue", "text": "Oh good, company! Mind the board. General Kaji and I have been playing by letter for nine years, and he has come to finish it in person." },
+    { "who": "Ishigane Hatsu", "text": "He has come with an army, dear." },
+    { "who": "Shizue", "text": "He does that when he is losing. A boy swims across with each move. I need about six more. Would you hold the bridges?" },
+    { "who": "Shiomi Rokuta", "text": "And if we wanted to go home instead?" },
+    { "who": "Shizue", "text": "There are two bridges and he is on both. I did tell him that was the right thing to do. I taught him, you see. Tea?" }
+  ],
+  "victory": [
+    { "who": "Shizue", "text": "There. Black, seven across, and that is the game. Somebody take him his last letter." },
+    { "who": "General Kaji", "text": "Nine years. I was sure of it this time." },
+    { "who": "Shizue", "text": "You were sure of the corner. You always fall in love with a corner. Go home, Kaji. Take your boys out of the water before they catch cold." },
+    { "who": "Tomoshibi Fumi", "text": "You were not playing for the board at all. You were counting his men." },
+    { "who": "Shizue", "text": "And yours! You have a lovely left side, and nobody on it. Shall I come along and mention it from time to time?" }
+  ],
+  "defeat": [
+    { "who": "Shizue", "text": "No, no, that was my mistake. I saw it four moves ago, and I liked the other one better. Set them up again." }
+  ]
+}

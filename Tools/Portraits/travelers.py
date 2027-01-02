@@ -169,3 +169,50 @@ class Gendo(Person):
             body.rod([(ring[:, 0].min(), 107.2, s * 4.35), (5.0, 107.2, s * 6.3), (.2, 107.0, s * 6.8)], .07, gold, 8)
         body.rod([(9.45, 107.3, 1.12), (9.75, 107.55, 0), (9.45, 107.3, -1.12)], .07, gold, 8)
         self.charm(body, 91.0)
+
+
+class Shizue(Person):
+    """A tactician near fifty with the friendliest round face on the road: brown hair to the jaw with a first thread of grey, laughing eyes, and a game stone always within reach."""
+    SKIN, SHADE = np.array((242., 204., 174.)), np.array((198., 134., 108.))
+    SKULL = jaw(.20, -.30, .15)
+    FORM = nose(-.05, -.06, .08)
+    SCALP, INK = (84, 56, 40), (46, 30, 28)
+    HAIR = tones((150, 104, 70), (126, 84, 56), (104, 68, 46), (76, 48, 34), (56, 36, 27))
+    HAIR_INK, SHINE = (40, 24, 18), {"light": ((240, 198, 150), .55)}
+    HAIRLINE = PLAIN_LINE
+    EYES = (62, 40, 24), (136, 94, 52), (80, 52, 30), (222, 176, 112)
+    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = 1.08, .80, -.08, .86, .52
+    BROW, BROW_WIDE, BROW_COLOR, UNEVEN = ((1.05, 109.45), (2.2, 110.15), (3.6, 110.3), (4.9, 109.55)), (.10, .28, .28, .18, .02), (98, 64, 46), .18
+    BLUSH, FRINGE = ((240, 142, 120), .46), 111.2
+    MOUTH = ((1.45, 104.0), (.62, 103.46), (-.62, 103.46), (-1.45, 104.0))
+    CREASES = ((((1.55, 104.75), (1.90, 104.35), (1.98, 103.95)), (.01, .06, .01)), (((4.7, 107.35), (5.1, 107.1), (5.45, 106.75)), (.06, .04, .01)), (((4.65, 107.05), (5.0, 106.75), (5.25, 106.4)), (.05, .03, .01)))
+
+    def make_hair(self):
+        on, hair = self.lie.on, self.start_hair(193)
+        for i, turn in enumerate(np.arange(60, 302, 12)):       # down to the jaw, and turned in there
+            hair.fall(on(turn, 102.6 + .3 * (i % 3), .55), .80, 1.8, .60, off=.50 + .12 * (i % 2), tone="light" if i % 2 else "plain", strands=0, root=.6, taper=.8, waist=.95)
+        for s in (1, -1):
+            for turn, low, x in ((56, 102.2, 4.6), (68, 101.7, 3.0), (82, 101.5, 1.4), (98, 101.5, -.6), (118, 101.6, -2.6)):
+                r = np.radians(turn)
+                hair.sweep(((s * 10, 117.2, .1), (s * turn * .7, 115.4, .50), (s * turn, 111.0, .75), (s * turn, 106.0, .85)), 1.7, .55, "light" if turn % 4 else "plain", rows=34, root=.35, taper=.9, waist=.9, end=(x, low, s * (6.0 + .5 * np.sin(r))))
+        part = on(-16, 116.4, .2)
+        self.fringe(hair, part, ((44, 107.6, 1.25, .55, -.06), (32, 109.0, 1.3, .42, -.05), (19, 110.0, 1.3, .55, -.04), (7, 110.5, 1.2, .42, -.03), (-5, 110.9, 1.1, .55, .0), (-16, 110.9, 1.1, .46, .03), (-28, 110.2, 1.2, .42, .04), (-40, 108.2, 1.25, .55, .06)))
+        return hair
+
+    def dress(self, body):
+        robe, dark = (150, 124, 160), (72, 56, 84)
+        self.robe(body, robe)
+        self.collar(body, (250, 244, 236), dark, robe)
+        for s in (1, -1):                                       # a border of little squares, like a board, down both edges
+            for i, y in enumerate(np.linspace(94.2, 80.4, 13)):
+                for j in range(2):
+                    at = self.on_trunk(s * (5.7 + 1.0 * j + (94.2 - y) * .03), y, .32)
+                    a, b = np.meshgrid(np.linspace(-.5, .5, 3), np.linspace(-.56, .56, 3))
+                    body.sheet(np.stack((at[0] - .25 * s * a + 0 * b, at[1] + b, at[2] + a), -1), (246, 240, 230) if (i + j) % 2 else dark, at - (2, 0, 0))
+        pin = self.lie.on(-62, 110.6, 1.35)                     # two stones of the game for a hairpin
+        for off, color in ((0., (32, 30, 36)), (1.25, (246, 244, 238))):
+            at = pin + np.array((.2, -.45 * off, -.15))
+            t, h = np.linspace(0, 2 * np.pi, 21), np.linspace(0, np.pi, 9)[:, None]
+            at = at + (.9 * off, 0, 0)
+            body.sheet(np.stack(np.broadcast_arrays(at[0] + .74 * np.sin(h) * np.cos(t), at[1] + .74 * np.sin(h) * np.sin(t), at[2] + .36 * np.cos(h)), -1), color, at)
+        self.charm(body, 91.4)

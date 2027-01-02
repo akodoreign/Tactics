@@ -21,11 +21,11 @@ STEEL, WOOD, DARK_IRON, BRASS, PAPER = (196, 202, 212), (118, 82, 52), (78, 82, 
 
 WEAPON = 1.35                                               # and so do weapons, which tell a player who can do what
 HORSE = 1.27
-ROBES = "lantern", "slips", "brush", "censer", "none"       # whoever holds these wears a long robe, everyone else trousers
+ROBES = "fan", "lantern", "slips", "brush", "censer", "none"       # whoever holds these wears a long robe, everyone else trousers
 HANDS = {                                                   # where the hands are: right (-z), left (+z)
     "bow": ((3.5, 84, -7.5), (17, 84, 8.5)), "spear": ((12, 79, -12.5), (7, 72, 11.5)), "harpoon": ((12, 79, -12.5), (7, 72, 11.5)), "hook": ((12, 79, -12.5), (7, 72, 11.5)),
     "halberd": ((12, 76, -12.5), (8, 72, 11.5)), "club": ((12, 74, -12.5), (6, 72, 12)), "maul": ((12, 74, -12.5), (6, 72, 12.5)), "sword": ((13, 74, -12.5), (6, 73, 12)),
-    "notes": ((12.5, 75, -12), (13.5, 80, 6.5)), "long": ((14, 75, -2.2), (12.5, 71, 2.0)), "chime": ((13, 75, -12.5), (9, 78, 10)), "knives": ((12, 77, -13), (12, 77, 13)), "fists": ((13, 82, -9), (15, 78, 9)), "shield": ((8, 73, -11.5), (13, 70, 5)),
+    "fan": ((13, 82, -11.5), (9, 74, 9.5)), "notes": ((12.5, 75, -12), (13.5, 80, 6.5)), "long": ((14, 75, -2.2), (12.5, 71, 2.0)), "chime": ((13, 75, -12.5), (9, 78, 10)), "knives": ((12, 77, -13), (12, 77, 13)), "fists": ((13, 82, -9), (15, 78, 9)), "shield": ((8, 73, -11.5), (13, 70, 5)),
     "lantern": ((11, 75, -11.5), (9, 73, 8)), "slips": ((13, 80, -11), (8, 74, 10)), "brush": ((11, 75, -11.5), (8, 74, 8)), "censer": ((13, 77, -11), (7, 73, 10)),
     "lance": ((11, 74, -12), (11, 72, 6)), "none": ((6, 68, -11), (6, 68, 11))}
 HEAD = 1.16                                                 # from above, faces need to be a little larger than life
@@ -98,6 +98,15 @@ def arm(body, h, free, kind):
         body.rod([h + (-1.2, -2.6, 0), h + (1.0, 2.2, 0)], .7, (60, 42, 50), 9)
         body.rod([h + (.95, 2.1, 0), h + (1.25, 2.75, 0)], 1.5, BRASS, 12)
         blade(body, h + (1.2, 2.7, 0), (.42, .9, 0), (.9, -.42, 0), 27, 1.5, STEEL)
+    elif kind == "fan":                                     # an iron fan, open, red with a white disc
+        a, r = np.radians(np.linspace(-62, 62, 25)), np.linspace(0, 1, 7)[:, None]
+        fold = .28 * (np.arange(25) % 2) * r
+        leaf = lambda near, far, off: np.stack(np.broadcast_arrays(h[0] + 1.0 + (near + (far - near) * r) * np.cos(a) * .35 + fold + off, h[1] + (near + (far - near) * r) * np.cos(a), h[2] + (near + (far - near) * r) * np.sin(a)), -1)
+        body.sheet(leaf(4.5, 13.5, 0), (176, 52, 52), h - (6, 0, 0))
+        body.sheet(leaf(4.5, 13.5, -.12), (150, 44, 46), h + (20, 6, 0))
+        body.sheet(leaf(12.9, 13.9, .05), (214, 178, 92), h - (6, 0, 0))
+        for k in a[::4]:
+            body.rod([h + (.6, -.8, 0), h + (1.1 + 13.2 * np.cos(k) * .35, 13.2 * np.cos(k), 13.2 * np.sin(k))], .22, DARK_IRON, 6)
     elif kind == "notes":                                   # an iron truncheon with a hook for blades, and a notebook
         body.rod([h + (-1.4, -4.0, 0), h + (1.3, 3.6, 0)], .9, (128, 44, 40), 10)
         body.rod([h + (1.3, 3.6, 0), h + (7.2, 20.5, 0)], .75, DARK_IRON, 9)

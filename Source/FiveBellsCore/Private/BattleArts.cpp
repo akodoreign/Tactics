@@ -6,7 +6,7 @@ namespace FiveBells
 {
 	bool FArt::NeedsTarget() const
 	{
-		return Kind == EArt::Pin || Kind == EArt::Shove || Kind == EArt::Swap || Kind == EArt::Expose;
+		return Kind == EArt::Pin || Kind == EArt::Shove || Kind == EArt::Swap || Kind == EArt::Expose || Kind == EArt::Encore;
 	}
 
 	bool FBattle::CanUseArt(int32 Id) const
@@ -28,6 +28,7 @@ namespace FiveBells
 		case EArt::Shove:
 		case EArt::Swap:
 		case EArt::Expose:
+		case EArt::Encore:
 			return ArtTargets(Id).Num() > 0;
 		default:
 			return true;
@@ -49,6 +50,17 @@ namespace FiveBells
 			for (const FUnit& X : Units)
 			{
 				if (X.Id != Id && X.IsActive() && X.Team == U.Team && X.Move > 0 && Distance(X.Pos, U.Pos) <= U.Art.Range && Fits(X, U.Pos) && Fits(U, X.Pos))
+				{
+					Out.Add(X.Id);
+				}
+			}
+			return Out;
+		}
+		if (U.Art.Kind == EArt::Encore)
+		{
+			for (const FUnit& X : Units)
+			{
+				if (X.Id != Id && X.IsActive() && X.Team == U.Team && !X.bAlly && X.bActed && Distance(X.Pos, U.Pos) <= U.Art.Range)
 				{
 					Out.Add(X.Id);
 				}
@@ -153,6 +165,9 @@ namespace FiveBells
 			Units[Target].Pos = M.Path.Last();
 			break;
 		}
+		case EArt::Encore:
+			Units[Target].bMoved = Units[Target].bActed = false;
+			break;
 		case EArt::Expose:
 			Units[Target].Braced -= Art.Amount;
 			break;

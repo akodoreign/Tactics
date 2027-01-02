@@ -257,6 +257,18 @@ namespace FiveBells
 							Target = X.Id;
 						}
 						break;
+					case EArt::Encore: // whoever hits hardest, if there is somebody left to hit and they are not about to fall
+						if (Foes.Contains(X.Id) && X.HP > Danger(X, X.Pos, INDEX_NONE) * 0.6f
+							&& B.Units.ContainsByPredicate([&](const FUnit& Foe) { return Foe.IsActive() && X.IsHostileTo(Foe) && Distance(Foe.Pos, X.Pos) <= X.Move + X.Weapon.MaxRange; }))
+						{
+							const float Weight = X.Stats.Power + X.Weapon.Might * 0.5f;
+							if (Weight > Worth)
+							{
+								Worth = Weight;
+								Target = X.Id;
+							}
+						}
+						break;
 					case EArt::Expose: // a foe whom several friends can still strike, or the captain
 						if (Foes.Contains(X.Id))
 						{

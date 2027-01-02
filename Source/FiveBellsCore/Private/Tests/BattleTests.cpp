@@ -667,6 +667,18 @@ bool FArtsTest::RunTest(const FString&)
 	B.Grid.Tiles[B.Grid.Index(Mine)] = ETerrain::Wall;
 	TestFalse(TEXT("Nobody is put where they cannot stand"), B.CanUseArt(0));
 
+	B = With(EArt::Encore, 0, 3);
+	AddAlly(B, FIntPoint(0, 2));
+	TestFalse(TEXT("Nobody has acted yet"), B.CanUseArt(0));
+	B.Units[2].bMoved = B.Units[2].bActed = true;
+	TestTrue(TEXT("Encore"), !B.CanAct(2) && B.UseArt(0, 2, Out));
+	TestTrue(TEXT("gives the whole turn back"), B.CanAct(2) && !B.Units[2].bMoved);
+	B.Units[2].bActed = true;
+	TestFalse(TEXT("once"), B.CanUseArt(0));
+	B = With(EArt::Encore, 0, 3);
+	B.Units[1].bActed = true;
+	TestFalse(TEXT("and not to a foe"), B.CanUseArt(0));
+
 	B = With(EArt::Expose, 3, 3);
 	B.Units[1].Pos = B.Units[1].Post = FIntPoint(3, 1); // too far to strike, which would change its stance
 	B.Units[1].Mode = EMode::Hold;

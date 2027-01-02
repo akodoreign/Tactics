@@ -47,7 +47,7 @@ namespace FiveBells
 			U.Art.Name = R.Str(*Art, TEXT("name"));
 			U.Art.Text = R.Str(*Art, TEXT("text"));
 			U.Art.Kind = Pick<EArt>(R, R.Str(*Art, TEXT("kind")), { { TEXT("rally"), EArt::Rally }, { TEXT("brace"), EArt::Brace }, { TEXT("keen"), EArt::Keen },
-				{ TEXT("swift"), EArt::Swift }, { TEXT("mend"), EArt::Mend }, { TEXT("pin"), EArt::Pin }, { TEXT("shove"), EArt::Shove }, { TEXT("swap"), EArt::Swap }, { TEXT("expose"), EArt::Expose } }, EArt::None);
+				{ TEXT("swift"), EArt::Swift }, { TEXT("mend"), EArt::Mend }, { TEXT("pin"), EArt::Pin }, { TEXT("shove"), EArt::Shove }, { TEXT("swap"), EArt::Swap }, { TEXT("expose"), EArt::Expose }, { TEXT("encore"), EArt::Encore } }, EArt::None);
 			U.Art.Amount = R.Int(*Art, TEXT("amount"));
 			U.Art.Range = R.Int(*Art, TEXT("range"));
 			const bool bAmount = U.Art.Kind == EArt::Brace || U.Art.Kind == EArt::Keen || U.Art.Kind == EArt::Mend || U.Art.Kind == EArt::Shove || U.Art.Kind == EArt::Swap || U.Art.Kind == EArt::Expose;

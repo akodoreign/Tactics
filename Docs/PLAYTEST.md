@@ -137,4 +137,8 @@ Beginners ran into a wall on the first side road they met, so The Fare Box and T
 
 600 campaigns with Gendo's side road, Nobody Leaves. Won at the first try: Steady 100%, Harsh 93 to 100%, Merciless 100% for everyone but Acorn, who won 40%. Without the experience and scrolls of a campaign it is much harder: careful play won 4 of 20 on Merciless. So the company that takes every side road is what makes late Merciless easy.
 
+## 1 January 2027: Shizue
+
+600 campaigns with Shizue's side road, Tea With the Enemy. Won at the first try: Steady 100%, Harsh 100%, Merciless 83 to 100% for everyone but Acorn, who won 23%. It costs more than it looks: careful play sees two or three heroes carried off on Steady and Harsh.
+
 These are simulations. They say who wins, not whether it is fun.

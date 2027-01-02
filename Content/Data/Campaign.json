@@ -7,10 +7,24 @@
     { "chapter": "Side04", "after": "Chapter05", "text": "The last kiln in the valley has gone cold, and only Jinpachi can carry an ember there. Five go." },
     { "chapter": "Side08", "after": "Chapter05", "text": "A village says the company stole its offering box. An old magistrate says nobody leaves until he has looked into it. Five go." },
     { "chapter": "Side07", "after": "Chapter06", "text": "A swordsman has stood by the same palanquin for three days, and lets nobody look inside. Tonight somebody means to. Four go." },
+    { "chapter": "Side09", "after": "Chapter07", "text": "A woman in a lake teahouse is losing a board game by letter to the general who is about to attack her. She would like a few more rounds. Five go." },
     { "chapter": "Side03", "after": "Chapter07", "text": "Two couriers carry two copies of the same lie. Tsuzura wants both. Six go." },
     { "chapter": "Side05", "after": "Chapter08", "text": "Orie knows a room in the tower that nobody talks about. Only two fit through the door." }
   ],
   "talks": [
+    { "pair": ["shizue", "sayo"], "lines": [
+      { "who": "Arai Kanae", "text": "Do you ever lose?" },
+      { "who": "Shizue", "text": "All the time! I put the board away for a year once, over a game that was not a game. Eleven people came home from it. I had planned for twelve." },
+      { "who": "Arai Kanae", "text": "And the twelfth?" },
+      { "who": "Shizue", "text": "Came home in the spring, with a wife and a goat. I still count, though. Every evening. Would you call them in to supper for me?" }
+    ] },
+    { "pair": ["shizue", "natsuko"], "lines": [
+      { "who": "Shizue", "text": "If you had waited for my signal, you would not have gone through the floor." },
+      { "who": "Natsuko", "text": "If I had waited for your signal, we would still be in the cellar. That was eleven years ago!" },
+      { "who": "Shizue", "text": "Twelve. I have thought of a better signal." },
+      { "who": "Natsuko", "text": "Is it noodles?" },
+      { "who": "Shizue", "text": "It was always going to be noodles." }
+    ] },
     { "pair": ["gendo", "sumire"], "lines": [
       { "who": "Gendo", "text": "You have moved your left knife to your right sleeve since supper. Why?" },
       { "who": "Kurehana Sumire", "text": "To see whether you would say so." },
@@ -279,7 +293,8 @@
       { "hero": "kanbei", "text": "Kanbei Roku carried the first stone, and apologised in front of three houses, and then of all six." },
       { "hero": "natsuko", "text": "Natsuko drew a ring in the dust outside the foundry. Nobody has put her out of it yet. She feeds everyone who tries." },
       { "hero": "rensei", "text": "Rensei was paid at last, by an old woman with an excellent memory. He bought a new coat, and then nothing else came to mind." },
-      { "hero": "gendo", "text": "Gendo read the whole registry, all forty shelves, and wrote one line beneath it: Now it is correct. Then he asked who had moved his cushion." }
+      { "hero": "gendo", "text": "Gendo read the whole registry, all forty shelves, and wrote one line beneath it: Now it is correct. Then he asked who had moved his cushion." },
+      { "hero": "shizue", "text": "Shizue taught the foundry children to play. By spring nobody over the age of nine could beat them, and she had never looked happier to lose." }
     ],
     "last": "Five Bells was the old name for the realm. The children, who have only ever counted six, find that very funny."
   }
