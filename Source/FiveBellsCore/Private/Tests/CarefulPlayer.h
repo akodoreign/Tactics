@@ -257,6 +257,9 @@ namespace FiveBells
 							Target = X.Id;
 						}
 						break;
+					case EArt::Riddle: // a crowd
+						Worth += X.IsActive() && Hero.IsHostileTo(X) && !X.bPinned && Distance(X.Pos, Hero.Pos) <= Hero.Art.Range ? 2.2f : 0.f;
+						break;
 					case EArt::Cure: // whoever has lost the most
 						if (Foes.Contains(X.Id) && 0.5f * (X.Stats.MaxHP - X.HP) > Worth)
 						{

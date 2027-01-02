@@ -667,6 +667,14 @@ bool FArtsTest::RunTest(const FString&)
 	B.Grid.Tiles[B.Grid.Index(Mine)] = ETerrain::Wall;
 	TestFalse(TEXT("Nobody is put where they cannot stand"), B.CanUseArt(0));
 
+	B = With(EArt::Riddle, 0, 2);
+	B.Units[1].Pos = B.Units[1].Post = FIntPoint(6, 1);
+	TestFalse(TEXT("A riddle needs somebody to hear it"), B.CanUseArt(0));
+	B.Units[1].Pos = B.Units[1].Post = FIntPoint(2, 1);
+	AddAlly(B, FIntPoint(0, 2));
+	TestTrue(TEXT("Riddle"), B.UseArt(0, INDEX_NONE, Out));
+	TestTrue(TEXT("stops foes, and no friends"), B.Units[1].bPinned && !B.Units[2].bPinned && !B.Units[0].bPinned);
+
 	B = With(EArt::Cure, 0, 3);
 	TestFalse(TEXT("Nobody is ill"), B.CanUseArt(0));
 	AddAlly(B, FIntPoint(0, 2)).HP = 1;

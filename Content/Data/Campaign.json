@@ -11,11 +11,32 @@
     { "chapter": "Side08", "after": "Chapter05", "text": "A village says the company stole its offering box. A magistrate who has given it up says nobody leaves until he has looked into it. Five go." },
     { "chapter": "Side10", "after": "Chapter06", "text": "A priest in a graveyard is holding half of a conversation, and grave robbers are interrupting. Five go." },
     { "chapter": "Side07", "after": "Chapter06", "text": "A swordsman has stood by the same palanquin for three days, and lets nobody look inside. Tonight somebody means to. Four go." },
+    { "chapter": "Side14", "after": "Chapter07", "text": "There is a funeral tonight at the hill temple. The dead man is late for it, and would like some company on the road. Five go." },
     { "chapter": "Side09", "after": "Chapter07", "text": "A woman in a lake teahouse is losing a board game by letter to the general who is about to attack her. She would like a few more rounds. Five go." },
     { "chapter": "Side03", "after": "Chapter07", "text": "Two couriers carry two copies of the same lie. Tsuzura wants both. Six go." },
     { "chapter": "Side05", "after": "Chapter08", "text": "Orie knows a room in the tower that nobody talks about. Only two fit through the door." }
   ],
   "talks": [
+    { "pair": ["yosai", "sayo"], "lines": [
+      { "who": "Yosai", "text": "I heard your bell the first time it was rung. A little flat on the left. They had to hang it again." },
+      { "who": "Arai Kanae", "text": "That was three hundred years ago." },
+      { "who": "Yosai", "text": "Was it? It was a Tuesday." },
+      { "who": "Arai Kanae", "text": "... It is flat on the left. Nobody knows that but the founders." },
+      { "who": "Yosai", "text": "Then one of them must have told me. Or I have very good ears, and made up the rest. Which one would you like? I have both." }
+    ] },
+    { "pair": ["yosai", "gendo"], "lines": [
+      { "who": "Gendo", "text": "I have a deed with your name on it. It is two hundred and ten years old." },
+      { "who": "Yosai", "text": "Did I ever pay?" },
+      { "who": "Gendo", "text": "The ink is good. The paper is right. The hand is yours. I have also found a shop that sold somebody old paper, last spring." },
+      { "who": "Yosai", "text": "Well! Then that is settled." },
+      { "who": "Gendo", "text": "It is not settled at all. They swear that the buyer was a woman." }
+    ] },
+    { "pair": ["yosai", "haruki"], "lines": [
+      { "who": "Haruki", "text": "I asked them about you. The quiet ones." },
+      { "who": "Yosai", "text": "And what did they say?" },
+      { "who": "Haruki", "text": "They laughed. I have never heard them do that. I did not know that they could." },
+      { "who": "Yosai", "text": "They are a wonderful audience. They never leave early." }
+    ] },
     { "pair": ["barge_sayo", "fumi"], "lines": [
       { "who": "Tomoshibi Fumi", "text": "What is in this one?" },
       { "who": "Sayo", "text": "Willow, ginger, and a root my mother called the apology, because of how it tastes." },
@@ -355,7 +376,8 @@
       { "hero": "haruki", "text": "Haruki stayed a while with the names on the stair, and read them aloud. He says the last of them said thank you, and asked about the weather." },
       { "hero": "mitsue", "text": "Mitsue opened a new play that autumn, about a foundry. She played the chancellor herself, and was so sorry for him that people wept." },
       { "hero": "tamotsu", "text": "Tamotsu got all six houses to sign one sheet of paper. It was a soup recipe. It was, he says, a start." },
-      { "hero": "barge_sayo", "text": "Sayo built a new barge. It carries rice down, and medicine up, and anyone at all who looks as if they have not been sleeping." }
+      { "hero": "barge_sayo", "text": "Sayo built a new barge. It carries rice down, and medicine up, and anyone at all who looks as if they have not been sleeping." },
+      { "hero": "yosai", "text": "Yosai left before breakfast, and took the good ladle. His bowl was still warm. So was the one from the year before, says the cook, but nobody believes her." }
     ],
     "last": "Five Bells was the old name for the realm. The children, who have only ever counted six, find that very funny."
   }

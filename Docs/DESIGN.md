@@ -43,7 +43,7 @@ The lead is Arai Kanae. In the data and in saved games her id is still `sayo`, h
 
 One of them at a time comes along to the chapters, chosen at camp, and stands beside the company wherever there is room. Side roads have companies of their own. `traveler` in `Units.json` marks them, `joins` or the heroes of a side road bring them in, and chapters are balanced without them.
 
-**Yosai** (planned, optional too). A monk who is never serious and has a habit of rounding up adventurers: he is why the Travelers are on the road again. He jokes, keeps count of the attempts on his life, and now and then mentions something from hundreds of years ago as if he had been there. His tattoos are the marks struck into bells. He goes by no other name taken from elsewhere.
+**Yosai** (optional too, and last to be found). A monk who is never serious and has a habit of rounding up adventurers: he is why the Travelers are on the road again. He jokes, keeps count of the attempts on his life, and now and then mentions something from hundreds of years ago as if he had been there. His tattoos are the marks struck into bells. He goes by no other name taken from elsewhere.
 
 *The game never settles whether he is truly ancient or a very good liar.* This is the owner's rule, and it holds for chapters, camp talks, endings, item texts and his unit card. Nothing confirms it or rules it out, the narrator included, and every hint has an ordinary explanation that is just as likely. Others may be sure either way, and disagree. He never hides a scroll, and does not give his life to reveal one.
 
@@ -102,6 +102,7 @@ Each hero has one art. It works once in a battle, is not an action, and needs no
 | Haruka | Second Wind | After moving, Haruka may move again. |
 | Rokuta | Hook and Line | A foe within 3 tiles cannot walk in its next phase. |
 | Sumire | Noted Grudge | Sumire's next attack this turn cannot miss and deals 4 more damage. |
+| Yosai | What Has Two Bells and No Mouth | Foes within 3 tiles stop to think about it, and cannot walk in their next phase. |
 | Sayo | Drink It All | An ally within 3 tiles, or Sayo, gets all their HP back and can walk again. |
 | Tamotsu | Let Us Be Reasonable | A foe within 3 tiles with half its HP or less, and who is not a captain, goes home. |
 | Mitsue | This Way, Please | A foe within 4 tiles walks over to stand beside Mitsue. |
@@ -148,6 +149,7 @@ Battles that may be fought from camp, or left alone. `sides` in `Campaign.json` 
 |---|---|---|---|
 | The Fare Box | 2 | Rokuta, Nagi, Haruka, Itsuki | Fetch something from an island before the ford floods |
 | The Quiet Ones | 6 | Haruki, Jinpachi, Gorou, Haruka, Nagi | Light four grave lanterns that grave robbers stand on, and meet Haruki |
+| Late for the Funeral | 7 | Yosai, Gorou, Sumire, Jinpachi, Suzu | Bring a monk to his own funeral past three assassins, and meet Yosai |
 | Tea With the Enemy | 7 | Shizue, Hatsu, Fumi, Rokuta, Suzu | Hold an island teahouse until a board game is over, and meet Shizue |
 | Nobody Leaves | 5 | Gendo, Kanae, Sumire, Gorou, Nagi | Search three places for clues, then catch the thief, and meet Gendo |
 | The Third Night | 6 | Rensei, Itsuki, Jinpachi, Haruka | Guard a palanquin nobody has looked into, and meet Rensei |

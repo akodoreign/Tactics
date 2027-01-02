@@ -1295,6 +1295,10 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 				{
 					Stage->Burst(EMote::Mend, Stage->Figures[Friend.Id].Home + FVector(0, 0, 16), 8);
 				}
+				if (U.Art.Kind == EArt::Riddle && Friend.IsActive() && Friend.IsHostileTo(U) && Distance(Friend.Pos, U.Pos) <= U.Art.Range)
+				{
+					Float(Friend.Id, TEXT("... what?"), Note);
+				}
 			}
 			if (Event.Target != INDEX_NONE)
 			{
@@ -1980,7 +1984,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		{
 			if (!Campaign.OpenSides(Data).Contains(TouredSides))
 			{
-				Check(TEXT("the side roads were open"), TouredSides == 12);
+				Check(TEXT("the side roads were open"), TouredSides == 13);
 				ShotStep = 30;
 				ShotClock = 0.f;
 				break;

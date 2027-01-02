@@ -22,6 +22,8 @@ namespace FiveBells
 			return false;
 		case EArt::Hush:
 			return NextToll() != nullptr;
+		case EArt::Riddle:
+			return Units.ContainsByPredicate([&U](const FUnit& X) { return X.IsActive() && U.IsHostileTo(X) && !X.bPinned && Distance(X.Pos, U.Pos) <= U.Art.Range; });
 		case EArt::Swift:
 			return U.bMoved; // there is nothing to give back before the first move
 		case EArt::Mend:
@@ -207,6 +209,12 @@ namespace FiveBells
 			Units[Target].Pos = M.Path.Last();
 			break;
 		}
+		case EArt::Riddle:
+			for (FUnit& X : Units)
+			{
+				X.bPinned |= X.IsActive() && U.IsHostileTo(X) && Distance(X.Pos, U.Pos) <= Art.Range;
+			}
+			break;
 		case EArt::Cure:
 		{
 			FUnit& X = Units[Target];

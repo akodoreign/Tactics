@@ -73,7 +73,8 @@ namespace FiveBells
 		Hush, // the next Toll comes later
 		Lure, // a foe comes to stand beside this hero
 		Parley, // a tired foe, but no captain, goes home
-		Cure // a friend is made whole
+		Cure, // a friend is made whole
+		Riddle // no foe nearby can walk in its next phase
 	};
 
 	/** A scroll that teaches a way of fighting. Whoever carries it fights that way. */

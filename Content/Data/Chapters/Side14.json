@@ -1,0 +1,63 @@
+{
+  "title": "Side Road: Late for the Funeral",
+  "harsh_levels": 2,
+  "merciless_levels": 5,
+  "objective": "Bring Yosai to the hill temple, in time for the speeches",
+  "goal": { "type": "reach", "tiles": [[11,1],[12,1]], "unit": "yosai" },
+  "reward_rounds": 7,
+  "map": [
+    "FFF......#####FF",
+    "F....F...#.==..F",
+    "....FF.....==...",
+    "..H.......==....",
+    "..HH.....==....F",
+    "=========..F....",
+    "=======...FF....",
+    "..g..g....F..HH.",
+    ".g..g..~~....H..",
+    "F....~~~~~.....F",
+    "FFF..~~~~....FFF"
+  ],
+  "heroes": [
+    { "unit": "yosai",    "at": [1,5], "level": 9 },
+    { "unit": "gorou",    "at": [2,5], "level": 8 },
+    { "unit": "sumire",   "at": [2,6], "level": 8, "stance": "wind" },
+    { "unit": "jinpachi", "at": [1,6], "level": 8, "stance": "tide" },
+    { "unit": "suzu",     "at": [0,5], "level": 8, "stance": "wind" }
+  ],
+  "foes": [
+    { "unit": "levy",       "at": [7,5],  "level": 7, "mode": "zone", "group": 1, "name": "First Assassin's Nephew" },
+    { "unit": "warden",     "at": [8,5],  "level": 7, "stance": "tide", "mode": "zone", "group": 1, "name": "First Assassin" },
+    { "unit": "archer",     "at": [7,3],  "level": 7, "stance": "wind", "mode": "zone", "group": 1 },
+    { "unit": "reeve",      "at": [10,3], "level": 7, "stance": "wind", "mode": "guard", "radius": 4, "name": "Second Assassin" },
+    { "unit": "sealbow",    "at": [13,2], "level": 5, "mode": "guard", "radius": 4, "name": "Second Assassin's Clerk" },
+    { "unit": "smoke",      "at": [9,6],  "level": 5, "stance": "tide", "mode": "guard", "radius": 3 },
+    { "unit": "reeve",      "at": [12,2], "level": 8, "stance": "tide", "mode": "hold", "name": "Third Assassin" },
+    { "unit": "skirmisher", "at": [14,6], "level": 7, "stance": "wind", "mode": "hold", "charge_round": 2, "name": "Assassin, Retired" },
+    { "unit": "outrider",   "at": [0,2],  "level": 7, "stance": "tide", "mode": "hold", "charge_round": 2, "name": "Assassin, Lost" }
+  ],
+  "unrested_level": 6,
+  "tolls": [
+    { "round": 3, "effect": "restless_rising", "tiles": [[2,7],[5,7],[1,8],[4,8]] },
+    { "round": 5, "effect": "grave_fog" },
+    { "round": 7, "effect": "deep_ring" }
+  ],
+  "intro": [
+    { "who": "Yosai", "text": "There you are! Good. You are late, and so am I, and I am the one who is dead. They start the speeches at moonrise." },
+    { "who": "Ishigane Gorou", "text": "Whose funeral is it, sir?" },
+    { "who": "Yosai", "text": "Mine! Three different people have paid to have me killed this week. That makes four hundred and eleven, and four hundred and twelve, and I have lost count of the other one. So I told all three that it was done." },
+    { "who": "Kurehana Sumire", "text": "And all three came to make certain." },
+    { "who": "Yosai", "text": "On the same road! On the same night! They have not been introduced. I only want to hear what the abbot says. Last time he called me punctual." },
+    { "who": "Tomoshibi Jinpachi", "text": "Last time?" }
+  ],
+  "victory": [
+    { "who": "Yosai", "text": "Shh. Listen. He was a generous man, he says. I still have that abbot's good ladle." },
+    { "who": "Nobori Suzu", "text": "That ladle is in the painting! Behind the altar! The painting is ancient, and the monk in it has your ears!" },
+    { "who": "Yosai", "text": "Lots of people have ears. I may have sat for it. I may have painted it on Thursday. It is not very good, is it?" },
+    { "who": "Kurehana Sumire", "text": "You sent them to us. Natsuko to the crossroads, and the others. Why?" },
+    { "who": "Yosai", "text": "I like a full table. And somebody is filing away names, and I have had so many. I should hate to lose one that I was still using. Shall we? I know a short way. It was a road, once." }
+  ],
+  "defeat": [
+    { "who": "Yosai", "text": "Four hundred and thirteen! No, no, do not count that one. That one tripped. Come, they have not even lit the candles." }
+  ]
+}

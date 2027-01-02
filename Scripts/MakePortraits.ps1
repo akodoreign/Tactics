@@ -20,6 +20,7 @@ $People = @{
     Mitsue = @('travelers', 'mitsue')
     Tamotsu = @('travelers', 'tamotsu')
     Sayo = @('travelers', 'sayo')
+    Yosai = @('travelers', 'yosai')
     # foes: named after their key in Units.json
     Levy = @('foes', 'levy'); Archer = @('foes', 'archer'); Warden = @('foes', 'warden'); Outrider = @('foes', 'outrider'); Wrecker = @('foes', 'wrecker'); Smoke = @('foes', 'smoke')
     Skirmisher = @('foes', 'skirmisher'); Reeve = @('foes', 'reeve'); Sealbow = @('foes', 'sealbow'); RidgeGuard = @('foes', 'ridge_guard'); RidgeCaptain = @('foes', 'ridge_captain')

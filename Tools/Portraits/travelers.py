@@ -446,3 +446,70 @@ class Sayo(Person):
             else:
                 body.rod([(a + b) / 2, (a + b) / 2 + (.1, .7, .6 * (-1) ** (i // 2))], .22, green, 7)
         self.charm(body, 93.4)
+
+
+class Yosai(Person):
+    """A monk of no age that anyone will swear to: shaven, grinning, one eyebrow always a little ahead of him, and over his skin the marks that founders strike into bells."""
+    SKIN, SHADE = np.array((224., 178., 138.)), np.array((170., 110., 84.))
+    SKULL = jaw(.08, .30, .02)
+    FORM = {**nose(.12, .18, .10), "chin": .16, "brow": .16}
+    NECK = (.6, 3.0, 3.1, .18, .1)
+    SHOULDERS = tuple((y, side * (1.0 + .08 * min(1, (98 - y) / 3)), front * 1.04, back * 1.04) for y, side, front, back in Person.SHOULDERS)
+    SCALP, INK = (206, 162, 126), (42, 28, 28)
+    HAIR = tones((60, 54, 54), (48, 43, 44), (38, 34, 36), (28, 25, 27), (20, 18, 20))
+    HAIRLINE = ((0, 125.), (180, 125.))
+    EYES = (70, 46, 16), (176, 126, 44), (104, 70, 26), (248, 212, 120)
+    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = 1.08, .82, .06, .86, .5
+    BROW, BROW_WIDE, BROW_COLOR, UNEVEN = ((.95, 109.1), (2.1, 110.0), (3.7, 110.35), (5.1, 109.5)), (.22, .48, .48, .28, .03), (54, 42, 40), .85
+    BLUSH, FRINGE = ((222, 126, 98), .30), 121.
+    MOUTH = ((1.65, 104.15), (.70, 103.5), (-.70, 103.42), (-1.45, 103.85))
+    CREASES = ((((1.80, 105.1), (2.20, 104.6), (2.3, 104.0)), (.01, .07, .01)),)
+
+    def marks(self, c):
+        green = (48, 92, 88)
+        for turn in np.arange(0, 2 * np.pi, np.pi / 4):         # the flower where the beam strikes, on his brow
+            z, y = 1.02 * np.sin(turn), 112.5 + 1.02 * np.cos(turn)
+            c.fill(oval(z, y, .44, .44, 24), green, .015, .92)
+            c.fill(oval(z, y, .20, .20, 20), (196, 152, 118), .015, .9)
+        c.fill(oval(0, 112.5, .46, .46, 24), green, .015, .95)
+        ring = oval(0, 112.5, 1.9, 1.9, 70)
+        c.stroke(np.concatenate((ring, ring[:2])), (.11, .11, .11), green, .92)
+        for s in (1, -1):
+            for i in range(3):                                  # rows of studs at the temples
+                for j in range(2):
+                    c.fill(oval(s * (3.3 + .85 * i), 111.55 + .42 * j - .16 * i, .22, .13, 20), green, .015, .9)
+            for off in (0., .5):                                # and the double line that runs round the lip, along the jaw
+                c.stroke(np.array(((6.0, 106.0 - off), (5.5, 104.5 - off), (4.5, 103.2 - off), (3.2, 102.3 - off))) * (s, 1), (.03, .13, .13, .03), green, .9)
+        top = bezier(((1.65, 104.18), (.6, 103.62), (-.6, 103.56), (-1.45, 103.88)), 40)
+        low = bezier(((-1.45, 103.88), (-.8, 102.55), (.9, 102.45), (1.65, 104.18)), 40)
+        grin = np.concatenate((top, low))
+        c.fill(grin, (150, 58, 52), .01)
+        c.fill(np.concatenate((top, top[::-1] - (0, .40))), (255, 252, 244), .005, 1., c.mask(grin))
+        c.stroke(low, (.02, .09, .02), (110, 46, 40))
+
+    def make_hair(self):
+        from head_model import Hair
+        hair = Hair(self.lie, (-.5, 117.3, 0.), self.TONES, seed=5)     # none to see: one lock, kept inside the head, because the picture needs one
+        a = self.lie.middle + (2., 0., .5)
+        hair.lock([a, a + (.1, .5, .1), a + (.1, 1.0, .2), a + (0, 1.5, .3)], .1, .1, "plain", rows=8, shine=False)
+        return hair
+
+    def dress(self, body):
+        robe, sash = (92, 84, 96), (210, 124, 58)
+        self.robe(body, robe)
+        self.collar(body, (232, 222, 202), sash, robe)
+        for z, y, w, h, color in ((-5.9, 91.6, 1.7, 1.5, (124, 112, 92)), (6.0, 86.0, 1.9, 1.6, (72, 92, 104)), (-4.9, 83.8, 1.5, 1.7, (150, 92, 62))):      # patches, each from another robe
+            zz, yy = np.meshgrid(np.linspace(z - w, z + w, 9), np.linspace(y + h, y - h, 9))
+            body.sheet(np.array([[self.on_trunk(u, v, .24) for u, v in zip(r, q)] for r, q in zip(zz, yy)]), color, (0, 88, 0))
+            for k in np.linspace(-.8, .8, 5):
+                for s in (1, -1):
+                    body.rod([self.on_trunk(z + w * k, y + s * (h - .25), .36), self.on_trunk(z + w * k, y + s * (h + .3), .36)], .07, (236, 224, 200), 6)
+        cord = [self.on_trunk(z, y, 1.15) for z, y in ((-5.4, 95.6), (-3.2, 91.2), (-.4, 87.2), (2.4, 83.2), (4.0, 79.4))]
+        body.rod(cord, .16, (214, 190, 140), 7)                 # a knot for each attempt on his life. This is only the newest cord
+        for i, k in enumerate(np.linspace(.02, .98, 27)):
+            j = k * (len(cord) - 1)
+            n = min(int(j), len(cord) - 2)
+            at = cord[n] + (cord[n + 1] - cord[n]) * (j - n)
+            d = (cord[n + 1] - cord[n]) / np.linalg.norm(cord[n + 1] - cord[n])
+            body.rod([at - d * .17, at + d * .17], .36, (188, 66, 52) if i % 10 == 9 else (196, 168, 116), 9)
+        self.charm(body, 92.6)

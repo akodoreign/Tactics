@@ -59,6 +59,9 @@
   "barge_sayo": { "name": "Sayo", "role": "Herbalist", "house": "Travelers", "traveler": true, "stats": [20,6,7,7,3,7,5], "growth": [70,45,45,45,25,55], "wader": true, "weapon": { "name": "Barge pole", "might": 4, "hit": 90, "crit": 0, "range": [1,2], "heals": true },
                 "art": { "name": "Drink It All", "kind": "cure", "range": 3, "text": "An ally within 3 tiles, or Sayo, gets all their HP back and can walk again." } },
 
+  "yosai":    { "name": "Yosai", "role": "Monk", "house": "Travelers", "traveler": true, "stats": [24,8,8,9,6,6,5], "growth": [85,50,50,50,40,45], "weapon": { "name": "Temple ladle", "might": 6, "hit": 90, "crit": 10 },
+                "art": { "name": "What Has Two Bells and No Mouth", "kind": "riddle", "range": 3, "text": "Foes within 3 tiles stop to think about it, and cannot walk in their next phase." } },
+
   "levy":     { "name": "Levy", "temper": "steadfast",     "role": "Spear",  "house": "Raiders", "stats": [20,6,4,5,4,1,5], "growth": [70,40,30,30,30,15], "weapon": { "name": "Levy spear", "might": 7, "hit": 80, "crit": 0 } },
   "archer":   { "name": "Archer", "temper": "wary",   "role": "Bow",    "house": "Raiders", "stats": [17,5,6,6,3,2,5], "growth": [60,40,45,40,20,20], "weapon": { "name": "Short bow", "might": 7, "hit": 80, "crit": 0, "range": [2,2] } },
   "warden":   { "name": "Warden", "temper": "steadfast",   "role": "Maul",   "house": "Raiders", "stats": [24,7,4,3,6,0,4], "growth": [100,50,25,15,45,10], "weapon": { "name": "Maul", "might": 8, "hit": 70, "crit": 0 },
