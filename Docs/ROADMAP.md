@@ -18,22 +18,41 @@ Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the scr
 - [x] **13. Squirrels.** Five simulated players of rising skill, who log every blow and every foe's turn. From their data: foes with tempers, no more standoffs, Harsh set anew and a fourth difficulty, Merciless. See [PLAYTEST.md](PLAYTEST.md).
 - [x] **14. Even battles.** The peaks of Merciless smoothed, no rest on shrines for foes who have lost patience, and squirrels who press a beaten enemy. No battle played by an average or better squirrel lasts beyond 28 rounds.
 
-## Next: a finished game
-The owner will play when the game feels finished, and is busy until then. So do not wait: take these from the top, one at a time, and finish each before the next. This is a marathon. After any change to rules, foes or chapters, send the squirrels (`Scripts\Squirrels.ps1`) and compare with [PLAYTEST.md](PLAYTEST.md).
+## Next: a finished game, growing as it goes
+The owner will play when the game feels finished, and is busy until then. So do not wait: take these from the top, one at a time, and finish each before the next. This is a marathon. The owner wants everything to expand along the way, the graphics too: start small and work up. After any change to rules, foes or chapters, send the squirrels (`Scripts\Squirrels.ps1`) and compare with [PLAYTEST.md](PLAYTEST.md).
 
-- [ ] **15. Save anywhere.** Leave in the middle of a battle and come back to the same turn, with the same luck and rewinds.
-- [ ] **16. Captains with arts.** Each house's captain and Uzen get one art, announced before it can hurt, and shown on their card. Set the levels again from the squirrels.
-- [ ] **17. A longer road.** Chapter 8 gets a second half. Two or three optional battles between chapters, each with its own idea, a small story and a reason to go.
-- [ ] **18. A company worth knowing.** Camp talks in a sensible order, more of them for the later heroes, and an ending page that depends on the bonds formed.
-- [ ] **19. Sound.** Levels that suit each other as measured, a theme for each house, and more variety in long battles.
-- [ ] **20. The first hour.** Lessons that come when they are needed, a page of rules to look things up in, and no words used before they are explained.
-- [ ] **21. Other computers.** A graphics setting with a light choice, measured, and text that can be made larger. Shrines and graves that turn with the camera.
-- [ ] **22. Last pass.** Every screen looked at, every text read, every chapter played in the packaged game, a version number and a list of credits. Then tell the owner it is ready to play.
+Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is small enough to push by itself. Look at the screenshots before and after, and compare the time a frame takes with the one under Known gaps.
 
-When all are done, say so and stop. Other ideas are parked in [IDEAS.md](IDEAS.md).
+- [ ] **15. Looks: one face.** Arai Kanae as a painted bust, in dialogue and in the forecast.
+- [ ] **16. Save anywhere.** Leave in the middle of a battle and come back to the same turn, with the same luck and rewinds.
+- [ ] **17. Looks: every face.** Busts for all heroes, Uzen and the captains, and hatted or helmeted ones for common foes. The forecast laid out anew around two busts, with HP before and after.
+- [ ] **18. Captains with arts.** Each house's captain and Uzen get one art, announced before it can hurt, and shown on their card. Set the levels again from the squirrels.
+- [ ] **19. Looks: real ground.** No checkerboard: tiles show only when they matter. Worn, ragged edges where grounds meet, better trees, houses and props. Shrines and graves no longer stand in front of a figure when the camera turns.
+- [ ] **20. A longer road.** Chapter 8 gets a second half. Two or three optional battles between chapters, each with its own idea, a small story and a reason to go.
+- [ ] **21. The five scrolls.** Lost scrolls to find, most of them in optional battles. Each teaches a way of fighting: Earth holds ground, Water changes stance freely, Fire strikes first, Wind reads what foes will do, Void acts out of turn. The idea is from Miyamoto Musashi's Book of Five Rings. Our own words only: modern translations are not free to quote. They are scrolls that teach a technique, never rings and never stats.
+- [ ] **22. The Travelers.** Optional older recruits: see DESIGN.md. Make one, get them right, then the next.
+- [ ] **23. Looks: real figures.** People with human proportions, clothes and weapons in place of pawns, and a portrait marker over each hero.
+- [ ] **24. A company worth knowing.** Camp talks in a sensible order, more of them for the later heroes, and an ending page that depends on the bonds formed.
+- [ ] **25. Looks: movement.** Hair that moves, blinking, walking and striking, effects, light, and a small map in the corner.
+- [ ] **26. Sound.** Levels that suit each other as measured, a theme for each house, and more variety in long battles.
+- [ ] **27. The first hour.** Lessons that come when they are needed, a page of rules to look things up in, and no words used before they are explained.
+- [ ] **28. Other computers.** A graphics setting with a light choice, measured, and text that can be made larger.
+- [ ] **29. Last pass.** Every screen looked at, every text read, every chapter played in the packaged game, a version number and a list of credits. Then tell the owner it is ready to play.
+
+When the list runs low, propose the next round of growth to the owner instead of treating the game as closed. Other ideas are parked in [IDEAS.md](IDEAS.md).
+
+### Making pictures and models
+- The owner's own generators are in `Documents\Codex\Traveler-Tools\Build475\tools` (Apache-2.0, public in their Traveler repository): `head_model.py` for faces and hair, and builders for houses, trees, weapons, cloth and ground. The hair formula `tail.js` in their NeDO-Wardrobe folder may be published here too, by the owner's leave. That leave covers this file only.
+- Those folders are read-only. Copy the code that is needed into this repository, with its notice, where it came from, and that it was changed.
+- Traveler is a fan project set in somebody else's world. Use its methods. Take no portraits, models, costumes, clans, crests or dialogue from it.
+- No Hunyuan or SDXL: nobody has checked their licences for a game that might be released. Keep the MIT and Apache-2.0 notices of anything from Photohuman or GNM.
+- Pictures and models go through Git LFS, at sensible sizes.
+- Nothing is installed, bought or downloaded without the owner's word.
 
 ## For the owner to decide
 - Whether and where to release the game. Nothing has been published except this source code. The packaged program is not signed, so Windows will probably warn about an unknown publisher.
+- The subtitle "War of the Bells" and the name Arai Kanae for the lead (she was Arai Sayo until a Traveler of that name came along) were picked for the owner, who may still change both.
+- How Yosai's "Yoshi" act goes.
 
 ## Known gaps
 - Nobody has played the campaign by hand. All balance numbers come from simulated players.

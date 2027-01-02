@@ -5,6 +5,12 @@
 2. **Everything is readable.** Forecasts are exact, stances are visible, the Toll is announced.
 3. **The bell is the clock.** The map does not stay the same for long.
 
+## The look
+The bar was set by the owner with a picture of a recent big-budget tactics game. It is a level of quality to reach, never a design to copy.
+- **People:** painted anime faces, not realistic ones. In a forecast, a large bust on each side, facing in. On the board, human proportions, real clothes and weapons.
+- **Ground:** worn grass, sand, rubble and walls with height. Tile lines only where they matter.
+- **Light:** warm, from one side, with soft shadows.
+
 ## World
 Five bells hold the dead by the names rung into them. Each house keeps one. The five rings of the title are the sound of them.
 
@@ -19,6 +25,21 @@ Five bells hold the dead by the names rung into them. Each house keeps one. The 
 A sixth, founding house, Naruko, had its names filed off the bells. Sayo's late father cracked a bell to force the realm to remember them. Chancellor Uzen, keeper of the registry, hides this and feeds the houses forged accusations.
 
 **The law of the charm.** Every warrior carries a small brass charm. When it rings, comrades carry them off the field. Striking a retreating warrior is the one law nobody breaks. It is why the war has lasted so long.
+
+**The Travelers** (planned). Eight wanderers of no house, heroes of the owner's earlier game, now more than ten years older. They can be found and asked along, one at a time, mostly in optional battles. Nobody needs them to finish the game, none of them leads a chapter, and the story stays with the new heroes. They come with given names only, and with new looks and new lives; nothing of the world they came from comes along.
+
+| Name | Was |
+|---|---|
+| Natsuko | scout and wrestler |
+| Rensei | duelist and bodyguard |
+| Gendo | magistrate who follows the evidence |
+| Shizue | tactician |
+| Haruki | priest who studies silent spirits. Keep him apart from our Haruka in looks |
+| Mitsue | actress and spy |
+| Tamotsu | emissary and trader |
+| Sayo | wandering herbalist, born on a rice barge |
+
+And Yosai, a monk who is never serious, going by "Yoshi". Write no scenes for him until the owner has explained the joke.
 
 ## Retreat
 - At 0 HP a unit leaves at once. Enemies follow the same law.
