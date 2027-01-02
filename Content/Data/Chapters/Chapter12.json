@@ -1,0 +1,68 @@
+{
+  "title": "Chapter 12: The Runners",
+  "hour": "noon",
+  "harsh_levels": 2,
+  "merciless_levels": 7,
+  "objective": "Stop 3 of the 4 runners before they reach the west road",
+  "goal": { "type": "intercept", "units": ["runner"], "tiles": [[0,1],[0,5],[0,9]], "need": 3 },
+  "reward_rounds": 8,
+  "reward_retreats": 1,
+  "map": [
+    "FF..rrrrrrr..rrrr.FF",
+    "=====rrrrrr..rrr====",
+    "..rr=====rrrrr===rrr",
+    "F.rrrrrr==rr===rrrr.",
+    "..rrWWrr.====.rrWWr.",
+    "=====WWr.=..====WW==",
+    "..rr===rr=rrrrr=====",
+    "F.rrrr===rrrrrrrrrr.",
+    "..rrrrrr===rrr====..",
+    "====rrr==.=====rr===",
+    "FF.===rrrrr..rrrr.FF"
+  ],
+  "heroes": [
+    { "unit": "sayo", "at": [9,5], "level": 13 },
+    { "unit": "gorou", "at": [8,5], "level": 13 },
+    { "unit": "tsuzura", "at": [10,4], "level": 13, "stance": "wind" },
+    { "unit": "kanbei", "at": [9,7], "level": 13 },
+    { "unit": "nagi", "at": [9,6], "level": 13, "stance": "tide" },
+    { "unit": "itsuki", "at": [8,4], "level": 13, "stance": "wind" },
+    { "unit": "haruka", "at": [8,2], "level": 13, "stance": "wind" },
+    { "unit": "suzu", "at": [8,9], "level": 13, "stance": "wind" },
+    { "unit": "sumire", "at": [9,3], "level": 13, "stance": "wind" },
+    { "unit": "fumi", "at": [7,6], "level": 13, "stance": "tide" }
+  ],
+  "foes": [
+    { "unit": "runner", "at": [18,1], "level": 14, "stance": "wind", "mode": "charge", "name": "Runner" },
+    { "unit": "runner", "at": [19,5], "level": 14, "stance": "tide", "mode": "charge", "name": "Runner" },
+    { "unit": "runner", "at": [18,6], "level": 14, "mode": "hold", "charge_round": 2, "name": "Runner" },
+    { "unit": "runner", "at": [18,9], "level": 14, "stance": "wind", "mode": "hold", "charge_round": 3, "name": "Runner" },
+    { "unit": "duellist", "at": [14,3], "level": 14, "mode": "charge" },
+    { "unit": "duellist", "at": [14,8], "level": 14, "stance": "tide", "mode": "charge" },
+    { "unit": "drummer", "at": [15,5], "level": 14, "stance": "wind", "mode": "charge" },
+    { "unit": "wrecker", "at": [13,5], "level": 14, "mode": "charge" },
+    { "unit": "wrecker", "at": [14,5], "level": 14, "stance": "wind", "mode": "charge" },
+    { "unit": "archer", "at": [17,2], "level": 14, "stance": "tide", "mode": "charge" },
+    { "unit": "archer", "at": [16,8], "level": 14, "mode": "charge" }
+  ],
+  "unrested_level": 12,
+  "intro": [
+    { "who": "Tsuzura", "text": "Four runners, each with a satchel. She has been hiring swords all month. Those will be more letters to more swords." },
+    { "who": "Arai Kanae", "text": "Then they do not arrive. Stop three of them, and we shall know what she means to do with my bell." },
+    { "who": "Kanbei Roku", "text": "I have to say this. I once stopped a letter because somebody told me what was in it." },
+    { "who": "Arai Kanae", "text": "And what was in it?" },
+    { "who": "Kanbei Roku", "text": "Something else." },
+    { "who": "Kurehana Itsuki", "text": "The reeds are higher than they are. I cannot shoot what I cannot see. Somebody will have to stand right beside them." }
+  ],
+  "victory": [
+    { "who": "Tsuzura", "text": "This is not for swords. Listen. To Arai Kanae, at the foundry. The lake is gone. We have eleven days until planting. Please come and look." },
+    { "who": "Arai Kanae", "text": "Read me the next one." },
+    { "who": "Tsuzura", "text": "To Arai Kanae. It is the same. It says that it is the sixth. They ran because the other five never came back." },
+    { "who": "Arai Kanae", "text": "My father wrote to the Registry nine times about a cracked bell. Nine times it came back marked never received. And I have just stood in a marsh and stopped a letter." },
+    { "who": "Tsuzura", "text": "Somebody at the gate of every town still sorts the post the old way. I will find out who, and I will not be polite." },
+    { "who": "Arai Kanae", "text": "Later. Sit the runners down, and give them water. Then they can show us the way." }
+  ],
+  "defeat": [
+    { "who": "Kanbei Roku", "text": "They went past us. I am not sorry, and I shall not explain that. Again, if we must." }
+  ]
+}

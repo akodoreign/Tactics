@@ -388,7 +388,17 @@ namespace FiveBells
 	void FCampaign::Prepare(FBattle& Battle) const
 	{
 		const FDifficultyInfo& Level = DifficultyInfo(Difficulty);
-		const int32 Ahead = Difficulty == EDifficulty::Harsh ? Battle.HarshLevels : Difficulty == EDifficulty::Merciless ? Battle.MercilessLevels : 0;
+		// Side roads make a strong company. Here its foes keep up with it: all the way on Merciless, and half of it on Harsh.
+		int32 Grown = 0;
+		int32 Known = 0;
+		for (const FUnit& U : Battle.Units)
+		{
+			const FHeroRecord* H = U.IsHero() ? Hero(KeyOf(U)) : nullptr;
+			Known += H ? 1 : 0;
+			Grown += H ? FMath::Max(0, H->Level - U.Level) : 0;
+		}
+		const int32 Lead = Known > 0 ? Grown / Known : 0;
+		const int32 Ahead = Difficulty == EDifficulty::Harsh ? Battle.HarshLevels + Lead / 2 : Difficulty == EDifficulty::Merciless ? Battle.MercilessLevels + Lead : 0;
 		const auto Harden = [&Level, Ahead](FUnit& U)
 		{
 			for (int32 I = 0; I < Ahead; ++I)

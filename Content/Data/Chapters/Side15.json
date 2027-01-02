@@ -1,0 +1,57 @@
+{
+  "title": "Side Road: Thin Ice",
+  "hour": "dawn",
+  "harsh_levels": 3,
+  "merciless_levels": 8,
+  "objective": "Force the foreman off the ice",
+  "goal": { "type": "defeat_leader" },
+  "reward_rounds": 7,
+  "map": [
+    "FF...HHH...FF",
+    "F....iii....F",
+    "...iiiiiii...",
+    "..iiWiiiWii..",
+    "..iiiiiiiii..",
+    "..iiiWWWiii..",
+    "..iiiiiiiii..",
+    "..iiWiiiWii..",
+    "...iiiiiii...",
+    "F....===....F",
+    "FF...===...FF"
+  ],
+  "heroes": [
+    { "unit": "nagi", "at": [5,9], "level": 13, "stance": "tide" },
+    { "unit": "hatsu", "at": [6,9], "level": 13 },
+    { "unit": "rokuta", "at": [7,9], "level": 13, "stance": "tide" },
+    { "unit": "haruka", "at": [6,10], "level": 13, "stance": "wind" }
+  ],
+  "foes": [
+    { "unit": "levy", "at": [4,6], "level": 14, "mode": "charge", "name": "Ice Cutter" },
+    { "unit": "levy", "at": [8,6], "level": 14, "stance": "wind", "mode": "charge", "name": "Ice Cutter" },
+    { "unit": "bulwark", "at": [3,4], "level": 14, "stance": "tide", "mode": "charge", "name": "Sledge Hand" },
+    { "unit": "bulwark", "at": [9,4], "level": 14, "mode": "charge", "name": "Sledge Hand" },
+    { "unit": "bulwark", "at": [5,2], "level": 14, "stance": "wind", "mode": "guard", "radius": 3, "name": "Sledge Hand" },
+    { "unit": "archer", "at": [4,2], "level": 14, "stance": "wind", "mode": "charge", "name": "Ice Cutter" },
+    { "unit": "archer", "at": [8,2], "level": 14, "mode": "hold", "charge_round": 3, "name": "Ice Cutter" },
+    { "unit": "warden", "at": [6,2], "level": 17, "stance": "tide", "mode": "guard", "radius": 2, "leader": true, "name": "The Foreman" }
+  ],
+  "unrested_level": 12,
+  "intro": [
+    { "who": "Shiomi Rokuta", "text": "Ice, my friends. In summer a block of this is worth a week of fares. And up here it simply lies about." },
+    { "who": "Ishigane Hatsu", "text": "It should not be lying about, dear. The lilies are out in the valley. This tarn ought to be running down the hill by now." },
+    { "who": "The Foreman", "text": "Off! Every block is sold. I have thirty people to pay, and the last buyers paid me in promises." },
+    { "who": "Nobori Haruka", "text": "We only came to look! Is it safe to ride on?" },
+    { "who": "Shiomi Nagi", "text": "No. Listen to it. Somebody gets one good push, and then it is the water that decides." },
+    { "who": "Shiomi Rokuta", "text": "I have heard you say that about marriage." }
+  ],
+  "victory": [
+    { "who": "The Foreman", "text": "Cold. Cold! Pull me out! Fine. Look at your ice. Take it home with you." },
+    { "who": "Ishigane Hatsu", "text": "You will have soup first, and then you will tell me who bought all this." },
+    { "who": "The Foreman", "text": "Farmers. From the Low Fields. They wanted it in their ditches, so that it would melt there. Who waters rice with ice? They wept when I told them the price." },
+    { "who": "Shiomi Nagi", "text": "The melt is a month late. So they have no lake, no rain, and no spring." },
+    { "who": "Shiomi Rokuta", "text": "Give the man his blocks back. I find that I have gone off ice." }
+  ],
+  "defeat": [
+    { "who": "Shiomi Rokuta", "text": "I am wet, I am blue, and I have sold nothing. We are going back up there, and this time somebody else is going to be wet." }
+  ]
+}

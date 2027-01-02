@@ -2,7 +2,7 @@
   "title": "Chapter 5: Three Lanterns",
   "hour": "night",
   "harsh_levels": 4,
-  "merciless_levels": 6,
+  "merciless_levels": 5,
   "objective": "Keep two of the three lanterns lit through round 8",
   "goal": { "type": "protect", "units": ["lantern_west", "lantern_east", "lantern_pond"], "need": 2, "rounds": 8 },
   "unrested_level": 4,

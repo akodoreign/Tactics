@@ -80,4 +80,37 @@ bool FLateDifficultyTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKeepUpTest, "FiveBells.Campaign.FoesKeepUp", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FKeepUpTest::RunTest(const FString&)
+{
+	FChapter Ch;
+	FString Error;
+	if (!LoadChapterFile(TEXT("Chapter05"), 1, Ch, Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	const auto FoeLevel = [&Ch](EDifficulty Difficulty, int32 Lead)
+	{
+		FCampaign C;
+		C.Difficulty = Difficulty;
+		for (const FUnit& U : Ch.Battle.Units)
+		{
+			if (U.IsHero())
+			{
+				FHeroRecord& H = C.Heroes.AddDefaulted_GetRef();
+				H.Key = U.Key.ToString().ToLower();
+				H.Level = U.Level + Lead;
+			}
+		}
+		FBattle B = Ch.Battle;
+		C.Prepare(B);
+		return B.Units.FindByPredicate([](const FUnit& U) { return U.Team == ETeam::Enemy; })->Level;
+	};
+	TestEqual(TEXT("Merciless foes keep up with a strong company"), FoeLevel(EDifficulty::Merciless, 4), FoeLevel(EDifficulty::Merciless, 0) + 4);
+	TestEqual(TEXT("Harsh ones come half of the way"), FoeLevel(EDifficulty::Harsh, 4), FoeLevel(EDifficulty::Harsh, 0) + 2);
+	TestEqual(TEXT("On Steady, side roads are a real help"), FoeLevel(EDifficulty::Steady, 4), FoeLevel(EDifficulty::Steady, 0));
+	return true;
+}
+
 #endif

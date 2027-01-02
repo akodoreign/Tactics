@@ -819,7 +819,11 @@ namespace FiveBells
 				E.Amount = Held;
 				E.Text = FString::Printf(TEXT("Ground held: %d of %d"), Held, Goal.Rounds);
 			}
-			bWon = Held >= Goal.Rounds;
+			bWon = Held >= Goal.Rounds || !Units.ContainsByPredicate([](const FUnit& U) { return U.Team != ETeam::Player && U.IsActive(); }); // nobody is left to contest it
+			bFailed = !bWon && Units.FilterByPredicate([this](const FUnit& U)
+			{
+				return U.IsHero() && U.IsActive() && Goal.Tiles.ContainsByPredicate([&](const FIntPoint& P) { const FTerrainInfo& Ground = TerrainInfo(Grid.At(P)); return (U.bMounted ? Ground.MountedCost : Ground.FootCost) > 0; });
+			}).Num() < Need; // too few are left to hold it
 			break;
 		case EGoal::DefeatTogether:
 			bWon = LeadersOut >= Need;

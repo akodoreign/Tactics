@@ -1,0 +1,60 @@
+{
+  "title": "Side Road: Scarecrow Towers",
+  "hour": "night",
+  "harsh_levels": 2,
+  "merciless_levels": 9,
+  "objective": "Stand on 2 of the 3 towers as a round ends, 3 times",
+  "goal": { "type": "hold_ground", "tiles": [[3,4],[7,3],[11,5]], "need": 2, "rounds": 3 },
+  "reward_rounds": 8,
+  "reward_retreats": 1,
+  "map": [
+    "F..rrr...rrr..F",
+    "...rr.....rr...",
+    ".rr....=....rr.",
+    ".......T.......",
+    ".r.T...=...rr..",
+    ".rr....=...T.r.",
+    ".......=.......",
+    "..rr...=...rr..",
+    "..rr..===..rr..",
+    "F.....===.....F",
+    "FF....===....FF"
+  ],
+  "heroes": [
+    { "unit": "itsuki", "at": [6,9], "level": 14, "stance": "wind" },
+    { "unit": "gorou", "at": [7,8], "level": 14 },
+    { "unit": "jinpachi", "at": [7,9], "level": 14, "stance": "tide" },
+    { "unit": "fumi", "at": [8,9], "level": 14, "stance": "tide" },
+    { "unit": "suzu", "at": [7,10], "level": 14, "stance": "wind" }
+  ],
+  "foes": [
+    { "unit": "archer", "at": [7,1], "level": 13, "mode": "charge", "name": "Night Watch" },
+    { "unit": "levy", "at": [5,2], "level": 13, "stance": "tide", "mode": "charge", "name": "Night Watch" },
+    { "unit": "levy", "at": [9,2], "level": 13, "mode": "hold", "charge_round": 3, "name": "Night Watch" },
+    { "unit": "duellist", "at": [3,2], "level": 13, "stance": "wind", "mode": "zone", "group": 1 },
+    { "unit": "duellist", "at": [11,2], "level": 13, "stance": "tide", "mode": "zone", "group": 2 },
+    { "unit": "skirmisher", "at": [1,3], "level": 13, "stance": "wind", "mode": "hold", "charge_round": 3 },
+    { "unit": "skirmisher", "at": [13,3], "level": 13, "mode": "hold", "charge_round": 3 },
+    { "unit": "archer", "at": [2,0], "level": 13, "stance": "wind", "mode": "hold", "charge_round": 4, "name": "Night Watch" },
+    { "unit": "warden", "at": [7,0], "level": 13, "stance": "tide", "mode": "hold", "charge_round": 4, "name": "Night Watch" }
+  ],
+  "unrested_level": 12,
+  "intro": [
+    { "who": "Kurehana Itsuki", "text": "Three towers, a field of sticks, and somebody awake in each of them. What is there to guard?" },
+    { "who": "Tomoshibi Jinpachi", "text": "The scarecrows, I expect. That one has been looking at me. It knows when I shall die, and it is being polite about it." },
+    { "who": "Tomoshibi Fumi", "text": "They are not guarding against birds. Look where they face. Down, at the ditch." },
+    { "who": "Nobori Suzu", "text": "Can I go up? I want to go up! Why does nobody ever build a tower for horses?" },
+    { "who": "Kurehana Itsuki", "text": "If we hold two of them, the rest will have to come and talk to us. Gorou, could you climb?" },
+    { "who": "Ishigane Gorou", "text": "I can stand on things, sir. It is most of what I do." }
+  ],
+  "victory": [
+    { "who": "Night Watch", "text": "Go on, then. Take it. Take the water. See if you can find any." },
+    { "who": "Tomoshibi Fumi", "text": "We did not come for water. Who steals water?" },
+    { "who": "Night Watch", "text": "Everybody, by the end. My own brother moved a stone in the ditch in the night, for one cup to his row. I have not spoken to him since." },
+    { "who": "Kurehana Itsuki", "text": "There is nothing in the ditch. You sit up here with a bow every night, over nothing." },
+    { "who": "Night Watch", "text": "Sode says that it will come. She says she has sent for it. So somebody has to be here when it does." }
+  ],
+  "defeat": [
+    { "who": "Tomoshibi Jinpachi", "text": "I said that it would end badly, and I was nearly right. They threw us off quite gently. Let us go up again, before I become hopeful." }
+  ]
+}

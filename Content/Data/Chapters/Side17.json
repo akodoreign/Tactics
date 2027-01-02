@@ -1,0 +1,62 @@
+{
+  "title": "Side Road: Off the Beat",
+  "hour": "dusk",
+  "harsh_levels": 1,
+  "merciless_levels": 9,
+  "objective": "Force both lead drummers out within 2 rounds of each other",
+  "goal": { "type": "defeat_together", "within": 2 },
+  "reward_rounds": 8,
+  "map": [
+    "FF..........FF",
+    "..##.====.##..",
+    "..##.=..=.##..",
+    ".....=..=.....",
+    ".T...=..=...T.",
+    "..............",
+    "======..======",
+    "======..======",
+    "..............",
+    ".##..====..##.",
+    ".##..====..##.",
+    "FF...====...FF"
+  ],
+  "heroes": [
+    { "unit": "sumire", "at": [6,9], "level": 14, "stance": "wind" },
+    { "unit": "hatsu", "at": [6,8], "level": 14 },
+    { "unit": "rokuta", "at": [7,9], "level": 14, "stance": "tide" },
+    { "unit": "itsuki", "at": [7,10], "level": 14, "stance": "wind" },
+    { "unit": "haruka", "at": [6,10], "level": 14, "stance": "wind" }
+  ],
+  "foes": [
+    { "unit": "drummer", "at": [2,5], "level": 17, "stance": "wind", "mode": "guard", "radius": 2, "leader": true, "name": "Drum Master Ryu" },
+    { "unit": "drummer", "at": [11,5], "level": 17, "stance": "tide", "mode": "guard", "radius": 2, "leader": true, "name": "Drum Mistress Hana" },
+    { "unit": "levy", "at": [1,5], "level": 15, "mode": "guard", "radius": 3, "name": "Festival Hand" },
+    { "unit": "levy", "at": [3,4], "level": 15, "stance": "tide", "mode": "guard", "radius": 3, "name": "Festival Hand" },
+    { "unit": "levy", "at": [12,5], "level": 15, "stance": "wind", "mode": "guard", "radius": 3, "name": "Festival Hand" },
+    { "unit": "levy", "at": [10,4], "level": 15, "mode": "guard", "radius": 3, "name": "Festival Hand" },
+    { "unit": "bulwark", "at": [3,6], "level": 15, "stance": "tide", "mode": "zone", "group": 1, "name": "Gate Guard" },
+    { "unit": "bulwark", "at": [10,6], "level": 15, "stance": "wind", "mode": "zone", "group": 2, "name": "Gate Guard" },
+    { "unit": "archer", "at": [6,1], "level": 15, "mode": "hold", "charge_round": 2, "name": "Festival Hand" },
+    { "unit": "archer", "at": [7,1], "level": 15, "stance": "wind", "mode": "hold", "charge_round": 2, "name": "Festival Hand" },
+    { "unit": "duellist", "at": [5,3], "level": 15, "stance": "wind", "mode": "hold", "charge_round": 3, "name": "Hired Sword" },
+    { "unit": "duellist", "at": [8,3], "level": 15, "stance": "tide", "mode": "hold", "charge_round": 3, "name": "Hired Sword" }
+  ],
+  "unrested_level": 12,
+  "intro": [
+    { "who": "Kurehana Sumire", "text": "Two bands, one street, and both have been hired for the same night. By the same woman, with the same rice." },
+    { "who": "Nobori Haruka", "text": "They are trying to drown each other out! It is wonderful! I cannot hear a thing!" },
+    { "who": "Kurehana Sumire", "text": "I asked what she is paying them for. Each of them told me to ask the other, and then somebody threw a drumstick." },
+    { "who": "Ishigane Hatsu", "text": "If only one of them stops, the other will think that they have won, and we shall never have any quiet. Both together, dears." },
+    { "who": "Shiomi Rokuta", "text": "I once sold earplugs. I would give a great deal to be that man again." }
+  ],
+  "victory": [
+    { "who": "Drum Master Ryu", "text": "We were only to drum on planting day. She said that there has to be a noise, so that nobody hears the other thing." },
+    { "who": "Kurehana Sumire", "text": "Which other thing?" },
+    { "who": "Drum Mistress Hana", "text": "She would not say. A bell, I think. She had one in a cart, under a cloth. It hummed, when nobody had touched it." },
+    { "who": "Kurehana Sumire", "text": "And she pays in rice from next autumn. I have seen the book. If there is no planting, then there is no autumn, and she owes everybody in three valleys." },
+    { "who": "Kurehana Itsuki", "text": "So she has already bet everything that she has." }
+  ],
+  "defeat": [
+    { "who": "Nobori Haruka", "text": "What? I said, what? Oh. We lost? I thought that they were clapping!" }
+  ]
+}

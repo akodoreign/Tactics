@@ -1,0 +1,70 @@
+{
+  "title": "Chapter 11: Read It Again",
+  "hour": "noon",
+  "harsh_levels": 3,
+  "merciless_levels": 7,
+  "objective": "Keep Uzen safe until he has finished reading, through round 6",
+  "goal": { "type": "protect", "units": ["uzen_reader"], "rounds": 6 },
+  "reward_rounds": 6,
+  "reward_retreats": 1,
+  "map": [
+    "F..~~.===.~~..F",
+    "...~~.===.~~...",
+    "HH....===....HH",
+    ".....=====.....",
+    "##..=======..##",
+    "##..==...==..##",
+    "===============",
+    "##..==...==..##",
+    "##..=======..##",
+    "..T..=====..F..",
+    "F....=====...FF"
+  ],
+  "heroes": [
+    { "unit": "sayo", "at": [7,6], "level": 12 },
+    { "unit": "gorou", "at": [7,4], "level": 12 },
+    { "unit": "fumi", "at": [6,5], "level": 12, "stance": "tide" },
+    { "unit": "orie", "at": [8,5], "level": 12, "stance": "wind" },
+    { "unit": "tsuzura", "at": [5,7], "level": 12, "stance": "wind" },
+    { "unit": "kanbei", "at": [6,4], "level": 12 },
+    { "unit": "sumire", "at": [9,7], "level": 12, "stance": "wind" },
+    { "unit": "jinpachi", "at": [8,6], "level": 12, "stance": "tide" }
+  ],
+  "allies": [
+    { "unit": "uzen_reader", "at": [7,5], "level": 13 }
+  ],
+  "foes": [
+    { "unit": "levy", "at": [6,1], "level": 12, "mode": "charge", "name": "Field Hand" },
+    { "unit": "levy", "at": [8,1], "level": 12, "stance": "tide", "mode": "charge", "name": "Field Hand" },
+    { "unit": "drummer", "at": [7,0], "level": 12, "stance": "wind", "mode": "charge", "name": "Village Drummer" },
+    { "unit": "archer", "at": [5,1], "level": 12, "stance": "wind", "mode": "charge", "name": "Bird Scarer" },
+    { "unit": "archer", "at": [9,1], "level": 12, "mode": "charge", "name": "Bird Scarer" },
+    { "unit": "levy", "at": [0,6], "level": 12, "stance": "wind", "mode": "hold", "charge_round": 2, "name": "Field Hand" },
+    { "unit": "warden", "at": [1,6], "level": 12, "mode": "hold", "charge_round": 2, "name": "Ox Driver" },
+    { "unit": "levy", "at": [14,6], "level": 12, "stance": "tide", "mode": "hold", "charge_round": 3, "name": "Field Hand" },
+    { "unit": "warden", "at": [13,6], "level": 12, "stance": "tide", "mode": "hold", "charge_round": 3, "name": "Ox Driver" },
+    { "unit": "archer", "at": [6,10], "level": 12, "stance": "tide", "mode": "hold", "charge_round": 4, "name": "Bird Scarer" },
+    { "unit": "levy", "at": [7,10], "level": 12, "mode": "hold", "charge_round": 4, "name": "Field Hand" },
+    { "unit": "levy", "at": [8,10], "level": 12, "stance": "wind", "mode": "hold", "charge_round": 4, "name": "Field Hand" }
+  ],
+  "unrested_level": 12,
+  "intro": [
+    { "who": "Chancellor Uzen", "text": "The third roll. Naruko Mio, keeper of the lower gate. Naruko Mio, her daughter, who had the same name and disliked it." },
+    { "who": "Naruko Orie", "text": "He does the small things too. I did not ask him to do the small things." },
+    { "who": "Ishigane Gorou", "text": "There are a good many people coming up the road, miss. They have brought their tools. I do not think that it is for the reading." },
+    { "who": "Field Hand", "text": "Is that him? He drowned one valley, and now there is no water in ours! Not one ditch! Get him down from there!" },
+    { "who": "Arai Kanae", "text": "He has six pages to go, and everybody on them has waited ninety years. Nobody hurts him, and nobody hurts them. Gorou, is there tea?" },
+    { "who": "Ishigane Gorou", "text": "For about sixty, miss. I had a feeling." }
+  ],
+  "victory": [
+    { "who": "Chancellor Uzen", "text": "Here ends the third roll. I am told that there was some noise." },
+    { "who": "Field Hand", "text": "We do not care about your roll. The lake behind the dam is gone. That lake was our rice. We are from the Low Fields. Nobody asked us." },
+    { "who": "Arai Kanae", "text": "I opened those gates." },
+    { "who": "Field Hand", "text": "Then you are the one that Sode wrote to. And never answered." },
+    { "who": "Arai Kanae", "text": "Nobody has written to me. Who is Sode?" },
+    { "who": "Tsuzura", "text": "Kanae. I have just come from the foundry. The new bell is where it should be. The old one is gone, and there are cart tracks as deep as my arm." }
+  ],
+  "defeat": [
+    { "who": "Chancellor Uzen", "text": "I have lost my place. I shall begin the roll again. It is no trouble. I have a great deal of time, and they have had none." }
+  ]
+}

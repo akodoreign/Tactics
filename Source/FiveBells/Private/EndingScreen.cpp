@@ -52,6 +52,7 @@ void ABattleController::NextPage()
 	UGameSound::Play(this, ESound::Page);
 	if (Pages.IsEmpty())
 	{
+		bAtEnding = false;
 		bPartOnly ? OpenCamp() : GoToTitle();
 	}
 }

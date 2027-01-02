@@ -2,7 +2,7 @@
   "title": "Side Road: The Third Night",
   "hour": "night",
   "harsh_levels": 2,
-  "merciless_levels": 4,
+  "merciless_levels": 3,
   "objective": "Let nobody break the palanquin open through round 6",
   "goal": { "type": "protect", "units": ["palanquin"], "need": 1, "rounds": 6 },
   "reward_rounds": 6,

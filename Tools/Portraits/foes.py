@@ -338,6 +338,25 @@ class SilkCaptain(Foe):
             body.rod([at, at + (-.6, 4.6 * np.cos(a), 4.6 * np.sin(a))], .13, (236, 190, 96), 7)
 
 
+class Runner(Foe):
+    """Seventeen valleys a week and a letter that matters: a cloth round the hair, a satchel, dust to the eyebrows."""
+    SKULL, FORM = jaw(-.05, .05, .05), nose(-.05, .0)
+    SKIN, SEED, ROBE, TRIM = np.array((212., 162., 124.)), 57, (128, 132, 84), (226, 210, 170)
+    EYE_SIZE, EYE_HIGH, EYE_TILT = 1.04, .84, .04
+    BROW = ((1.0, 109.35), (2.1, 109.75), (3.6, 109.75), (4.9, 109.15))
+
+    def marks(self, c):
+        for s, z, y in ((1, 3.2, 104.0), (-1, 4.0, 103.4)):
+            c.fill(oval(s * z, y, 1.1, .6), (150, 112, 84), .20, .35)
+
+    def gear(self, body):
+        t = np.linspace(-180, 180, 80)
+        for i, color in enumerate(((236, 226, 200), (214, 202, 172), (236, 226, 200))):
+            body.rod([self.lie.on(d, 112.0 + .8 * i + .3 * np.cos(np.radians(d)), 1.0) for d in t], .54, color, 10)
+        self.strap(body, (122, 78, 48))
+        self.strap(body, (150, 104, 64), -1)
+
+
 class Bulwark(Foe):
     """The Registry's paper under a rim of iron. Whoever it is stands where they were put."""
     SKULL, NECK, SHOULDERS = jaw(.30, .10), (.9, 3.2, 3.3, .22, 0.), BROAD

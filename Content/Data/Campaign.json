@@ -1,5 +1,5 @@
 {
-  "chapters": ["Chapter01", "Chapter02", "Chapter03", "Chapter04", "Chapter05", "Chapter06", "Chapter07", "Chapter08", "Chapter09", "Chapter10"],
+  "chapters": ["Chapter01", "Chapter02", "Chapter03", "Chapter04", "Chapter05", "Chapter06", "Chapter07", "Chapter08", "Chapter09", "Chapter10", "Chapter11", "Chapter12"],
   "sides": [
     { "chapter": "Side01", "after": "Chapter02", "text": "Rokuta would like to mention a small matter of a stolen fare box. Four go." },
     { "chapter": "Side13", "after": "Chapter02", "text": "A barge has gone down with medicine for a sick village aboard. The woman who was sailing it is already swimming. Five go." },
@@ -14,7 +14,10 @@
     { "chapter": "Side14", "after": "Chapter07", "text": "There is a funeral tonight at the hill temple. The dead man is late for it, and would like some company on the road. Five go." },
     { "chapter": "Side09", "after": "Chapter07", "text": "A woman in a lake teahouse is losing a board game by letter to the general who is about to attack her. She would like a few more rounds. Five go." },
     { "chapter": "Side03", "after": "Chapter07", "text": "Two couriers carry two copies of the same lie. Tsuzura wants both. Six go." },
-    { "chapter": "Side05", "after": "Chapter08", "text": "Orie knows a room in the tower that nobody talks about. Only two fit through the door." }
+    { "chapter": "Side05", "after": "Chapter08", "text": "Orie knows a room in the tower that nobody talks about. Only two fit through the door." },
+    { "chapter": "Side15", "after": "Chapter11", "text": "It is spring everywhere except on one pond in the mountains. Rokuta has seen it, and would like to sell it. Four go." },
+    { "chapter": "Side16", "after": "Chapter11", "text": "Somebody in the Low Fields sits up every night with a bow, guarding an empty ditch. Five go." },
+    { "chapter": "Side17", "after": "Chapter12", "text": "Two drum bands have been paid to make a noise on the same street. Nobody will say what the noise is for. Five go." }
   ],
   "talks": [
     { "pair": ["yosai", "sayo"], "lines": [
@@ -413,7 +416,7 @@
       { "who": "Tomoshibi Fumi", "text": "On the inside. The light goes through them. I thought that they would like the company." }
     ] }
   ],
-  "ending": {
+  "parts": [ {
     "after": "Chapter10",
     "title": "Six Bells",
     "lines": [
@@ -434,6 +437,19 @@
       { "house": "Tomoshibi", "given": "Tomoshibi gave the brass of old lanterns, so that it is warm to the touch.", "kept": "No Tomoshibi brass. Somebody hangs a lantern beside it every night." },
       { "house": "Nobori", "given": "Nobori gave stirrup steel, and the note seems to lean forward.", "kept": "No Nobori steel. The riders say they will outrun the sound anyway." },
       { "house": "Naruko", "given": "Naruko gave one small chime, the last they had. It is the note you hear at the end.", "kept": "Orie kept her chime. She rings it herself, just after the bell." }
+    ],
+    "last": "Five Bells was the old name for the realm. The children, who have only ever counted six, find that very funny."
+  } ],
+  "ending": {
+    "after": "Chapter12",
+    "title": "The Dry Spring",
+    "lines": [
+      { "who": "Sode", "text": "There is water in the fourth row. I have checked it three times. I keep thinking that somebody will come and say it was a mistake." },
+      { "who": "Arai Kanae", "text": "It is not a mistake. It is a loan. The ditch will be ready before the leaves turn, and then the gates open again." },
+      { "who": "Sode", "text": "I wrote you six letters, and then I stole your bell." },
+      { "who": "Arai Kanae", "text": "The bell reached me. I am sorry about the letters." },
+      { "who": "Naruko Orie", "text": "They go under as far as the third step. I have told them that it is for one season, and for rice. My grandmother would like it to be known that she prefers barley." },
+      { "who": "Ishigane Gorou", "text": "Tea is ready. It is very weak, miss. We are all being careful with the water." }
     ],
     "together": [
       { "pair": ["sayo", "gorou"], "text": "The founder's hammer and the guard's teapot share a shelf at the foundry. Nobody else may dust it." },
@@ -498,6 +514,6 @@
       { "hero": "barge_sayo", "text": "Sayo built a new barge. It carries rice down, and medicine up, and anyone at all who looks as if they have not been sleeping." },
       { "hero": "yosai", "text": "Yosai left before breakfast, and took the good ladle. His bowl was still warm. So was the one from the year before, says the cook, but nobody believes her." }
     ],
-    "last": "Five Bells was the old name for the realm. The children, who have only ever counted six, find that very funny."
+    "last": "The stone at the head of the ditch says that the water was lent. It does not say who lent it, or when they would like it back."
   }
 }

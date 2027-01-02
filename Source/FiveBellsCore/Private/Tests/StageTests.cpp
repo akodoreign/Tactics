@@ -155,6 +155,13 @@ bool FStageHoldTest::RunTest(const FString&)
 	B.Units[2].Pos = FIntPoint(3, 0);
 	StagePass(B);
 	TestEqual(TEXT("Anyone may hold it, on any of the places"), B.Outcome, EOutcome::Victory);
+	B = StageBattle(*this, TEXT("{\"type\":\"hold_ground\",\"tiles\":[[2,1],[2,0],[3,0]],\"need\":2,\"rounds\":2}"), TEXT("[{\"unit\":\"levy\",\"at\":[11,0],\"mode\":\"hold\"}]"));
+	FBattle Few = B;
+	Few.Units[1].bRetreated = Few.Units[2].bRetreated = true;
+	StagePass(Few);
+	TestEqual(TEXT("Too few to hold it have lost it"), Few.Outcome, EOutcome::Defeat);
+	StageFell(B, 3);
+	TestEqual(TEXT("Nor does anyone have to, once nobody is left to contest it"), B.Outcome, EOutcome::Victory);
 	return true;
 }
 

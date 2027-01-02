@@ -12,7 +12,7 @@ $People = [ordered]@{
     levy = 'foes Levy spear'; archer = 'foes Archer bow'; warden = 'foes Warden maul'; outrider = 'foes Outrider lance --mounted'; wrecker = 'foes Wrecker hook'; smoke = 'foes Smoke censer'
     skirmisher = 'foes Skirmisher bow --mounted'; reeve = 'foes Reeve halberd'; sealbow = 'foes Sealbow bow'; ridge_guard = 'foes RidgeGuard maul'; ridge_captain = 'foes RidgeCaptain halberd'
     tide_spear = 'foes TideSpear spear'; tide_captain = 'foes TideCaptain spear'; silk_bow = 'foes SilkBow bow'; silk_captain = 'foes SilkCaptain sword'; unrested = 'foes Unrested none'
-    bulwark = 'foes Bulwark tower'; duellist = 'foes Duellist sword'; drummer = 'foes Drummer drum'
+    runner = 'foes Runner stick'; bulwark = 'foes Bulwark tower'; duellist = 'foes Duellist sword'; drummer = 'foes Drummer drum'
     natsuko = 'travelers Natsuko fists'; rensei = 'travelers Rensei long'; gendo = 'travelers Gendo notes'; shizue = 'travelers Shizue fan'; haruki = 'travelers Haruki silent'; mitsue = 'travelers Mitsue parasol'; tamotsu = 'travelers Tamotsu pack'; barge_sayo = 'travelers Sayo herbs'; yosai = 'travelers Yosai ladle'
 }
 $Python = if ($env:PORTRAIT_PYTHON) { $env:PORTRAIT_PYTHON } else { (Get-Command python).Source }

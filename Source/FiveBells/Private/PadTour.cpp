@@ -248,7 +248,7 @@ bool ABattleController::TourEnding()
 			TourPlace = Pages.Num();
 			TourCheck(TEXT("and only once"), BellRings == 1 && PieceNow() == EMusic::Camp);
 			TourCheck(TEXT("ending pages"), Screen == EScreen::Ending && Pages.Num() >= 3 && Hud->HasPadFocus());
-			Shot(TEXT("17_ending_metals"));
+			Shot(TEXT("17_ending_page"));
 		},
 		[this]() { TourPress(EKeys::Escape); },
 		[this]() { TourCheck(TEXT("settings open over a page"), bSettingsOpen); TourPress(EKeys::Escape); },

@@ -269,14 +269,18 @@ bool FChapter10DataTest::RunTest(const FString&)
 		return false;
 	}
 	TArray<FString> Told;
-	for (const FMetal& Metal : Data.Ending.Metals)
+	const FEnding* Part = Data.PartAfter(TEXT("Chapter10"));
+	if (!TestNotNull(TEXT("The first part closes here"), Part))
+	{
+		return false;
+	}
+	for (const FMetal& Metal : Part->Metals)
 	{
 		Told.Add(Metal.House);
 	}
 	TestTrue(TEXT("Uzen comes with the second stage"), Ch.Battle.Later.Num() == 1 && Ch.StageIntros.Num() == 2 && Ch.StageIntros[1].Num() > 0
 		&& Ch.Battle.Units.ContainsByPredicate([](const FUnit& U) { return U.Key == FName(TEXT("uzen")) && U.bLeader && U.bWaiting; }));
 	TestTrue(TEXT("The same houses give metal as in the ending"), Ch.Battle.Later.Num() == 1 && Ch.Battle.Later[0].Metals == Told);
-	TestEqual(TEXT("The ending follows it"), Data.Ending.After, FString(TEXT("Chapter10")));
 	for (const FLine& Epilogue : Data.Ending.Epilogues)
 	{
 		TestTrue(Epilogue.Who + TEXT(" is here to have an epilogue"), Ch.Battle.Units.ContainsByPredicate([&](const FUnit& U) { return U.IsHero() && U.Key == FName(*Epilogue.Who); })
@@ -284,6 +288,24 @@ bool FChapter10DataTest::RunTest(const FString&)
 	}
 	return bSound;
 }
+
+FB_CHAPTER_TEST(FChapter11DataTest, "11.Data")
+bool FChapter11DataTest::RunTest(const FString&)
+{
+	return CheckChapterData(*this, TEXT("Chapter11"), { TEXT("sayo"), TEXT("gorou"), TEXT("fumi"), TEXT("orie"), TEXT("tsuzura"), TEXT("kanbei"), TEXT("sumire"), TEXT("jinpachi") }, 12, EGoal::Protect);
+}
+
+FB_CHAPTER_TEST(FChapter11PlayTest, "11.PlaysToTheEnd")
+bool FChapter11PlayTest::RunTest(const FString&) { return CheckBalance(*this, TEXT("Chapter11")); }
+
+FB_CHAPTER_TEST(FChapter12DataTest, "12.Data")
+bool FChapter12DataTest::RunTest(const FString&)
+{
+	return CheckChapterData(*this, TEXT("Chapter12"), { TEXT("sayo"), TEXT("gorou"), TEXT("fumi"), TEXT("tsuzura"), TEXT("kanbei"), TEXT("sumire"), TEXT("nagi"), TEXT("itsuki"), TEXT("haruka"), TEXT("suzu") }, 13, EGoal::Intercept);
+}
+
+FB_CHAPTER_TEST(FChapter12PlayTest, "12.PlaysToTheEnd")
+bool FChapter12PlayTest::RunTest(const FString&) { return CheckBalance(*this, TEXT("Chapter12")); }
 
 FB_CHAPTER_TEST(FChapter08PlayTest, "08.PlaysToTheEnd")
 bool FChapter08PlayTest::RunTest(const FString&) { return CheckBalance(*this, TEXT("Chapter08")); }

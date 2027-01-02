@@ -2021,14 +2021,23 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		}
 		if (IsLastBattle())
 		{
-			Check(TEXT("the last battle is won in two stages"), Battle().Outcome == EOutcome::Victory && Battle().Stage == 2);
+			Check(TEXT("the last battle is won"), Battle().Outcome == EOutcome::Victory);
 			ShotStep = 36;
 			ShotClock = 0.f;
 			break;
 		}
 		{
 			const int32 Won = Campaign.Completed.Num();
+			const bool bCloses = Data.PartAfter(ChapterName) != nullptr;
+			const int32 Stages = Battle().Stage;
 			MakeCamp();
+			if (bCloses)
+			{
+				Check(TEXT("a part closes, after two stages"), Screen == EScreen::Story && bAtEnding && bPartOnly && Stages == 2 && Campaign.Completed.Num() == Won + 1);
+				ShotStep = 95;
+				ShotClock = 0.f;
+				break;
+			}
 			Check(TEXT("chapter won"), Screen == EScreen::Camp && Campaign.Completed.Num() == Won + 1);
 			Next();
 			if (Banner.Contains(TEXT("join")))
@@ -2038,6 +2047,10 @@ void ABattleController::TakeShots(float DeltaSeconds)
 			}
 			Rest();
 			ShotStep = Won + 1 != PauseTourChapter && Screen == EScreen::Camp ? 24 : ShotStep;
+			if (Won + 1 > PauseTourChapter && Campaign.OpenSides(Data).Contains(TouredSides))
+			{
+				ShotStep = 90; // a look down the roads this one has opened
+			}
 		}
 		break;
 	case 29:
@@ -2099,6 +2112,38 @@ void ABattleController::TakeShots(float DeltaSeconds)
 			ShotClock = 0.f;
 		}
 		break;
+	case 95: // the close of a part, its pages, and on from camp
+		if (ShotClock > 3.f)
+		{
+			Shot(TEXT("15b_part_closes"));
+			ShotStep = 96;
+			ShotClock = 0.f;
+		}
+		break;
+	case 96:
+		if (ShotClock > 0.5f && Screen == EScreen::Story)
+		{
+			while (Screen == EScreen::Story) { NextLine(); }
+			Check(TEXT("what went into the bell"), Screen == EScreen::Ending && Pages.Num() == 2 && Pages[0].Lines.Num() == 7 && BellRings == 1);
+			ShotClock = 0.f;
+		}
+		else if (ShotClock > 1.f)
+		{
+			Shot(TEXT("15c_part_metals"));
+			ShotStep = 97;
+			ShotClock = 0.f;
+		}
+		break;
+	case 97:
+		if (ShotClock > 0.5f)
+		{
+			while (Screen == EScreen::Ending) { NextPage(); }
+			Check(TEXT("and the story goes on from camp"), Screen == EScreen::Camp && !bAtEnding && !Campaign.HasEnded(Data));
+			Rest();
+			ShotStep = 24;
+			ShotClock = 0.f;
+		}
+		break;
 	case 94:
 		if (ShotClock > (TouredSides == 4 ? 3.f : 0.6f))
 		{
@@ -2113,8 +2158,9 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		{
 			if (!Campaign.OpenSides(Data).Contains(TouredSides))
 			{
-				Check(TEXT("the side roads were open"), TouredSides == 13);
-				ShotStep = 30;
+				const bool bPause = Campaign.Completed.Num() == PauseTourChapter;
+				Check(TEXT("the side roads were open"), !bPause || TouredSides == 13);
+				ShotStep = bPause ? 30 : 24;
 				ShotClock = 0.f;
 				break;
 			}

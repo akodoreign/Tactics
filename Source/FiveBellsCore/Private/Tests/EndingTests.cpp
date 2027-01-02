@@ -156,12 +156,16 @@ bool FEndingTest::RunTest(const FString&)
 	bool bNewer = false;
 	TestTrue(TEXT("and the save remembers"), CampaignFromJson(CampaignToJson(C), Back, bNewer) && Back.HasEnded(Data));
 
+	if (!TestEqual(TEXT("One part closes before the end"), Data.Parts.Num(), 1))
+	{
+		return false;
+	}
 	int32 Always = 0;
-	for (const FMetal& Metal : Data.Ending.Metals)
+	for (const FMetal& Metal : Data.Parts[0].Metals)
 	{
 		Always += Metal.Kept.IsEmpty() ? 1 : 0;
 	}
-	TestEqual(TEXT("Seven metals"), Data.Ending.Metals.Num(), 7);
+	TestEqual(TEXT("Seven metals"), Data.Parts[0].Metals.Num(), 7);
 	TestEqual(TEXT("of which one is certain"), Always, 1);
 	for (int32 I = 0; I < Data.Ending.Epilogues.Num(); ++I)
 	{

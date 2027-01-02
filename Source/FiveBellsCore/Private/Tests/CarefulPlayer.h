@@ -396,7 +396,7 @@ namespace FiveBells
 				Ours += U.IsHero() && U.IsActive() ? 1 : 0;
 				Theirs += U.Team != ETeam::Player && U.IsActive() ? 1 : 0;
 			}
-			const float Fear = Skill.Fear * (Skill.bPresses && Ours >= 3 * Theirs ? 0.25f : 1.f);
+			const float Fear = Skill.Fear * (Skill.bPresses && Ours >= 3 * Theirs ? 0.25f : 1.f) * (B.Round > 2 * FBattle::PatienceRound ? 0.f : 1.f); // nobody hides for ever
 			int32 Who = INDEX_NONE;
 			int32 Target = INDEX_NONE;
 			bool bHeal = false;
