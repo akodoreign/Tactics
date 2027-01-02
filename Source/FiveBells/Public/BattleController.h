@@ -65,6 +65,7 @@ public:
 	FiveBells::FCampaignData Data;
 	FiveBells::FCampaign Campaign;
 	TArray<FiveBells::FUnit> Roster; // the company as it stands, for the camp
+	TMap<int32, FString> SideTitles; // of the side roads open from this camp, by their place in Data.Sides
 	FString NextTitle;               // of the chapter after this camp; empty when there is none yet
 	FString TitleNote;
 	bool bAskNewGame = false; // New game was pressed and the difficulty is being chosen
@@ -132,6 +133,9 @@ public:
 	void Train(const FString& Hero);
 	void Talk(int32 Index);
 	void March();
+	/** Leaves camp for a side road, and comes back to the same camp if it is given up. */
+	void TakeSide(int32 Index);
+	void GiveUpSide();
 	void PickStance(FiveBells::EStance Stance);
 	void NextLine();
 	/** Moves the camera to the tiles the next Toll has marked. */
@@ -239,6 +243,7 @@ private:
 	bool bTouredAim = false;
 	bool bTouredBust = false;
 	bool bTouredLeave = false;
+	int32 TouredSides = 0;
 	TArray<uint8> TourLeft;
 	bool TourTitle();
 	bool TourToll(); // in BattleControllerFeel.cpp
@@ -249,7 +254,7 @@ private:
 	bool TourCamp();
 	bool TourRing();
 	bool TourStageWords();
-	bool bTouredStage = false;
+	FString TouredStage;
 	bool TourEnding();
 	bool RunTour(const TArray<TFunction<void()>>& Steps);
 	void TourPress(const FKey& Key);

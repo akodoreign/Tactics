@@ -313,7 +313,7 @@ bool FDifficultyBalanceTest::RunTest(const FString&)
 		AddError(Error);
 		return false;
 	}
-	for (const FString& Name : Data.Chapters)
+	for (const FString& Name : Data.Road())
 	{
 		FTally Auto[static_cast<int32>(EDifficulty::Num)];
 		FTally Careful[static_cast<int32>(EDifficulty::Num)];

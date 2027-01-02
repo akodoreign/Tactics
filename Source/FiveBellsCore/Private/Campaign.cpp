@@ -11,6 +11,7 @@ namespace FiveBells
 	{
 		constexpr int32 SaveVersion = 2; // 2 added the difficulty
 		constexpr int32 CampActions = 2;
+		constexpr int32 MostActions = 6; // however many side roads are taken from one camp
 		constexpr int32 MaxLevel = 99;
 
 		template <typename T>
@@ -124,6 +125,10 @@ namespace FiveBells
 
 	FString FCampaign::NextChapter(const FCampaignData& Data) const
 	{
+		if (!Side.IsEmpty())
+		{
+			return Side;
+		}
 		const FString* Next = Data.Chapters.FindByPredicate([this](const FString& Name) { return !Completed.Contains(Name); });
 		return Next ? *Next : FString();
 	}
@@ -179,6 +184,53 @@ namespace FiveBells
 		return Open;
 	}
 
+	TArray<FString> FCampaignData::Road() const
+	{
+		TArray<FString> All;
+		for (const FString& Name : Chapters)
+		{
+			All.Add(Name);
+			for (const FSideRoad& Way : Sides)
+			{
+				if (Way.After == Name)
+				{
+					All.Add(Way.Chapter);
+				}
+			}
+		}
+		return All;
+	}
+
+	TArray<int32> FCampaign::OpenSides(const FCampaignData& Data) const
+	{
+		TArray<int32> Open;
+		for (int32 I = 0; bCamping && Side.IsEmpty() && !HasEnded(Data) && I < Data.Sides.Num(); ++I)
+		{
+			if (Completed.Contains(Data.Sides[I].After) && !Completed.Contains(Data.Sides[I].Chapter))
+			{
+				Open.Add(I);
+			}
+		}
+		return Open;
+	}
+
+	bool FCampaign::TakeSide(const FCampaignData& Data, int32 Index)
+	{
+		if (!OpenSides(Data).Contains(Index))
+		{
+			return false;
+		}
+		Side = Data.Sides[Index].Chapter;
+		return true;
+	}
+
+	bool FCampaign::LeaveSide()
+	{
+		const bool bWas = !Side.IsEmpty();
+		Side.Reset();
+		return bWas;
+	}
+
 	bool FCampaign::CompleteChapter(const FString& Name, const FBattle& Battle, const TArray<FUnit>& Joins)
 	{
 		if (Battle.Outcome != EOutcome::Victory || Name.IsEmpty() || Completed.Contains(Name))
@@ -230,7 +282,9 @@ namespace FiveBells
 			}
 		}
 		bCamping = true;
-		Actions = CampActions + (Battle.EarnedReward() ? 1 : 0);
+		const int32 Kept = Side == Name ? Actions : 0; // a side road starts from camp, and the evening is not over
+		Side.Reset();
+		Actions = FMath::Min(MostActions, Kept + CampActions + (Battle.EarnedReward() ? 1 : 0));
 		return true;
 	}
 
@@ -389,6 +443,17 @@ namespace FiveBells
 		{
 			R.Fail(TEXT("Campaign.json lists no chapters"));
 		}
+		for (const TSharedPtr<FJsonValue>& Value : R.Array(Obj, TEXT("sides")))
+		{
+			const FObj Entry = R.Object(Value);
+			const FSideRoad Way{ R.Str(Entry, TEXT("chapter")), R.Str(Entry, TEXT("after")), R.Str(Entry, TEXT("text")) };
+			if (Way.Chapter.IsEmpty() || Way.Text.IsEmpty() || !Out.Chapters.Contains(Way.After) || Out.Chapters.Contains(Way.Chapter)
+				|| Out.Sides.ContainsByPredicate([&Way](const FSideRoad& X) { return X.Chapter == Way.Chapter; }))
+			{
+				R.Fail(TEXT("A side road needs a chapter of its own, a text, and a chapter it comes after"));
+			}
+			Out.Sides.Add(Way);
+		}
 		for (const TSharedPtr<FJsonValue>& Value : R.Array(Obj, TEXT("talks")))
 		{
 			const FObj Entry = R.Object(Value);
@@ -511,6 +576,10 @@ namespace FiveBells
 		Root->SetArrayField(TEXT("completed"), Completed);
 		Root->SetBoolField(TEXT("camping"), Campaign.bCamping);
 		Root->SetNumberField(TEXT("actions"), Campaign.Actions);
+		if (!Campaign.Side.IsEmpty())
+		{
+			Root->SetStringField(TEXT("side"), Campaign.Side);
+		}
 		Root->SetArrayField(TEXT("heroes"), Heroes);
 		Root->SetArrayField(TEXT("bonds"), Bonds);
 
@@ -555,7 +624,11 @@ namespace FiveBells
 			C.Completed.AddUnique(R.Text(Value));
 		}
 		C.bCamping = R.Bool(Root, TEXT("camping"));
-		C.Actions = R.Int(Root, TEXT("actions"), 0, CampActions + 1);
+		C.Actions = R.Int(Root, TEXT("actions"), 0, MostActions);
+		if (Root->HasField(TEXT("side")))
+		{
+			C.Side = R.Text(Root->TryGetField(TEXT("side")));
+		}
 		for (const TSharedPtr<FJsonValue>& Value : R.Array(Root, TEXT("heroes")))
 		{
 			const FObj Obj = R.Object(Value);

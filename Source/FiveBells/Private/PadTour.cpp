@@ -174,7 +174,7 @@ bool ABattleController::TourCamp()
 	});
 }
 
-/** When a stage begins with words, takes a picture of the first and reads on. True while it is busy. */
+/** When a stage begins with words, takes a picture once in each chapter and reads on. True while it is busy. */
 bool ABattleController::TourStageWords()
 {
 	if (Screen != EScreen::Story || Battle().Outcome != EOutcome::Ongoing)
@@ -186,12 +186,12 @@ bool ABattleController::TourStageWords()
 		TourPlace = Battle().Stage;
 		ShotClock = 0.f;
 	}
-	if (!bTouredStage)
+	if (TouredStage != ChapterName)
 	{
 		if (ShotClock > 1.8f) // the banner has gone
 		{
 			Shot(*FString::Printf(TEXT("13_%s_stage"), *ChapterName));
-			bTouredStage = true;
+			TouredStage = ChapterName;
 			ShotClock = 0.f;
 		}
 	}

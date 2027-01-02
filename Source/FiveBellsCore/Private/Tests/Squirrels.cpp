@@ -357,7 +357,7 @@ namespace
 			FCampaign Company;
 			Company.Difficulty = Difficulty;
 			FRandomStream Mood(Run * 1009 + Which);
-			for (const FString& Name : Data.Chapters)
+			for (const FString& Name : Data.Road())
 			{
 				bool bWon = false;
 				for (int32 Try = 1; Try <= Tries && !bWon; ++Try)
@@ -378,7 +378,7 @@ namespace
 						Sum += U.IsHero() ? U.Level : 0;
 						Heroes += U.IsHero() ? 1 : 0;
 					}
-					Log.Where = FString::Printf(TEXT("%s,%s,%d,%s,%d"), Who.Name, *Kind, Run, *Name.Right(2), Try);
+					Log.Where = FString::Printf(TEXT("%s,%s,%d,%s,%d"), Who.Name, *Kind, Run, *Name.Replace(TEXT("Chapter"), TEXT("")).Replace(TEXT("Side0"), TEXT("S")), Try);
 					int32 Used = 0;
 					PlayBattle(B, Who, DifficultyInfo(Difficulty).Rewinds, Seed, Log, Used);
 					bWon = B.Outcome == EOutcome::Victory;

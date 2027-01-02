@@ -232,13 +232,13 @@ void ABattleController::GoToTitle()
 	const ELoad Found = ReadSave(SavePath, Campaign, Problem);
 	bHasSave = Found == ELoad::Loaded;
 	LeftBattle = FBattleSave();
-	if (bHasSave && !Campaign.bCamping && (!ReadBattle(BattlePath, Campaign, LeftBattle) || LeftBattle.Chapter != Campaign.NextChapter(Data)))
+	if (bHasSave && (!Campaign.bCamping || !Campaign.Side.IsEmpty()) && (!ReadBattle(BattlePath, Campaign, LeftBattle) || LeftBattle.Chapter != Campaign.NextChapter(Data)))
 	{
 		LeftBattle = FBattleSave();
 	}
 	const int32 Won = Campaign.Completed.Num();
 	TitleNote = Found == ELoad::Unreadable ? Problem + TEXT(" A new game will keep the old file beside it.")
-		: bHasSave ? FString::Printf(TEXT("%s, %d chapter%s won, %s"), DifficultyInfo(Campaign.Difficulty).Name, Won, Won == 1 ? TEXT("") : TEXT("s"), Campaign.HasEnded(Data) ? TEXT("the bell is cast") : Campaign.bCamping ? TEXT("the company is at camp")
+		: bHasSave ? FString::Printf(TEXT("%s, %d chapter%s won, %s"), DifficultyInfo(Campaign.Difficulty).Name, Won, Won == 1 ? TEXT("") : TEXT("s"), Campaign.HasEnded(Data) ? TEXT("the bell is cast") : Campaign.bCamping && Campaign.Side.IsEmpty() ? TEXT("the company is at camp")
 			: HasBattle() ? *FString::Printf(TEXT("in battle, round %d"), LeftBattle.Battle.Round) : TEXT("on the road"))
 		: FString();
 
@@ -272,7 +272,7 @@ void ABattleController::ContinueGame()
 	{
 		PlayEnding();
 	}
-	else if (Campaign.bCamping || Next.IsEmpty())
+	else if ((Campaign.bCamping && Campaign.Side.IsEmpty()) || Next.IsEmpty())
 	{
 		OpenCamp();
 	}
@@ -366,6 +366,15 @@ void ABattleController::OpenCamp()
 		}
 		NextTitle = Next.Title;
 	}
+	SideTitles.Reset();
+	for (const int32 Index : Campaign.OpenSides(Data))
+	{
+		FChapter Way;
+		if (LoadChapterFile(Data.Sides[Index].Chapter, 0, Way, LoadError))
+		{
+			SideTitles.Add(Index, Way.Title);
+		}
+	}
 	if (!LoadRoster(Campaign, Roster, LoadError))
 	{
 		UE_LOG(LogFiveBells, Error, TEXT("Camp: %s"), *LoadError);
@@ -446,6 +455,35 @@ void ABattleController::March()
 	{
 		Campaign.BreakCamp();
 		if (!Save())
+		{
+			Announce(TEXT("Your progress could not be saved"));
+		}
+	}
+}
+
+void ABattleController::TakeSide(int32 Index)
+{
+	if (Screen == EScreen::Camp && Campaign.TakeSide(Data, Index))
+	{
+		if (!StartChapter(Campaign.Side))
+		{
+			Campaign.LeaveSide();
+		}
+		else if (!Save())
+		{
+			Announce(TEXT("Your progress could not be saved"));
+		}
+	}
+}
+
+void ABattleController::GiveUpSide()
+{
+	if (IsBattle() && Campaign.LeaveSide())
+	{
+		const bool bSaved = Save();
+		ForgetBattle(BattlePath);
+		OpenCamp();
+		if (!bSaved)
 		{
 			Announce(TEXT("Your progress could not be saved"));
 		}
@@ -1860,7 +1898,41 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		{
 			Check(TEXT("twelve at camp"), Roster.Num() == 12);
 			Shot(TEXT("14_camp_twelve"));
-			Next();
+			TouredSides = 0;
+			ShotStep = 90;
+			ShotClock = 0.f;
+		}
+		break;
+	case 90: // down each side road, for a look, and back to the same camp
+		if (ShotClock > 0.5f && Screen == EScreen::Camp)
+		{
+			if (!Campaign.OpenSides(Data).Contains(TouredSides))
+			{
+				Check(TEXT("the side roads were open"), TouredSides == Data.Sides.Num());
+				ShotStep = 30;
+				ShotClock = 0.f;
+				break;
+			}
+			TourSave = CampaignToJson(Campaign);
+			TakeSide(TouredSides);
+			Check(TEXT("a side road is taken"), Screen == EScreen::Story && ChapterName == Data.Sides[TouredSides].Chapter);
+			while (Screen == EScreen::Story) { NextLine(); }
+			ShotClock = 0.f;
+		}
+		else if (ShotClock > 3.f && IsBattle())
+		{
+			Shot(*FString::Printf(TEXT("14e_%s"), *ChapterName));
+			ShotStep = 91;
+		}
+		break;
+	case 91:
+		if (ShotClock > 3.2f)
+		{
+			GiveUpSide();
+			Check(TEXT("and given up again"), Screen == EScreen::Camp && CampaignToJson(Campaign) == TourSave);
+			++TouredSides;
+			ShotStep = 90;
+			ShotClock = 0.f;
 		}
 		break;
 	case 30: // put a hero beside a beacon and walk onto it, then undo and walk again

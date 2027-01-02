@@ -1,12 +1,21 @@
 {
   "title": "Chapter 8: The Drowned Stair",
-  "harsh_levels": 4,
-  "merciless_levels": 7,
-  "objective": "Seize both sluice gates",
-  "goal": { "type": "seize", "tiles": [[2,2],[13,2]],
-    "drains": [ [[6,8],[7,8],[1,6],[2,6],[2,5]], [[8,8],[9,8],[13,6],[14,6],[13,5]] ] },
-  "reward_rounds": 10,
-  "reward_retreats": 1,
+  "harsh_levels": 2,
+  "merciless_levels": 6,
+  "objective": "Seize both sluice gates, then keep the names from the scrapers",
+  "goal": { "type": "stages", "stages": [
+    { "type": "seize", "objective": "Seize both sluice gates", "tiles": [[2,2],[13,2]],
+      "drains": [ [[6,8],[7,8],[1,6],[2,6],[2,5],[6,1],[7,1],[8,1],[9,1],[6,2],[7,2],[8,2],[9,2],[5,4],[6,4],[7,4],[8,4],[9,4],[10,4],[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[5,6],[6,6],[7,6],[8,6],[9,6],[10,6],[7,7],[8,7]], [[8,8],[9,8],[13,6],[14,6],[13,5],[6,1],[7,1],[8,1],[9,1],[6,2],[7,2],[8,2],[9,2],[5,4],[6,4],[7,4],[8,4],[9,4],[10,4],[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[5,6],[6,6],[7,6],[8,6],[9,6],[10,6],[7,7],[8,7]] ] },
+    { "type": "defeat_leader", "objective": "Force Registrar Seiji out before the names are scraped away",
+      "intro": [
+        { "who": "Naruko Orie", "text": "The lake is going home. Look. The stair. Every step has a name on it." },
+        { "who": "Registrar Seiji", "text": "So it does. Chisels out, please. Start at the bottom. The chancellor wants it smooth by morning." },
+        { "who": "Arai Kanae", "text": "They carried chisels here. They knew exactly what was under that water." },
+        { "who": "Ishigane Hatsu", "text": "Then they can carry them home again. Down you go, all of you. Mind the mud." }
+      ] }
+  ] },
+  "reward_rounds": 14,
+  "reward_retreats": 2,
   "map": [
     "################",
     "#.gg.#WWWW#.gg.#",
@@ -50,10 +59,12 @@
     { "unit": "reeve", "at": [13,4], "level": 10, "stance": "wind", "mode": "guard", "radius": 2 },
     { "unit": "warden", "at": [12,3], "level": 10, "mode": "guard", "radius": 2, "name": "Gate Hand" },
     { "unit": "reeve", "at": [14,3], "level": 10, "stance": "tide", "mode": "guard", "radius": 2 },
-    { "unit": "sealbow", "at": [6,3], "level": 8, "stance": "wind", "mode": "guard", "radius": 1 },
-    { "unit": "sealbow", "at": [9,3], "level": 8, "stance": "tide", "mode": "guard", "radius": 1 },
-    { "unit": "warden", "at": [2,2], "level": 17, "stance": "tide", "mode": "hold", "name": "Gatekeeper Dansuke" },
-    { "unit": "warden", "at": [13,2], "level": 19, "mode": "hold", "leader": true, "name": "Sluicemaster Kuwano" }
+    { "unit": "warden", "at": [2,2], "level": 14, "stance": "tide", "mode": "hold", "name": "Gatekeeper Dansuke" },
+    { "unit": "warden", "at": [13,2], "level": 15, "mode": "hold", "leader": true, "name": "Sluicemaster Kuwano" },
+    { "unit": "reeve", "at": [7,3], "level": 11, "stance": "tide", "mode": "guard", "radius": 4, "leader": true, "stage": 2, "name": "Registrar Seiji" },
+    { "unit": "reeve", "at": [5,3], "level": 9, "stance": "wind", "mode": "charge", "stage": 2, "name": "Scraper" },
+    { "unit": "reeve", "at": [10,3], "level": 9, "mode": "charge", "stage": 2, "name": "Scraper" },
+    { "unit": "sealbow", "at": [8,3], "level": 9, "stance": "wind", "mode": "guard", "radius": 4, "stage": 2 }
   ],
   "unrested_level": 8,
   "bonds": [
@@ -78,6 +89,7 @@
   ],
   "victory": [
     { "who": "Sluicemaster Kuwano", "text": "I was told it was an empty tower. I have stood on that lid for eleven years. Nobody said there were names." },
+    { "who": "Registrar Seiji", "text": "We were told they were only marks. I was going to ask what they said. I was going to ask afterwards." },
     { "who": "Naruko Orie", "text": "Four hundred and twelve. Sit down, your charm is still ringing. I will read slowly." },
     { "who": "Arai Kanae", "text": "Naruko Ume. Naruko Tahei. Naruko Shino, who cast the first bell and taught an Arai how." },
     { "who": "Arai Kanae", "text": "So my father did crack it, and he meant to. He heard who was missing, and he would not let it ring on as if they were not." },

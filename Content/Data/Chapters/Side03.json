@@ -1,0 +1,63 @@
+{
+  "title": "Side Road: Two Liars",
+  "harsh_levels": 1,
+  "merciless_levels": 3,
+  "objective": "Force both couriers out within 2 rounds of each other",
+  "goal": { "type": "defeat_together", "within": 2 },
+  "reward_rounds": 9,
+  "reward_retreats": 1,
+  "map": [
+    "F...==....==...F",
+    "....==.##.==....",
+    "..###=.##.=###..",
+    "..#.==....==.#..",
+    "================",
+    "WWWBWWWWWWWWBWWW",
+    "WWWBWWWWWWWWBWWW",
+    "================",
+    "..F...S..S...F..",
+    "FF............FF"
+  ],
+  "heroes": [
+    { "unit": "tsuzura",  "at": [6,7], "level": 8, "stance": "wind" },
+    { "unit": "sumire",   "at": [9,7], "level": 8, "stance": "wind" },
+    { "unit": "suzu",     "at": [5,8], "level": 8, "stance": "wind" },
+    { "unit": "jinpachi", "at": [10,8], "level": 8, "stance": "tide" },
+    { "unit": "nagi",     "at": [7,8], "level": 8, "stance": "tide" },
+    { "unit": "hatsu",    "at": [8,8], "level": 8 }
+  ],
+  "foes": [
+    { "unit": "reeve",      "at": [3,3],  "level": 11, "stance": "wind", "mode": "guard", "radius": 2, "leader": true, "name": "Courier Aki", "charge_round": 9 },
+    { "unit": "reeve",      "at": [12,3], "level": 11, "stance": "tide", "mode": "guard", "radius": 2, "leader": true, "name": "Courier Aki the Other", "charge_round": 9 },
+    { "unit": "warden",     "at": [3,4],  "level": 8, "mode": "guard", "radius": 2 },
+    { "unit": "warden",     "at": [12,4], "level": 8, "stance": "tide", "mode": "guard", "radius": 2 },
+    { "unit": "sealbow",    "at": [5,3],  "level": 8, "mode": "guard", "radius": 2 },
+    { "unit": "sealbow",    "at": [10,3], "level": 8, "stance": "wind", "mode": "guard", "radius": 2 },
+    { "unit": "smoke",      "at": [7,3],  "level": 8, "mode": "guard", "radius": 3 },
+    { "unit": "skirmisher", "at": [0,8],  "level": 8, "stance": "wind", "mode": "hold", "charge_round": 3 },
+    { "unit": "skirmisher", "at": [15,8], "level": 8, "stance": "tide", "mode": "hold", "charge_round": 3 }
+  ],
+  "unrested_level": 6,
+  "tolls": [
+    { "round": 3, "effect": "grave_fog" },
+    { "round": 6, "effect": "deep_ring" },
+    { "round": 9, "effect": "grave_fog" }
+  ],
+  "intro": [
+    { "who": "Tsuzura", "text": "Two couriers. One letter, copied. If either gets away, the lie is true by Thursday." },
+    { "who": "Courier Aki", "text": "I am Aki. I have no idea who that is over there." },
+    { "who": "Courier Aki the Other", "text": "I am Aki. I have never seen that person in my life." },
+    { "who": "Kurehana Sumire", "text": "They are wearing the same hat. I am writing that down." },
+    { "who": "Tomoshibi Jinpachi", "text": "Two bridges. We split up, in fog, at night. I had been worried we would do something sensible." },
+    { "who": "Nobori Suzu", "text": "Left! No, right! I will decide on the bridge!" }
+  ],
+  "victory": [
+    { "who": "Tsuzura", "text": "Both copies. Same hand, same spelling mistake. That is how you know it is official." },
+    { "who": "Courier Aki", "text": "All right. We do know each other." },
+    { "who": "Courier Aki the Other", "text": "He is my brother. He told me this was honest work." },
+    { "who": "Courier Aki", "text": "She told me!" }
+  ],
+  "defeat": [
+    { "who": "Tsuzura", "text": "One got clear. It will be in every inn by Thursday. Then we do it again on Wednesday." }
+  ]
+}

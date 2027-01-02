@@ -1,0 +1,64 @@
+{
+  "title": "Side Road: A Very Good Soup",
+  "harsh_levels": 1,
+  "merciless_levels": 3,
+  "objective": "Keep two of the three pots on the fire through round 6",
+  "goal": { "type": "protect", "units": ["pot_left", "pot_right", "pot_back"], "need": 2, "rounds": 6 },
+  "reward_rounds": 6,
+  "reward_retreats": 1,
+  "map": [
+    "####.==.#####",
+    "#..H.==..H..#",
+    "#....==.....#",
+    "F....==....FF",
+    "..g..==..g...",
+    "=============",
+    "..F.......F..",
+    "....HH.HH....",
+    "F...........F",
+    "FFF..===..FFF"
+  ],
+  "heroes": [
+    { "unit": "hatsu",  "at": [6,5], "level": 5 },
+    { "unit": "gorou",  "at": [4,5], "level": 5 },
+    { "unit": "fumi",   "at": [6,3], "level": 5, "stance": "tide" },
+    { "unit": "rokuta", "at": [8,5], "level": 5, "stance": "tide" },
+    { "unit": "itsuki", "at": [7,4], "level": 5, "stance": "wind" }
+  ],
+  "allies": [
+    { "unit": "pot_left",  "at": [4,3] },
+    { "unit": "pot_right", "at": [8,3] },
+    { "unit": "pot_back",  "at": [6,1] }
+  ],
+  "foes": [
+    { "unit": "levy",       "at": [5,8],  "level": 4, "stance": "wind", "mode": "charge" },
+    { "unit": "levy",       "at": [7,8],  "level": 4, "mode": "charge" },
+    { "unit": "archer",     "at": [6,9],  "level": 4, "mode": "charge" },
+    { "unit": "outrider",   "at": [0,5],  "level": 4, "stance": "tide", "mode": "hold", "charge_round": 2 },
+    { "unit": "outrider",   "at": [12,5], "level": 4, "stance": "wind", "mode": "hold", "charge_round": 2 },
+    { "unit": "warden",     "at": [5,9],  "level": 4, "mode": "hold", "charge_round": 3, "name": "Hungry Warden" },
+    { "unit": "levy",       "at": [7,9],  "level": 4, "stance": "tide", "mode": "hold", "charge_round": 3 },
+    { "unit": "skirmisher", "at": [12,7], "level": 4, "stance": "wind", "mode": "hold", "charge_round": 4 }
+  ],
+  "unrested_level": 3,
+  "tolls": [
+    { "round": 3, "effect": "restless_rising", "tiles": [[2,4],[9,4]] },
+    { "round": 6, "effect": "deep_ring" }
+  ],
+  "intro": [
+    { "who": "Ishigane Hatsu", "text": "Barley on the left, fish on the right. The one at the back is the good one. Nobody touches the good one." },
+    { "who": "Ishigane Gorou", "text": "There are gentlemen coming up the road, Aunt. They appear to have brought their own spoons." },
+    { "who": "Ishigane Hatsu", "text": "Have they asked?" },
+    { "who": "Ishigane Gorou", "text": "One of them shouted." },
+    { "who": "Ishigane Hatsu", "text": "Then they can wait outside till it is done. Six rounds. You do not hurry barley." },
+    { "who": "Tomoshibi Fumi", "text": "Something in those graves is sniffing. I have never seen that before. I am choosing to be flattered for you." }
+  ],
+  "victory": [
+    { "who": "Ishigane Hatsu", "text": "There. Done. You, the warden with the sore head. Sit. Did you wash your hands?" },
+    { "who": "Shiomi Rokuta", "text": "You are feeding them?" },
+    { "who": "Ishigane Hatsu", "text": "They were hungry. That was the whole trouble. Pass the bowls, and do not you dare charge him for it." }
+  ],
+  "defeat": [
+    { "who": "Ishigane Hatsu", "text": "Two pots over and the fire out. Never mind. There is more barley. There is always more barley." }
+  ]
+}

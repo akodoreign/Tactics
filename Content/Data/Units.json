@@ -63,6 +63,9 @@
 
   "unrested": { "name": "Unrested", "temper": "steadfast", "role": "Restless dead", "house": "Unrested", "stats": [22,7,3,4,3,6,4], "growth": [80,45,20,25,20,40], "weapon": { "name": "Claws", "might": 6, "hit": 75, "crit": 0 } },
 
+  "pot_left":  { "name": "Barley soup", "role": "Soup pot", "house": "Ishigane", "stats": [26,0,0,7,4,4,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Steam", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } },
+  "pot_right": { "name": "Fish soup", "role": "Soup pot", "house": "Ishigane", "stats": [26,0,0,7,4,4,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Steam", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } },
+  "pot_back":  { "name": "The good soup", "role": "Soup pot", "house": "Ishigane", "stats": [26,0,0,7,4,4,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Steam", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } },
   "lantern_west": { "name": "West lantern", "role": "Shrine lantern", "house": "Tomoshibi", "stats": [28,0,0,7,4,5,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Flame", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } },
   "lantern_east": { "name": "East lantern", "role": "Shrine lantern", "house": "Tomoshibi", "stats": [28,0,0,7,4,5,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Flame", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } },
   "lantern_pond": { "name": "Pond lantern", "role": "Shrine lantern", "house": "Tomoshibi", "stats": [28,0,0,7,4,5,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Flame", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } }

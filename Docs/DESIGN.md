@@ -128,6 +128,18 @@ Each hero has one art. It works once in a battle, is not an action, and needs no
 - **End turn** asks once if heroes could still act. **Leave battle**, in Settings, asks once too; the battle is lost, the campaign is not.
 - A new bond rank is announced when it happens.
 
+## Side roads
+Battles that may be fought from camp, or left alone. `sides` in `Campaign.json` names each one's file, the chapter it opens after, and why one might go. Each has a small company of its own, chosen for the story, and one idea that no chapter has. They are harder than the chapters around them.
+
+- Winning one makes another evening at camp, on top of what was left of this one, up to 6 actions. Losing costs nothing, and one can go back to camp instead of trying again.
+- They close when the story ends.
+
+| Side road | After | Who | Idea |
+|---|---|---|---|
+| The Fare Box | 2 | Rokuta, Nagi, Haruka, Itsuki | Fetch something from an island before the ford floods |
+| A Very Good Soup | 4 | Hatsu, Gorou, Fumi, Rokuta, Itsuki | Guard three pots from every side at once, the hungry dead included |
+| Two Liars | 7 | Tsuzura, Sumire, Suzu, Jinpachi, Nagi, Hatsu | Split up over two bridges and catch both in the same moment |
+
 ## Leaving a battle
 The whole battle, its luck included, is written to `Battle.sav` beside the campaign's save after every action and every foe's turn, with the states that could still be rewound. Coming back is therefore no second chance: the same choices give the same results. The file belongs to one campaign save and one version of its format (`BattleVersion` in `BattleSave.cpp`). If it does not fit or is damaged, the chapter simply starts again. A move that can still be undone does not count as made.
 
@@ -221,7 +233,7 @@ The optional `goal` object in a chapter file says how it is won. Without one, ev
 | 5 | The lantern shrine besieged | Protect 3 lanterns | Jinpachi, Tomoshibi ward-caster: cheerful pessimist |
 | 6 | A beacon race on the plains | Light 3 beacons | Suzu, Nobori horse archer: reckless, sincere |
 | 7 | Theft of Uzen's registry | Take it and escape | Tsuzura, unhoused scout: trusts paper over people |
-| 8 | A flooded bell tower | Seize two gates | Orie, Naruko chime-blade: remembers every name |
+| 8 | A flooded bell tower | Seize two gates, then defeat the captain of the scrapers on the bed of the lake | Orie, Naruko chime-blade: remembers every name |
 | 9 | The houses clash at the ford | Force 3 captains out close together | Kanbei Roku, Ishigane captain: proud, ashamed |
 | 10 | Recasting the bell | Hold the foundry, then defeat Uzen | bonds add each house's metal |
 

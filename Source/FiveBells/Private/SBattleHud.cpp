@@ -216,6 +216,20 @@ TSharedRef<SWidget> SBattleHud::CampPanel(const ABattleController& C) const
 			Button(Fixed(FString::Printf(TEXT("+%d XP"), Camp.TrainXP(Key))), [Key](X_ X) { return X.Campaign.CanTrain(Key); }, [Key](ABattleController& X) { X.Train(Key); }));
 	}
 
+	if (C.SideTitles.Num() > 0)
+	{
+		Heading(TEXT("Side roads"));
+		for (const TPair<int32, FString>& Way : C.SideTitles)
+		{
+			const int32 Index = Way.Key;
+			Row(
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[Label(12, Paper, Fixed(Way.Value), true)]
+				+ SVerticalBox::Slot().AutoHeight()[Label(11, Dim, Fixed(C.Data.Sides[Index].Text), false, 300.f)],
+				Button(Fixed(TEXT("Go")), [](X_ X) { return X.Screen == EScreen::Camp; }, [Index](ABattleController& X) { X.TakeSide(Index); }));
+		}
+	}
+
 	const TArray<int32> Open = Camp.OpenTalks(C.Data);
 	Heading(TEXT("Let two heroes talk"));
 	if (Open.IsEmpty())
@@ -545,6 +559,10 @@ void SBattleHud::Construct(const FArguments& Args)
 			+ SHorizontalBox::Slot().AutoWidth()
 			[
 				SNew(SBox).Visibility(ShowIf([](C X) { return X.Battle().Outcome != EOutcome::Victory; }))[Button(TEXT("Try again"), Always, &ABattleController::Retry)]
+			]
+			+ SHorizontalBox::Slot().AutoWidth()
+			[
+				SNew(SBox).Visibility(ShowIf([](C X) { return X.Battle().Outcome != EOutcome::Victory && !X.Campaign.Side.IsEmpty(); }))[Button(TEXT("Back to camp"), Always, &ABattleController::GiveUpSide)]
 			]
 			+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Rewind"), [](C X) { return X.CanRewind(); }, &ABattleController::Rewind)]
 		], [](C X) { return X.Screen == EScreen::Finished; });

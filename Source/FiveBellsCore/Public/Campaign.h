@@ -36,12 +36,24 @@ namespace FiveBells
 		TArray<FString> Lines;
 	};
 
+	/** A battle that can be fought from camp, or left alone. */
+	struct FSideRoad
+	{
+		FString Chapter; // its file
+		FString After;   // the chapter that must be won first
+		FString Text;    // why one might go
+	};
+
 	/** Campaign.json: what the whole game is made of. */
 	struct FCampaignData
 	{
 		TArray<FString> Chapters; // file names in playing order
+		TArray<FSideRoad> Sides;
 		TArray<FTalk> Talks;
 		FEnding Ending;
+
+		/** Every battle there is: the chapters in order, each followed by the side roads it opens. */
+		FIVEBELLSCORE_API TArray<FString> Road() const;
 	};
 
 	/** What a hero keeps between chapters. Stats are not stored: growth has no luck, so the level gives them. */
@@ -89,9 +101,10 @@ namespace FiveBells
 		bool bCamping = false;
 		int32 Actions = 0; // camp actions left
 		EDifficulty Difficulty = EDifficulty::Steady;
+		FString Side; // the side road being fought; the camp waits meanwhile
 
 		// Queries
-		/** The first chapter not yet won, or empty when there is none. */
+		/** The side road being fought, or the first chapter not yet won, or empty when there is none. */
 		FString NextChapter(const FCampaignData& Data) const;
 		/** The last chapter is won: from here the save shows the ending, not a camp. */
 		bool HasEnded(const FCampaignData& Data) const;
@@ -104,7 +117,14 @@ namespace FiveBells
 		/** Indices into Data.Talks of the scenes that could be played at this camp, ignoring actions left. */
 		TArray<int32> OpenTalks(const FCampaignData& Data) const;
 
+		/** Indices into Data.Sides of the battles that could be fought from this camp. */
+		TArray<int32> OpenSides(const FCampaignData& Data) const;
+
 		// Commands. Each returns false and changes nothing if it is not allowed.
+		/** Goes down a side road. Whatever is left of the evening is kept. */
+		bool TakeSide(const FCampaignData& Data, int32 Index);
+		/** Gives a side road up. It stays open. */
+		bool LeaveSide();
 		/** Banks a won battle, takes in anyone who joins, and makes camp. A lost battle changes nothing: the chapter is simply tried again. */
 		bool CompleteChapter(const FString& Name, const FBattle& Battle, const TArray<FUnit>& Joins = {});
 		bool Rest();

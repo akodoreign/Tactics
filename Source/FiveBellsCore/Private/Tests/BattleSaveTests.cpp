@@ -35,15 +35,16 @@ bool FBattleSaveTest::RunTest(const FString&)
 		return false;
 	}
 
+	const TArray<FString> Road = Data.Road();
 	// Left and taken up again before every round, each battle still goes exactly as it would have gone.
 	struct FResult { FString Error; int32 Rounds = 0; };
 	TArray<FResult> Results;
-	Results.SetNum(Data.Chapters.Num() * 3);
+	Results.SetNum(Road.Num() * 3);
 	ParallelFor(Results.Num(), [&](int32 I)
 	{
 		FResult& Result = Results[I];
 		FChapter Ch;
-		if (!LoadChapterFile(Data.Chapters[I / 3], I % 3 + 1, Ch, Result.Error))
+		if (!LoadChapterFile(Road[I / 3], I % 3 + 1, Ch, Result.Error))
 		{
 			return;
 		}
@@ -52,7 +53,7 @@ bool FBattleSaveTest::RunTest(const FString&)
 		Campaign.Prepare(Ch.Battle);
 		FBattle Straight = Ch.Battle;
 		FBattleSave Left;
-		Left.Chapter = Data.Chapters[I / 3];
+		Left.Chapter = Road[I / 3];
 		Left.Battle = Ch.Battle;
 		while (Straight.Outcome == EOutcome::Ongoing && Straight.Round <= 60)
 		{
@@ -79,7 +80,7 @@ bool FBattleSaveTest::RunTest(const FString&)
 	}, EParallelForFlags::Unbalanced);
 	for (int32 I = 0; I < Results.Num(); ++I)
 	{
-		TestEqual(Data.Chapters[I / 3], Results[I].Error, FString());
+		TestEqual(Road[I / 3], Results[I].Error, FString());
 		TestTrue(TEXT("There were rounds to leave in"), Results[I].Rounds > 1);
 	}
 

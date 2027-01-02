@@ -1,0 +1,58 @@
+{
+  "title": "Side Road: The Fare Box",
+  "harsh_levels": 1,
+  "merciless_levels": 3,
+  "objective": "Take the fare box off the island and back to the west road",
+  "goal": { "type": "take_and_escape", "item": [7,4], "name": "The fare box", "tiles": [[0,4],[0,5]] },
+  "reward_rounds": 8,
+  "map": [
+    "FF...~~WW~~..F",
+    "F...~~WWWW~~..",
+    "...~~~....~~..",
+    "..~~~..g...~~.",
+    "=~~~..===..~~.",
+    "=~~~..===..~~=",
+    "..~~~......~~.",
+    "...~~~.F..~~..",
+    "F...~~WWWW~~..",
+    "FF...~~WW~~.FF"
+  ],
+  "heroes": [
+    { "unit": "rokuta", "at": [1,3], "level": 3, "stance": "tide" },
+    { "unit": "nagi",   "at": [1,6], "level": 3, "stance": "tide" },
+    { "unit": "haruka", "at": [2,7], "level": 3, "stance": "wind" },
+    { "unit": "itsuki", "at": [2,2], "level": 3, "stance": "wind" }
+  ],
+  "foes": [
+    { "unit": "levy",     "at": [6,3],  "level": 3, "stance": "wind", "mode": "guard", "radius": 2 },
+    { "unit": "levy",     "at": [6,6],  "level": 3, "stance": "tide", "mode": "guard", "radius": 2 },
+    { "unit": "warden",   "at": [7,5],  "level": 3, "mode": "guard", "radius": 1, "name": "Box Sitter" },
+    { "unit": "archer",   "at": [8,3],  "level": 3, "mode": "guard", "radius": 1 },
+    { "unit": "wrecker",  "at": [9,4],  "level": 3, "stance": "wind", "mode": "guard", "radius": 3 },
+    { "unit": "outrider", "at": [13,5], "level": 3, "stance": "tide", "mode": "hold", "charge_round": 3 },
+    { "unit": "wrecker",  "at": [12,2], "level": 3, "mode": "hold", "charge_round": 4 }
+  ],
+  "unrested_level": 2,
+  "tolls": [
+    { "round": 3, "effect": "rising_tide", "tiles": [[4,4],[4,5],[5,3],[5,6]] },
+    { "round": 6, "effect": "restless_rising", "tiles": [[7,3]] },
+    { "round": 9, "effect": "grave_fog" }
+  ],
+  "intro": [
+    { "who": "Shiomi Rokuta", "text": "It is only a box. A plain box. There may be some coins in it." },
+    { "who": "Shiomi Nagi", "text": "How many coins?" },
+    { "who": "Shiomi Rokuta", "text": "Three summers of fares. And possibly the deed to your raft." },
+    { "who": "Shiomi Nagi", "text": "You sold me that raft." },
+    { "who": "Nobori Haruka", "text": "I will get the box! You two keep doing that, it is very distracting for everyone." },
+    { "who": "Kurehana Itsuki", "text": "The ford closes at the third toll. In, out, and do try not to splash." }
+  ],
+  "victory": [
+    { "who": "Shiomi Rokuta", "text": "All here. Coins, deed, and a list of everyone who owes me." },
+    { "who": "Shiomi Nagi", "text": "My name is at the top. Twice." },
+    { "who": "Shiomi Rokuta", "text": "The second one is a compliment. Here. Your raft. Do not say I never gave you anything." }
+  ],
+  "defeat": [
+    { "who": "Shiomi Nagi", "text": "They kept the box. We kept our boots, mostly. It will still be there tomorrow. Nobody can open it." },
+    { "who": "Shiomi Rokuta", "text": "Nobody can open it because I lost the key." }
+  ]
+}

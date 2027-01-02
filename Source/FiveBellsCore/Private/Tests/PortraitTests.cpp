@@ -15,7 +15,7 @@ bool FPortraitTest::RunTest(const FString&)
 	TestTrue(TEXT("The campaign loads"), LoadCampaignData(Data, Error));
 	TSet<FString> Names = { TEXT("Chancellor Uzen") };
 	TSet<FString> Kinds;
-	for (const FString& Name : Data.Chapters)
+	for (const FString& Name : Data.Road())
 	{
 		FChapter Ch;
 		TestTrue(Name, LoadChapterFile(Name, 1, Ch, Error));

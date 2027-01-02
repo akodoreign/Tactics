@@ -54,6 +54,41 @@ namespace
 	}
 }
 
+FB_CAMPAIGN_TEST(FSideRoadTest, "SideRoads")
+bool FSideRoadTest::RunTest(const FString&)
+{
+	FCampaignData Data = TwoChapters();
+	Data.Sides = { { TEXT("Near"), TEXT("One"), TEXT("x") }, { TEXT("Far"), TEXT("Two"), TEXT("x") } };
+	TestEqual(TEXT("The whole road"), FString::Join(Data.Road(), TEXT(" ")), FString(TEXT("One Near Two Far")));
+
+	FCampaign C = Camped(1);
+	TestEqual(TEXT("Only what follows a won chapter is open"), C.OpenSides(Data), TArray<int32>{ 0 });
+	TestFalse(TEXT("The other cannot be taken"), C.TakeSide(Data, 1));
+	TestTrue(TEXT("This one can"), C.TakeSide(Data, 0));
+	TestEqual(TEXT("and is the next battle"), C.NextChapter(Data), FString(TEXT("Near")));
+	TestTrue(TEXT("The camp waits"), C.bCamping && C.Actions == 1);
+	TestFalse(TEXT("One at a time"), C.TakeSide(Data, 0));
+	FCampaign Back;
+	bool bNewer = false;
+	TestTrue(TEXT("A save keeps it"), CampaignFromJson(CampaignToJson(C), Back, bNewer) && Back.Side == TEXT("Near"));
+
+	TestTrue(TEXT("It can be given up"), C.LeaveSide() && C.NextChapter(Data) == TEXT("Two") && C.OpenSides(Data).Num() == 1);
+	TestFalse(TEXT("once"), C.LeaveSide());
+
+	C.TakeSide(Data, 0);
+	FBattle Won = FirstChapter(*this).Battle;
+	Won.Outcome = EOutcome::Victory;
+	Won.Round = 99; // too late for the bonus
+	TestTrue(TEXT("Won, it makes another evening"), C.CompleteChapter(TEXT("Near"), Won) && C.bCamping && C.Side.IsEmpty());
+	TestEqual(TEXT("on top of what was left"), C.Actions, 3);
+	TestTrue(TEXT("It is over, and the road goes on"), C.OpenSides(Data).IsEmpty() && C.NextChapter(Data) == TEXT("Two"));
+
+	FCampaignData Read;
+	FString Error;
+	TestFalse(TEXT("A side road after nothing is refused"), ReadCampaignData(TEXT("{\"chapters\":[\"A\"],\"sides\":[{\"chapter\":\"B\",\"after\":\"C\",\"text\":\"x\"}]}"), Read, Error));
+	return true;
+}
+
 FB_CAMPAIGN_TEST(FCampaignCarryTest, "CarriesProgress")
 bool FCampaignCarryTest::RunTest(const FString&)
 {

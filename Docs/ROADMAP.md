@@ -22,13 +22,13 @@ Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the scr
 - [x] **17. Looks: every face.** Painted busts for all fourteen heroes, Uzen and every kind of foe, each with bones and a temper of their own. Both people are there in a camp talk. The forecast stands between whoever strikes and whoever is struck, with HP before and after.
 - [x] **18. Captains with arts.** Every kind of captain and Uzen have one, announced a round before it comes. The squirrels found the levels could stay as they were.
 - [x] **19. Looks: real ground.** The board is one piece of land with slopes, banks and ragged borders, and water that laps at it. Tile lines are faint until a tile has to be chosen. Fuller trees, undergrowth, and shrines and graves that stay behind whoever stands there when the camera turns.
+- [x] **20. A longer road.** Side roads: battles to take from camp, or leave alone. The first three are The Fare Box, A Very Good Soup and Two Liars. In chapter 8 the lake drains, and the names on its stair have to be kept from the scrapers.
 
 ## Next: a finished game, growing as it goes
 The owner will play when the game feels finished, and is busy until then. So do not wait: take these from the top, one at a time, and finish each before the next. This is a marathon. The owner wants everything to expand along the way, the graphics too: start small and work up. After any change to rules, foes or chapters, send the squirrels (`Scripts\Squirrels.ps1`) and compare with [PLAYTEST.md](PLAYTEST.md).
 
 Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is small enough to push by itself. Look at the screenshots before and after, and compare the time a frame takes with the one under Known gaps.
 
-- [ ] **20. A longer road.** Chapter 8 gets a second half. Two or three optional battles between chapters, each with its own idea, a small story and a reason to go.
 - [ ] **21. The five scrolls.** Lost scrolls to find, most of them in optional battles. Each teaches a way of fighting: Earth holds ground, Water changes stance freely, Fire strikes first, Wind reads what foes will do, Void acts out of turn. The idea is from Miyamoto Musashi's Book of Five Rings. Our own words only: modern translations are not free to quote. They are scrolls that teach a technique, never rings and never stats.
 - [ ] **22. The Travelers.** Optional older recruits: see DESIGN.md. Make one, get them right, then the next.
 - [ ] **23. Looks: real figures.** People with human proportions, clothes and weapons in place of pawns, and a portrait marker over each hero.
@@ -40,7 +40,7 @@ Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is
 - [ ] **29. Last pass.** Every screen looked at, every text read, every chapter played in the packaged game, a version number and a list of credits. Then tell the owner it is ready to play.
 
 ### Round after round
-**Maps: 10 of about 100.** The owner's standing order: whenever this list is done, start another round that expands everything, until the game has about 100 maps. There is no need to ask before each round.
+**Maps: 13 of about 100.** The owner's standing order: whenever this list is done, start another round that expands everything, until the game has about 100 maps. There is no need to ask before each round.
 - Write the next round's milestones, then build them in order. Each round grows every side: story, heroes, foes, goals, terrain, camp, looks, sound and how well it plays.
 - A map counts when it has its own layout and its own idea and has passed the check. A mirrored or recoloured copy does not.
 - About five maps at a time, each batch finished and pushed. Mix main chapters with optional battles, so the story does not become a hundred battles long. Plan the larger story before writing a batch, and keep what DESIGN.md promises.
@@ -72,7 +72,6 @@ Other ideas are parked in [IDEAS.md](IDEAS.md).
 - Beacons and sluice gates stand at the north side of their tile, so with the camera turned they can stand in front of a figure.
 - Average players and better almost never lose on Steady, and seldom on Harsh. That may be right, since heroes are still forced out, but only people can say whether it feels too safe.
 - With 14 heroes the camp talks are far down the list.
-- Chapter 8 is short for a careful player, about 4 rounds.
 - A captain coming back in chapter 9, and a full set of metals ending the Toll in chapter 10, are tested but have not been seen on screen.
 - Decided by the owner: the Android file server section in `Config/DefaultEngine.ini` stays, in case of a port later. Its token is public, so generate a new one before any Android build.
 

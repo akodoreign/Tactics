@@ -103,4 +103,18 @@ Worth a look next: chapter 4 on Merciless is steep for Scamper (28%), and chapte
 
 A few points on Merciless and hardly anything elsewhere, so no level was changed. The longest battle was 25 rounds.
 
+## 1 January 2027: side roads and a longer chapter 8
+
+600 campaigns that took every side road. Won at the first try:
+
+| | The Fare Box | A Very Good Soup | Two Liars |
+|---|---|---|---|
+| Steady, Acorn | 7% | 63% | 10% |
+| Steady, Scamper | 63% | 100% | 87% |
+| Steady, Forager | 93% | 100% | 100% |
+| Merciless, Hoarder | 50% | 87% | 70% |
+| Merciless, Old Grey | 67% | 97% | 97% |
+
+Going pays: with the experience and the extra evenings, Hoarder wins 70 to 100% of the chapters after them on Merciless at the first try. Chapter 8 was then won every time, so Merciless adds 6 levels there instead of 4. That last change has not been played by the squirrels.
+
 These are simulations. They say who wins, not whether it is fun.

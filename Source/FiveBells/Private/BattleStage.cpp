@@ -233,6 +233,7 @@ void ABattleStage::Build(const FBattle& Battle)
 	}
 	ShowGoal(Battle);
 	const FUnit* Lead = Battle.Units.FindByPredicate([](const FUnit& U) { return U.Team == ETeam::Player && U.bLeader; });
+	Lead = Lead || Battle.Units.IsEmpty() ? Lead : &Battle.Units[0]; // somebody else leads on some side roads
 	if (Lead)
 	{
 		FocusOn(Lead->Pos + FIntPoint(3, 0));
@@ -266,6 +267,21 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 
 	Part(R, Cylinder, FColor(40, 28, 24), FVector(0, 0, 2), FVector(72, 72, 4)); // a turned base
 	Part(R, Cylinder, Team, FVector(0, 0, 5), FVector(66, 66, 6));
+	if (Unit.Role == TEXT("Soup pot"))
+	{
+		// An iron pot over a fire, on three legs.
+		const FColor Iron(70, 72, 80);
+		for (int32 I = 0; I < 3; ++I)
+		{
+			const FVector Out = FRotator(0.f, I * 120.f, 0.f).Vector();
+			Part(R, Cylinder, Pole, Out * 24.f + FVector(0, 0, 52), FVector(5, 5, 104), FRotationMatrix::MakeFromZ(FVector(0, 0, 100) - Out * 46.f).Rotator());
+		}
+		Part(R, Cone, FColor(255, 120, 30), FVector(0, 0, 20), FVector(26, 26, 26));
+		Part(R, Sphere, Iron, FVector(0, 0, 50), FVector(54, 54, 44));
+		Part(R, Cylinder, Iron, FVector(0, 0, 64), FVector(56, 56, 8));
+		Part(R, Cylinder, FColor(206, 150, 84), FVector(0, 0, 67), FVector(46, 46, 4));
+		return;
+	}
 	if (Unit.Move == 0)
 	{
 		// Rooted: a tall stone lantern with a lit window, under a wide cap.
