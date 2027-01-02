@@ -152,9 +152,9 @@ struct FHead
 	FVector2D Shift(int32 Place) const
 	{
 		const FVector Sum = Gone(Place) - Lean[Place] * 0.8; // the swing more than the lean, or a steady wind would use up the little room there is
-		// In a breeze real hair moves by a pixel here, so the swing is drawn larger than life, as weapons are. But a flat picture
-		// tears if its hair goes too far over what is behind it, so it follows less and less.
-		const auto Soft = [](double Far) { constexpr double Times = 4, Most = 0.0075; return Most * FMath::Tanh(Times * Far / Most); };
+		// In a breeze real hair moves by a pixel here, so the swing is drawn larger than life, as weapons are. It has a soft end, because
+		// flat sheets cannot turn with a lock that flies right round.
+		const auto Soft = [](double Far) { constexpr double Times = 6, Most = 0.024; return Most * FMath::Tanh(Times * Far / Most); };
 		return FVector2D(Soft((0.407 * Sum.X - 0.914 * Sum.Z) / (39.1 * 800 / 960)), Soft(-Sum.Y / 39.1));
 	}
 };
@@ -195,7 +195,11 @@ const FSlateBrush* LivingOf(const FString& Name, const TArray<FiveBells::FUnit>&
 			}
 			return Sheet != nullptr;
 		};
-		Give(TEXT("Face"), Still);
+		if (!Give(TEXT("Bare"), PictureOf(Name, Units, TEXT("_bare"))) || !Give(TEXT("Hair"), PictureOf(Name, Units, TEXT("_front"))) || !Give(TEXT("Back"), PictureOf(Name, Units, TEXT("_back"))))
+		{
+			Alive.Reset();
+			return Still; // a picture without its sheets stays still
+		}
 		Alive->bLids = Give(TEXT("Lids"), BlinkOf(Name, Units));
 		if (Give(TEXT("Loose"), PictureOf(Name, Units, TEXT("_loose"))))
 		{

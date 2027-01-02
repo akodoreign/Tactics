@@ -149,6 +149,10 @@ bool FStageHoldTest::RunTest(const FString&)
 	TestEqual(TEXT("Stepping on it does not count yet"), B.Held, 0);
 	StagePass(B);
 	TestEqual(TEXT("Standing there as the round ends does"), B.Held, 1);
+	FBattle Auto = B;
+	TArray<FBattleEvent> Moves;
+	while (Auto.StepAutoPlay(Moves)) {}
+	TestTrue(TEXT("Auto-battle stands on enough of them"), Auto.TilesHeld() >= 2);
 	B.Units[1].Pos = FIntPoint(0, 0);
 	StagePass(B);
 	TestTrue(TEXT("A round without them is no step back"), B.Held == 1 && B.Outcome == EOutcome::Ongoing);

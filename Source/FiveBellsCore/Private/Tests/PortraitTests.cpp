@@ -46,6 +46,10 @@ bool FPortraitTest::RunTest(const FString&)
 		TestTrue(Name, FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / Name.ToLower().Replace(TEXT(" "), TEXT("_")) + TEXT(".png")));
 		TestTrue(Name + TEXT(" has a map of loose hair"), FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / Name.ToLower().Replace(TEXT(" "), TEXT("_")) + TEXT("_loose.png")));
 		TestTrue(Name + TEXT(" has guides for that hair"), FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / Name.ToLower().Replace(TEXT(" "), TEXT("_")) + TEXT("_hair.json")));
+		for (const TCHAR* Sheet : { TEXT("_bare.png"), TEXT("_front.png"), TEXT("_back.png") })
+		{
+			TestTrue(Name + Sheet, FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / Name.ToLower().Replace(TEXT(" "), TEXT("_")) + Sheet));
+		}
 		TestTrue(Name + TEXT(" can blink"), FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / Name.ToLower().Replace(TEXT(" "), TEXT("_")) + TEXT("_blink.png")));
 	}
 	TestTrue(TEXT("There are foes to look for"), Kinds.Num() >= 12);

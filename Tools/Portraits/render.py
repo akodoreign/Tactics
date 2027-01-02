@@ -1,8 +1,9 @@
 """Blender: turns the files of bust.py into one picture, drawn like a painted cel: flat light and shade, and dark outlines.
 
-    blender -b -P render.py -- FOLDER OUT.png WIDTH HEIGHT [turn in degrees] [loose]
+    blender -b -P render.py -- FOLDER OUT.png WIDTH HEIGHT [turn in degrees] [loose | bare | front | back]
 
-With "loose" it draws how freely each bit of hair hangs, in a colour for its place, for the game to move it.
+The game moves loose hair, so that is drawn apart. "bare" is everything else, "front" the hair as it is seen, and "back" the hair alone, with
+nobody in front of it. "loose" draws how freely each bit of hair hangs, in a colour for its place.
 """
 import sys
 from pathlib import Path
@@ -15,7 +16,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from guides import places
 
 folder, out, wide, high, *more = sys.argv[sys.argv.index("--") + 1:]
-folder, turn, loose = Path(folder), float(more[0]) if more else 24., "loose" in more
+folder, turn, part = Path(folder), float(more[0]) if more else 24., more[1] if len(more) > 1 else ""
+loose = part == "loose"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
@@ -77,17 +79,38 @@ def flat():
     return m
 
 
+def freedom(p):
+    """Held at the crown, free at the tips: red the fringe, green and blue the sides, grey what hangs behind."""
+    far = np.linalg.norm((p - (-.5, 109.4, 0)) * (1, .9, 1), axis=1)
+    hang = np.clip(np.maximum((113.5 - p[:, 1]) / 13, (far - 9.6) / 7), 0, 1)[:, None]
+    at = places(p)
+    return hang * np.clip(at[:, :3] + at[:, 3:], 0, 1)
+
+
+def nothing():
+    """Hides what is behind it, and is not there itself."""
+    m = bpy.data.materials.new("nothing")
+    m.use_nodes = True
+    tree = m.node_tree
+    tree.nodes.clear()
+    hold, end = tree.nodes.new("ShaderNodeHoldout"), tree.nodes.new("ShaderNodeOutputMaterial")
+    tree.links.new(hold.outputs[0], end.inputs[0])
+    return m
+
+
 def model(name, material, ink, width):
     d = dict(np.load(folder / f"{name}.npz"))
-    if loose:                                               # held at the crown, free at the tips, and all else black in front of it
-        p, free = d["p"], np.zeros((len(d["p"]), 3))
-        if name == "hair":
-            far = np.linalg.norm((p - (-.5, 109.4, 0)) * (1, .9, 1), axis=1)
-            hang = np.clip(np.maximum((113.5 - p[:, 1]) / 13, (far - 9.6) / 7), 0, 1)[:, None]
-            at = places(p)                                  # red the fringe, green and blue the sides, grey what hangs behind
-            free = hang * np.clip(at[:, :3] + at[:, 3:], 0, 1)
-        d = {"p": p, "f": d["f"], "c": free ** (1 / 2.2) * 255}
+    if name != "hair" and part in ("loose", "back"):
+        return None
+    hidden = name != "hair" and part == "front"
+    if hidden:
+        material = nothing()
+    if loose:
+        d = {"p": d["p"], "f": d["f"], "c": freedom(d["p"]) ** (1 / 2.2) * 255}
         material, width = flat(), .001
+    if name == "hair" and part == "bare":                   # what hangs is cut off well below where the other sheets begin
+        hang = freedom(d["p"]).max(1)
+        d["f"] = d["f"][hang[d["f"].astype(int)].min(1) < .20]
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata((d["p"][:, [0, 2, 1]] * (1, -1, 1)).tolist(), [], d["f"].astype(int).tolist())
     corner = np.empty(len(mesh.loops), int)
@@ -106,7 +129,7 @@ def model(name, material, ink, width):
     o = bpy.data.objects.new(name, mesh)
     scene.collection.objects.link(o)
     mesh.materials.append(material)
-    mesh.materials.append(outline(ink))
+    mesh.materials.append(nothing() if hidden else outline(ink))
     shell = o.modifiers.new("outline", "SOLIDIFY")
     shell.thickness, shell.offset, shell.use_flip_normals, shell.material_offset, shell.use_rim = width, 1, True, 1, False
     return o

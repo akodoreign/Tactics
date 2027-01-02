@@ -128,6 +128,6 @@ class Chota(Person):
         self.collar(body, (244, 238, 222), (70, 98, 148), robe)
         t = np.linspace(-180, 180, 80)
         for i, color in enumerate(((70, 98, 148), (238, 232, 214), (70, 98, 148))):
-            body.rod([self.lie.on(d, 112.3 + .78 * i + .3 * np.cos(np.radians(d)), 1.9) for d in t], .62, color, 10)
+            body.rod([self.lie.on(d, 112.3 + .78 * i + .3 * np.cos(np.radians(d)), 1.45) for d in t], .58, color, 10)
         self.band(body, ((5.3, 95.5, .6), (3.0, 92.4, .95), (.2, 88.6, 1.0), (-2.8, 84.0, 1.0)), 1.3, .2, (150, 60, 48))
         self.charm(body, 92.0)

@@ -370,10 +370,17 @@ float3 W = Texture2DSample(Loose, LooseSampler, UV).rgb;
 float Behind = min(W.r, min(W.g, W.b));
 W -= Behind;
 float2 D = Front.xy * W.r + Front.zw * W.g + Rear.xy * W.b + Rear.zw * Behind;
-float4 C = Texture2DSample(Face, FaceSampler, UV - D);
 float4 L = Texture2DSample(Lids, LidsSampler, UV);
-C.rgb = lerp(C.rgb, L.rgb, L.a * Shut);
-return C;
+// The head, with loose hair on a sheet before it and the same hair on one behind it. So whatever a swing uncovers has been painted too.
+float4 Head = Texture2DSample(Bare, BareSampler, UV);
+Head.rgb = lerp(Head.rgb, L.rgb, L.a * Shut);
+float4 Under = Texture2DSample(Back, BackSampler, saturate(UV - D));
+float4 Top = Texture2DSample(Hair, HairSampler, saturate(UV - D));
+float A = Head.a + Under.a * (1 - Head.a);
+float3 C = (Head.rgb * Head.a + Under.rgb * Under.a * (1 - Head.a)) / max(A, 0.0001);
+float All = Top.a + A * (1 - Top.a);
+C = (Top.rgb * Top.a + C * A * (1 - Top.a)) / max(All, 0.0001);
+return float4(C, All);
 """
 
 
@@ -382,7 +389,7 @@ def portrait():
     m.set_editor_property("material_domain", unreal.MaterialDomain.MD_UI)
     m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
     plain = unreal.load_asset("/Engine/EngineResources/Black")
-    sheets = {name: (node(m, unreal.MaterialExpressionTextureObjectParameter, -900, 300 * i, parameter_name=name, texture=plain), "") for i, name in enumerate(("Face", "Lids", "Loose"))}
+    sheets = {name: (node(m, unreal.MaterialExpressionTextureObjectParameter, -900, 300 * i, parameter_name=name, texture=plain), "") for i, name in enumerate(("Bare", "Hair", "Back", "Lids", "Loose"))}
     out = custom(m, PORTRAIT, unreal.CustomMaterialOutputType.CMOT_FLOAT4, 0, UV=(node(m, unreal.MaterialExpressionTextureCoordinate, -900, 900), ""), 
                  Front=(node(m, unreal.MaterialExpressionVectorParameter, -900, 1000, parameter_name="Front", default_value=unreal.LinearColor(0, 0, 0, 0)), "RGBA"),
                  Rear=(node(m, unreal.MaterialExpressionVectorParameter, -900, 1100, parameter_name="Rear", default_value=unreal.LinearColor(0, 0, 0, 0)), "RGBA"),

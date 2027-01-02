@@ -32,7 +32,7 @@
     { "unit": "levy", "at": [5,2], "level": 13, "stance": "tide", "mode": "charge", "name": "Night Watch" },
     { "unit": "levy", "at": [9,2], "level": 13, "mode": "charge", "round": 3, "name": "Night Watch" },
     { "unit": "duellist", "at": [3,2], "level": 13, "stance": "wind", "mode": "zone", "group": 1 },
-    { "unit": "duellist", "at": [11,2], "level": 13, "stance": "tide", "mode": "zone", "group": 2 },
+    { "unit": "duellist", "at": [11,2], "level": 13, "stance": "tide", "mode": "charge", "round": 4 },
     { "unit": "skirmisher", "at": [1,3], "level": 13, "stance": "wind", "mode": "charge", "round": 3 },
     { "unit": "skirmisher", "at": [13,3], "level": 13, "mode": "charge", "round": 3 },
     { "unit": "archer", "at": [2,0], "level": 13, "stance": "wind", "mode": "charge", "round": 4, "name": "Night Watch" },

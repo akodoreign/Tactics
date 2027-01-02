@@ -46,7 +46,7 @@ Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is
 - [x] **33. The story goes on.** Part two, The Dry Spring, is planned in DESIGN.md. The game can close a part and go on from camp.
 - [x] **34. Maps 25 to 34.** Part two, The Dry Spring: chapters 11 to 15 and side roads 15 to 19, with all of the new ground, foes and goals. Kiyo joins, and Chota may. Part one now closes with the pouring of the bell, and the epilogues wait for the end.
 - [x] **35. Merciless grows with the company.** Foes keep up with the levels that side roads give: all of them on Merciless, half on Harsh, none on Steady or Gentle. The weakest squirrel now wins 5 to 60 percent of the late battles at the first try on Merciless, and the best one nearly all.
-- [ ] **36. Hair apart from the face,** so that the owner's hair formula can swing as far as it wants to.
+- [x] **36. Hair apart from the face.** Each head is painted on three sheets: the head, the loose hair before it, and the same hair behind it. `loose.py` checks that at rest they add up to the whole picture. The owner's hair formula now moves the hair up to three times as far without tearing.
 
 ### Round after round
 **Maps: 34 of about 100.** The owner's standing order: whenever this list is done, start another round that expands everything, until the game has about 100 maps. There is no need to ask before each round.
