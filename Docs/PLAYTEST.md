@@ -133,4 +133,8 @@ Beginners ran into a wall on the first side road they met, so The Fare Box and T
 
 600 campaigns with Rensei's side road, The Third Night. Won at the first try: Steady 97 to 100%, Harsh 87 to 100%, Merciless 27 to 77%. It stands or falls with the palanquin. Small changes matter: with 2 more health for it and foes one level lower, everyone but Acorn won nearly always on Merciless.
 
+## 1 January 2027: Gendo
+
+600 campaigns with Gendo's side road, Nobody Leaves. Won at the first try: Steady 100%, Harsh 93 to 100%, Merciless 100% for everyone but Acorn, who won 40%. Without the experience and scrolls of a campaign it is much harder: careful play won 4 of 20 on Merciless. So the company that takes every side road is what makes late Merciless easy.
+
 These are simulations. They say who wins, not whether it is fun.

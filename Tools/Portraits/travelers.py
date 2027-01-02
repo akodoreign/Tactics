@@ -112,3 +112,57 @@ class Rensei(Person):
             for turn in (58, 80):
                 body.rod([self.trunk(np.radians(turn - 1.6), k, 1.2), self.trunk(np.radians(turn + 1.6), k + .1, 1.2)], .07, (226, 214, 190), 6)
         self.charm(body, 91.2)
+
+
+class Gendo(Person):
+    """A magistrate past sixty who has retired twice: round and unhurried, a moustache like a snowdrift, a soft green cap, and eyes that have already counted the spoons."""
+    SKIN, SHADE = np.array((228., 184., 152.)), np.array((178., 118., 94.))
+    SKULL = jaw(.42, .05, .16)
+    FORM = {**nose(.10, .26, .24), "chin": .10, "cheek": .24}
+    NECK = (1.1, 3.4, 3.5, .24, 0.)
+    SHOULDERS = tuple((y, side * (1.0 + .14 * min(1, (98 - y) / 3)), front * (1.1 + .03 * max(0, 94 - y)), back * 1.1) for y, side, front, back in Person.SHOULDERS)
+    SCALP, INK = (176, 172, 170), (46, 38, 38)
+    HAIR = tones((238, 236, 232), (222, 220, 216), (198, 196, 194), (162, 160, 160), (132, 130, 132))
+    HAIR_INK, SHINE, RIM = (112, 108, 110), {"light": ((255, 255, 255), .5)}, .5
+    HAIRLINE = WORN
+    EYES = (40, 48, 36), (96, 116, 76), (54, 68, 46), (176, 194, 138)
+    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = .90, .66, -.08, .70, .34
+    BROW, BROW_WIDE, BROW_COLOR, UNEVEN = ((.95, 109.15), (2.1, 109.85), (3.7, 109.95), (5.4, 108.9)), (.34, .74, .72, .50, .06), (226, 224, 220), .55
+    BLUSH, FRINGE = ((226, 132, 108), .34), 112.4
+    MOUTH = ((.55, 103.05), (.25, 102.98), (-.25, 102.98), (-.55, 103.05))
+    CREASES = ((((1.55, 105.3), (2.15, 104.7), (2.5, 103.9)), (.01, .09, .01)), (((1.5, 105.75), (2.7, 105.3), (3.9, 105.75)), (.02, .10, .02)), (((4.7, 107.4), (5.15, 107.2), (5.5, 106.8)), (.07, .05, .01)),
+               (((4.65, 107.05), (5.05, 106.7), (5.3, 106.3)), (.06, .04, .01)), (((.5, 111.3), (1.7, 111.5), (3.0, 111.2)), (.02, .07, .02)))
+
+    def marks(self, c):
+        white, grey = (240, 238, 234), (176, 170, 168)
+        for s in (1, -1):                                       # the moustache
+            c.fill(np.array(((0, 104.55), (.8, 104.72), (1.9, 104.35), (2.9, 103.3), (3.35, 101.9), (3.1, 101.7), (2.3, 102.5), (1.3, 103.05), (.5, 103.2), (0, 103.35))) * (s, 1), white, .06)
+            for k in np.linspace(.12, 1, 8):
+                c.stroke(np.array(((.35 * k, 104.5 - .1 * k), (1.5 * k, 104.25 - .55 * (1 - k)), (2.5 * k + .2, 103.1 - .5 * (1 - k)), (3.0 * k + .15, 102.0 + .7 * (1 - k)))) * (s, 1), (.02, .07, .07, .01), grey, .8)
+        c.fill(oval(0, 101.7, .5, .5), white, .2, .8)
+
+    def make_hair(self):
+        hair = self.start_hair(181)
+        self.crown(hair, 106.0, 20, 1.5, 78)
+        for s in (1, -1):
+            self.sidelock(hair, s, 104.6, .8, 6.9, 2.2, 74)
+        return hair
+
+    def dress(self, body):
+        robe, green = (62, 96, 78), (52, 84, 66)
+        self.robe(body, robe)
+        self.collar(body, (240, 234, 222), (176, 140, 70), robe)
+        t, k = np.linspace(0, 2 * np.pi, 91), np.linspace(0, 1, 22)[:, None]
+        over = np.cos(k * np.pi / 2) ** .62                     # a soft cap, a little flat on top, with a broad band
+        sag = .5 * np.sin(t * 2 + .6) * np.sin(k * np.pi)
+        x0 = self.lie.middle[0]
+        body.sheet(np.stack(np.broadcast_arrays(x0 + 9.7 * np.cos(t) * over, 113.0 + 5.9 * np.sin(k * np.pi / 2) + sag - .5 * np.cos(t) * (k - .2), 8.5 * np.sin(t) * over), -1), green, (0, 108, 0))
+        for y, r, color in ((112.5, 0., (38, 62, 50)), (113.2, .05, (38, 62, 50)), (113.9, .42, (176, 140, 70))):
+            body.rod(np.stack((x0 + (9.5 + r) * np.cos(t), y - .35 * np.cos(t), (8.3 + r) * np.sin(t)), 1), .48 if color[0] < 100 else .16, color, 9)
+        body.rod([np.array((x0 - .2, 118.6, 0)), np.array((x0 - .2, 119.5, 0))], .8, (176, 140, 70), 12)
+        self.band(body, ((-3.0, 96.0, .9), (-3.9, 93.0, .95), (-4.4, 89.6, 1.0)), .16, .1, (40, 36, 40))      # a glass on a cord, for small print
+        at = self.on_trunk(-4.5, 87.6, 1.1)
+        body.rod(np.stack((at[0] + 0 * t, at[1] + 1.55 * np.cos(t), at[2] + 1.55 * np.sin(t)), 1), .22, (214, 176, 92), 9)
+        h, a = np.linspace(0, 1, 6)[:, None], np.linspace(0, 2 * np.pi, 25)
+        body.sheet(np.stack(np.broadcast_arrays(at[0] + .18 * (1 - h * h), at[1] + 1.5 * h * np.cos(a), at[2] + 1.5 * h * np.sin(a)), -1), (198, 222, 226), at - (2, 0, 0))
+        self.charm(body, 91.0)

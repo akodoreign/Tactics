@@ -77,6 +77,27 @@ namespace
 	}
 }
 
+FB_STAGE_TEST(FStageSearchTest, "Search")
+bool FStageSearchTest::RunTest(const FString&)
+{
+	FBattle B = StageBattle(*this, TEXT("{\"type\":\"seize\",\"tiles\":[[4,1],[7,1]],\"clues\":[\"a boot\",\"a hat\"]}"), TEXT("[{\"unit\":\"levy\",\"at\":[11,0],\"mode\":\"hold\"}]"));
+	if (B.Units.Num() != 4)
+	{
+		return false;
+	}
+	TArray<FBattleEvent> Out;
+	TestEqual(TEXT("Two clues"), B.GoalProgress(), FString(TEXT("Clues found: 0 of 2")));
+	TestTrue(TEXT("Walk to one"), B.MoveUnit(0, FIntPoint(4, 1), Out));
+	const FBattleEvent* Found = Out.FindByPredicate([](const FBattleEvent& E) { return E.Type == EEvent::Gate; });
+	TestTrue(TEXT("It says what was found"), Found && Found->Text == TEXT("Found: a boot"));
+	TestTrue(TEXT("The board says so"), B.GoalMarks()[0].Text == TEXT("FOUND") && B.GoalMarks()[1].Text == TEXT("SEARCH"));
+	StagePass(B);
+	B.Units[1].Pos = FIntPoint(6, 1);
+	B.MoveUnit(1, FIntPoint(7, 1), Out);
+	TestEqual(TEXT("Both together win"), B.Outcome, EOutcome::Victory);
+	return true;
+}
+
 FB_STAGE_TEST(FStageSeizeTest, "Seize")
 bool FStageSeizeTest::RunTest(const FString&)
 {

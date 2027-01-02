@@ -256,7 +256,7 @@ namespace FiveBells
 		case EGoal::TakeAndEscape:
 			return Holder == INDEX_NONE ? Goal.ItemName + TEXT(": end a move on it to take it")
 				: Units[Holder].Name + (Outcome == EOutcome::Victory ? TEXT(" got away with ") : TEXT(" must reach an exit with ")) + Goal.ItemName;
-		case EGoal::Seize:   return FString::Printf(TEXT("Gates open: %d of %d"), Lit.Num(), GoalNeed());
+		case EGoal::Seize:   return FString::Printf(TEXT("%s: %d of %d"), Goal.Clues.Num() > 0 ? TEXT("Clues found") : TEXT("Gates open"), Lit.Num(), GoalNeed());
 		case EGoal::DefeatTogether:
 			return FString::Printf(TEXT("Captains out: %d of %d"), LeadersOut, GoalNeed())
 				+ (FirstOut > 0 && Outcome == EOutcome::Ongoing ? FString::Printf(TEXT("     Rounds left before they come back: %d"), FirstOut + Goal.Within - Round) : FString());
@@ -270,7 +270,7 @@ namespace FiveBells
 		for (const FIntPoint& P : Goal.Tiles)
 		{
 			const bool bLit = Lit.Contains(P);
-			Out.Add({ P, Goal.Type == EGoal::Beacons ? (bLit ? TEXT("LIT") : TEXT("BEACON")) : Goal.Type == EGoal::Seize ? (bLit ? TEXT("OPEN") : TEXT("GATE")) : Goal.Type == EGoal::TakeAndEscape ? TEXT("EXIT") : TEXT("GOAL"), bLit });
+			Out.Add({ P, Goal.Type == EGoal::Beacons ? (bLit ? TEXT("LIT") : TEXT("BEACON")) : Goal.Clues.Num() > 0 ? (bLit ? TEXT("FOUND") : TEXT("SEARCH")) : Goal.Type == EGoal::Seize ? (bLit ? TEXT("OPEN") : TEXT("GATE")) : Goal.Type == EGoal::TakeAndEscape ? TEXT("EXIT") : TEXT("GOAL"), bLit });
 		}
 		if (Goal.Type == EGoal::TakeAndEscape && Holder == INDEX_NONE)
 		{
@@ -324,7 +324,8 @@ namespace FiveBells
 			E.Type = Goal.Type == EGoal::Seize ? EEvent::Gate : EEvent::Beacon;
 			E.Unit = U.Id;
 			E.Amount = Lit.Num();
-			E.Text = FString::Printf(TEXT("%d of %d"), Lit.Num(), GoalNeed());
+			const int32 Which = Goal.Tiles.Find(U.Pos);
+			E.Text = Goal.Clues.IsValidIndex(Which) ? TEXT("Found: ") + Goal.Clues[Which] : FString::Printf(TEXT("%s: %d of %d"), Goal.Type == EGoal::Seize ? TEXT("Gate open") : TEXT("Beacon lit"), Lit.Num(), GoalNeed());
 			if (Goal.Type == EGoal::Seize)
 			{
 				OpenGate(U.Pos, Out);

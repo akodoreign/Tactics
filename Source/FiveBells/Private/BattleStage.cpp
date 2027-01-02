@@ -657,6 +657,22 @@ void ABattleStage::ShowGoal(const FBattle& Battle)
 	}
 	for (const FGoalMark& Mark : Battle.Goal.Type == EGoal::Seize ? Battle.GoalMarks() : TArray<FGoalMark>())
 	{
+		if (Battle.Goal.Clues.Num() > 0)
+		{
+			// A chest at the back of the tile, its lid thrown open once somebody has looked.
+			const FVector Chest = TileTop(Mark.Tile) + FVector(34, 0, 0);
+			Part(GoalProps, Cube, FColor(122, 82, 48), Chest + FVector(0, 0, 15), FVector(28, 50, 30));
+			Part(GoalProps, Cube, FColor(96, 62, 38), Chest + (Mark.bDone ? FVector(15, 0, 44) : FVector(0, 0, 33)), FVector(32, 54, 8), FRotator(Mark.bDone ? 78 : 0, 0, 0));
+			for (const float Side : { -17.f, 17.f })
+			{
+				Part(GoalProps, Cube, FColor(166, 122, 54), Chest + FVector(-0.5f, Side, 15), FVector(29, 5, 31));
+			}
+			if (Mark.bDone)
+			{
+				Part(GoalProps, Cube, FColor(244, 236, 216), Chest + FVector(-2, 4, 33), FVector(18, 24, 5), FRotator(8, 20, 0));
+			}
+			continue;
+		}
 		// A sluice at the back of the tile: two posts, a beam, and a red board that stands high once the gate is open.
 		const FVector At = TileTop(Mark.Tile) + FVector(36, 0, 0);
 		for (const float Side : { -34.f, 34.f })

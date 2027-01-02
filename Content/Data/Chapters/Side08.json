@@ -1,0 +1,72 @@
+{
+  "title": "Side Road: Nobody Leaves",
+  "harsh_levels": 2,
+  "merciless_levels": 5,
+  "objective": "Search three places for what really happened, then force the thief out",
+  "goal": { "type": "stages", "stages": [
+    { "type": "seize", "objective": "Search the store, the well-house and the shrine", "tiles": [[1,2],[12,2],[5,0]],
+      "clues": ["a muddy boot, the left one only", "a wet rope, cut with an axe", "a watchman's whistle, in the offering hall"] },
+    { "type": "defeat_leader", "objective": "Force Watch-captain Hirobei out before he reaches the road",
+      "intro": [
+        { "who": "Gendo", "text": "A left boot. A wet rope. A whistle. Captain Hirobei, would you show us your feet?" },
+        { "who": "Hirobei", "text": "I ... lost a boot. It is a common thing, to lose a boot." },
+        { "who": "Kurehana Sumire", "text": "He is standing between us and the only road out. He has been there the whole time." },
+        { "who": "Gendo", "text": "Naturally. That is where I asked him to stand. I wanted to see whether he could bear it." }
+      ] }
+  ] },
+  "reward_rounds": 9,
+  "map": [
+    "FF..F.==F...FF",
+    "F.##..==..##.F",
+    "..##..==..##..",
+    "......==......",
+    "==============",
+    "==============",
+    "..##..==..##..",
+    "F.##..==..##.F",
+    "......==......",
+    "g.F...==...F.g",
+    "FFF...==...FFF"
+  ],
+  "heroes": [
+    { "unit": "gendo",  "at": [6,8], "level": 6 },
+    { "unit": "sayo",   "at": [7,8], "level": 6 },
+    { "unit": "sumire", "at": [8,8], "level": 6, "stance": "wind" },
+    { "unit": "gorou",  "at": [5,8], "level": 6 },
+    { "unit": "nagi",   "at": [7,9], "level": 6, "stance": "tide" }
+  ],
+  "foes": [
+    { "unit": "levy",     "at": [2,4],  "level": 6, "mode": "zone", "group": 1, "name": "Watchman" },
+    { "unit": "archer",   "at": [1,3],  "level": 5, "mode": "zone", "group": 1, "name": "Watchman" },
+    { "unit": "levy",     "at": [11,4], "level": 6, "stance": "tide", "mode": "zone", "group": 2, "name": "Watchman" },
+    { "unit": "archer",   "at": [12,3], "level": 5, "stance": "wind", "mode": "zone", "group": 2, "name": "Watchman" },
+    { "unit": "warden",   "at": [6,2],  "level": 6, "mode": "guard", "radius": 3, "name": "Watchman" },
+    { "unit": "levy",     "at": [7,1],  "level": 6, "stance": "wind", "mode": "guard", "radius": 3, "name": "Watchman" },
+    { "unit": "warden",   "at": [6,9],  "level": 9, "stance": "tide", "mode": "guard", "radius": 4, "leader": true, "stage": 2, "name": "Hirobei" },
+    { "unit": "outrider", "at": [5,10], "level": 6, "stance": "wind", "mode": "charge", "stage": 2 },
+    { "unit": "archer",   "at": [8,10], "level": 6, "mode": "charge", "stage": 2 },
+    { "unit": "levy",     "at": [7,10], "level": 6, "mode": "charge", "stage": 2 }
+  ],
+  "unrested_level": 4,
+  "tolls": [
+    { "round": 4, "effect": "restless_rising", "tiles": [[0,9],[13,9]] },
+    { "round": 7, "effect": "deep_ring" }
+  ],
+  "intro": [
+    { "who": "Hirobei", "text": "Strangers in the evening, and by morning the offering box is gone. What more do you want, magistrate?" },
+    { "who": "Gendo", "text": "I am retired. What I want is breakfast. But nobody leaves this village until I have seen three things." },
+    { "who": "Arai Kanae", "text": "We did not take anything." },
+    { "who": "Gendo", "text": "I did not say you did. I say what I find, after I find it. It saves so much apologising." },
+    { "who": "Ishigane Gorou", "text": "The watch does not seem to want us to look, sir." },
+    { "who": "Gendo", "text": "No. Is that not interesting? I have written it down." }
+  ],
+  "victory": [
+    { "who": "Hirobei", "text": "It was only the small coins." },
+    { "who": "Gendo", "text": "It was also the widow's ring, and you hid it down the well, and it is in your right boot now. Thank you. Sit." },
+    { "who": "Arai Kanae", "text": "You knew from the beginning." },
+    { "who": "Gendo", "text": "I suspected from the beginning. I knew just now. People hang each other in the space between those two. I hear you are looking into something large. I shall bring my notebook." }
+  ],
+  "defeat": [
+    { "who": "Gendo", "text": "I have made an error, and I have written it down. Page one. Again, from the left boot." }
+  ]
+}

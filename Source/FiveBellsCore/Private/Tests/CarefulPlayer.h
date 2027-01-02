@@ -257,6 +257,22 @@ namespace FiveBells
 							Target = X.Id;
 						}
 						break;
+					case EArt::Expose: // a foe whom several friends can still strike, or the captain
+						if (Foes.Contains(X.Id))
+						{
+							float Weight = X.bLeader ? 3.f : 0.f;
+							for (const FUnit& F : B.Units)
+							{
+								Weight += F.IsHero() && B.CanAct(F.Id) && Distance(F.Pos, X.Pos) <= B.MoveOf(F) + F.Weapon.MaxRange ? 2.5f : 0.f;
+							}
+							Weight = X.HP > 8 ? Weight : 0.f;
+							if (Weight > Worth)
+							{
+								Worth = Weight;
+								Target = X.Id;
+							}
+						}
+						break;
 					case EArt::Swap: // step in for someone who could not take what is coming, if this hero can
 						if (Foes.Contains(X.Id))
 						{

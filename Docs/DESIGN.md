@@ -28,7 +28,7 @@ The lead is Arai Kanae. In the data and in saved games her id is still `sayo`, h
 
 **The law of the charm.** Every warrior carries a small brass charm. When it rings, comrades carry them off the field. Striking a retreating warrior is the one law nobody breaks. It is why the war has lasted so long.
 
-**The Travelers** (Natsuko and Rensei are in the game, the others are planned). Eight wanderers of no house, heroes of the owner's earlier game, now more than ten years older. They can be found and asked along, one at a time, mostly in optional battles. Nobody needs them to finish the game, none of them leads a chapter, and the story stays with the new heroes. They come with given names only, and with new looks and new lives; nothing of the world they came from comes along.
+**The Travelers** (Natsuko, Rensei and Gendo are in the game, the others are planned). Eight wanderers of no house, heroes of the owner's earlier game, now more than ten years older. They can be found and asked along, one at a time, mostly in optional battles. Nobody needs them to finish the game, none of them leads a chapter, and the story stays with the new heroes. They come with given names only, and with new looks and new lives; nothing of the world they came from comes along.
 
 | Name | Was |
 |---|---|
@@ -102,6 +102,7 @@ Each hero has one art. It works once in a battle, is not an action, and needs no
 | Haruka | Second Wind | After moving, Haruka may move again. |
 | Rokuta | Hook and Line | A foe within 3 tiles cannot walk in its next phase. |
 | Sumire | Noted Grudge | Sumire's next attack this turn cannot miss and deals 4 more damage. |
+| Gendo | The Evidence Is Clear | A foe within 4 tiles takes 3 more damage from each blow until its next turn. |
 | Rensei | My Place, I Think | Changes places with an ally within 3 tiles, and takes 4 less damage from each blow until your next turn. |
 | Natsuko | Out of the Ring | Throws a foe beside Natsuko 3 tiles straight back. |
 | Hatsu | Mind the Door | Hatsu and allies within 2 tiles take 3 less damage from each blow until your next turn. |
@@ -141,6 +142,7 @@ Battles that may be fought from camp, or left alone. `sides` in `Campaign.json` 
 | Side road | After | Who | Idea |
 |---|---|---|---|
 | The Fare Box | 2 | Rokuta, Nagi, Haruka, Itsuki | Fetch something from an island before the ford floods |
+| Nobody Leaves | 5 | Gendo, Kanae, Sumire, Gorou, Nagi | Search three places for clues, then catch the thief, and meet Gendo |
 | The Third Night | 6 | Rensei, Itsuki, Jinpachi, Haruka | Guard a palanquin nobody has looked into, and meet Rensei |
 | A Bowl of Noodles | 3 | Natsuko, Sumire, Nagi | Fight in a wrestling ring with a moat, and meet Natsuko |
 | A Very Good Soup | 4 | Hatsu, Gorou, Fumi, Rokuta, Itsuki | Guard three pots from every side at once, the hungry dead included |

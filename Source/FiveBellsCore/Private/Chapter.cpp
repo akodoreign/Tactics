@@ -47,10 +47,10 @@ namespace FiveBells
 			U.Art.Name = R.Str(*Art, TEXT("name"));
 			U.Art.Text = R.Str(*Art, TEXT("text"));
 			U.Art.Kind = Pick<EArt>(R, R.Str(*Art, TEXT("kind")), { { TEXT("rally"), EArt::Rally }, { TEXT("brace"), EArt::Brace }, { TEXT("keen"), EArt::Keen },
-				{ TEXT("swift"), EArt::Swift }, { TEXT("mend"), EArt::Mend }, { TEXT("pin"), EArt::Pin }, { TEXT("shove"), EArt::Shove }, { TEXT("swap"), EArt::Swap } }, EArt::None);
+				{ TEXT("swift"), EArt::Swift }, { TEXT("mend"), EArt::Mend }, { TEXT("pin"), EArt::Pin }, { TEXT("shove"), EArt::Shove }, { TEXT("swap"), EArt::Swap }, { TEXT("expose"), EArt::Expose } }, EArt::None);
 			U.Art.Amount = R.Int(*Art, TEXT("amount"));
 			U.Art.Range = R.Int(*Art, TEXT("range"));
-			const bool bAmount = U.Art.Kind == EArt::Brace || U.Art.Kind == EArt::Keen || U.Art.Kind == EArt::Mend || U.Art.Kind == EArt::Shove || U.Art.Kind == EArt::Swap;
+			const bool bAmount = U.Art.Kind == EArt::Brace || U.Art.Kind == EArt::Keen || U.Art.Kind == EArt::Mend || U.Art.Kind == EArt::Shove || U.Art.Kind == EArt::Swap || U.Art.Kind == EArt::Expose;
 			const bool bRange = U.Art.Kind != EArt::Keen && U.Art.Kind != EArt::Swift;
 			if (U.Art.Kind == EArt::None || U.Art.Name.IsEmpty() || U.Art.Text.IsEmpty() || (bAmount ? U.Art.Amount < 1 : U.Art.Amount != 0)
 				|| (bRange ? U.Art.Range < 1 : U.Art.Range != 0) || (U.Art.Kind == EArt::Shove && U.Art.Range != 1))
@@ -184,6 +184,7 @@ namespace FiveBells
 			Uses(TEXT("tiles"), bTiles || bBeacons || bTake || bSeize);
 			Uses(TEXT("within"), bTogether);
 			Uses(TEXT("drains"), bSeize, false);
+			Uses(TEXT("clues"), bSeize && !Obj->HasField(TEXT("drains")), false);
 			Uses(TEXT("objective"), Stages > 0);
 			Uses(TEXT("metals"), Stage > 1, false);
 			Uses(TEXT("intro"), Stage > 1, false);
@@ -223,6 +224,17 @@ namespace FiveBells
 			for (const TSharedPtr<FJsonValue>& Value : R.Array(Obj, TEXT("tiles")))
 			{
 				Goal.Tiles.AddUnique(OpenTile(Value, TEXT("Goal tile")));
+			}
+			for (const TSharedPtr<FJsonValue>& Value : R.Array(Obj, TEXT("clues")))
+			{
+				if (!Value->TryGetString(Goal.Clues.AddDefaulted_GetRef()) || Goal.Clues.Last().IsEmpty())
+				{
+					R.Fail(TEXT("A clue needs words"));
+				}
+			}
+			if (Goal.Clues.Num() > 0 && Goal.Clues.Num() != Goal.Tiles.Num())
+			{
+				R.Fail(TEXT("The goal needs one clue for each tile"));
 			}
 			const FArr Drains = R.Array(Obj, TEXT("drains"));
 			if (Drains.Num() > 0 && Drains.Num() != Goal.Tiles.Num())

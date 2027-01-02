@@ -6,7 +6,7 @@ namespace FiveBells
 {
 	bool FArt::NeedsTarget() const
 	{
-		return Kind == EArt::Pin || Kind == EArt::Shove || Kind == EArt::Swap;
+		return Kind == EArt::Pin || Kind == EArt::Shove || Kind == EArt::Swap || Kind == EArt::Expose;
 	}
 
 	bool FBattle::CanUseArt(int32 Id) const
@@ -27,6 +27,7 @@ namespace FiveBells
 		case EArt::Pin:
 		case EArt::Shove:
 		case EArt::Swap:
+		case EArt::Expose:
 			return ArtTargets(Id).Num() > 0;
 		default:
 			return true;
@@ -60,7 +61,7 @@ namespace FiveBells
 			{
 				continue;
 			}
-			if ((U.Art.Kind == EArt::Pin && !Foe.bPinned) || (U.Art.Kind == EArt::Shove && ShovePath(U, Foe).Num() > 0))
+			if ((U.Art.Kind == EArt::Pin && !Foe.bPinned) || U.Art.Kind == EArt::Expose || (U.Art.Kind == EArt::Shove && ShovePath(U, Foe).Num() > 0))
 			{
 				Out.Add(Foe.Id);
 			}
@@ -152,6 +153,9 @@ namespace FiveBells
 			Units[Target].Pos = M.Path.Last();
 			break;
 		}
+		case EArt::Expose:
+			Units[Target].Braced -= Art.Amount;
+			break;
 		case EArt::Swap:
 			Swap(U.Pos, Units[Target].Pos);
 			U.Braced = FMath::Max(U.Braced, Art.Amount);

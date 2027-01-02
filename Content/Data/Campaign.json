@@ -5,11 +5,24 @@
     { "chapter": "Side06", "after": "Chapter03", "text": "A woman at the crossroads will wrestle anyone for a bowl of noodles. Somebody has bet a great deal that she loses. Three go." },
     { "chapter": "Side02", "after": "Chapter04", "text": "Hatsu is feeding the miners tonight, and the whole valley can smell it. Five go." },
     { "chapter": "Side04", "after": "Chapter05", "text": "The last kiln in the valley has gone cold, and only Jinpachi can carry an ember there. Five go." },
+    { "chapter": "Side08", "after": "Chapter05", "text": "A village says the company stole its offering box. An old magistrate says nobody leaves until he has looked into it. Five go." },
     { "chapter": "Side07", "after": "Chapter06", "text": "A swordsman has stood by the same palanquin for three days, and lets nobody look inside. Tonight somebody means to. Four go." },
     { "chapter": "Side03", "after": "Chapter07", "text": "Two couriers carry two copies of the same lie. Tsuzura wants both. Six go." },
     { "chapter": "Side05", "after": "Chapter08", "text": "Orie knows a room in the tower that nobody talks about. Only two fit through the door." }
   ],
   "talks": [
+    { "pair": ["gendo", "sumire"], "lines": [
+      { "who": "Gendo", "text": "You have moved your left knife to your right sleeve since supper. Why?" },
+      { "who": "Kurehana Sumire", "text": "To see whether you would say so." },
+      { "who": "Gendo", "text": "Then I have been tested, and passed, and somebody has still eaten my rice cake. There are crumbs on your collar." },
+      { "who": "Kurehana Sumire", "text": "Those are Itsuki's crumbs. I put them there. Do keep up, magistrate." }
+    ] },
+    { "pair": ["gendo", "rensei"], "lines": [
+      { "who": "Gendo", "text": "Ten years, and you still sit with your back to the wall." },
+      { "who": "Rensei", "text": "You still count the spoons." },
+      { "who": "Gendo", "text": "There are fourteen. This morning there were fifteen." },
+      { "who": "Rensei", "text": "... I will watch the door." }
+    ] },
     { "pair": ["rensei", "sayo"], "lines": [
       { "who": "Arai Kanae", "text": "You keep standing between me and the door." },
       { "who": "Rensei", "text": "Habit. I can stand between you and the window, if you would like the air." },
@@ -265,7 +278,8 @@
       { "hero": "orie", "text": "Naruko Orie mended the drowned stair. In the evenings she sings a silly song with no names in it." },
       { "hero": "kanbei", "text": "Kanbei Roku carried the first stone, and apologised in front of three houses, and then of all six." },
       { "hero": "natsuko", "text": "Natsuko drew a ring in the dust outside the foundry. Nobody has put her out of it yet. She feeds everyone who tries." },
-      { "hero": "rensei", "text": "Rensei was paid at last, by an old woman with an excellent memory. He bought a new coat, and then nothing else came to mind." }
+      { "hero": "rensei", "text": "Rensei was paid at last, by an old woman with an excellent memory. He bought a new coat, and then nothing else came to mind." },
+      { "hero": "gendo", "text": "Gendo read the whole registry, all forty shelves, and wrote one line beneath it: Now it is correct. Then he asked who had moved his cushion." }
     ],
     "last": "Five Bells was the old name for the realm. The children, who have only ever counted six, find that very funny."
   }

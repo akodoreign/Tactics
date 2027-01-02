@@ -1188,8 +1188,8 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		if (bFirst)
 		{
 			Stage->ShowGoal(Battle());
-			Float(Event.Unit, TEXT("Open!"), Note);
-			Announce(TEXT("Gate open: ") + Event.Text);
+			Float(Event.Unit, Event.Text.StartsWith(TEXT("Found")) ? TEXT("Found!") : TEXT("Open!"), Note);
+			Announce(Event.Text);
 		}
 		return EventTime > 0.9f;
 
@@ -1299,7 +1299,7 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 			if (Event.Target != INDEX_NONE)
 			{
 				Stage->Burst(EMote::Dust, Stage->Figures[Event.Target].Home + FVector(0, 0, 8), 14);
-				Float(Event.Target, U.Art.Kind == EArt::Pin ? TEXT("Pinned") : U.Art.Kind == EArt::Swap ? TEXT("Changes places") : TEXT("Pushed"), Note);
+				Float(Event.Target, U.Art.Kind == EArt::Pin ? TEXT("Pinned") : U.Art.Kind == EArt::Expose ? TEXT("Exposed") : U.Art.Kind == EArt::Swap ? TEXT("Changes places") : TEXT("Pushed"), Note);
 			}
 		}
 		return EventTime > 0.9f;
@@ -1976,7 +1976,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		{
 			if (!Campaign.OpenSides(Data).Contains(TouredSides))
 			{
-				Check(TEXT("the side roads were open"), TouredSides == 6);
+				Check(TEXT("the side roads were open"), TouredSides == 7);
 				ShotStep = 30;
 				ShotClock = 0.f;
 				break;

@@ -67,7 +67,8 @@ namespace FiveBells
 		Mend,  // allies nearby recover
 		Pin,   // a foe cannot walk in its next phase
 		Shove, // a foe beside this hero is pushed straight back
-		Swap   // changes places with a friend, and is braced
+		Swap,  // changes places with a friend, and is braced
+		Expose // a foe takes more damage until its next phase
 	};
 
 	/** A scroll that teaches a way of fighting. Whoever carries it fights that way. */
@@ -139,7 +140,7 @@ namespace FiveBells
 		// Arts
 		bool bArtUsed = false;     // each art works once in a battle
 		bool bArtReady = false;    // a captain has announced theirs; it comes as their next turn begins
-		int32 Braced = 0;          // extra defence until the unit's next phase starts
+		int32 Braced = 0;          // extra defence until the unit's next phase starts. Less than 0 = exposed
 		int32 Keen = 0;            // extra damage for the next attack this phase, which cannot miss
 		bool bScrollUsed = false;  // Void works once in a battle
 		bool bPinned = false;      // cannot walk until the end of its next phase
@@ -200,6 +201,7 @@ namespace FiveBells
 		int32 Within = 0; // DefeatTogether: rounds from the first captain out to the last
 		TArray<TArray<FIntPoint>> Drains; // Seize: by tile, what gets one step drier when that gate opens
 		FString Objective; // in words, for one stage of several
+		TArray<FString> Clues; // Seize: by tile, what is found there. Then these are places to search, not gates
 		TArray<FString> Metals; // houses who may give metal as this stage begins
 
 		bool CountsLeaders() const { return Type == EGoal::DefeatLeader || Type == EGoal::DefeatTogether; }

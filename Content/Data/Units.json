@@ -41,6 +41,9 @@
   "rensei":   { "name": "Rensei", "role": "Bodyguard", "house": "Travelers", "traveler": true, "stats": [24,8,9,9,6,3,5], "growth": [85,50,60,50,40,25], "weapon": { "name": "Long sword", "might": 6, "hit": 90, "crit": 10 },
                 "art": { "name": "My Place, I Think", "kind": "swap", "amount": 4, "range": 3, "text": "Rensei changes places with an ally within 3 tiles, and takes 4 less damage from each blow until your next turn." } },
 
+  "gendo":    { "name": "Gendo", "role": "Magistrate", "house": "Travelers", "traveler": true, "stats": [25,7,8,5,6,6,5], "growth": [90,45,50,30,45,45], "weapon": { "name": "Iron truncheon", "might": 6, "hit": 90, "crit": 0 },
+                "art": { "name": "The Evidence Is Clear", "kind": "expose", "amount": 3, "range": 4, "text": "A foe within 4 tiles takes 3 more damage from each blow until its next turn." } },
+
   "levy":     { "name": "Levy", "temper": "steadfast",     "role": "Spear",  "house": "Raiders", "stats": [20,6,4,5,4,1,5], "growth": [70,40,30,30,30,15], "weapon": { "name": "Levy spear", "might": 7, "hit": 80, "crit": 0 } },
   "archer":   { "name": "Archer", "temper": "wary",   "role": "Bow",    "house": "Raiders", "stats": [17,5,6,6,3,2,5], "growth": [60,40,45,40,20,20], "weapon": { "name": "Short bow", "might": 7, "hit": 80, "crit": 0, "range": [2,2] } },
   "warden":   { "name": "Warden", "temper": "steadfast",   "role": "Maul",   "house": "Raiders", "stats": [24,7,4,3,6,0,4], "growth": [100,50,25,15,45,10], "weapon": { "name": "Maul", "might": 8, "hit": 70, "crit": 0 },

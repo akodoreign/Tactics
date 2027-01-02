@@ -388,7 +388,7 @@ void SBattleHud::Construct(const FArguments& Args)
 				S += U->bCarrying ? TEXT("\nCarrying a comrade: -2 move") : TEXT("");
 				S += U->ResolvePhases > 0 ? TEXT("\nResolve: +2 damage") : TEXT("");
 				S += U->Keen > 0 ? FString::Printf(TEXT("\nKeen: the next attack cannot miss, +%d damage"), U->Keen) : FString();
-				S += U->Braced > 0 ? FString::Printf(TEXT("\nBraced: %d less damage taken"), U->Braced) : FString();
+				S += U->Braced > 0 ? FString::Printf(TEXT("\nBraced: %d less damage taken"), U->Braced) : U->Braced < 0 ? FString::Printf(TEXT("\nExposed: %d more damage taken"), -U->Braced) : FString();
 				S += U->bPinned ? TEXT("\nPinned: cannot walk") : TEXT("");
 				if (U->Team == ETeam::Enemy && U->bLeader && U->Art.Kind != EArt::None && !U->bArtUsed)
 				{

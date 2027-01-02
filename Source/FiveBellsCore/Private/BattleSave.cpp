@@ -13,7 +13,7 @@ namespace FiveBells
 	namespace
 	{
 		// Raise this whenever a field below is added, removed or changes its meaning. Older files are then left aside.
-		constexpr int32 BattleVersion = 4;
+		constexpr int32 BattleVersion = 5;
 		constexpr uint32 Magic = 0x35524E47;
 		constexpr int32 HeaderSize = 12;
 		constexpr int32 TooMany = 4096; // of anything in one battle
@@ -90,6 +90,7 @@ namespace FiveBells
 			Ar << G.Need << G.Rounds << G.ItemName << G.Within << G.Objective;
 			Each(Ar, G.Tiles, Tile);
 			Each(Ar, G.Drains, [&](TArray<FIntPoint>& Drain) { Each(Ar, Drain, Tile); });
+			Each(Ar, G.Clues, [&Ar](FString& Clue) { Ar << Clue; });
 			Each(Ar, G.Metals, [&Ar](FString& House) { Ar << House; });
 		}
 
@@ -126,7 +127,7 @@ namespace FiveBells
 	void FBattle::Serialize(FArchive& Ar)
 	{
 		// A new field in one of these must be added here and in the functions above, and BattleVersion raised.
-		static_assert(sizeof(FBattle) == 656 && sizeof(FUnit) == 344 && sizeof(FGoal) == 104 && sizeof(FBond) == 16 && sizeof(FTollEvent) == 24 && sizeof(FFlood) == 12);
+		static_assert(sizeof(FBattle) == 672 && sizeof(FUnit) == 344 && sizeof(FGoal) == 120 && sizeof(FBond) == 16 && sizeof(FTollEvent) == 24 && sizeof(FFlood) == 12);
 
 		const auto Tile = [&Ar](FIntPoint& P) { Plain(Ar, P); };
 		Ar << Grid.Width << Grid.Height;

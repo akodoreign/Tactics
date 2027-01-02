@@ -25,7 +25,7 @@ ROBES = "lantern", "slips", "brush", "censer", "none"       # whoever holds thes
 HANDS = {                                                   # where the hands are: right (-z), left (+z)
     "bow": ((3.5, 84, -7.5), (17, 84, 8.5)), "spear": ((12, 79, -12.5), (7, 72, 11.5)), "harpoon": ((12, 79, -12.5), (7, 72, 11.5)), "hook": ((12, 79, -12.5), (7, 72, 11.5)),
     "halberd": ((12, 76, -12.5), (8, 72, 11.5)), "club": ((12, 74, -12.5), (6, 72, 12)), "maul": ((12, 74, -12.5), (6, 72, 12.5)), "sword": ((13, 74, -12.5), (6, 73, 12)),
-    "long": ((14, 75, -2.2), (12.5, 71, 2.0)), "chime": ((13, 75, -12.5), (9, 78, 10)), "knives": ((12, 77, -13), (12, 77, 13)), "fists": ((13, 82, -9), (15, 78, 9)), "shield": ((8, 73, -11.5), (13, 70, 5)),
+    "notes": ((12.5, 75, -12), (13.5, 80, 6.5)), "long": ((14, 75, -2.2), (12.5, 71, 2.0)), "chime": ((13, 75, -12.5), (9, 78, 10)), "knives": ((12, 77, -13), (12, 77, 13)), "fists": ((13, 82, -9), (15, 78, 9)), "shield": ((8, 73, -11.5), (13, 70, 5)),
     "lantern": ((11, 75, -11.5), (9, 73, 8)), "slips": ((13, 80, -11), (8, 74, 10)), "brush": ((11, 75, -11.5), (8, 74, 8)), "censer": ((13, 77, -11), (7, 73, 10)),
     "lance": ((11, 74, -12), (11, 72, 6)), "none": ((6, 68, -11), (6, 68, 11))}
 HEAD = 1.16                                                 # from above, faces need to be a little larger than life
@@ -98,6 +98,15 @@ def arm(body, h, free, kind):
         body.rod([h + (-1.2, -2.6, 0), h + (1.0, 2.2, 0)], .7, (60, 42, 50), 9)
         body.rod([h + (.95, 2.1, 0), h + (1.25, 2.75, 0)], 1.5, BRASS, 12)
         blade(body, h + (1.2, 2.7, 0), (.42, .9, 0), (.9, -.42, 0), 27, 1.5, STEEL)
+    elif kind == "notes":                                   # an iron truncheon with a hook for blades, and a notebook
+        body.rod([h + (-1.4, -4.0, 0), h + (1.3, 3.6, 0)], .9, (128, 44, 40), 10)
+        body.rod([h + (1.3, 3.6, 0), h + (7.2, 20.5, 0)], .75, DARK_IRON, 9)
+        body.rod([h + (1.9, 5.3, 0), h + (4.2, 5.2, 0), h + (5.4, 8.4, 0)], .5, DARK_IRON, 8)
+        z, y = np.meshgrid(np.linspace(-3.6, 3.6, 5), np.linspace(-4.6, 4.6, 5))
+        for depth, size, color in ((.5, 1.06, (52, 84, 66)), (0., 1., PAPER)):
+            at = free + (1.6, 3.2, 0)
+            p = np.stack((at[0] + depth - y * .42, at[1] + y * .80 * size - depth * .6, at[2] + z * size), -1)
+            body.sheet(p, color, p.mean((0, 1)) + (4 if depth == 0 else -4, 0, 0))
     elif kind == "long":                                    # held in both hands before them
         body.rod([h + (-3.2, -7.5, 3.2), h + (1.0, 2.4, -1.1)], .8, (46, 40, 58), 9)
         body.rod([h + (.9, 2.2, -1.0), h + (1.2, 2.9, -1.3)], 1.9, DARK_IRON, 14)

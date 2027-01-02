@@ -667,6 +667,16 @@ bool FArtsTest::RunTest(const FString&)
 	B.Grid.Tiles[B.Grid.Index(Mine)] = ETerrain::Wall;
 	TestFalse(TEXT("Nobody is put where they cannot stand"), B.CanUseArt(0));
 
+	B = With(EArt::Expose, 3, 3);
+	B.Units[1].Pos = B.Units[1].Post = FIntPoint(3, 1); // too far to strike, which would change its stance
+	B.Units[1].Mode = EMode::Hold;
+	TestFalse(TEXT("Expose needs a foe"), B.UseArt(0, INDEX_NONE, Out));
+	TestTrue(TEXT("within reach"), B.UseArt(0, 1, Out));
+	const auto Beside = [](const FBattle& X) { return X.Forecast(0, FIntPoint(2, 1), 1, EStance::Stone).Attacker.Damage; };
+	TestEqual(TEXT("who then takes more from each blow"), Beside(B), Plain + 3);
+	PassRound(B);
+	TestEqual(TEXT("until their next phase"), Beside(B), Plain);
+
 	B = With(EArt::Rally, 0, 2);
 	const FBattle Before = B;
 	B.UseArt(0, INDEX_NONE, Out);
