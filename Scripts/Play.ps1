@@ -1,8 +1,9 @@
 # Plays the game in a window. -Shots <folder> plays by itself, saves screenshots there and quits.
-param([string]$Shots, [int]$Seed = -1)
+param([string]$Shots, [int]$Seed = -1, [string]$Extra)
 . "$PSScriptRoot\Common.ps1"
 $Arguments = @("`"$Project`"", '-game', '-windowed', '-ResX=1600', '-ResY=900', '-nosplash')
 if ($Seed -ge 0) { $Arguments += "-BattleSeed=$Seed" }
+if ($Extra) { $Arguments += $Extra -split ' ' }
 if ($Shots) {
     New-Item -ItemType Directory -Force $Shots | Out-Null
     $Arguments += @("`"-AutoShot=$((Resolve-Path $Shots).Path)`"", '-RenderOffScreen', '-unattended', '-nosound')

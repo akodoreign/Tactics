@@ -68,6 +68,8 @@ bool ABattleController::TourTitle()
 		[this]() { TourPress(EKeys::Gamepad_LeftStick_Right); },
 		[this]() { TourCheck(TEXT("full screen is asked for"), Settings.bFullScreen && GSystemResolution.WindowMode == EWindowMode::WindowedFullscreen); TourPress(EKeys::Gamepad_DPad_Left); },
 		[this]() { TourCheck(TEXT("and the window again"), !Settings.bFullScreen && GSystemResolution.WindowMode == EWindowMode::Windowed); TourPress(EKeys::Gamepad_LeftStick_Down); },
+		[this]() { TourPress(EKeys::Gamepad_DPad_Down); },
+		[this]() { TourPress(EKeys::Gamepad_DPad_Down); },
 		[this]() { TourPress(EKeys::Gamepad_DPad_Left); },
 		[this]()
 		{

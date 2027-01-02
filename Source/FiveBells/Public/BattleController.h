@@ -163,6 +163,8 @@ public:
 	bool IsAuto() const { return bAuto; }
 	void OpenSettings();
 	void CloseSettings();
+	/** Puts the graphics and text settings into effect. */
+	void ApplyLooks();
 	/** The rules, over the settings screen and by its keys. Straight from the game it also closes straight back to it. */
 	void OpenGuide();
 	void ShowGuidePage(int32 Page);

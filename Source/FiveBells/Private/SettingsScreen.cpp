@@ -5,6 +5,8 @@
 
 #include "Components/InputComponent.h"
 #include "Engine/Engine.h"
+#include "Engine/UserInterfaceSettings.h"
+#include "HAL/IConsoleManager.h"
 #include "GameFramework/GameUserSettings.h"
 #include "GameFramework/InputSettings.h"
 #include "InputCoreTypes.h"
@@ -16,6 +18,7 @@ void ABattleController::LoadSettings()
 {
 	Settings = ReadSettings(SettingsPath);
 	ApplyWindow();
+	ApplyLooks();
 }
 
 void ABattleController::OpenSettings()
@@ -154,6 +157,33 @@ void ABattleController::SettingsChanged()
 {
 	SettingsNote = WriteSettings(SettingsPath, Settings) ? FString() : FString(TEXT("These could not be saved and will last until you quit."));
 	ApplyWindow();
+	ApplyLooks();
+}
+
+void ABattleController::ApplyLooks()
+{
+	// -LightGraphics and -TextSize=2 are for measuring and for pictures. They change nothing that is saved.
+	const bool bLight = Settings.Graphics == 0 || FParse::Param(FCommandLine::Get(), TEXT("LightGraphics"));
+	FSettings Shown = Settings;
+	FParse::Value(FCommandLine::Get(), TEXT("TextSize="), Shown.Text);
+	GetMutableDefault<UUserInterfaceSettings>()->ApplicationScale = Shown.TextScale();
+	// Light leaves out bounced light, reflections, blur and the finest shadows, and draws fewer pixels. Full is what the engine had chosen.
+	static TMap<FString, FString> Full;
+	const TPair<const TCHAR*, int32> Lighter[] = { { TEXT("r.DynamicGlobalIlluminationMethod"), 0 }, { TEXT("r.ReflectionMethod"), 0 }, { TEXT("r.Shadow.Virtual.Enable"), 0 }, { TEXT("r.Shadow.MaxResolution"), 1024 },
+		{ TEXT("r.DepthOfFieldQuality"), 0 }, { TEXT("r.VolumetricFog"), 0 }, { TEXT("r.ScreenPercentage"), 75 } };
+	for (const TPair<const TCHAR*, int32>& One : Lighter)
+	{
+		IConsoleVariable* Found = IConsoleManager::Get().FindConsoleVariable(One.Key);
+		if (Found && bLight && !Full.Contains(One.Key))
+		{
+			Full.Add(One.Key, Found->GetString());
+			Found->Set(One.Value, ECVF_SetByCode);
+		}
+		else if (Found && !bLight && Full.Contains(One.Key))
+		{
+			Found->Set(*Full.FindAndRemoveChecked(One.Key), ECVF_SetByCode);
+		}
+	}
 }
 
 void ABattleController::ApplyWindow()

@@ -10,12 +10,12 @@ namespace FiveBells
 	{
 		int32 HighestOf(ESetting Which)
 		{
-			return Which == ESetting::Speed ? FSettings::FastestSpeed : Which == ESetting::Window || Which == ESetting::Lessons ? 1 : FSettings::FullVolume;
+			return Which == ESetting::Speed ? FSettings::FastestSpeed : Which == ESetting::Text ? 2 : Which == ESetting::Window || Which == ESetting::Graphics || Which == ESetting::Lessons ? 1 : FSettings::FullVolume;
 		}
 
 		const TCHAR* FieldOf(ESetting Which)
 		{
-			static const TCHAR* const Fields[] = { TEXT("speed"), TEXT("full_screen"), TEXT("master_volume"), TEXT("music_volume"), TEXT("effects_volume"), TEXT("lessons") };
+			static const TCHAR* const Fields[] = { TEXT("speed"), TEXT("full_screen"), TEXT("graphics"), TEXT("text_size"), TEXT("master_volume"), TEXT("music_volume"), TEXT("effects_volume"), TEXT("lessons") };
 			static_assert(UE_ARRAY_COUNT(Fields) == static_cast<int32>(ESetting::Num));
 			return Fields[static_cast<int32>(Which)];
 		}
@@ -23,7 +23,7 @@ namespace FiveBells
 
 	const TCHAR* SettingName(ESetting Which)
 	{
-		static const TCHAR* const Names[] = { TEXT("Battle speed"), TEXT("Window"), TEXT("Master volume"), TEXT("Music"), TEXT("Effects"), TEXT("Lessons") };
+		static const TCHAR* const Names[] = { TEXT("Battle speed"), TEXT("Window"), TEXT("Graphics"), TEXT("Text size"), TEXT("Master volume"), TEXT("Music"), TEXT("Effects"), TEXT("Lessons") };
 		static_assert(UE_ARRAY_COUNT(Names) == static_cast<int32>(ESetting::Num));
 		return Names[static_cast<int32>(Which)];
 	}
@@ -34,6 +34,8 @@ namespace FiveBells
 		{
 		case ESetting::Speed: return Speed;
 		case ESetting::Window: return bFullScreen ? 1 : 0;
+		case ESetting::Graphics: return Graphics;
+		case ESetting::Text: return Text;
 		case ESetting::Master: return Master;
 		case ESetting::Music: return Music;
 		case ESetting::Effects: return Effects;
@@ -48,6 +50,8 @@ namespace FiveBells
 		{
 		case ESetting::Speed: Speed = Value; break;
 		case ESetting::Window: bFullScreen = Value == 1; break;
+		case ESetting::Graphics: Graphics = Value; break;
+		case ESetting::Text: Text = Value; break;
 		case ESetting::Master: Master = Value; break;
 		case ESetting::Music: Music = Value; break;
 		case ESetting::Effects: Effects = Value; break;
@@ -78,6 +82,8 @@ namespace FiveBells
 		{
 		case ESetting::Speed: return Speed == 0 ? TEXT("Normal") : Speed == 1 ? TEXT("Brisk") : TEXT("Fast");
 		case ESetting::Window: return bFullScreen ? TEXT("Full screen") : TEXT("Window");
+		case ESetting::Graphics: return Graphics == 0 ? TEXT("Light") : TEXT("Full");
+		case ESetting::Text: return Text == 0 ? TEXT("Normal") : Text == 1 ? TEXT("Large") : TEXT("Largest");
 		case ESetting::Lessons: return bLessons ? TEXT("On") : TEXT("Off");
 		default: return Get(Which) == 0 ? FString(TEXT("Off")) : FString::Printf(TEXT("%d"), Get(Which));
 		}
@@ -88,6 +94,8 @@ namespace FiveBells
 		const FObj Root = MakeShared<FJsonObject>();
 		Root->SetNumberField(FieldOf(ESetting::Speed), Settings.Speed);
 		Root->SetBoolField(FieldOf(ESetting::Window), Settings.bFullScreen);
+		Root->SetNumberField(FieldOf(ESetting::Graphics), Settings.Graphics);
+		Root->SetNumberField(FieldOf(ESetting::Text), Settings.Text);
 		Root->SetNumberField(FieldOf(ESetting::Master), Settings.Master);
 		Root->SetNumberField(FieldOf(ESetting::Music), Settings.Music);
 		Root->SetNumberField(FieldOf(ESetting::Effects), Settings.Effects);
@@ -115,6 +123,8 @@ namespace FiveBells
 			}
 		};
 		Read(ESetting::Speed, S.Speed);
+		Read(ESetting::Graphics, S.Graphics);
+		Read(ESetting::Text, S.Text);
 		Read(ESetting::Master, S.Master);
 		Read(ESetting::Music, S.Music);
 		Read(ESetting::Effects, S.Effects);

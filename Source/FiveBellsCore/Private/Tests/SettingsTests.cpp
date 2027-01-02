@@ -56,6 +56,8 @@ bool FSettingsFileTest::RunTest(const FString&)
 	FSettings S;
 	S.Speed = 2;
 	S.bFullScreen = true;
+	S.Graphics = 0;
+	S.Text = 2;
 	S.Master = 1;
 	S.Music = 0;
 	S.Effects = 10;

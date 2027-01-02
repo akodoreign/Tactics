@@ -161,4 +161,8 @@ Beginners ran into a wall on the first side road they met, so The Fare Box and T
 
 600 campaigns with Yosai's side road, Late for the Funeral. Won at the first try: Steady 83 to 100%, Harsh 67 to 97%, Merciless 50 to 87%. The battle is lost if Yosai is carried off, and foes who strike from afar find him first, so two of them were made weaker.
 
+## 2 January 2027: two kinds of graphics
+
+Milliseconds a frame on the owner's computer, at 1600 by 900, in the scripted play-through. Full: 4.7 to 6.9. Light: 2.6 to 4.0. Nobody has tried it on a weaker computer yet.
+
 These are simulations. They say who wins, not whether it is fun.

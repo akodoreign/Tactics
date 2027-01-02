@@ -5,7 +5,7 @@
 namespace FiveBells
 {
 	/** The rows of the settings screen, in order. */
-	enum class ESetting : uint8 { Speed, Window, Master, Music, Effects, Lessons, Num };
+	enum class ESetting : uint8 { Speed, Window, Graphics, Text, Master, Music, Effects, Lessons, Num };
 
 	/** What the player prefers, whatever campaign is being played. Kept in its own file, never in a campaign save. */
 	struct FIVEBELLSCORE_API FSettings
@@ -15,6 +15,8 @@ namespace FiveBells
 
 		int32 Speed = 0; // 0 normal, 1 brisk, 2 fast
 		bool bFullScreen = false;
+		int32 Graphics = 1; // 0 light, for weaker computers, 1 full
+		int32 Text = 0;     // 0 normal, 1 large, 2 largest
 		int32 Master = 8; // volumes run from 0 to FullVolume
 		int32 Music = 7;
 		int32 Effects = 8;
@@ -22,6 +24,8 @@ namespace FiveBells
 
 		/** How many times faster than normal a battle plays back. */
 		float PlaySpeed() const { return 1.f + 0.5f * Speed; }
+		/** How much larger than normal words and panels are. */
+		float TextScale() const { return 1.f + 0.13f * Text; }
 		/** 0 to 1, with the master volume counted in. */
 		float MusicGain() const { return Gain(Music); }
 		float EffectsGain() const { return Gain(Effects); }
