@@ -87,6 +87,8 @@ public:
 	/** The board shows a battle, not the title or the camp. */
 	bool IsBattle() const { return Screen != EScreen::Title && Screen != EScreen::Camp && !bAtCamp && !bAtEnding; }
 	bool CanContinue() const { return bHasSave; }
+	/** The two in a camp talk, or nobody. */
+	FString Talker(bool bSecond) const { return bAtCamp && Talkers.Num() == 2 ? Talkers[bSecond ? 1 : 0] : FString(); }
 	/** Continue goes back into a battle that was left. */
 	bool HasBattle() const { return bHasSave && !LeftBattle.Chapter.IsEmpty(); }
 	/** Winning this battle finishes the story. */
@@ -174,6 +176,7 @@ private:
 	int32 BellRings = 0; // of the new bell, in this telling of the ending
 	bool bHasSave = false;
 	FString ChapterName;
+	TArray<FString> Talkers; // in the order they speak
 	FString SavePath;
 	FString BattlePath;
 	FiveBells::FBattleSave LeftBattle; // what Continue goes back to, if it names a chapter

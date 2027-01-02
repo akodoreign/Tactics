@@ -25,7 +25,7 @@ The owner will play when the game feels finished, and is busy until then. So do 
 
 Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is small enough to push by itself. Look at the screenshots before and after, and compare the time a frame takes with the one under Known gaps.
 
-- [ ] **17. Looks: every face.** Busts for all heroes, Uzen and the captains, and hatted or helmeted ones for common foes. The forecast laid out anew around two busts, with HP before and after.
+- [ ] **17. Looks: every face.** Busts for all heroes, Uzen and the captains, and hatted or helmeted ones for common foes. Done: the first six heroes, and both people in a camp talk. Left: Rokuta, Sumire, Hatsu, Jinpachi, Suzu, Tsuzura, Orie, Kanbei Roku, Uzen, the captains, the common foes and the new forecast. The forecast laid out anew around two busts, with HP before and after.
 - [ ] **18. Captains with arts.** Each house's captain and Uzen get one art, announced before it can hurt, and shown on their card. Set the levels again from the squirrels.
 - [ ] **19. Looks: real ground.** No checkerboard: tiles show only when they matter. Worn, ragged edges where grounds meet, better trees, houses and props. Shrines and graves no longer stand in front of a figure when the camera turns.
 - [ ] **20. A longer road.** Chapter 8 gets a second half. Two or three optional battles between chapters, each with its own idea, a small story and a reason to go.
@@ -52,7 +52,7 @@ Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is
 Other ideas are parked in [IDEAS.md](IDEAS.md).
 
 ### Making pictures and models
-- A new face: a class of its own beside `Tools/Portraits/kanae.py`, a line in `Scripts/MakePortraits.ps1`, and the picture named after the person. The game shows it by itself, on the left, and mirrored on the right when they are struck. On the computer this is made on, set `PORTRAIT_PYTHON` to `E:\TravelerStage\venv\Scripts\python.exe`.
+- A new face: a class like those in `Tools/Portraits/company.py`, a line in `Scripts/MakePortraits.ps1`, and the picture named after the person. The game shows it by itself, on the left, and mirrored on the right when they are struck. On the computer this is made on, set `PORTRAIT_PYTHON` to `E:\TravelerStage\venv\Scripts\python.exe`.
 - The owner's own generators are in `Documents\Codex\Traveler-Tools\Build475\tools` (Apache-2.0, public in their Traveler repository): `head_model.py` for faces and hair, and builders for houses, trees, weapons, cloth and ground. The hair formula `tail.js` in their NeDO-Wardrobe folder may be published here too, by the owner's leave. That leave covers this file only.
 - Those folders are read-only. Copy the code that is needed into this repository, with its notice, where it came from, and that it was changed.
 - Traveler is a fan project set in somebody else's world. Use its methods. Take no portraits, models, costumes, clans, crests or dialogue from it.

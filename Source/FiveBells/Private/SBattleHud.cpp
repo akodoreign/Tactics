@@ -531,11 +531,19 @@ void SBattleHud::Construct(const FArguments& Args)
 			.Visibility_Lambda([Brush]() { return Brush() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 			[
 				SNew(SImage).Image_Lambda(Brush)
+				.ColorAndOpacity_Lambda([Owner = Owner, Who]()
+				{
+					// In a talk both are there, and whoever listens stands in the shade.
+					const ABattleController* X = Owner.Get();
+					const bool bListens = X && X->Screen == EScreen::Story && X->Story.Num() > 0 && X->Story[0].Who != Who(*X);
+					return bListens ? FSlateColor(FLinearColor(0.32f, 0.3f, 0.36f)) : FSlateColor(FLinearColor::White);
+				})
 				.RenderTransformPivot(FVector2D(0.5f, 0.5f))
 				.RenderTransform(FSlateRenderTransform(FScale2D(bRight ? -1.f : 1.f, 1.f)))
 			];
 	};
-	const TSharedRef<SWidget> Speaker = Bust(false, [](C X) { return X.Screen == EScreen::Story && X.Story.Num() > 0 ? X.Story[0].Who : FString(); });
+	const TSharedRef<SWidget> Speaker = Bust(false, [](C X) { return X.Screen != EScreen::Story || X.Story.Num() == 0 ? FString() : X.Talker(false).IsEmpty() ? X.Story[0].Who : X.Talker(false); });
+	const TSharedRef<SWidget> Partner = Bust(true, [](C X) { return X.Screen == EScreen::Story && X.Story.Num() > 0 ? X.Talker(true) : FString(); });
 	const TSharedRef<SWidget> Striker = Bust(false, [](C X) { return X.Screen == EScreen::Aiming && X.Battle().Units.IsValidIndex(X.Selected) ? X.Battle().Units[X.Selected].Name : FString(); });
 	const TSharedRef<SWidget> Struck = Bust(true, [](C X) { return X.Screen == EScreen::Aiming && X.Battle().Units.IsValidIndex(X.Target) ? X.Battle().Units[X.Target].Name : FString(); });
 
@@ -544,6 +552,7 @@ void SBattleHud::Construct(const FArguments& Args)
 		SNew(SOverlay)
 		.Visibility(EVisibility::SelfHitTestInvisible)
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom)[Speaker]
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom)[Partner]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(90.f, 0.f)[Striker]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(90.f, 0.f)[Struck]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(22.f)

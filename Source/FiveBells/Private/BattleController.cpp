@@ -431,6 +431,11 @@ void ABattleController::Talk(int32 Index)
 	CampChanged(Rank > BondRankAt(Points - FCampaign::TalkPoints) ? FString::Printf(TEXT("Their bond is now rank %d"), Rank) : FString(TEXT("Their bond grows")));
 	AfterStory = Banner;
 	Story = Scene.Lines;
+	Talkers.Reset();
+	for (const FLine& Line : Story)
+	{
+		Talkers.AddUnique(Line.Who);
+	}
 	Screen = EScreen::Story;
 }
 
@@ -1550,7 +1555,12 @@ void ABattleController::TakeShots(float DeltaSeconds)
 			while (Screen == EScreen::Story && Story.Num() > 0 && Story[0].Who != Lead) { NextLine(); }
 			if (ShotClock > 2.f)
 			{
-				TourCheck(TEXT("the lead has a portrait"), Screen == EScreen::Story && PortraitOf(Lead) != nullptr);
+				bool bAll = true;
+				for (const FUnit& U : Battle().Units)
+				{
+					bAll &= !U.IsHero() || PortraitOf(U.Name) != nullptr;
+				}
+				TourCheck(TEXT("the first company has portraits"), Screen == EScreen::Story && bAll);
 				Shot(TEXT("1b_portrait"));
 				bTouredBust = true;
 				ShotClock = 0.f;
