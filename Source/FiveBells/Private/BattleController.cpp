@@ -1277,6 +1277,11 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 			Stage->Burst(EMote::Mend, Stage->Figures[Event.Target].Home + FVector(0, 0, 16), 16);
 			Float(Event.Target, FString::Printf(TEXT("+%d"), Event.Amount), Mend);
 		}
+		if (Battle().Units.IsValidIndex(Event.Unit) && Battle().Units[Event.Unit].Weapon.bRitual)
+		{
+			Stage->SetBlow(Event.Unit, EventTime < 0.7f ? EventTime / 0.7f : 0.f); // the lantern goes up
+			return EventTime >= 0.7f;
+		}
 		return EventTime > 0.45f;
 
 	case EEvent::XP:
@@ -1702,17 +1707,18 @@ void ABattleController::TakeShots(float DeltaSeconds)
 				bool bAll = true;
 				for (const FUnit& U : Battle().Units)
 				{
-					bAll &= !U.IsHero() || PortraitOf(U.Name) != nullptr;
+					bAll &= !U.IsHero() || (PortraitOf(U.Name) && BlinkOf(U.Name));
 				}
 				TourCheck(TEXT("the first company has portraits"), Screen == EScreen::Story && bAll);
 				Shot(TEXT("1b_portrait"));
-				bTouredBust = true;
+				bEyesShut = bTouredBust = true; // the picture is taken a frame later, and shows a blink
 				ShotClock = 0.f;
 			}
 			break;
 		}
 		if (ShotClock > 0.5f)
 		{
+			bEyesShut = false;
 			while (Screen == EScreen::Story) { NextLine(); }
 			Hovered = Battle().Units[0].Pos;
 			Click();

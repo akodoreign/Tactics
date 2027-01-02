@@ -33,7 +33,7 @@ Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is
 
 - [x] **22. The Travelers.** Optional older recruits: see DESIGN.md. Done: Natsuko, Rensei, Gendo, Shizue, Haruki, Mitsue, Tamotsu, Sayo (her id is `barge_sayo`), Yosai, and the way one of them comes along.
 - [x] **24. A company worth knowing.** The camp has four pages with faces, and lists the talks closest to the next bond rank first. 62 talks. The ending has a page, Together, with a line for each pair whose bond reached rank 2 (`together` in `Campaign.json`).
-- [ ] **25. Looks: movement.** Done: people walk and horses trot with the distance covered, and every kind of weapon has its own blow (`FIGURE_MOVES` in `MakeMaterials.py` bends the figures, with no bones). Left: blinking, hair that moves, effects, light, and a small map in the corner.
+- [ ] **25. Looks: movement.** Done: people walk and horses trot with the distance covered, and every kind of weapon has its own blow (`FIGURE_MOVES` in `MakeMaterials.py` bends the figures, with no bones). Faces in close-ups blink and breathe. Left: hair that moves, effects, light, and a small map in the corner.
 - [ ] **26. Sound.** Levels that suit each other as measured, a theme for each house, and more variety in long battles.
 - [ ] **27. The first hour.** Lessons that come when they are needed, a page of rules to look things up in, and no words used before they are explained.
 - [ ] **28. Other computers.** A graphics setting with a light choice, measured, and text that can be made larger.

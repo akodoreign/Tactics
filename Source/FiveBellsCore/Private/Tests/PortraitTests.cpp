@@ -44,6 +44,7 @@ bool FPortraitTest::RunTest(const FString&)
 	{
 		// The same file name as PortraitOf uses.
 		TestTrue(Name, FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / Name.ToLower().Replace(TEXT(" "), TEXT("_")) + TEXT(".png")));
+		TestTrue(Name + TEXT(" can blink"), FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / Name.ToLower().Replace(TEXT(" "), TEXT("_")) + TEXT("_blink.png")));
 	}
 	TestTrue(TEXT("There are foes to look for"), Kinds.Num() >= 12);
 	TestTrue(TEXT("and people to stand on the board"), Bodies.Num() >= 28);
@@ -78,6 +79,7 @@ bool FPortraitTest::RunTest(const FString&)
 	for (const FString& Kind : Kinds)
 	{
 		TestTrue(Kind, FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / Kind + TEXT(".png")));
+		TestTrue(Kind + TEXT(" can blink"), FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / Kind + TEXT("_blink.png")));
 	}
 	return true;
 }

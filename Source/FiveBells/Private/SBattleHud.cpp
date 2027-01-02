@@ -700,19 +700,32 @@ void SBattleHud::Construct(const FArguments& Args)
 			const ABattleController* X = Owner.Get();
 			return X && X->LoadError.IsEmpty() ? PortraitOf(Who(*X), X->Battle().Units) : nullptr;
 		};
+		const auto Lids = [Owner = Owner, Who]() -> const FSlateBrush*
+		{
+			const ABattleController* X = Owner.Get();
+			const FString Name = X && X->LoadError.IsEmpty() ? Who(*X) : FString();
+			return !Name.IsEmpty() && (X->bEyesShut || IsBlinking(Name, FSlateApplication::Get().GetCurrentTime())) ? BlinkOf(Name, X->Battle().Units) : nullptr;
+		};
+		const auto Light = [Owner = Owner, Who]()
+		{
+			// In a talk both are there, and whoever listens stands in the shade.
+			const ABattleController* X = Owner.Get();
+			const bool bListens = X && X->Screen == EScreen::Story && X->Story.Num() > 0 && X->Story[0].Who != Who(*X);
+			return bListens ? FSlateColor(FLinearColor(0.32f, 0.3f, 0.36f)) : FSlateColor(FLinearColor::White);
+		};
 		return SNew(SBox).WidthOverride(480.f).HeightOverride(576.f)
 			.Visibility_Lambda([Brush]() { return Brush() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 			[
-				SNew(SImage).Image_Lambda(Brush)
-				.ColorAndOpacity_Lambda([Owner = Owner, Who]()
-				{
-					// In a talk both are there, and whoever listens stands in the shade.
-					const ABattleController* X = Owner.Get();
-					const bool bListens = X && X->Screen == EScreen::Story && X->Story.Num() > 0 && X->Story[0].Who != Who(*X);
-					return bListens ? FSlateColor(FLinearColor(0.32f, 0.3f, 0.36f)) : FSlateColor(FLinearColor::White);
-				})
+				SNew(SOverlay)
 				.RenderTransformPivot(FVector2D(0.5f, 0.5f))
-				.RenderTransform(FSlateRenderTransform(FScale2D(bRight ? -1.f : 1.f, 1.f)))
+				.RenderTransform_Lambda([bRight]()
+				{
+					// They breathe: a little down and up again.
+					const float Breath = 1.5f + 1.5f * FMath::Sin(FSlateApplication::Get().GetCurrentTime() * 1.7 + (bRight ? 2. : 0.));
+					return TOptional<FSlateRenderTransform>(FSlateRenderTransform(FScale2D(bRight ? -1.f : 1.f, 1.f), FVector2D(0.f, Breath)));
+				})
+				+ SOverlay::Slot()[SNew(SImage).Image_Lambda(Brush).ColorAndOpacity_Lambda(Light)]
+				+ SOverlay::Slot()[SNew(SImage).Image_Lambda(Lids).ColorAndOpacity_Lambda(Light)]
 			];
 	};
 	const TSharedRef<SWidget> Speaker = Bust(false, [](C X) { return X.Screen != EScreen::Story || X.Story.Num() == 0 ? FString() : X.Talker(false).IsEmpty() ? X.Story[0].Who : X.Talker(false); });

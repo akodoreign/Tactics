@@ -71,6 +71,7 @@ public:
 	FString TitleNote;
 	bool bAskNewGame = false; // New game was pressed and the difficulty is being chosen
 	TArray<FiveBells::FEndingPage> Pages; // of the ending, the one on screen first
+	bool bEyesShut = false;   // for a picture of a blink
 	int32 CampTab = 0;        // which page of the camp panel is open: the company, talks, what they carry, side roads
 	void ShowCampTab(int32 Tab) { CampTab = Tab; ++CampRevision; }
 	int32 CampRevision = 0;   // changes whenever the camp panel must be drawn again

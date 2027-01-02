@@ -38,14 +38,37 @@ const FSlateBrush* Picture(const FString& File)
 }
 }
 
-const FSlateBrush* PortraitOf(const FString& Name, const TArray<FiveBells::FUnit>& Units)
+namespace
 {
-	if (const FSlateBrush* Own = Picture(Name.ToLower().Replace(TEXT(" "), TEXT("_"))))
+const FSlateBrush* PictureOf(const FString& Name, const TArray<FiveBells::FUnit>& Units, const TCHAR* Kind)
+{
+	const FString Own = Name.ToLower().Replace(TEXT(" "), TEXT("_"));
+	if (Picture(Own))
 	{
-		return Own;
+		return Picture(Own + Kind);
 	}
 	const FiveBells::FUnit* U = Name.IsEmpty() ? nullptr : Units.FindByPredicate([&Name](const FiveBells::FUnit& X) { return X.Name == Name; });
-	return U ? Picture(U->Key.ToString().ToLower()) : nullptr;
+	return U ? Picture(U->Key.ToString().ToLower() + Kind) : nullptr;
+}
+}
+
+const FSlateBrush* PortraitOf(const FString& Name, const TArray<FiveBells::FUnit>& Units)
+{
+	return PictureOf(Name, Units, TEXT(""));
+}
+
+const FSlateBrush* BlinkOf(const FString& Name, const TArray<FiveBells::FUnit>& Units)
+{
+	return PictureOf(Name, Units, TEXT("_blink"));
+}
+
+bool IsBlinking(const FString& Name, double Seconds)
+{
+	const uint32 Own = GetTypeHash(Name);
+	const double Every = 3.1 + Own % 23 * 0.1;
+	const double Since = FMath::Fmod(Seconds + Own % 97, Every);
+	const bool bTwice = static_cast<int64>((Seconds + Own % 97) / Every) % 4 == 3;
+	return Since < 0.12 || (bTwice && Since > 0.26 && Since < 0.37);
 }
 
 const FSlateBrush* TokenOf(const FString& Name)

@@ -452,6 +452,8 @@ class Canvas:
     """The face seen from the front: z and y in model units, drawn large and scaled down."""
     SCALE, LEFT, TOP, WIDE, HIGH = 160 if DRAFT else 260, -7.0, 112.6, 14.0, 13.0
 
+    closed = False                                                # eyes shut, for a blink
+
     def __init__(self, skin, top=None):
         if top:
             self.HIGH, self.TOP = self.HIGH + top - self.TOP, top
@@ -497,6 +499,15 @@ class Canvas:
         at = lambda points: np.stack((s * (ez + big * np.asarray(points, float)[:, 0]), ey + big * np.asarray(points, float)[:, 1]), 1)
         upper, lower = bezier(e["upper"], 60), bezier(e["lower"], 60)
         opening = np.concatenate((upper, lower))
+        if self.closed:                                           # a shut eye: the lid, and the lashes lying on the cheek
+            self.fill(at(opening * (1.04, 1.1)), e["hollow"], .12, .30)
+            shut = lower * (1.02, .62) + (0, -.05)
+            self.stroke(at(shut), (.10, .26, .30, .26, .05), e["ink"])
+            for k in (4, 11, 19):
+                a = shut[k]
+                self.stroke(at(np.array((a, a + (.20, -.12), a + (.40, -.10 - .010 * k)))), (.15, .08, .01), e["ink"])
+            self.stroke(at(shut[6:54] + (0, .46)), (.01, .07, .07, .01), e["hollow"], .8)
+            return
         white = self.mask(at(opening))
         self.fill(at(opening * (1.10, 1.25)), e["hollow"], .10, .45)
         for color, soft, strength, points in e["shadow"]:         # paint round the eye

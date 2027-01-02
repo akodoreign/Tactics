@@ -11,5 +11,11 @@ struct FSlateBrush;
  */
 const FSlateBrush* PortraitOf(const FString& Name, const TArray<FiveBells::FUnit>& Units = {});
 
+/** What to lay over that portrait while the eyes are shut. Null if it cannot blink. */
+const FSlateBrush* BlinkOf(const FString& Name, const TArray<FiveBells::FUnit>& Units = {});
+
+/** True for a moment every few seconds, and for everyone at a time of their own. */
+bool IsBlinking(const FString& Name, double Seconds);
+
 /** Only the face, small and in a round frame, to float over someone on the board. Made from the bust once and kept. Null while they have none. */
 const FSlateBrush* TokenOf(const FString& Name);

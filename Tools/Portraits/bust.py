@@ -1,12 +1,13 @@
 """Shoulders and clothes for a head from head_model.py, and the files that render.py turns into a picture. Scripts/MakePortraits.ps1 runs it."""
 import importlib
+import shutil
 import sys
 from pathlib import Path
 
 import cv2
 import numpy as np
 
-from head_model import AXIS, Head, Part, grid_faces, outward, spline
+from head_model import AXIS, Canvas, Head, Part, grid_faces, outward, spline
 
 
 class Body:
@@ -161,6 +162,15 @@ class Bust(Head):
             np.savez(folder / "chest.npz", p=self.lifted(p) * (1, 1, -1), f=f[:, ::-1], c=np.broadcast_to(self.SKIN, p.shape))
         for name, sheet in (("skin", self.paint_skin()), ("hair", self.paint_hair())):
             cv2.imwrite(str(folder / f"{name}.png"), sheet[..., ::-1])
+        # The same once more with closed eyes, in a folder of its own.
+        shut = folder / "shut"
+        shutil.rmtree(shut, ignore_errors=True)
+        shut.mkdir()
+        for file in (*folder.glob("*.npz"), folder / "hair.png"):
+            shutil.copy(file, shut)
+        Canvas.closed = True
+        cv2.imwrite(str(shut / "skin.png"), self.paint_skin()[..., ::-1])
+        Canvas.closed = False
 
 
 if __name__ == "__main__":                                  # python bust.py kanae Kanae OUT_FOLDER [--draft]
