@@ -1,5 +1,6 @@
 #include "BattleController.h"
 
+#include "Portraits.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
@@ -1461,6 +1462,19 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		if (ShotClock > 4.f) { Shot(TEXT("1_story")); Next(); }
 		break;
 	case 1:
+		if (!bTouredBust)
+		{
+			const TCHAR* Lead = TEXT("Arai Kanae");
+			while (Screen == EScreen::Story && Story.Num() > 0 && Story[0].Who != Lead) { NextLine(); }
+			if (ShotClock > 2.f)
+			{
+				TourCheck(TEXT("the lead has a portrait"), Screen == EScreen::Story && PortraitOf(Lead) != nullptr);
+				Shot(TEXT("1b_portrait"));
+				bTouredBust = true;
+				ShotClock = 0.f;
+			}
+			break;
+		}
 		if (ShotClock > 0.5f)
 		{
 			while (Screen == EScreen::Story) { NextLine(); }

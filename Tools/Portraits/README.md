@@ -1,0 +1,12 @@
+# Portraits
+
+Every face is a formula: a small Python class says what somebody looks like, and the same class always gives the same picture. Nothing here uses AI or anyone's artwork.
+
+| File | What |
+|---|---|
+| `head_model.py` | Face, ears, hair and their painting. From the owner's Traveler project, Apache License 2.0 (`LICENSE.txt`), changed: see its first lines |
+| `bust.py` | Shoulders, robe, collar, apron, charm |
+| `kanae.py` | Arai Kanae |
+| `render.py` | Blender: flat light and shade, dark outlines |
+
+`Scripts\MakePortraits.ps1` makes them all and puts them in `Content\Data\Portraits`. It needs Python with numpy and OpenCV, and Blender 5. The game itself needs neither.

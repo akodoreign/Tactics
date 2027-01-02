@@ -226,6 +226,7 @@ private:
 	int32 FrameCount = 0;
 	bool bTouredBattle = false;
 	bool bTouredAim = false;
+	bool bTouredBust = false;
 	bool TourTitle();
 	bool TourToll(); // in BattleControllerFeel.cpp
 	bool TourGoal(); // there too

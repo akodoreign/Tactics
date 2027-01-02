@@ -1,13 +1,16 @@
 #include "SBattleHud.h"
 
 #include "GameSound.h"
+#include "Portraits.h"
 #include "TollPointer.h"
 #include "Fonts/FontMeasure.h"
 #include "SPadButton.h"
 #include "Framework/Application/SlateApplication.h"
+
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Styling/CoreStyle.h"
 #include "Styling/SlateTypes.h"
+#include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -512,10 +515,33 @@ void SBattleHud::Construct(const FArguments& Args)
 			+ SVerticalBox::Slot().AutoHeight()[DifficultyPanel()]
 		];
 
+	// A painted bust in a lower corner, looking in. Whoever has none yet leaves the corner empty.
+	const auto Bust = [this](bool bRight, TFunction<FString(C)> Who)
+	{
+		const auto Brush = [Owner = Owner, Who]() -> const FSlateBrush*
+		{
+			const ABattleController* X = Owner.Get();
+			return X && X->LoadError.IsEmpty() ? PortraitOf(Who(*X)) : nullptr;
+		};
+		return SNew(SBox).WidthOverride(480.f).HeightOverride(576.f)
+			.Visibility_Lambda([Brush]() { return Brush() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			[
+				SNew(SImage).Image_Lambda(Brush)
+				.RenderTransformPivot(FVector2D(0.5f, 0.5f))
+				.RenderTransform(FSlateRenderTransform(FScale2D(bRight ? -1.f : 1.f, 1.f)))
+			];
+	};
+	const TSharedRef<SWidget> Speaker = Bust(false, [](C X) { return X.Screen == EScreen::Story && X.Story.Num() > 0 ? X.Story[0].Who : FString(); });
+	const TSharedRef<SWidget> Striker = Bust(false, [](C X) { return X.Screen == EScreen::Aiming && X.Battle().Units.IsValidIndex(X.Selected) ? X.Battle().Units[X.Selected].Name : FString(); });
+	const TSharedRef<SWidget> Struck = Bust(true, [](C X) { return X.Screen == EScreen::Aiming && X.Battle().Units.IsValidIndex(X.Target) ? X.Battle().Units[X.Target].Name : FString(); });
+
 	ChildSlot
 	[
 		SNew(SOverlay)
 		.Visibility(EVisibility::SelfHitTestInvisible)
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom)[Speaker]
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(90.f, 0.f)[Striker]
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(90.f, 0.f)[Struck]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(22.f)
 		[
 			SNew(SVerticalBox)

@@ -57,6 +57,7 @@ Whichever was used last is in charge, and the hints on screen follow it.
 | `Source/FiveBells` | Board, figures, camera, input and HUD. |
 | `Source/FiveBells/Private/Synth.cpp` | Every sound and piece of music, computed at run time. The console command `FiveBells.WriteSounds` saves them as .wav files in `Saved/Sounds`. |
 | `Content/Data` | Units, chapters, chapter order and camp talks as JSON. |
+| `Content/Data/Portraits` | Painted faces, made by `Scripts/MakePortraits.ps1` from the formulas in `Tools/Portraits`. |
 | `Content/Art` | Materials, built by `Scripts/MakeMaterials.py`. |
 | `Docs/DESIGN.md` | Rules, formulas, story. |
 | `Docs/ROADMAP.md` | What is done and what is next. |

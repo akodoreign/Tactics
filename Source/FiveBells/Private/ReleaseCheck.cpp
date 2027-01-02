@@ -1,5 +1,6 @@
 #include "ReleaseCheck.h"
 
+#include "Portraits.h"
 #include "AudioDevice.h"
 #include "BattleController.h"
 #include "Engine/World.h"
@@ -68,6 +69,7 @@ void UReleaseCheck::Shot(const TCHAR* Name) const
 void UReleaseCheck::CheckData(const ABattleController& Game)
 {
 	Check(TEXT("is a packaged game: ") + FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir()), FPlatformProperties::RequiresCookedData());
+	Check(TEXT("portraits load"), PortraitOf(TEXT("Arai Kanae")) != nullptr);
 	Check(TEXT("campaign data loads ") + Game.LoadError, Game.LoadError.IsEmpty() && Game.Data.Chapters.Num() > 0);
 	for (const FString& Name : Game.Data.Chapters)
 	{

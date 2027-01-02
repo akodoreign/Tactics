@@ -17,13 +17,13 @@ Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the scr
 - [x] **12. Arts and close-ups.** One signature art for each hero. Close-ups of whoever speaks, figures that stir, finer panels and buttons.
 - [x] **13. Squirrels.** Five simulated players of rising skill, who log every blow and every foe's turn. From their data: foes with tempers, no more standoffs, Harsh set anew and a fourth difficulty, Merciless. See [PLAYTEST.md](PLAYTEST.md).
 - [x] **14. Even battles.** The peaks of Merciless smoothed, no rest on shrines for foes who have lost patience, and squirrels who press a beaten enemy. No battle played by an average or better squirrel lasts beyond 28 rounds.
+- [x] **15. Looks: one face.** Arai Kanae as a painted bust, in dialogue and in the forecast, made by formula in `Tools/Portraits`.
 
 ## Next: a finished game, growing as it goes
 The owner will play when the game feels finished, and is busy until then. So do not wait: take these from the top, one at a time, and finish each before the next. This is a marathon. The owner wants everything to expand along the way, the graphics too: start small and work up. After any change to rules, foes or chapters, send the squirrels (`Scripts\Squirrels.ps1`) and compare with [PLAYTEST.md](PLAYTEST.md).
 
 Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is small enough to push by itself. Look at the screenshots before and after, and compare the time a frame takes with the one under Known gaps.
 
-- [ ] **15. Looks: one face.** Arai Kanae as a painted bust, in dialogue and in the forecast.
 - [ ] **16. Save anywhere.** Leave in the middle of a battle and come back to the same turn, with the same luck and rewinds.
 - [ ] **17. Looks: every face.** Busts for all heroes, Uzen and the captains, and hatted or helmeted ones for common foes. The forecast laid out anew around two busts, with HP before and after.
 - [ ] **18. Captains with arts.** Each house's captain and Uzen get one art, announced before it can hurt, and shown on their card. Set the levels again from the squirrels.
@@ -42,6 +42,7 @@ Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is
 When the list runs low, propose the next round of growth to the owner instead of treating the game as closed. Other ideas are parked in [IDEAS.md](IDEAS.md).
 
 ### Making pictures and models
+- A new face: a class of its own beside `Tools/Portraits/kanae.py`, a line in `Scripts/MakePortraits.ps1`, and the picture named after the person. The game shows it by itself, on the left, and mirrored on the right when they are struck. On the computer this is made on, set `PORTRAIT_PYTHON` to `E:\TravelerStage\venv\Scripts\python.exe`.
 - The owner's own generators are in `Documents\Codex\Traveler-Tools\Build475\tools` (Apache-2.0, public in their Traveler repository): `head_model.py` for faces and hair, and builders for houses, trees, weapons, cloth and ground. The hair formula `tail.js` in their NeDO-Wardrobe folder may be published here too, by the owner's leave. That leave covers this file only.
 - Those folders are read-only. Copy the code that is needed into this repository, with its notice, where it came from, and that it was changed.
 - Traveler is a fan project set in somebody else's world. Use its methods. Take no portraits, models, costumes, clans, crests or dialogue from it.
