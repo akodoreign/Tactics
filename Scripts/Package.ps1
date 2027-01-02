@@ -38,6 +38,7 @@ foreach ($Run in 'first', 'second', 'every') {
     if ($Run -eq 'every') {
         # Every chapter and side road, played by itself. In a folder of its own, for a game without a save.
         New-Item -ItemType Directory -Force "$User\Every\Saved" | Out-Null
+        Copy-Item "$User\Saved\Settings.json" "$User\Every\Saved\Settings.json"
         $Arguments = @("`"-UserDir=$User\Every`"", '-EveryBattle') + $Arguments[1..($Arguments.Count - 1)]
         $Most = 25
     }

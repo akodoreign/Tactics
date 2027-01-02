@@ -37,11 +37,19 @@ Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is
 - [x] **26. Sound.** A sound for each kind of blow, hooves, and the air of a place (birds, crickets and an owl, or a river). A battle piece for the raiders, the Registry, Ishigane, Shiomi, Kurehana and the last chapter, and a change of piece every five rounds. Nobody has listened to any of it yet: it is only measured.
 - [x] **27. The first hour.** Lessons come when they are needed, now also for side roads, Travelers, scrolls and the arts that captains announce. The rules can be looked up at any time (H), and take their numbers from the rules themselves (`Guide.cpp`).
 - [x] **28. Other computers.** A graphics setting with a light choice, and text in three sizes. Measured with `Scripts\Play.ps1 -Shots <folder> -Extra -LightGraphics`; see PLAYTEST.md.
-- [ ] **29. Last pass.** Every screen looked at, every text read, every chapter played in the packaged game, a version number and a list of credits. Then tell the owner it is ready to play.
+- [x] **29. Last pass.** Every screen looked at, every text checked by a script, version 0.9, a page of credits. The packaged game plays all 24 battles to an end by itself whenever it is built. The owner has been told that it is ready to play. Version 1.0 is theirs to call.
+
+### The second round
+- [ ] **30. Houses.** Corners, doors, verandas and lanterns, and different roofs for a farm, a shop, a temple and a great house. They are the plainest thing on the board.
+- [ ] **31. New ground.** Two or three kinds of terrain that change how a battle is fought, such as tall reeds to hide in, ice that slides, or a roof to climb, so that new maps have new ideas.
+- [ ] **32. New foes and goals.** At least three foes who need a different answer, and two goals that are not in the game yet.
+- [ ] **33. The story goes on.** Plan a second part after the new bell, in DESIGN.md, before any map of it is written.
+- [ ] **34. Maps 25 to 34.** Two batches of five, chapters and side roads mixed.
+- [ ] **35. Merciless grows with the company.** The squirrels find it easy late in the game once every side road has been taken.
+- [ ] **36. Hair apart from the face,** so that the owner's hair formula can swing as far as it wants to.
 
 ### Round after round
 **Maps: 24 of about 100.** The owner's standing order: whenever this list is done, start another round that expands everything, until the game has about 100 maps. There is no need to ask before each round.
-- First thing in the next round: the houses. They are now the plainest thing on the board, long blocks with one repeated wall. They need corners, doors, verandas and different roofs for a farm, a shop, a temple and a great house.
 - Write the next round's milestones, then build them in order. Each round grows every side: story, heroes, foes, goals, terrain, camp, looks, sound and how well it plays.
 - A map counts when it has its own layout and its own idea and has passed the check. A mirrored or recoloured copy does not.
 - About five maps at a time, each batch finished and pushed. Mix main chapters with optional battles, so the story does not become a hundred battles long. Plan the larger story before writing a batch, and keep what DESIGN.md promises.
