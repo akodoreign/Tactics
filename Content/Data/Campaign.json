@@ -1,5 +1,5 @@
 {
-  "chapters": ["Chapter01", "Chapter02", "Chapter03", "Chapter04", "Chapter05", "Chapter06", "Chapter07", "Chapter08", "Chapter09", "Chapter10", "Chapter11", "Chapter12"],
+  "chapters": ["Chapter01", "Chapter02", "Chapter03", "Chapter04", "Chapter05", "Chapter06", "Chapter07", "Chapter08", "Chapter09", "Chapter10", "Chapter11", "Chapter12", "Chapter13", "Chapter14", "Chapter15"],
   "sides": [
     { "chapter": "Side01", "after": "Chapter02", "text": "Rokuta would like to mention a small matter of a stolen fare box. Four go." },
     { "chapter": "Side13", "after": "Chapter02", "text": "A barge has gone down with medicine for a sick village aboard. The woman who was sailing it is already swimming. Five go." },
@@ -17,7 +17,9 @@
     { "chapter": "Side05", "after": "Chapter08", "text": "Orie knows a room in the tower that nobody talks about. Only two fit through the door." },
     { "chapter": "Side15", "after": "Chapter11", "text": "It is spring everywhere except on one pond in the mountains. Rokuta has seen it, and would like to sell it. Four go." },
     { "chapter": "Side16", "after": "Chapter11", "text": "Somebody in the Low Fields sits up every night with a bow, guarding an empty ditch. Five go." },
-    { "chapter": "Side17", "after": "Chapter12", "text": "Two drum bands have been paid to make a noise on the same street. Nobody will say what the noise is for. Five go." }
+    { "chapter": "Side17", "after": "Chapter12", "text": "Two drum bands have been paid to make a noise on the same street. Nobody will say what the noise is for. Five go." },
+    { "chapter": "Side18", "after": "Chapter13", "text": "The Naruko stair has frozen over, and there is something cut into the top step that Orie has never been able to reach. Five go." },
+    { "chapter": "Side19", "after": "Chapter14", "text": "Two porters with seed rice, one mountain, and two roads made of ice. Five go." }
   ],
   "talks": [
     { "pair": ["yosai", "sayo"], "lines": [
@@ -414,6 +416,61 @@
       { "who": "Tomoshibi Fumi", "text": "And?" },
       { "who": "Naruko Orie", "text": "They were all still there. Every one. You had written them on the lantern." },
       { "who": "Tomoshibi Fumi", "text": "On the inside. The light goes through them. I thought that they would like the company." }
+    ] },
+    { "pair": ["kiyo", "sayo"], "lines": [
+      { "who": "Kiyo", "text": "You say that you will help. What day?" },
+      { "who": "Arai Kanae", "text": "Tomorrow." },
+      { "who": "Kiyo", "text": "Everybody says tomorrow. I have a stick at home with a notch in it for each time." },
+      { "who": "Arai Kanae", "text": "Then bring the stick. I will cut the next notch myself, and you can watch me be late." },
+      { "who": "Kiyo", "text": "Hm. Nobody has offered to hold the knife before." }
+    ] },
+    { "pair": ["kiyo", "sayo"], "lines": [
+      { "who": "Kiyo", "text": "You came on the day. I had nothing to cut." },
+      { "who": "Arai Kanae", "text": "What does one do with a stick like that, when it is finished?" },
+      { "who": "Kiyo", "text": "I have never got that far. Stir something, perhaps." }
+    ] },
+    { "pair": ["kiyo", "nagi"], "lines": [
+      { "who": "Shiomi Nagi", "text": "You frown at water as if it owed you money." },
+      { "who": "Kiyo", "text": "It does. You only ever meet it when it is rich. Down our end, it arrives late and has forgotten its purse." },
+      { "who": "Shiomi Nagi", "text": "I will have a word with the river." },
+      { "who": "Kiyo", "text": "Shout. It is getting on." }
+    ] },
+    { "pair": ["kiyo", "hatsu"], "lines": [
+      { "who": "Ishigane Hatsu", "text": "You have dug that hole three times, dear." },
+      { "who": "Kiyo", "text": "The first was not level. The second was level, and wrong." },
+      { "who": "Ishigane Hatsu", "text": "And this one?" },
+      { "who": "Kiyo", "text": "This one is for the soup pot. You said that it wobbled." }
+    ] },
+    { "pair": ["kiyo", "kanbei"], "lines": [
+      { "who": "Kanbei Roku", "text": "I have brought a shovel. I am told that I am not good with one." },
+      { "who": "Kiyo", "text": "You hold it like a halberd." },
+      { "who": "Kanbei Roku", "text": "It is the only way that I have been taught to hold anything." },
+      { "who": "Kiyo", "text": "Then the ditch had better surrender. Stand here. Push with the foot. There. Now you have done more than the last three captains." }
+    ] },
+    { "pair": ["chota", "sumire"], "lines": [
+      { "who": "Chota", "text": "I wrote you a marching song!" },
+      { "who": "Kurehana Sumire", "text": "It has five beats in a bar." },
+      { "who": "Chota", "text": "Yes! One for luck." },
+      { "who": "Kurehana Sumire", "text": "People have two legs, Chota." },
+      { "who": "Chota", "text": "That is why it is lucky if they get to the end." }
+    ] },
+    { "pair": ["chota", "haruka"], "lines": [
+      { "who": "Nobori Haruka", "text": "Play the fast one! My horse likes the fast one!" },
+      { "who": "Chota", "text": "That was the slow one. I was nervous." },
+      { "who": "Nobori Haruka", "text": "Then what is the fast one like?" },
+      { "who": "Chota", "text": "Nobody knows. I have never caught up with it." }
+    ] },
+    { "pair": ["chota", "gorou"], "lines": [
+      { "who": "Chota", "text": "Mister Gorou, how do you stand so still? I cannot do it. My hands go on without me." },
+      { "who": "Ishigane Gorou", "text": "I count, young man. Slowly, and only to four." },
+      { "who": "Chota", "text": "And then?" },
+      { "who": "Ishigane Gorou", "text": "Then I offer somebody tea. It takes care of most things after four." }
+    ] },
+    { "pair": ["chota", "kiyo"], "lines": [
+      { "who": "Chota", "text": "I could drum while you dig! It makes the work go faster!" },
+      { "who": "Kiyo", "text": "Go on, then." },
+      { "who": "Chota", "text": "How is it?" },
+      { "who": "Kiyo", "text": "I have dug half a hole twice as fast, and the other half not at all. Do it again. I want to see which half it is next time." }
     ] }
   ],
   "parts": [ {
@@ -441,7 +498,7 @@
     "last": "Five Bells was the old name for the realm. The children, who have only ever counted six, find that very funny."
   } ],
   "ending": {
-    "after": "Chapter12",
+    "after": "Chapter15",
     "title": "The Dry Spring",
     "lines": [
       { "who": "Sode", "text": "There is water in the fourth row. I have checked it three times. I keep thinking that somebody will come and say it was a mistake." },
@@ -487,7 +544,11 @@
       { "pair": ["gendo", "tamotsu"], "text": "Gendo has written down the story of the bandit in all its versions. He says that the truth is somewhere in the middle, at an inn." },
       { "pair": ["mitsue", "haruki"], "text": "There is always one empty seat in the back row of Mitsue's theatre. She bows to it first." },
       { "pair": ["shizue", "natsuko"], "text": "They have agreed on a signal. It is noodles." },
-      { "pair": ["yosai", "gendo"], "text": "Gendo keeps a folder on Yosai. It is very thick, and proves two different things completely." }
+      { "pair": ["yosai", "gendo"], "text": "Gendo keeps a folder on Yosai. It is very thick, and proves two different things completely." },
+      { "pair": ["kiyo", "sayo"], "text": "Kanae is at the ditch on the first day of every spring. Kiyo has stopped checking the road for her. She says so quite often." },
+      { "pair": ["kiyo", "kanbei"], "text": "Kanbei has his own shovel now. Kiyo carved his name on it, so that nobody would blame her." },
+      { "pair": ["kiyo", "chota"], "text": "Half of every ditch in the Low Fields is dug very fast. Kiyo has found out which half, and will not say." },
+      { "pair": ["chota", "sumire"], "text": "Sumire conducts. Chota follows, in his own time. There is one song that they have both finished, and people still talk about it." }
     ],
     "epilogues": [
       { "hero": "sayo", "text": "Arai Kanae reopened the foundry. Above the door she wrote her father's name, and what he did, and why." },
@@ -512,7 +573,9 @@
       { "hero": "mitsue", "text": "Mitsue opened a new play that autumn, about a foundry. She played the chancellor herself, and was so sorry for him that people wept." },
       { "hero": "tamotsu", "text": "Tamotsu got all six houses to sign one sheet of paper. It was a soup recipe. It was, he says, a start." },
       { "hero": "barge_sayo", "text": "Sayo built a new barge. It carries rice down, and medicine up, and anyone at all who looks as if they have not been sleeping." },
-      { "hero": "yosai", "text": "Yosai left before breakfast, and took the good ladle. His bowl was still warm. So was the one from the year before, says the cook, but nobody believes her." }
+      { "hero": "yosai", "text": "Yosai left before breakfast, and took the good ladle. His bowl was still warm. So was the one from the year before, says the cook, but nobody believes her." },
+      { "hero": "kiyo", "text": "Kiyo keeps the Long Ditch. There is a stick beside the sluice with one notch in it, and she says that it is enough for one stick." },
+      { "hero": "chota", "text": "Chota drums at every planting. The rows come out a little crooked. The rice has not complained, and neither has anybody who ate it." }
     ],
     "last": "The stone at the head of the ditch says that the water was lent. It does not say who lent it, or when they would like it back."
   }

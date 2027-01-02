@@ -1,0 +1,89 @@
+{
+  "title": "Chapter 15: One Season",
+  "hour": "dusk",
+  "harsh_levels": 3,
+  "merciless_levels": 10,
+  "objective": "Hold both winches for 5 rounds, then force Sode to retreat",
+  "goal": { "type": "stages", "stages": [{"type":"hold_ground","tiles":[[3,2],[13,2]],"need":2,"rounds":5,"objective":"Have a hero on both winches as a round ends, 5 times"},{"type":"defeat_leader","objective":"Force Sode to retreat","intro":[{"who":"Sode","text":"Stand away from the wheel. I have rung it four times, and I will ring it until this valley is a lake again."},{"who":"Arai Kanae","text":"It is cracked, Sode. My father cracked it, and it has woken the dead ever since. You have heard them. They walk in your fields."},{"who":"Sode","text":"They do not eat. I have two hundred who do. Somebody has to choose, and nobody else ever comes."}]}] },
+  "reward_rounds": 13,
+  "reward_retreats": 2,
+  "map": [
+    "WWWWWWWWWWWWWWWWW",
+    "##T..iiiiiii..T##",
+    "##.=.........=.##",
+    "####..=====..####",
+    "~~rr..=====..rr~~",
+    "~rrr...===...rrr~",
+    "~rr....===....rr~",
+    "g......===......g",
+    "...T...===...T...",
+    "=================",
+    ".....g.===.g.....",
+    "FF.....===.....FF",
+    "FFF....===....FFF"
+  ],
+  "heroes": [
+    { "unit": "sayo", "at": [8,2], "level": 16 },
+    { "unit": "gorou", "at": [6,3], "level": 16 },
+    { "unit": "hatsu", "at": [10,3], "level": 16 },
+    { "unit": "kanbei", "at": [8,3], "level": 16 },
+    { "unit": "orie", "at": [7,3], "level": 16, "stance": "wind" },
+    { "unit": "kiyo", "at": [4,2], "level": 16 },
+    { "unit": "nagi", "at": [12,2], "level": 16, "stance": "tide" },
+    { "unit": "fumi", "at": [7,2], "level": 16, "stance": "tide" },
+    { "unit": "jinpachi", "at": [9,2], "level": 16, "stance": "tide" },
+    { "unit": "tsuzura", "at": [11,2], "level": 16, "stance": "wind" },
+    { "unit": "sumire", "at": [5,2], "level": 16, "stance": "wind" },
+    { "unit": "itsuki", "at": [6,2], "level": 16, "stance": "wind" },
+    { "unit": "rokuta", "at": [10,2], "level": 16, "stance": "tide" },
+    { "unit": "haruka", "at": [7,4], "level": 16, "stance": "wind" },
+    { "unit": "suzu", "at": [9,4], "level": 16, "stance": "wind" }
+  ],
+  "foes": [
+    { "unit": "duellist", "at": [4,6], "level": 18, "mode": "charge", "name": "Hired Sword" },
+    { "unit": "duellist", "at": [12,6], "level": 18, "stance": "tide", "mode": "charge", "name": "Hired Sword" },
+    { "unit": "bulwark", "at": [7,8], "level": 18, "stance": "wind", "mode": "charge", "name": "Field Warden" },
+    { "unit": "bulwark", "at": [9,8], "level": 18, "mode": "charge", "name": "Field Warden" },
+    { "unit": "drummer", "at": [8,9], "level": 18, "stance": "tide", "mode": "charge", "name": "Village Drummer" },
+    { "unit": "archer", "at": [5,8], "level": 18, "stance": "wind", "mode": "charge", "name": "Bird Scarer" },
+    { "unit": "archer", "at": [11,8], "level": 18, "mode": "charge", "name": "Bird Scarer" },
+    { "unit": "levy", "at": [1,8], "level": 18, "mode": "hold", "charge_round": 2, "name": "Field Hand" },
+    { "unit": "levy", "at": [15,8], "level": 18, "stance": "wind", "mode": "hold", "charge_round": 2, "name": "Field Hand" },
+    { "unit": "bulwark", "at": [1,9], "level": 18, "stance": "tide", "mode": "hold", "charge_round": 3, "name": "Field Warden" },
+    { "unit": "bulwark", "at": [15,9], "level": 18, "stance": "wind", "mode": "hold", "charge_round": 3, "name": "Field Warden" },
+    { "unit": "drummer", "at": [8,12], "level": 18, "mode": "hold", "charge_round": 4, "name": "Village Drummer" },
+    { "unit": "duellist", "at": [6,11], "level": 18, "stance": "wind", "mode": "hold", "charge_round": 4, "name": "Hired Sword" },
+    { "unit": "smoke", "at": [10,11], "level": 18, "stance": "tide", "mode": "hold", "charge_round": 4 },
+    { "unit": "sode", "at": [8,10], "level": 21, "stance": "tide", "mode": "guard", "radius": 3, "leader": true, "stage": 2 },
+    { "unit": "bulwark", "at": [7,9], "level": 18, "mode": "guard", "radius": 3, "stage": 2, "name": "Field Warden" },
+    { "unit": "bulwark", "at": [9,9], "level": 18, "stance": "wind", "mode": "guard", "radius": 3, "stage": 2, "name": "Field Warden" },
+    { "unit": "drummer", "at": [8,11], "level": 18, "stance": "wind", "mode": "guard", "radius": 3, "stage": 2, "name": "Village Drummer" },
+    { "unit": "archer", "at": [6,10], "level": 18, "stance": "tide", "mode": "guard", "radius": 3, "stage": 2, "name": "Bird Scarer" }
+  ],
+  "unrested_level": 14,
+  "tolls": [
+    { "round": 3, "effect": "rising_tide", "tiles": [[7,6],[8,6],[9,6]] },
+    { "round": 6, "effect": "restless_rising", "tiles": [[0,7],[16,7]] },
+    { "round": 9, "effect": "turning" },
+    { "round": 12, "effect": "grave_fog" }
+  ],
+  "intro": [
+    { "who": "Arai Kanae", "text": "She is coming to shut it all. If both of these wheels go round, the whole stair goes under, and every name on it." },
+    { "who": "Chancellor Uzen", "text": "Then I shall read them now, while they are dry. Kindly do not wait for me." },
+    { "who": "Naruko Orie", "text": "You came all this way up? With your knees?" },
+    { "who": "Chancellor Uzen", "text": "I left them out once, because it was easier. I am not going to be late as well." },
+    { "who": "Arai Kanae", "text": "Somebody on each wheel. Nobody lets go. And when she comes, leave her to me. She wrote to me. I owe her an answer." }
+  ],
+  "victory": [
+    { "who": "Sode", "text": "That sound. Is that my charm? I thought that nobody would ever have to come for me." },
+    { "who": "Arai Kanae", "text": "Lean on me. Your fields are forty steps that way. You are going to walk into them and stand there, and it is going to be wet." },
+    { "who": "Sode", "text": "You won. Why would you shut the gates?" },
+    { "who": "Naruko Orie", "text": "She would not. I am going to. As far as the third step, and for one planting. They were keepers of the water, all four hundred and twelve of them. I asked myself what they would say, and then I felt rather foolish, because it is carved on the stair." },
+    { "who": "Sode", "text": "They are your dead." },
+    { "who": "Naruko Orie", "text": "Yes. And I shall sit beside it and say the ones that go under, every evening, until they come up again. You could come. It is less dull with two." },
+    { "who": "Ishigane Gorou", "text": "Three, miss. I will bring a pot." }
+  ],
+  "defeat": [
+    { "who": "Arai Kanae", "text": "She has the wheels. She is not wrong, and that is the worst of it. Up. We are going to go and not be wrong either." }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "title": "Side Road: Seed Rice",
+  "hour": "noon",
+  "harsh_levels": 2,
+  "merciless_levels": 6,
+  "objective": "Bring at least one porter over the mountain",
+  "goal": { "type": "escort", "units": ["porter"], "tiles": [[17,2],[17,3],[17,5],[17,6]], "need": 1 },
+  "reward_rounds": 10,
+  "map": [
+    "HHT....HH....T..HH",
+    "H.......rr........",
+    "..iiii....iiii....",
+    "......ii.....ii...",
+    "WWWWWWWWBBWWWWWWWW",
+    "...ii......ii.....",
+    "......iiii....ii..",
+    "H...rr..........H.",
+    "HH..T....HH..T..HH"
+  ],
+  "heroes": [
+    { "unit": "suzu", "at": [2,1], "level": 16, "stance": "wind" },
+    { "unit": "sumire", "at": [2,3], "level": 16, "stance": "wind" },
+    { "unit": "haruka", "at": [1,6], "level": 16, "stance": "wind" },
+    { "unit": "gorou", "at": [2,6], "level": 16 },
+    { "unit": "jinpachi", "at": [2,5], "level": 16, "stance": "tide" }
+  ],
+  "allies": [
+    { "unit": "porter", "at": [0,2], "level": 20 },
+    { "unit": "porter", "at": [0,5], "level": 20 }
+  ],
+  "foes": [
+    { "unit": "levy", "at": [8,2], "level": 14, "mode": "hold", "charge_round": 2, "name": "Hired Spear" },
+    { "unit": "duellist", "at": [11,3], "level": 16, "stance": "tide", "mode": "hold", "charge_round": 3, "name": "Hired Sword" },
+    { "unit": "archer", "at": [14,1], "level": 15, "stance": "wind", "mode": "guard", "radius": 1, "name": "Hired Bow" },
+    { "unit": "levy", "at": [8,5], "level": 14, "stance": "wind", "mode": "hold", "charge_round": 2, "name": "Hired Spear" },
+    { "unit": "duellist", "at": [11,6], "level": 16, "mode": "hold", "charge_round": 3, "name": "Hired Sword" },
+    { "unit": "archer", "at": [13,7], "level": 15, "stance": "tide", "mode": "zone", "group": 2, "name": "Hired Bow" },
+    { "unit": "skirmisher", "at": [15,2], "level": 15, "stance": "wind", "mode": "hold", "charge_round": 4, "name": "Hired Rider" },
+    { "unit": "bulwark", "at": [14,5], "level": 15, "mode": "guard", "radius": 2, "name": "Hired Shield" }
+  ],
+  "unrested_level": 14,
+  "tolls": [
+    { "round": 3, "effect": "grave_fog" },
+    { "round": 6, "effect": "deep_ring" },
+    { "round": 9, "effect": "turning" }
+  ],
+  "intro": [
+    { "who": "Nobori Suzu", "text": "Two roads, and both of them are ice. Can I have the steeper one?" },
+    { "who": "Tomoshibi Jinpachi", "text": "I have a charm here against falling. It says so on the front. On the back it says: results may vary." },
+    { "who": "Kurehana Sumire", "text": "This is late rice. Kiyo says that it can go in two weeks after the other kind. It is the last in three valleys, and Sode's swords would like to be paid with it." },
+    { "who": "Ishigane Gorou", "text": "One bag each way, then. If one of them falls in, we shall still have to go back for the other. So neither of them falls in." },
+    { "who": "Nobori Haruka", "text": "I will ride beside them! I will ride very, very slowly! I have been practising!" }
+  ],
+  "victory": [
+    { "who": "Porter", "text": "All dry. Every grain. Who do I give it to?" },
+    { "who": "Kurehana Sumire", "text": "I have been through the figures with Kiyo, twice. Late rice, and the ditch as far as it will run, and every pond that we can drain." },
+    { "who": "Ishigane Gorou", "text": "And is it enough, miss?" },
+    { "who": "Kurehana Sumire", "text": "No. It wants one gate shut, for one month. Sode was not lying to anybody. I had rather hoped that she was." },
+    { "who": "Nobori Suzu", "text": "Then somebody has to tell Orie." }
+  ],
+  "defeat": [
+    { "who": "Tomoshibi Jinpachi", "text": "The results varied. Shall we go back to the top? I have a second charm. It has a picture of a duck on it." }
+  ]
+}

@@ -42,6 +42,9 @@
     { "unit": "duellist", "at": [8,3], "level": 15, "stance": "tide", "mode": "hold", "charge_round": 3, "name": "Hired Sword" }
   ],
   "unrested_level": 12,
+  "joins": [
+    { "unit": "chota", "level": 14 }
+  ],
   "intro": [
     { "who": "Kurehana Sumire", "text": "Two bands, one street, and both have been hired for the same night. By the same woman, with the same rice." },
     { "who": "Nobori Haruka", "text": "They are trying to drown each other out! It is wonderful! I cannot hear a thing!" },
@@ -54,7 +57,8 @@
     { "who": "Kurehana Sumire", "text": "Which other thing?" },
     { "who": "Drum Mistress Hana", "text": "She would not say. A bell, I think. She had one in a cart, under a cloth. It hummed, when nobody had touched it." },
     { "who": "Kurehana Sumire", "text": "And she pays in rice from next autumn. I have seen the book. If there is no planting, then there is no autumn, and she owes everybody in three valleys." },
-    { "who": "Kurehana Itsuki", "text": "So she has already bet everything that she has." }
+    { "who": "Kurehana Itsuki", "text": "So she has already bet everything that she has." },
+    { "who": "Chota", "text": "Excuse me! I was with both bands. Neither of them wants me back. I come in late, you see. Could you use somebody late?" }
   ],
   "defeat": [
     { "who": "Nobori Haruka", "text": "What? I said, what? Oh. We lost? I thought that they were clapping!" }

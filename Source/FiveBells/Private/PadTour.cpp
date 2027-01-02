@@ -269,7 +269,7 @@ bool ABattleController::TourEnding()
 			GatherEveryone();
 			PlayEnding(Data.Ending);
 			while (Screen == EScreen::Story) { NextLine(); }
-			TourCheck(TEXT("a place for everyone at the end"), Roster.Num() == 23 && Stage->Figures.Num() == Roster.Num());
+			TourCheck(TEXT("a place for everyone at the end"), Roster.Num() == 25 && Stage->Figures.Num() == Roster.Num());
 		},
 		[]() {},
 		[this]() { Shot(TEXT("20_ending_everyone")); },

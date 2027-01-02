@@ -6,7 +6,7 @@ namespace FiveBells
 {
 	bool FArt::NeedsTarget() const
 	{
-		return Kind == EArt::Pin || Kind == EArt::Shove || Kind == EArt::Swap || Kind == EArt::Expose || Kind == EArt::Encore || Kind == EArt::Lure || Kind == EArt::Parley || Kind == EArt::Cure;
+		return Kind == EArt::Pin || Kind == EArt::Shove || Kind == EArt::Swap || Kind == EArt::Expose || Kind == EArt::Encore || Kind == EArt::Lure || Kind == EArt::Parley || Kind == EArt::Cure || Kind == EArt::Flood || Kind == EArt::Offbeat;
 	}
 
 	bool FBattle::CanUseArt(int32 Id) const
@@ -29,6 +29,8 @@ namespace FiveBells
 		case EArt::Mend:
 			return Units.ContainsByPredicate([&U](const FUnit& X) { return X.IsActive() && X.Team == U.Team && X.HP < X.Stats.MaxHP && Distance(X.Pos, U.Pos) <= U.Art.Range; });
 		case EArt::Pin:
+		case EArt::Flood:
+		case EArt::Offbeat:
 		case EArt::Shove:
 		case EArt::Swap:
 		case EArt::Expose:
@@ -91,7 +93,7 @@ namespace FiveBells
 			{
 				continue;
 			}
-			if ((U.Art.Kind == EArt::Pin && !Foe.bPinned) || U.Art.Kind == EArt::Expose || (U.Art.Kind == EArt::Lure && LureTile(U, Foe) != Foe.Pos)
+			if ((U.Art.Kind == EArt::Pin && !Foe.bPinned) || U.Art.Kind == EArt::Expose || (U.Art.Kind == EArt::Offbeat && !Foe.bOffbeat) || (U.Art.Kind == EArt::Flood && FloodedBy(Foe.Pos).Num() > 0) || (U.Art.Kind == EArt::Lure && LureTile(U, Foe) != Foe.Pos)
 				|| (U.Art.Kind == EArt::Parley && Foe.Team != ETeam::Unrested && !Foe.bLeader && Foe.HP * 2 <= Foe.Stats.MaxHP) || (U.Art.Kind == EArt::Shove && ShovePath(U, Foe).Num() > 0))
 			{
 				Out.Add(Foe.Id);
@@ -290,6 +292,16 @@ namespace FiveBells
 		}
 		case EArt::Encore:
 			Units[Target].bMoved = Units[Target].bActed = false;
+			break;
+		case EArt::Offbeat:
+			Units[Target].bOffbeat = true;
+			break;
+		case EArt::Flood:
+			for (const FIntPoint& P : FloodedBy(Units[Target].Pos))
+			{
+				FloodTile(P);
+			}
+			Out.AddDefaulted_GetRef().Type = EEvent::TilesChanged;
 			break;
 		case EArt::Expose:
 			Units[Target].Braced -= Art.Amount;

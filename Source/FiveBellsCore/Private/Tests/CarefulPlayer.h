@@ -281,6 +281,24 @@ namespace FiveBells
 							Target = X.Id;
 						}
 						break;
+					case EArt::Flood: // whoever is about to wade up to someone, and the more on dry ground the better
+						if (Foes.Contains(X.Id) && !Threat[X.Id].IsEmpty() && !X.bWader)
+						{
+							const float Weight = 1.5f * B.Units.FilterByPredicate([&](const FUnit& Foe) { return Foe.IsActive() && Hero.IsHostileTo(Foe) && Distance(Foe.Pos, X.Pos) <= 1; }).Num() + 3.f;
+							if (Weight > Worth)
+							{
+								Worth = Weight;
+								Target = X.Id;
+							}
+						}
+						break;
+					case EArt::Offbeat: // a trait is worth taking away, and so is a captain's strength
+						if (Foes.Contains(X.Id) && (X.Trait != ETrait::None ? 7.f : X.bLeader ? 4.5f : 2.f) > Worth)
+						{
+							Worth = X.Trait != ETrait::None ? 7.f : X.bLeader ? 4.5f : 2.f;
+							Target = X.Id;
+						}
+						break;
 					case EArt::Riddle: // a crowd
 						Worth += X.IsActive() && Hero.IsHostileTo(X) && !X.bPinned && Distance(X.Pos, Hero.Pos) <= Hero.Art.Range ? 2.2f : 0.f;
 						break;

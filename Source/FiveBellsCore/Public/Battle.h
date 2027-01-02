@@ -34,6 +34,7 @@ namespace FiveBells
 		/** From this round on every foe charges, whatever its orders, so no battle can end in a standoff. */
 		static constexpr int32 DrumRange = 2;
 		static constexpr int32 DrumDamage = 2;
+		static constexpr int32 OffbeatDamage = 2;
 		static constexpr int32 PatienceRound = 15;
 		/** Whether this foe will stay where it stands: it holds, and neither the time nor a wound has moved it. */
 		bool IsRooted(const FUnit& U) const;
@@ -156,6 +157,10 @@ namespace FiveBells
 		void Slide(int32 Id, FIntPoint Way, int32 Steps, TArray<FBattleEvent>& Out);
 
 		// In BattleGoals.cpp
+		/** Puts a tile under water for three rounds: dry ground becomes shallows, and shallows deep. */
+		bool FloodTile(FIntPoint P);
+		/** The dry tiles that letting the water in around here would reach. */
+		TArray<FIntPoint> FloodedBy(FIntPoint Middle) const;
 		void OpenGate(FIntPoint Gate, TArray<FBattleEvent>& Out);
 		/** A courier's whole turn: on toward the way out, and a blow at whoever they end up beside. */
 		void RunCourier(int32 Id, TArray<FBattleEvent>& Out);

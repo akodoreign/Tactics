@@ -13,7 +13,7 @@ void ABattleController::PlayEnding(const FEnding& Ending)
 	// Loose rows in front of the bell, the closest places first.
 	const FIntPoint Bell(5, 4);
 	const FIntPoint Places[] = { { -1, 1 }, { 1, 1 }, { -2, 1 }, { 2, 1 }, { 0, 2 }, { -2, 0 }, { 2, 0 }, { -1, 2 }, { 1, 2 }, { -3, 1 }, { 3, 1 }, { -2, 2 }, { 2, 2 }, { -3, 0 },
-		{ 3, 0 }, { -3, 2 }, { 3, 2 }, { 0, 3 }, { -1, 3 }, { 1, 3 }, { -2, 3 }, { 2, 3 }, { 3, 3 } };
+		{ 3, 0 }, { -3, 2 }, { 3, 2 }, { 0, 3 }, { -1, 3 }, { 1, 3 }, { -2, 3 }, { 2, 3 }, { 3, 3 }, { -3, 3 }, { -4, 2 } };
 	TArray<FUnit> Standing = Roster;
 	Standing.SetNum(FMath::Min(Standing.Num(), static_cast<int32>(UE_ARRAY_COUNT(Places))));
 	for (FUnit& U : Standing)

@@ -1,0 +1,63 @@
+{
+  "title": "Side Road: The Frozen Stair",
+  "hour": "night",
+  "harsh_levels": 3,
+  "merciless_levels": 8,
+  "objective": "Bring Naruko Orie to the top step",
+  "goal": { "type": "reach", "unit": "orie", "tiles": [[4,0],[5,0],[6,0]] },
+  "reward_rounds": 9,
+  "map": [
+    "####SSS####",
+    "####...####",
+    "##...i...##",
+    "##.iiiii.##",
+    "##.i###i.##",
+    "W..i###i..W",
+    "#iiiiiiiii#",
+    "W.i.###.i.W",
+    "W.i.###.i.W",
+    "#iiiiiiiii#",
+    "WW..iii..WW",
+    "WWW.iii.WWW",
+    "WWW.....WWW",
+    "WWWW...WWWW"
+  ],
+  "heroes": [
+    { "unit": "orie", "at": [5,12], "level": 16, "stance": "wind" },
+    { "unit": "sayo", "at": [4,12], "level": 16 },
+    { "unit": "kiyo", "at": [6,12], "level": 16 },
+    { "unit": "nagi", "at": [4,13], "level": 16, "stance": "tide" },
+    { "unit": "tsuzura", "at": [6,13], "level": 16, "stance": "wind" }
+  ],
+  "foes": [
+    { "unit": "bulwark", "at": [4,9], "level": 15, "stance": "tide", "mode": "charge", "name": "Hired Shield" },
+    { "unit": "bulwark", "at": [6,9], "level": 15, "mode": "charge", "name": "Hired Shield" },
+    { "unit": "sealbow", "at": [2,7], "level": 15, "stance": "wind", "mode": "charge", "name": "Hired Bow" },
+    { "unit": "bulwark", "at": [5,6], "level": 15, "stance": "wind", "mode": "guard", "radius": 3, "name": "Hired Shield" },
+    { "unit": "sealbow", "at": [3,2], "level": 15, "mode": "guard", "radius": 2, "name": "Hired Bow" },
+    { "unit": "duellist", "at": [7,2], "level": 15, "stance": "tide", "mode": "guard", "radius": 2, "name": "Hired Sword" }
+  ],
+  "unrested_level": 14,
+  "tolls": [
+    { "round": 3, "effect": "grave_fog" },
+    { "round": 6, "effect": "rising_tide", "tiles": [[4,10],[5,10],[6,10]] },
+    { "round": 9, "effect": "deep_ring" }
+  ],
+  "intro": [
+    { "who": "Naruko Orie", "text": "This is where I learned to walk. Down, mostly." },
+    { "who": "Kiyo", "text": "It is frozen right through. In spring! Who would stand on this all night, for rice that has not been planted?" },
+    { "who": "Tsuzura", "text": "People who were promised it. Sode has put a guard on every road to the dam. This one goes up the back." },
+    { "who": "Naruko Orie", "text": "There is something cut into the top step. My grandmother used to read it to me, and I only listened to the rhyme. I was five. I have been sorry about it for some time." },
+    { "who": "Arai Kanae", "text": "Then we go up. Mind the edges, all of you. One good push here goes a long way." }
+  ],
+  "victory": [
+    { "who": "Naruko Orie", "text": "Here. Under the ice. Long is the ditch, and low is the field. Dig it in autumn, in spring it will yield." },
+    { "who": "Kiyo", "text": "That is the Long Ditch. That is a children's song! We sing it at planting! There is no Long Ditch." },
+    { "who": "Naruko Orie", "text": "There was. Naruko dug it, so that your fields would drink before anybody had thought of a dam. Then we were cut out of the registry, and I suppose that the ditch was cut out with us." },
+    { "who": "Kiyo", "text": "Where does it begin?" },
+    { "who": "Naruko Orie", "text": "The song says. I shall have to sing it. Please look at something else while I do." }
+  ],
+  "defeat": [
+    { "who": "Naruko Orie", "text": "I have fallen down these steps before. It was easier when I was smaller. Once more." }
+  ]
+}

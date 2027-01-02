@@ -406,7 +406,7 @@ void ABattleController::OpenCamp()
 
 	// Seats round the fire, the closest first.
 	const FIntPoint Fire(5, 4);
-	const FIntPoint Seats[] = { { -1, -1 }, { 1, -1 }, { -2, 0 }, { 2, 0 }, { -1, 1 }, { 1, 1 }, { 0, -2 }, { 0, 2 }, { -2, -2 }, { 2, -2 }, { -2, 2 }, { 2, 2 }, { -3, -1 }, { 3, -1 }, { -3, 1 }, { 3, 1 }, { 0, -3 }, { -1, 3 }, { 1, 3 }, { -4, 0 }, { 0, 3 }, { -2, -3 }, { 2, -3 } };
+	const FIntPoint Seats[] = { { -1, -1 }, { 1, -1 }, { -2, 0 }, { 2, 0 }, { -1, 1 }, { 1, 1 }, { 0, -2 }, { 0, 2 }, { -2, -2 }, { 2, -2 }, { -2, 2 }, { 2, 2 }, { -3, -1 }, { 3, -1 }, { -3, 1 }, { 3, 1 }, { 0, -3 }, { -1, 3 }, { 1, 3 }, { -4, 0 }, { 0, 3 }, { -2, -3 }, { 2, -3 }, { -3, 3 }, { 3, 3 } };
 	TArray<FUnit> Seated = Roster;
 	Seated.SetNum(FMath::Min(Seated.Num(), static_cast<int32>(UE_ARRAY_COUNT(Seats))));
 	for (FUnit& U : Seated)
@@ -425,14 +425,14 @@ void ABattleController::OpenCamp()
 /** For a look at the scenes with the largest company there can be. */
 void ABattleController::GatherEveryone()
 {
-	for (const TCHAR* Key : { TEXT("orie"), TEXT("kanbei"), TEXT("natsuko"), TEXT("rensei"), TEXT("gendo"), TEXT("shizue"), TEXT("haruki"), TEXT("mitsue"), TEXT("tamotsu"), TEXT("barge_sayo"), TEXT("yosai") })
+	for (const TCHAR* Key : { TEXT("orie"), TEXT("kanbei"), TEXT("kiyo"), TEXT("chota"), TEXT("natsuko"), TEXT("rensei"), TEXT("gendo"), TEXT("shizue"), TEXT("haruki"), TEXT("mitsue"), TEXT("tamotsu"), TEXT("barge_sayo"), TEXT("yosai") })
 	{
 		if (!Campaign.Hero(Key))
 		{
 			FHeroRecord& H = Campaign.Heroes.AddDefaulted_GetRef();
 			H = Campaign.Heroes[0];
 			H.Key = Key;
-			H.bTraveler = Campaign.Heroes.Num() > 14;
+			H.bTraveler = Campaign.Heroes.Num() > 15;
 		}
 	}
 }
@@ -1386,7 +1386,7 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 					Stage->SetSpent(Event.Target, false);
 				}
 				Stage->Burst(EMote::Dust, Stage->Figures[Event.Target].Home + FVector(0, 0, 8), 14);
-				Float(Event.Target, U.Art.Kind == EArt::Pin ? TEXT("Pinned") : U.Art.Kind == EArt::Cure ? TEXT("Made whole") : U.Art.Kind == EArt::Parley ? TEXT("Persuaded") : U.Art.Kind == EArt::Lure ? TEXT("Lured") : U.Art.Kind == EArt::Encore ? TEXT("Acts again") : U.Art.Kind == EArt::Expose ? TEXT("Exposed") : U.Art.Kind == EArt::Swap ? TEXT("Changes places") : TEXT("Pushed"), Note);
+				Float(Event.Target, U.Art.Kind == EArt::Pin ? TEXT("Pinned") : U.Art.Kind == EArt::Flood ? TEXT("Wet feet") : U.Art.Kind == EArt::Offbeat ? TEXT("Off the beat") : U.Art.Kind == EArt::Cure ? TEXT("Made whole") : U.Art.Kind == EArt::Parley ? TEXT("Persuaded") : U.Art.Kind == EArt::Lure ? TEXT("Lured") : U.Art.Kind == EArt::Encore ? TEXT("Acts again") : U.Art.Kind == EArt::Expose ? TEXT("Exposed") : U.Art.Kind == EArt::Swap ? TEXT("Changes places") : TEXT("Pushed"), Note);
 			}
 		}
 		return EventTime > 0.9f;
@@ -2080,7 +2080,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 				TourSave = CampaignToJson(Campaign);
 				GatherEveryone();
 				OpenCamp();
-				Check(TEXT("a seat for everyone"), Roster.Num() == 23 && Stage->Figures.Num() == Roster.Num());
+				Check(TEXT("a seat for everyone"), Roster.Num() == 25 && Stage->Figures.Num() == Roster.Num());
 			}
 			ShowCampTab(TouredSides % 4);
 			for (int32 I = 0; TouredSides == 5 && I < Stage->Figures.Num(); ++I)
@@ -2254,8 +2254,9 @@ void ABattleController::TakeShots(float DeltaSeconds)
 	case 35: // someone who did not fight here has joined
 		if (ShotClock > 0.5f)
 		{
-			Check(TEXT("Kanbei joins at camp"), Banner == TEXT("Kanbei Roku joins the company") && Campaign.Hero(TEXT("kanbei")) && Roster.Num() == 14);
-			Shot(TEXT("13_Chapter09_joins"));
+			const bool bKiyo = ChapterName == TEXT("Chapter13");
+			Check(TEXT("someone joins at camp"), Banner == FString(bKiyo ? TEXT("Kiyo") : TEXT("Kanbei Roku")) + TEXT(" joins the company") && Campaign.Hero(bKiyo ? TEXT("kiyo") : TEXT("kanbei")) && Roster.Num() == (bKiyo ? 15 : 14));
+			Shot(*FString::Printf(TEXT("13_%s_joins"), *ChapterName));
 			Next();
 			ShotStep = 50;
 		}

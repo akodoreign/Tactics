@@ -759,6 +759,26 @@ bool FArtsTest::RunTest(const FString&)
 	TestTrue(TEXT("Riddle"), B.UseArt(0, INDEX_NONE, Out));
 	TestTrue(TEXT("stops foes, and no friends"), B.Units[1].bPinned && !B.Units[2].bPinned && !B.Units[0].bPinned);
 
+	B = With(EArt::Offbeat, 0, 4);
+	B.Units[1].Trait = ETrait::Shield;
+	const int32 Struck = B.Forecast(1, B.Units[1].Pos, 0, EStance::Stone).Attacker.Damage;
+	TestTrue(TEXT("Off the beat"), B.UseArt(0, 1, Out));
+	TestTrue(TEXT("their trait is gone"), !B.Units[1].Has(ETrait::Shield) && !B.CanUseArt(0));
+	TestEqual(TEXT("and so is some of their strength"), B.Forecast(1, B.Units[1].Pos, 0, EStance::Stone).Attacker.Damage, FMath::Max(1, Struck - FBattle::OffbeatDamage));
+	PassRound(B);
+	TestTrue(TEXT("until their next turn is over"), B.Units[1].Has(ETrait::Shield));
+
+	B = With(EArt::Flood, 0, 3);
+	B.Units[0].HP = B.Units[0].Stats.MaxHP = B.Units[1].HP = B.Units[1].Stats.MaxHP = 200;
+	const FIntPoint Dry = B.Units[1].Pos;
+	TestTrue(TEXT("Let the water in"), B.UseArt(0, 1, Out));
+	TestTrue(TEXT("Shallows under them, and beside them"), B.Grid.At(Dry) == ETerrain::Shallows && B.Grid.At(Dry + FIntPoint(1, 0)) == ETerrain::Shallows);
+	TestFalse(TEXT("Nothing dry is left to flood"), B.CanUseArt(0));
+	PassRound(B);
+	PassRound(B);
+	PassRound(B);
+	TestEqual(TEXT("It runs off after three rounds"), B.Grid.At(Dry), ETerrain::Plain);
+
 	B = With(EArt::Cure, 0, 3);
 	TestFalse(TEXT("Nobody is ill"), B.CanUseArt(0));
 	AddAlly(B, FIntPoint(0, 2)).HP = 1;

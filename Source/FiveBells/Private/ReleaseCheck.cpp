@@ -157,7 +157,7 @@ void UReleaseCheck::Tick(float DeltaTime)
 			bBattleSeen = true;
 			if (!Ways.IsValidIndex(Way))
 			{
-				Check(FString::Printf(TEXT("%d battles played"), Ways.Num()), Ways.Num() >= 24);
+				Check(FString::Printf(TEXT("%d battles played"), Ways.Num()), Ways.Num() >= 34);
 				UGameplayStatics::SetGlobalTimeDilation(&World, 1.f);
 				Step = 5;
 				Since = FPlatformTime::Seconds();

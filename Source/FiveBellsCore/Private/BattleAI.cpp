@@ -311,7 +311,19 @@ namespace FiveBells
 			if (Best != INDEX_NONE)
 			{
 				OutCost = Far.Cost[Best];
-				return Along(U, Grid.PathTo(Far, Grid.Point(Best)));
+				const FIntPoint Step = Along(U, Grid.PathTo(Far, Grid.Point(Best)));
+				if (Step != U.Pos || !U.bAlly || Wanted(U.Pos))
+				{
+					return Step;
+				}
+				// Friends stand wherever this one could stop. So go round them, if there is a way.
+				TArray<FUnit> Solid = Units;
+				for (FUnit& X : Solid)
+				{
+					X.Team = X.Id == U.Id ? X.Team : U.Team == ETeam::Player ? ETeam::Enemy : ETeam::Player;
+				}
+				const FReach Around = Grid.Search(U, Solid, MAX_int32 / 2);
+				return Around.Cost[Best] == INDEX_NONE ? U.Pos : Along(U, Grid.PathTo(Around, Grid.Point(Best)));
 			}
 		}
 		return U.Pos;

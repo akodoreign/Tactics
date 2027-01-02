@@ -2,7 +2,7 @@
 # Python needs numpy and OpenCV. Set PORTRAIT_PYTHON and BLENDER if they are not found. -Draft is quick and coarse.
 # -Who Gorou,Nagi draws only those.
 param([string[]]$Who = @('Kanae', 'Gorou', 'Nagi', 'Itsuki', 'Fumi', 'Haruka', 'Rokuta', 'Sumire', 'Hatsu', 'Jinpachi', 'Suzu', 'Tsuzura', 'Orie', 'Kanbei', 'Uzen', 'Levy', 'Archer', 'Warden', 'Outrider', 'Wrecker', 'Smoke', 'Skirmisher', 'Reeve', 'Sealbow', 'RidgeGuard',
-    'RidgeCaptain', 'TideSpear', 'TideCaptain', 'SilkBow', 'SilkCaptain', 'Unrested', 'Runner', 'Bulwark', 'Duellist', 'Drummer', 'Natsuko'), [switch]$Draft)
+    'RidgeCaptain', 'TideSpear', 'TideCaptain', 'SilkBow', 'SilkCaptain', 'Unrested', 'Kiyo', 'Chota', 'Sode', 'Runner', 'Bulwark', 'Duellist', 'Drummer', 'Natsuko'), [switch]$Draft)
 $ErrorActionPreference = 'Stop'
 $Tools = Join-Path (Split-Path $PSScriptRoot) 'Tools\Portraits'
 $Out = Join-Path (Split-Path $PSScriptRoot) 'Content\Data\Portraits'
@@ -25,6 +25,7 @@ $People = @{
     Levy = @('foes', 'levy'); Archer = @('foes', 'archer'); Warden = @('foes', 'warden'); Outrider = @('foes', 'outrider'); Wrecker = @('foes', 'wrecker'); Smoke = @('foes', 'smoke')
     Skirmisher = @('foes', 'skirmisher'); Reeve = @('foes', 'reeve'); Sealbow = @('foes', 'sealbow'); RidgeGuard = @('foes', 'ridge_guard'); RidgeCaptain = @('foes', 'ridge_captain')
     TideSpear = @('foes', 'tide_spear'); TideCaptain = @('foes', 'tide_captain'); SilkBow = @('foes', 'silk_bow'); SilkCaptain = @('foes', 'silk_captain'); Unrested = @('foes', 'unrested')
+    Kiyo = @('lowfields', 'kiyo'); Chota = @('lowfields', 'chota'); Sode = @('lowfields', 'sode')
     Runner = @('foes', 'runner'); Bulwark = @('foes', 'bulwark'); Duellist = @('foes', 'duellist'); Drummer = @('foes', 'drummer')
 }
 $Python = if ($env:PORTRAIT_PYTHON) { $env:PORTRAIT_PYTHON } else { (Get-Command python).Source }

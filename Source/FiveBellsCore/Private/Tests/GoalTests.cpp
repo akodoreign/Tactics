@@ -543,4 +543,32 @@ bool FGoalDataTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAllyRoundTest, "FiveBells.Goals.AlliesGoRound", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FAllyRoundTest::RunTest(const FString&)
+{
+	// A villager with move 2, and two friends on the straight way.
+	FBattle B;
+	B.Grid.Width = 7;
+	B.Grid.Height = 2;
+	B.Grid.Tiles.Init(ETerrain::Plain, 14);
+	B.Goal.Type = EGoal::Escort;
+	B.Goal.Tiles = { FIntPoint(6, 0) };
+	const auto Add = [&B](FIntPoint At, bool bAlly)
+	{
+		FUnit& U = B.Units.AddDefaulted_GetRef();
+		U.Id = B.Units.Num() - 1;
+		U.Pos = At;
+		U.bAlly = U.bInGoal = bAlly;
+		U.Move = 2;
+		U.HP = U.Stats.MaxHP = 10;
+	};
+	Add(FIntPoint(0, 0), true);
+	Add(FIntPoint(1, 0), false);
+	Add(FIntPoint(2, 0), false);
+	TArray<FBattleEvent> Out;
+	B.EndPlayerPhase(Out);
+	TestEqual(TEXT("They go round whoever stands in the way"), B.Units[0].Pos, FIntPoint(1, 1));
+	return true;
+}
+
 #endif

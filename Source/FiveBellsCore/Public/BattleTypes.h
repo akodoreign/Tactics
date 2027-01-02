@@ -85,7 +85,9 @@ namespace FiveBells
 		Lure, // a foe comes to stand beside this hero
 		Parley, // a tired foe, but no captain, goes home
 		Cure, // a friend is made whole
-		Riddle // no foe nearby can walk in its next phase
+		Riddle, // no foe nearby can walk in its next phase
+		Flood, // the ground under a foe, and around it, becomes shallows for three rounds
+		Offbeat // a foe loses its trait, and hits less hard, until its next phase is over
 	};
 
 	/** A scroll that teaches a way of fighting. Whoever carries it fights that way. */
@@ -161,6 +163,7 @@ namespace FiveBells
 		int32 Keen = 0;            // extra damage for the next attack this phase, which cannot miss
 		bool bScrollUsed = false;  // Void works once in a battle
 		bool bPinned = false;      // cannot walk until the end of its next phase
+		bool bOffbeat = false;     // no trait, and weaker blows, until the end of its next phase
 
 		// Enemy behaviour
 		ETemper Temper = ETemper::Cunning;
@@ -171,6 +174,7 @@ namespace FiveBells
 		int32 ChargeRound = 0; // 0 = never
 		FIntPoint Post = FIntPoint::ZeroValue;
 
+		bool Has(ETrait Which) const { return Trait == Which && !bOffbeat; }
 		bool IsActive() const { return !bRetreated && !bArrived && !bWaiting; }
 		/** One of the company, not a guest. */
 		bool IsHero() const { return Team == ETeam::Player && !bAlly; }

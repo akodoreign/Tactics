@@ -1,0 +1,83 @@
+{
+  "title": "Chapter 13: Her Side of the Water",
+  "hour": "night",
+  "harsh_levels": 3,
+  "merciless_levels": 9,
+  "objective": "Bring 3 of the 4 villagers to the south road",
+  "goal": { "type": "escort", "units": ["villager"], "tiles": [[6,11],[7,11],[8,11],[9,11]], "need": 3 },
+  "reward_rounds": 9,
+  "reward_retreats": 1,
+  "map": [
+    "FF..rr......FFFF",
+    "F..####..rr..FFF",
+    "...####..rr....F",
+    "......==......rr",
+    ".rrr..==..rr..rr",
+    ".rrr..==..rr....",
+    "g.....==.......g",
+    "~~~~BB~~~~BB~~~~",
+    "....==....==....",
+    ".H..==....==..H.",
+    "....===..===....",
+    "FF...======...FF"
+  ],
+  "heroes": [
+    { "unit": "sayo", "at": [7,5], "level": 14 },
+    { "unit": "gorou", "at": [8,4], "level": 14 },
+    { "unit": "fumi", "at": [6,5], "level": 14, "stance": "tide" },
+    { "unit": "nagi", "at": [9,5], "level": 14, "stance": "tide" },
+    { "unit": "hatsu", "at": [5,4], "level": 14 },
+    { "unit": "kanbei", "at": [8,3], "level": 14 },
+    { "unit": "orie", "at": [5,5], "level": 14, "stance": "wind" },
+    { "unit": "itsuki", "at": [8,6], "level": 14, "stance": "wind" },
+    { "unit": "sumire", "at": [5,6], "level": 14, "stance": "wind" },
+    { "unit": "tsuzura", "at": [4,6], "level": 14, "stance": "wind" }
+  ],
+  "allies": [
+    { "unit": "villager", "at": [6,3], "level": 14 },
+    { "unit": "villager", "at": [7,3], "level": 14 },
+    { "unit": "villager", "at": [6,4], "level": 14 },
+    { "unit": "villager", "at": [7,4], "level": 14 }
+  ],
+  "foes": [
+    { "unit": "duellist", "at": [11,3], "level": 16, "mode": "charge", "name": "Hired Sword" },
+    { "unit": "duellist", "at": [2,3], "level": 16, "stance": "tide", "mode": "charge", "name": "Hired Sword" },
+    { "unit": "bulwark", "at": [12,6], "level": 16, "stance": "wind", "mode": "charge", "name": "Hired Shield" },
+    { "unit": "bulwark", "at": [1,6], "level": 16, "mode": "charge", "name": "Hired Shield" },
+    { "unit": "archer", "at": [8,1], "level": 16, "stance": "wind", "mode": "charge", "name": "Hired Bow" },
+    { "unit": "archer", "at": [13,3], "level": 16, "mode": "charge", "name": "Hired Bow" },
+    { "unit": "levy", "at": [4,9], "level": 16, "stance": "tide", "mode": "hold", "charge_round": 3, "name": "Hired Spear" },
+    { "unit": "levy", "at": [11,9], "level": 16, "mode": "hold", "charge_round": 3, "name": "Hired Spear" },
+    { "unit": "wrecker", "at": [7,9], "level": 16, "stance": "wind", "mode": "hold", "charge_round": 3, "name": "Hired Hook" },
+    { "unit": "skirmisher", "at": [15,5], "level": 16, "stance": "wind", "mode": "hold", "charge_round": 4, "name": "Hired Rider" }
+  ],
+  "unrested_level": 14,
+  "tolls": [
+    { "round": 3, "effect": "rising_tide", "tiles": [[3,6],[4,5],[9,6],[10,6]] },
+    { "round": 6, "effect": "restless_rising", "tiles": [[0,6],[15,6]] },
+    { "round": 9, "effect": "rising_tide", "tiles": [[4,8],[5,8],[10,8],[11,8]] },
+    { "round": 12, "effect": "grave_fog" }
+  ],
+  "joins": [
+    { "unit": "kiyo", "level": 14 }
+  ],
+  "intro": [
+    { "who": "Arai Kanae", "text": "I am Kanae. You wrote to me six times. None of it arrived, and I am sorry. I have come to look." },
+    { "who": "Sode", "text": "Then look. That is the fourth row. It should be up to my knee. I have buried nobody this year, and I would like to go on saying that." },
+    { "who": "Arai Kanae", "text": "We will help you. But give me back the bell. You do not know what it does." },
+    { "who": "Sode", "text": "It brings water. I have heard offers of help since I was a girl, and none of them was ever wet. Ring it, Kiyo." },
+    { "who": "Kiyo", "text": "The swords have been at the seed store, Sode. They say that they want paying tonight, in rice, and not in autumn." },
+    { "who": "Tomoshibi Fumi", "text": "That bell does not only bring water. Get your people up. All of them, and quickly. I can hear something turning over." }
+  ],
+  "victory": [
+    { "who": "Tomoshibi Fumi", "text": "There. They are lying down again. They were only thirsty, too." },
+    { "who": "Shiomi Nagi", "text": "You cannot tell water which field to go to. It went in at the mill, and took the seed beds with it." },
+    { "who": "Sode", "text": "Half a field is wet. It was none of them, yesterday. I am keeping the bell." },
+    { "who": "Arai Kanae", "text": "I opened the gates, so this is mine to mend. Give me until planting." },
+    { "who": "Sode", "text": "People who mean well always ask for time. We have nine days. I am going up to the dam, and I am going to close it. You may come and stop me." },
+    { "who": "Kiyo", "text": "She has not slept for a month. I keep the ditches, what there is of them. I will show you something, if you are the kind of people who can dig." }
+  ],
+  "defeat": [
+    { "who": "Sode", "text": "So that is what help looks like. Kiyo, count who is here. Count again." }
+  ]
+}

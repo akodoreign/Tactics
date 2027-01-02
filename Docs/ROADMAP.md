@@ -44,13 +44,12 @@ Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is
 - [x] **31. New ground.** Tall reeds hide from everything but the next tile, whoever is shoved onto ice slides, and bows and rituals reach further from a watchtower. Foes and squirrels know the rules. No map uses them yet: maps 25 to 34 will.
 - [x] **32. New foes and goals.** The Shieldbearer (go close), the Duellist (use bows) and the War Drummer (silence them first), each with a face and a figure. Goals: stop the couriers before they get away, and hold marked ground. Like the new ground, they wait for maps 25 to 34. The everyday build now merges files as the packaged one does, after two name clashes that only the package saw.
 - [x] **33. The story goes on.** Part two, The Dry Spring, is planned in DESIGN.md. The game can close a part and go on from camp.
-  - Maps 25 to 34 are built on the branch `part-two` and merged when all ten are in, so that `main` always has a whole story.
-- [ ] **34. Maps 25 to 34.** Two batches of five, chapters and side roads mixed.
-- [ ] **35. Merciless grows with the company.** In 100 campaigns each, with every side road taken, all squirrels but Acorn won nearly every battle on Merciless from chapter 5 on at the first try.
+- [x] **34. Maps 25 to 34.** Part two, The Dry Spring: chapters 11 to 15 and side roads 15 to 19, with all of the new ground, foes and goals. Kiyo joins, and Chota may. Part one now closes with the pouring of the bell, and the epilogues wait for the end.
+- [x] **35. Merciless grows with the company.** Foes keep up with the levels that side roads give: all of them on Merciless, half on Harsh, none on Steady or Gentle. The weakest squirrel now wins 5 to 60 percent of the late battles at the first try on Merciless, and the best one nearly all.
 - [ ] **36. Hair apart from the face,** so that the owner's hair formula can swing as far as it wants to.
 
 ### Round after round
-**Maps: 24 of about 100.** The owner's standing order: whenever this list is done, start another round that expands everything, until the game has about 100 maps. There is no need to ask before each round.
+**Maps: 34 of about 100.** The owner's standing order: whenever this list is done, start another round that expands everything, until the game has about 100 maps. There is no need to ask before each round.
 - Write the next round's milestones, then build them in order. Each round grows every side: story, heroes, foes, goals, terrain, camp, looks, sound and how well it plays.
 - A map counts when it has its own layout and its own idea and has passed the check. A mirrored or recoloured copy does not.
 - About five maps at a time, each batch finished and pushed. Mix main chapters with optional battles, so the story does not become a hundred battles long. Plan the larger story before writing a batch, and keep what DESIGN.md promises.

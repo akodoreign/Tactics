@@ -168,8 +168,9 @@ namespace FiveBells
 		int32 Damage = From.Stats.Power + From.Weapon.Might + Edge * StanceDamage + (MyBond >= 2 ? 1 : 0) - Defence;
 		Damage += (From.ResolvePhases > 0 ? ResolveDamage : 0) + From.Keen;
 		Damage += From.Weapon.bRitual && To.Team == ETeam::Unrested ? RitualVsUnrested : 0;
-		Damage += Units.ContainsByPredicate([&](const FUnit& X) { return X.Trait == ETrait::Drum && X.IsActive() && X.Id != From.Id && X.Team == From.Team && Distance(X.Pos, FromPos) <= DrumRange; }) ? DrumDamage : 0;
-		Damage = To.Trait == ETrait::Shield && Range > 1 ? (Damage + 1) / 2 : Damage;
+		Damage -= From.bOffbeat ? OffbeatDamage : 0;
+		Damage += Units.ContainsByPredicate([&](const FUnit& X) { return X.Has(ETrait::Drum) && X.IsActive() && X.Id != From.Id && X.Team == From.Team && Distance(X.Pos, FromPos) <= DrumRange; }) ? DrumDamage : 0;
+		Damage = To.Has(ETrait::Shield) && Range > 1 ? (Damage + 1) / 2 : Damage;
 		L.Damage = FMath::Max(1, Damage);
 
 		L.Crit = FMath::Clamp(From.Weapon.Crit + From.Stats.Skill - To.Stats.Skill, 0, 30);
@@ -195,7 +196,7 @@ namespace FiveBells
 		{
 			F.bSlides = SlidePath(D, D.Pos, D.Pos - From, 0, F.bSplash).Num() > 0 || F.bSplash;
 		}
-		F.bDefenderFirst = D.Trait == ETrait::Duel && F.Defender.bCanStrike && Distance(From, D.Pos) == 1;
+		F.bDefenderFirst = D.Has(ETrait::Duel) && F.Defender.bCanStrike && Distance(From, D.Pos) == 1;
 		F.Attacker.Damage += A.Scroll == EScroll::Fire && F.Attacker.bCanStrike && D.HP == D.Stats.MaxHP ? FireDamage : 0;
 		return F;
 	}
@@ -663,6 +664,7 @@ namespace FiveBells
 			{
 				U.bCarrying = false;
 				U.bPinned = false;
+				U.bOffbeat = false;
 				U.Keen = 0;
 				U.ResolvePhases = FMath::Max(0, U.ResolvePhases - 1);
 			}
@@ -696,14 +698,7 @@ namespace FiveBells
 		case EToll::RisingTide:
 			for (const FIntPoint& P : Toll.Tiles)
 			{
-				const int32 I = Grid.Index(P);
-				const ETerrain Was = Grid.Tiles[I];
-				if (Was == ETerrain::DeepWater || Was == ETerrain::Wall)
-				{
-					continue;
-				}
-				Floods.Add({ Round + 2, I, Was });
-				Grid.Tiles[I] = Was == ETerrain::Shallows ? ETerrain::DeepWater : ETerrain::Shallows;
+				FloodTile(P);
 			}
 			Out.AddDefaulted_GetRef().Type = EEvent::TilesChanged;
 			break;

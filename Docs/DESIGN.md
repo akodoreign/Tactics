@@ -191,7 +191,7 @@ Chosen at New game and kept for the whole campaign. The strengths come from simu
 | Harsh | 2 to 5 levels higher | 1 |
 | Merciless | 5 to 7 levels higher | 1 |
 
-Harsh uses levels because flat health and hit were uneven: they hurt most in chapter 1 and hardly at all later. Each chapter sets its own with `harsh_levels`, from 0 to 9 (2 if left out), and `merciless_levels`, from `harsh_levels` to 15 (5 if left out). Neither touches the other difficulties. The risen dead gain the same levels. The test `Chapters.OnEveryDifficulty` holds every chapter in `Campaign.json` to the order Gentle, Steady, Harsh, and to being winnable on Harsh by careful play. It also checks that Merciless is harder than Harsh; that it can be won is for the squirrels to show.
+Harsh uses levels because flat health and hit were uneven: they hurt most in chapter 1 and hardly at all later. Each chapter sets its own with `harsh_levels`, from 0 to 9 (2 if left out), and `merciless_levels`, from `harsh_levels` to 15 (5 if left out). Neither touches the other difficulties. If the company is further on than the chapter expects, because of side roads, foes gain that lead as well: all of it on Merciless and half of it on Harsh. The risen dead gain the same levels. The test `Chapters.OnEveryDifficulty` holds every chapter in `Campaign.json` to the order Gentle, Steady, Harsh, and to being winnable on Harsh by careful play. It also checks that Merciless is harder than Harsh; that it can be won is for the squirrels to show.
 
 **Joining:** a hero in a chapter's `heroes` is in the company from then on. One who did not fight there can still join when it is won, through `joins`:
 

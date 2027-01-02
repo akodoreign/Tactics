@@ -27,7 +27,7 @@ HANDS = {                                                   # where the hands ar
     "halberd": ((12, 76, -12.5), (8, 72, 11.5)), "club": ((12, 74, -12.5), (6, 72, 12)), "maul": ((12, 74, -12.5), (6, 72, 12.5)), "sword": ((13, 74, -12.5), (6, 73, 12)),
     "ladle": ((12.5, 77, -12.5), (9, 75, 10.5)), "herbs": ((12, 78, -12.5), (12, 72, 9.5)), "pack": ((12, 77, -12.5), (9, 73, 9.5)), "parasol": ((13, 78, -12.5), (8, 73, 9.5)), "silent": ((12, 76, -12), (9, 74, 9)), "fan": ((13, 82, -11.5), (9, 74, 9.5)), "notes": ((12.5, 75, -12), (13.5, 80, 6.5)), "long": ((14, 75, -2.2), (12.5, 71, 2.0)), "chime": ((13, 75, -12.5), (9, 78, 10)), "knives": ((12, 77, -13), (12, 77, 13)), "fists": ((13, 82, -9), (15, 78, 9)), "shield": ((8, 73, -11.5), (13, 70, 5)),
     "lantern": ((11, 75, -11.5), (9, 73, 8)), "slips": ((13, 80, -11), (8, 74, 10)), "brush": ((11, 75, -11.5), (8, 74, 8)), "censer": ((13, 77, -11), (7, 73, 10)),
-    "stick": ((12, 78, -12.5), (6, 72, 12)), "tower": ((11, 79, -13), (11, 72, 9)), "drum": ((15.5, 78, -7), (15.5, 81, 7)), "lance": ((11, 74, -12), (11, 72, 6)), "none": ((6, 68, -11), (6, 68, 11))}
+    "stick": ((12, 78, -12.5), (6, 72, 12)), "spade": ((12, 76, -12.5), (6, 72, 12)), "tower": ((11, 79, -13), (11, 72, 9)), "drum": ((15.5, 78, -7), (15.5, 81, 7)), "lance": ((11, 74, -12), (11, 72, 6)), "none": ((6, 68, -11), (6, 68, 11))}
 # What a point belongs to, told by where in its patch of colour it looks (see M_Figure), and how each kind of thing is used in a blow.
 BODY, TOOL, RIGHT_ARM, LEFT_ARM, LEFT_TOOL = 16, 4, 9, 23, 28
 CHOP, THRUST, SHOT, RAISE, PUNCH, CHOP_BOTH = range(1, 7)
@@ -236,6 +236,13 @@ def arm(body, h, free, kind):
         body.sheet(np.stack((15.5 - .024 * z ** 2, y, z - 3), -1), (112, 78, 50), (0, 60, -3))
         for k in (48, 63, 78):
             body.sheet(np.stack((16.1 - .024 * z ** 2, k + (y - 63) * .07, z - 3), -1), DARK_IRON, (0, 60, -3))
+    elif kind == "spade":                                   # a long handle and a worn blade, carried blade up
+        end, way = pole(-34, 18, (.08, 1, 0), .8)
+        z, y = np.meshgrid(np.linspace(-1, 1, 9), np.linspace(0, 1, 12))
+        wide = 3.6 * np.minimum(1, 1.9 * np.sqrt(np.maximum(0, 1.02 - y)))
+        for off, color in ((0., (150, 156, 166)), (-.5, (112, 118, 128))):
+            body.sheet(np.stack((end[0] + .9 + off - .7 * z ** 2 + .8 * y, end[1] - .6 + 11.5 * y, end[2] + z * wide), -1), color, end + ((-30, 4, 0) if off == 0 else (30, 4, 0)))
+        body.rod([end, end + way * 3.4], 1.15, (92, 96, 106), 10)
     elif kind == "stick":
         pole(-38, 22, (.08, 1, 0), .8)
     elif kind == "tower":                                   # a door of a shield, and a short spear beside it

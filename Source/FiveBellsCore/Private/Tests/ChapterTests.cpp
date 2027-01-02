@@ -281,11 +281,6 @@ bool FChapter10DataTest::RunTest(const FString&)
 	TestTrue(TEXT("Uzen comes with the second stage"), Ch.Battle.Later.Num() == 1 && Ch.StageIntros.Num() == 2 && Ch.StageIntros[1].Num() > 0
 		&& Ch.Battle.Units.ContainsByPredicate([](const FUnit& U) { return U.Key == FName(TEXT("uzen")) && U.bLeader && U.bWaiting; }));
 	TestTrue(TEXT("The same houses give metal as in the ending"), Ch.Battle.Later.Num() == 1 && Ch.Battle.Later[0].Metals == Told);
-	for (const FLine& Epilogue : Data.Ending.Epilogues)
-	{
-		TestTrue(Epilogue.Who + TEXT(" is here to have an epilogue"), Ch.Battle.Units.ContainsByPredicate([&](const FUnit& U) { return U.IsHero() && U.Key == FName(*Epilogue.Who); })
-			|| Ch.Battle.Reserve.ContainsByPredicate([&](const FUnit& U) { return U.Key == FName(*Epilogue.Who); })); // a Traveler may come along
-	}
 	return bSound;
 }
 
@@ -306,6 +301,48 @@ bool FChapter12DataTest::RunTest(const FString&)
 
 FB_CHAPTER_TEST(FChapter12PlayTest, "12.PlaysToTheEnd")
 bool FChapter12PlayTest::RunTest(const FString&) { return CheckBalance(*this, TEXT("Chapter12")); }
+
+FB_CHAPTER_TEST(FChapter13DataTest, "13.Data")
+bool FChapter13DataTest::RunTest(const FString&)
+{
+	return CheckChapterData(*this, TEXT("Chapter13"), { TEXT("sayo"), TEXT("gorou"), TEXT("fumi"), TEXT("nagi"), TEXT("hatsu"), TEXT("kanbei"), TEXT("orie"), TEXT("itsuki"), TEXT("sumire"), TEXT("tsuzura") }, 14, EGoal::Escort);
+}
+
+FB_CHAPTER_TEST(FChapter13PlayTest, "13.PlaysToTheEnd")
+bool FChapter13PlayTest::RunTest(const FString&) { return CheckBalance(*this, TEXT("Chapter13")); }
+
+FB_CHAPTER_TEST(FChapter14DataTest, "14.Data")
+bool FChapter14DataTest::RunTest(const FString&)
+{
+	return CheckChapterData(*this, TEXT("Chapter14"), { TEXT("sayo"), TEXT("kiyo"), TEXT("gorou"), TEXT("hatsu"), TEXT("kanbei"), TEXT("orie"), TEXT("nagi"), TEXT("tsuzura"), TEXT("fumi"), TEXT("jinpachi"), TEXT("rokuta") }, 15, EGoal::HoldGround);
+}
+
+FB_CHAPTER_TEST(FChapter14PlayTest, "14.PlaysToTheEnd")
+bool FChapter14PlayTest::RunTest(const FString&) { return CheckBalance(*this, TEXT("Chapter14")); }
+
+FB_CHAPTER_TEST(FChapter15DataTest, "15.Data")
+bool FChapter15DataTest::RunTest(const FString&)
+{
+	const bool bSound = CheckChapterData(*this, TEXT("Chapter15"), { TEXT("sayo"), TEXT("gorou"), TEXT("hatsu"), TEXT("kanbei"), TEXT("orie"), TEXT("kiyo"), TEXT("nagi"), TEXT("fumi"), TEXT("jinpachi"), TEXT("tsuzura"), TEXT("sumire"), TEXT("itsuki"), TEXT("rokuta"), TEXT("haruka"), TEXT("suzu") }, 16, EGoal::HoldGround);
+	FChapter Ch;
+	FCampaignData Data;
+	FString Error;
+	if (!LoadChapterFile(TEXT("Chapter15"), 1, Ch, Error) || !LoadCampaignData(Data, Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	TestEqual(TEXT("The ending follows it"), Data.Ending.After, FString(TEXT("Chapter15")));
+	for (const FLine& Epilogue : Data.Ending.Epilogues)
+	{
+		TestTrue(Epilogue.Who + TEXT(" is here to have an epilogue"), Ch.Battle.Units.ContainsByPredicate([&](const FUnit& U) { return U.IsHero() && U.Key == FName(*Epilogue.Who); })
+			|| Ch.Battle.Reserve.ContainsByPredicate([&](const FUnit& U) { return U.Key == FName(*Epilogue.Who); })); // a Traveler may come along
+	}
+	return bSound;
+}
+
+FB_CHAPTER_TEST(FChapter15PlayTest, "15.PlaysToTheEnd")
+bool FChapter15PlayTest::RunTest(const FString&) { return CheckBalance(*this, TEXT("Chapter15")); }
 
 FB_CHAPTER_TEST(FChapter08PlayTest, "08.PlaysToTheEnd")
 bool FChapter08PlayTest::RunTest(const FString&) { return CheckBalance(*this, TEXT("Chapter08")); }

@@ -27,6 +27,34 @@ namespace FiveBells
 		return Houses.FilterByPredicate([&Bound](const FString& House) { return Bound.Contains(House); });
 	}
 
+	bool FBattle::FloodTile(FIntPoint P)
+	{
+		const int32 I = Grid.Index(P);
+		const ETerrain Was = Grid.Tiles[I];
+		if (Was == ETerrain::DeepWater || Was == ETerrain::Wall)
+		{
+			return false;
+		}
+		Floods.Add({ Round + 2, I, Was });
+		Grid.Tiles[I] = Was == ETerrain::Shallows ? ETerrain::DeepWater : ETerrain::Shallows;
+		return true;
+	}
+
+	TArray<FIntPoint> FBattle::FloodedBy(FIntPoint Middle) const
+	{
+		TArray<FIntPoint> Out;
+		for (const FIntPoint& Step : { FIntPoint(0, 0), FIntPoint(0, -1), FIntPoint(-1, 0), FIntPoint(1, 0), FIntPoint(0, 1) })
+		{
+			const FIntPoint P = Middle + Step;
+			const ETerrain Ground = Grid.Contains(P) ? Grid.At(P) : ETerrain::Wall;
+			if (Ground != ETerrain::Wall && Ground != ETerrain::DeepWater && Ground != ETerrain::Shallows && Ground != ETerrain::Tower && Ground != ETerrain::Bridge)
+			{
+				Out.Add(P);
+			}
+		}
+		return Out;
+	}
+
 	void FBattle::OpenGate(FIntPoint Gate, TArray<FBattleEvent>& Out)
 	{
 		const int32 Which = Goal.Tiles.Find(Gate);

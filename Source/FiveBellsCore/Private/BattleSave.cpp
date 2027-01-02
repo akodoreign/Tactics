@@ -13,7 +13,7 @@ namespace FiveBells
 	namespace
 	{
 		// Raise this whenever a field below is added, removed or changes its meaning. Older files are then left aside.
-		constexpr int32 BattleVersion = 6;
+		constexpr int32 BattleVersion = 7;
 		constexpr uint32 Magic = 0x35524E47;
 		constexpr int32 HeaderSize = 12;
 		constexpr int32 TooMany = 4096; // of anything in one battle
@@ -73,7 +73,7 @@ namespace FiveBells
 			Plain(Ar, U.Pos);
 			Ar << U.Move << U.HP << U.Level << U.XP << U.ArriveStage << U.ResolvePhases << U.Braced << U.Keen << U.Group << U.GuardRadius << U.ChargeRound;
 			for (bool* Flag : { &U.bMounted, &U.bWader, &U.bLeader, &U.bRetreated, &U.bBruised, &U.bTraveler, &U.bAlly, &U.bInGoal, &U.bArrived, &U.bWaiting, &U.bReturned,
-				&U.bMoved, &U.bActed, &U.bCarrying, &U.bCarryNext, &U.bArtUsed, &U.bArtReady, &U.bScrollUsed, &U.bPinned })
+				&U.bMoved, &U.bActed, &U.bCarrying, &U.bCarryNext, &U.bArtUsed, &U.bArtReady, &U.bScrollUsed, &U.bPinned, &U.bOffbeat })
 			{
 				Plain(Ar, *Flag);
 			}
