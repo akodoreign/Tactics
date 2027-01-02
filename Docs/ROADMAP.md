@@ -21,13 +21,13 @@ Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the scr
 - [x] **16. Save anywhere.** A battle is written down after every action. Leave at any moment, or lose power, and Continue goes back to the same turn with the same luck and rewinds.
 - [x] **17. Looks: every face.** Painted busts for all fourteen heroes, Uzen and every kind of foe, each with bones and a temper of their own. Both people are there in a camp talk. The forecast stands between whoever strikes and whoever is struck, with HP before and after.
 - [x] **18. Captains with arts.** Every kind of captain and Uzen have one, announced a round before it comes. The squirrels found the levels could stay as they were.
+- [x] **19. Looks: real ground.** The board is one piece of land with slopes, banks and ragged borders, and water that laps at it. Tile lines are faint until a tile has to be chosen. Fuller trees, undergrowth, and shrines and graves that stay behind whoever stands there when the camera turns.
 
 ## Next: a finished game, growing as it goes
 The owner will play when the game feels finished, and is busy until then. So do not wait: take these from the top, one at a time, and finish each before the next. This is a marathon. The owner wants everything to expand along the way, the graphics too: start small and work up. After any change to rules, foes or chapters, send the squirrels (`Scripts\Squirrels.ps1`) and compare with [PLAYTEST.md](PLAYTEST.md).
 
 Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is small enough to push by itself. Look at the screenshots before and after, and compare the time a frame takes with the one under Known gaps.
 
-- [ ] **19. Looks: real ground.** No checkerboard: tiles show only when they matter. Worn, ragged edges where grounds meet, better trees, houses and props. Shrines and graves no longer stand in front of a figure when the camera turns.
 - [ ] **20. A longer road.** Chapter 8 gets a second half. Two or three optional battles between chapters, each with its own idea, a small story and a reason to go.
 - [ ] **21. The five scrolls.** Lost scrolls to find, most of them in optional battles. Each teaches a way of fighting: Earth holds ground, Water changes stance freely, Fire strikes first, Wind reads what foes will do, Void acts out of turn. The idea is from Miyamoto Musashi's Book of Five Rings. Our own words only: modern translations are not free to quote. They are scrolls that teach a technique, never rings and never stats.
 - [ ] **22. The Travelers.** Optional older recruits: see DESIGN.md. Make one, get them right, then the next.
@@ -69,7 +69,7 @@ Other ideas are parked in [IDEAS.md](IDEAS.md).
 - Nobody has listened to the sound. It was only measured, and the music may be too quiet at the default volumes. The console command `FiveBells.WriteSounds` writes every clip to `Saved/Sounds`.
 - A real gamepad, full screen in a visible window, and the packaged game on a computer without Unreal have not been tried. Only chapter 1 was played in the packaged build.
 - The lessons were written without watching a new player. The play-through logs how long a frame takes: about 6 ms on the computer it was made on. Slower ones have not been tried.
-- Shrines and graves stand at the north side of their tile, so with the camera turned they can stand in front of a figure.
+- Beacons and sluice gates stand at the north side of their tile, so with the camera turned they can stand in front of a figure.
 - Average players and better almost never lose on Steady, and seldom on Harsh. That may be right, since heroes are still forced out, but only people can say whether it feels too safe.
 - With 14 heroes the camp talks are far down the list.
 - Chapter 8 is short for a careful player, about 4 rounds.

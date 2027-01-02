@@ -34,13 +34,89 @@ float3 Hue = lerp(float3(0.93, 0.98, 1.08), float3(1.07, 1.02, 0.9), saturate(Br
 return Colour * Tone * lerp(float3(1, 1, 1), Hue, saturate(Grain));
 """
 
-WATER_COLOUR = NOISE + """
+# The board is one piece of land. Map holds the kind of ground of each tile, in the order of ETerrain, and this blends them.
+LAND = NOISE + """
+struct FLand
+{
+    Texture2D<float4> Map;
+    float3 S(float R, float G, float B) { return pow(float3(R, G, B) / 255.0, 2.2); }
+    int2 Size() { uint W, H; Map.GetDimensions(W, H); return int2(W, H); }
+    int Kind(int2 T) { return int(round(Map.Load(int3(clamp(T, int2(0, 0), Size() - 1), 0)).r * 255.0)); }
+    // Tile coordinates: whole numbers are the middles of tiles.
+    float2 Board(float3 W) { return float2(W.y, -W.x) / 100.0; }
+    // How much of the ground here is of a kind in this set of bits, smooth across the borders.
+    float Share(float2 B, int Bits, float Sharp)
+    {
+        float2 I = floor(B); float2 F = smoothstep(0.5 - Sharp, 0.5 + Sharp, B - I);
+        float A0 = (Bits >> Kind(int2(I))) & 1; float A1 = (Bits >> Kind(int2(I) + int2(1, 0))) & 1;
+        float A2 = (Bits >> Kind(int2(I) + int2(0, 1))) & 1; float A3 = (Bits >> Kind(int2(I) + int2(1, 1))) & 1;
+        return lerp(lerp(A0, A1, F.x), lerp(A2, A3, F.x), F.y);
+    }
+};
+FLand Land;
+Land.Map = Map;
+"""
+
+GROUND = LAND + """
+float2 B = Land.Board(Where);
+float Broad = Paint.Cloud(Where * 0.010);
+float Mid = Paint.Cloud(Where * 0.045 + 17.0);
+float Fine = Paint.Cloud(Where * 0.16 + 31.0);
+float Blade = Paint.Noise(Where * float3(0.9, 0.35, 0.5));
+// Borders wander.
+float2 Wander = float2(Paint.Cloud(Where * 0.030 + 3.0), Paint.Cloud(Where * 0.030 + 40.0)) - 0.5;
+Wander += (float2(Paint.Noise(Where * 0.13), Paint.Noise(Where * 0.13 + 9.0)) - 0.5) * 0.22;
+float2 R = B + Wander * 0.62;
+
+float3 Grass = lerp(Land.S(70, 98, 48), Land.S(122, 142, 70), saturate(Broad * 1.5 - 0.25));
+Grass = lerp(Grass, Land.S(158, 146, 88), smoothstep(0.56, 0.78, Mid) * 0.55);
+Grass *= 0.80 + 0.40 * Blade;
+float3 Earth = lerp(Land.S(142, 112, 76), Land.S(184, 154, 110), Mid) * (0.82 + 0.36 * Fine);
+float3 Litter = lerp(Land.S(58, 66, 38), Land.S(96, 78, 48), saturate(Mid * 1.3 - 0.1)) * (0.75 + 0.5 * Fine);
+float3 Dry = lerp(Land.S(134, 130, 78), Land.S(164, 148, 98), Mid) * (0.80 + 0.4 * Blade);
+float3 Ash = lerp(Land.S(84, 90, 74), Land.S(122, 118, 102), Mid) * (0.8 + 0.4 * Fine);
+float3 Sand = lerp(Land.S(132, 112, 82), Land.S(176, 156, 118), Mid) * (0.84 + 0.32 * Fine);
+float3 Bed = lerp(Land.S(70, 84, 72), Land.S(108, 112, 88), Fine);
+
+float3 C = Grass;
+C = lerp(C, Litter, smoothstep(0.30, 0.70, Land.Share(R, 1 << 3, 0.45) + (Fine - 0.5) * 0.5));
+C = lerp(C, Dry, smoothstep(0.30, 0.70, Land.Share(R, 1 << 4, 0.45)));
+C = lerp(C, Ash, smoothstep(0.30, 0.70, Land.Share(R, 1 << 7, 0.45) + (Fine - 0.5) * 0.4));
+C = lerp(C, lerp(Earth, Grass, 0.35), smoothstep(0.30, 0.70, Land.Share(R, (1 << 6) | (1 << 8), 0.45)));
+// A road is trodden in the middle and grown over at its edges.
+float Road = Land.Share(R, (1 << 1) | (1 << 2), 0.40);
+C = lerp(C, Earth, smoothstep(0.42, 0.56, Road + (Fine - 0.5) * 0.45));
+
+// Steep ground shows the rock under it, in layers. Low ground near water is sand, and then the bed.
+float Steep = smoothstep(0.90, 0.70, Up.z + (Mid - 0.5) * 0.16);
+float Layer = Paint.Noise(float3(Where.xy * 0.012, Where.z * 0.24 + Mid * 2.0));
+float3 Rock = lerp(Land.S(92, 78, 60), Land.S(152, 134, 104), Layer) * (0.78 + 0.4 * Fine);
+C = lerp(C, Rock, Steep * smoothstep(-2.0, 5.0, Where.z));
+C = lerp(C, Sand, smoothstep(-1.5, -5.0, Where.z + (Mid - 0.5) * 5.0));
+C = lerp(C, Bed, smoothstep(-13.0, -20.0, Where.z));
+
+// Tile borders, for when they matter.
+float2 E = abs(frac(B + 0.5) - 0.5);
+float Near = min(0.5 - max(E.x, E.y), 0.5) * 100.0;
+C *= 1.0 - Lines * smoothstep(1.7, 0.5, Near);
+return C;
+"""
+
+WATER_COLOUR = LAND + """
 float2 Drift = Seconds * float2(0.10, 0.06);
 float A = Paint.Noise(float3(Where.xy * 0.022 + Drift, Seconds * 0.12));
 float B = Paint.Noise(float3(Where.xy * 0.026 - Drift.yx * 1.3 + 7.0, Seconds * 0.15 + 3.0));
 float Lines = pow(saturate(1.0 - abs(A - B) * 6.0), 5.0);
 float Slow = Paint.Cloud(float3(Where.xy * 0.008 + Drift * 0.3, 2.0));
-return Colour * (0.72 + 0.6 * Slow) + Lines * float3(0.16, 0.24, 0.24);
+float2 R = Land.Board(Where) + (float2(Slow, Paint.Cloud(Where * 0.03)) - 0.5) * 0.5;
+int Wet = (1 << 5) | (1 << 9) | (1 << 2);
+float Deep = smoothstep(0.25, 0.80, Land.Share(R, 1 << 9, 0.5));
+float Shore = Land.Share(Land.Board(Where) + (float2(A, B) - 0.5) * 0.14, Wet, 0.30);
+float3 C = lerp(Land.S(70, 142, 146), Land.S(20, 66, 98), Deep) * (0.72 + 0.6 * Slow);
+// Foam where it laps at the land.
+float Lap = 0.5 + 0.5 * sin(Seconds * 0.9 + Paint.Cloud(Where * 0.02) * 9.0);
+float Foam = smoothstep(0.80, 0.62, Shore) * smoothstep(0.35, 0.62, Shore) * (0.45 + 0.55 * Lap);
+return C + Lines * float3(0.16, 0.24, 0.24) * (0.45 + 0.55 * Deep) + Foam * float3(0.34, 0.40, 0.38);
 """
 
 WATER_NORMAL = """
@@ -126,6 +202,21 @@ FLOAT3 = unreal.CustomMaterialOutputType.CMOT_FLOAT3
 MP = unreal.MaterialProperty
 
 
+def tile_map(material, y):
+    """The kind of ground of each tile. The game makes this picture; the one named here only stands in for it."""
+    return node(material, unreal.MaterialExpressionTextureObjectParameter, -900, y, parameter_name="Map", texture=unreal.load_asset("/Engine/EngineResources/DefaultTexture"))
+
+
+def ground():
+    m = fresh("M_Ground")
+    where = position(m, 0)
+    up = node(m, unreal.MaterialExpressionVertexNormalWS, -900, 200)
+    wire(custom(m, GROUND, FLOAT3, 0, Map=(tile_map(m, 400), ""), Where=(where, ""), Up=(up, ""), Lines=(number(m, "Lines", 0.0, 600), "")), MP.MP_BASE_COLOR)
+    wire(number(m, "Roughness", 0.93, 700), MP.MP_ROUGHNESS)
+    wire(number(m, "Specular", 0.25, 800), MP.MP_SPECULAR)
+    finish(m)
+
+
 def painted():
     m = fresh("M_Painted")
     c = colour(m)
@@ -141,10 +232,9 @@ def painted():
 def water():
     m = fresh("M_Water")
     m.set_editor_property("tangent_space_normal", False)
-    c = colour(m, (0.02, 0.1, 0.16))
     where = position(m, 200)
     time = node(m, unreal.MaterialExpressionTime, -900, 300)
-    wire(custom(m, WATER_COLOUR, FLOAT3, 0, Colour=(c, ""), Where=(where, ""), Seconds=(time, "")), MP.MP_BASE_COLOR)
+    wire(custom(m, WATER_COLOUR, FLOAT3, 0, Map=(tile_map(m, 700), ""), Where=(where, ""), Seconds=(time, "")), MP.MP_BASE_COLOR)
     wire(custom(m, WATER_NORMAL, FLOAT3, 300, Where=(where, ""), Seconds=(time, "")), MP.MP_NORMAL)
     wire(number(m, "Roughness", 0.16, 500), MP.MP_ROUGHNESS)
     finish(m)
@@ -173,6 +263,6 @@ def mark():
     finish(m)
 
 
-for make in (painted, water, glow, mark):
+for make in (ground, painted, water, glow, mark):
     make()
 unreal.log("FiveBells materials done")

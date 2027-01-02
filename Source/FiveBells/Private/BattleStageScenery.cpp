@@ -12,28 +12,6 @@ namespace
 	const FColor Stone(140, 136, 128);
 	const FColor Vermilion(190, 70, 44);
 
-	FColor GroundColor(ETerrain T, bool bOdd)
-	{
-		const auto Shade = [bOdd](uint8 R, uint8 G, uint8 B, float Odd = 0.9f)
-		{
-			const float K = bOdd ? Odd : 1.f;
-			return FColor(uint8(R * K), uint8(G * K), uint8(B * K));
-		};
-		switch (T)
-		{
-		case ETerrain::Road:      return Shade(186, 158, 114, 0.94f);
-		case ETerrain::Bridge:    return Shade(140, 92, 54);
-		case ETerrain::Forest:    return Shade(82, 108, 62);
-		case ETerrain::Hill:      return Shade(146, 138, 88);
-		case ETerrain::Shallows:  return Shade(84, 158, 164, 0.94f);
-		case ETerrain::Shrine:    return Shade(196, 186, 166);
-		case ETerrain::Grave:     return Shade(100, 108, 88);
-		case ETerrain::Wall:      return Shade(120, 112, 104);
-		case ETerrain::DeepWater: return Shade(20, 62, 96, 0.92f);
-		default:                  return Shade(120, 146, 82);
-		}
-	}
-
 	bool IsWater(ETerrain T) { return T == ETerrain::Shallows || T == ETerrain::DeepWater; }
 }
 
@@ -52,6 +30,7 @@ void ABattleStage::RebuildTerrain(const FGrid& Grid)
 	{
 		BuildTile(Grid, Grid.Point(I));
 	}
+	BuildLand(Grid);
 
 	// The lacquered tray the diorama sits in, with a gilt lip.
 	const float Deep = Grid.Height * 100.f;
@@ -82,8 +61,10 @@ void ABattleStage::BuildTile(const FGrid& Grid, FIntPoint P)
 	const FVector Top = TileTop(P);
 	const int32 Index = Grid.Index(P);
 	const bool bWet = IsWater(T);
-	const float Width = bWet ? 100.f : 98.6f; // water runs on from tile to tile
-	Piece(Cube, GroundColor(T, (P.X + P.Y) % 2 != 0), FVector(Top.X, Top.Y, (Top.Z - 60.f) / 2.f), FVector(Width, Width, Top.Z + 60.f), FRotator::ZeroRotator, bWet ? ESkin::Water : ESkin::Ground);
+	if (T == ETerrain::Bridge)
+	{
+		Piece(Cube, FColor(140, 92, 54), FVector(Top.X, Top.Y, 1.f), FVector(98, 100, 10)); // the deck, over whatever runs beneath
+	}
 
 	const auto At = [&Grid](FIntPoint Q) { return Grid.Contains(Q) ? Grid.At(Q) : ETerrain::Plain; };
 	// Small fixed offsets per tile keep the scenery from lining up like wallpaper.
@@ -111,11 +92,17 @@ void ABattleStage::BuildTile(const FGrid& Grid, FIntPoint P)
 			const FVector Along(Step.X, Step.Y, 0);
 			for (int32 I = 0; I < 4; ++I)
 			{
-				const float Size = Vary.FRandRange(9.f, 19.f);
-				Piece(Sphere, I % 2 ? Stone : FColor(118, 116, 108), Top + Out * Vary.FRandRange(43.f, 50.f) + Along * (I * 25.f - 37.f + Vary.FRandRange(-6.f, 6.f)) - FVector(0, 0, 2), FVector(Size, Size * 1.2f, Size * 0.7f));
+				if (Vary.FRand() < 0.45f)
+				{
+					continue;
+				}
+				const float Size = Vary.FRandRange(7.f, 17.f);
+				Piece(Sphere, I % 2 ? Stone : FColor(118, 116, 108), Top + Out * Vary.FRandRange(43.f, 50.f) + Along * (I * 25.f - 37.f + Vary.FRandRange(-6.f, 6.f)) - FVector(0, 0, 7), FVector(Size, Size * 1.2f, Size * 0.8f));
 			}
 		}
 	}
+
+	const FRotator Back(0.f, 90.f * FMath::RoundToInt32(YawGoal / 90.f), 0.f); // things that stand in a tile stand on the side away from the camera
 
 	const auto Tuft = [&](const FVector& Foot, FColor Color)
 	{
@@ -138,19 +125,37 @@ void ABattleStage::BuildTile(const FGrid& Grid, FIntPoint P)
 				// A maple that has turned.
 				static const FColor Autumn[] = { FColor(196, 78, 38), FColor(214, 122, 40), FColor(178, 52, 40) };
 				const FColor Leaves = Autumn[Vary.RandRange(0, 2)];
-				Piece(Cylinder, Bark, Foot + FVector(0, 0, 14), FVector(7, 7, 30));
-				Piece(Sphere, Leaves, Foot + FVector(0, 0, 42), FVector(34, 34, 28));
-				Piece(Sphere, Leaves, Foot + FVector(8, -9, 34), FVector(24, 24, 20));
-				Piece(Sphere, FColor(uint8(Leaves.R * 0.85f), uint8(Leaves.G * 0.85f), Leaves.B), Foot + FVector(-7, 9, 36), FVector(26, 26, 22));
+				Piece(Cylinder, Bark, Foot + FVector(0, 0, 16), FVector(7, 7, 34), FRotator(Vary.FRandRange(-5.f, 5.f), 0, Vary.FRandRange(-5.f, 5.f)));
+				for (int32 I = 0; I < 7; ++I)
+				{
+					// A crown of many clumps, the upper ones in the light.
+					const float K = 0.78f + 0.04f * I;
+					const FVector Out = FRotator(0.f, I * 137.f, 0.f).Vector() * (I == 6 ? 0.f : Vary.FRandRange(8.f, 14.f));
+					const float Size = Vary.FRandRange(17.f, 25.f);
+					Piece(Sphere, FColor(uint8(Leaves.R * K), uint8(Leaves.G * K), uint8(Leaves.B * K)), Foot + Out + FVector(0, 0, 32 + I * 3.2f), FVector(Size, Size, Size * 0.78f));
+				}
 				continue;
 			}
-			// A pine in three tiers, lighter towards the top.
-			Piece(Cylinder, Bark, Foot + FVector(0, 0, 8), FVector(8, 8, 18));
-			Piece(Cone, FColor(38, 74, 48), Foot + FVector(0, 0, 14 + Tall * 0.25f), FVector(40, 40, Tall * 0.55f));
-			Piece(Cone, FColor(48, 90, 54), Foot + FVector(0, 0, 14 + Tall * 0.52f), FVector(32, 32, Tall * 0.5f));
-			Piece(Cone, FColor(62, 106, 58), Foot + FVector(0, 0, 14 + Tall * 0.8f), FVector(22, 22, Tall * 0.45f));
+			// A pine: skirts of needles, each a little askew, lighter towards the top.
+			Piece(Cylinder, Bark, Foot + FVector(0, 0, 9), FVector(8, 8, 20));
+			constexpr int32 Skirts = 6;
+			for (int32 I = 0; I < Skirts; ++I)
+			{
+				const float K = static_cast<float>(I) / (Skirts - 1);
+				const float Wide = FMath::Lerp(46.f, 13.f, K) * Vary.FRandRange(0.92f, 1.08f);
+				const FColor Needles(uint8(34 + 30 * K), uint8(66 + 42 * K), uint8(44 + 14 * K));
+				const FVector Off(Vary.FRandRange(-2.f, 2.f), Vary.FRandRange(-2.f, 2.f), 14 + Tall * (0.14f + 0.78f * K));
+				Piece(Cone, Needles, Foot + Off, FVector(Wide, Wide * Vary.FRandRange(0.9f, 1.1f), Tall * 0.34f), FRotator(Vary.FRandRange(-5.f, 5.f), Vary.FRandRange(0.f, 360.f), Vary.FRandRange(-5.f, 5.f)));
+			}
 		}
-		Tuft(Corner(), FColor(92, 126, 60));
+		for (int32 I = 0; I < 3; ++I)
+		{
+			// Undergrowth: low bushes and ferns.
+			const FVector Foot = Corner();
+			const float Size = Vary.FRandRange(10.f, 18.f);
+			Piece(Sphere, I % 2 ? FColor(70, 96, 48) : FColor(54, 82, 46), Foot + FVector(0, 0, Size * 0.2f), FVector(Size, Size * 1.25f, Size * 0.8f));
+			Tuft(Foot + FVector(4, -5, 0), FColor(92, 126, 60));
+		}
 		break;
 
 	case ETerrain::Hill:
@@ -158,9 +163,6 @@ void ABattleStage::BuildTile(const FGrid& Grid, FIntPoint P)
 		Piece(Sphere, Stone, Top + FVector(-30, 28, 0), FVector(22, 26, 18));
 		Piece(Sphere, FColor(118, 116, 108), Top + FVector(-22, 38, 0), FVector(12, 14, 12));
 		Tuft(Corner(), FColor(150, 140, 74));
-		// Layers of rock down the sides.
-		Piece(Cube, FColor(120, 104, 72), FVector(Top.X, Top.Y, Top.Z - 14), FVector(100.6f, 100.6f, 5));
-		Piece(Cube, FColor(104, 88, 62), FVector(Top.X, Top.Y, Top.Z - 25), FVector(100.6f, 100.6f, 4));
 		break;
 
 	case ETerrain::Road:
@@ -218,20 +220,20 @@ void ABattleStage::BuildTile(const FGrid& Grid, FIntPoint P)
 		{
 			Piece(Cube, I % 2 ? FColor(178, 168, 150) : FColor(206, 198, 180), Top + FVector((I / 3 - 1) * 32.f, (I % 3 - 1) * 32.f, 0.5f), FVector(30, 30, 2)); // paving
 		}
-		Piece(Cylinder, Stone, Top + FVector(34, 0, 4), FVector(30, 30, 8));
-		Piece(Cylinder, Stone, Top + FVector(34, 0, 20), FVector(14, 14, 34));
-		Piece(Cube, Stone, Top + FVector(34, 0, 38), FVector(28, 28, 4));
-		Piece(Cube, FColor(255, 214, 130), Top + FVector(34, 0, 49), FVector(20, 20, 18));
-		Piece(Cone, Bark, Top + FVector(34, 0, 68), FVector(50, 50, 20));
-		Piece(Sphere, FColor(214, 170, 70), Top + FVector(34, 0, 79), FVector(7, 7, 8));
+		Piece(Cylinder, Stone, Top + Back.RotateVector(FVector(34, 0, 4)), FVector(30, 30, 8));
+		Piece(Cylinder, Stone, Top + Back.RotateVector(FVector(34, 0, 20)), FVector(14, 14, 34));
+		Piece(Cube, Stone, Top + Back.RotateVector(FVector(34, 0, 38)), FVector(28, 28, 4));
+		Piece(Cube, FColor(255, 214, 130), Top + Back.RotateVector(FVector(34, 0, 49)), FVector(20, 20, 18));
+		Piece(Cone, Bark, Top + Back.RotateVector(FVector(34, 0, 68)), FVector(50, 50, 20));
+		Piece(Sphere, FColor(214, 170, 70), Top + Back.RotateVector(FVector(34, 0, 79)), FVector(7, 7, 8));
 		break;
 
 	case ETerrain::Grave:
-		Piece(Cube, FColor(118, 116, 108), Top + FVector(32, -18, 2), FVector(18, 26, 5));
-		Piece(Cube, Stone, Top + FVector(32, -18, 17), FVector(10, 18, 32), FRotator(0, 8, 0));
-		Piece(Cube, FColor(118, 116, 108), Top + FVector(32, 18, 2), FVector(18, 24, 5));
-		Piece(Cube, Stone, Top + FVector(32, 18, 12), FVector(10, 16, 24), FRotator(0, -10, 6));
-		Piece(Sphere, FColor(88, 108, 66), Top + FVector(28, -18, 30), FVector(8, 14, 6)); // moss
+		Piece(Cube, FColor(118, 116, 108), Top + Back.RotateVector(FVector(32, -18, 2)), FVector(18, 26, 5), Back);
+		Piece(Cube, Stone, Top + Back.RotateVector(FVector(32, -18, 17)), FVector(10, 18, 32), Back + FRotator(0, 8, 0));
+		Piece(Cube, FColor(118, 116, 108), Top + Back.RotateVector(FVector(32, 18, 2)), FVector(18, 24, 5), Back);
+		Piece(Cube, Stone, Top + Back.RotateVector(FVector(32, 18, 12)), FVector(10, 16, 24), Back + FRotator(0, -10, 6));
+		Piece(Sphere, FColor(88, 108, 66), Top + Back.RotateVector(FVector(28, -18, 30)), FVector(8, 14, 6), Back); // moss
 		Tuft(Corner(), FColor(110, 116, 72));
 		break;
 
@@ -280,9 +282,9 @@ void ABattleStage::BuildTile(const FGrid& Grid, FIntPoint P)
 	default:
 	{
 		const FColor Blades = Vary.FRand() < 0.5f ? FColor(104, 142, 62) : FColor(132, 158, 72);
-		for (int32 I = Vary.RandRange(0, 2); I > 0; --I)
+		for (int32 I = Vary.RandRange(1, 4); I > 0; --I)
 		{
-			Tuft(Corner(), Blades);
+			Tuft(Somewhere(47.f), I % 2 ? Blades : FColor(86, 116, 54));
 		}
 		if (Vary.FRand() < 0.22f)
 		{

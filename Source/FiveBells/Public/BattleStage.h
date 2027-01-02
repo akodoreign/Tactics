@@ -11,7 +11,10 @@ class UInstancedStaticMeshComponent;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class UPointLightComponent;
+class UProceduralMeshComponent;
 class UStaticMesh;
+class UStaticMeshComponent;
+class UTexture2D;
 
 /** One painted wooden figure and what it currently shows. Playback changes this, the rules never do. */
 USTRUCT()
@@ -70,6 +73,7 @@ public:
 	/** The cracked bell in its frame, for the title screen. */
 	void DressTitle(FIntPoint Bell, bool bCracked = true);
 	void SetSpent(int32 Unit, bool bSpent);
+	bool bChoosing = false; // the player is picking a tile, so the borders are drawn clearly
 
 	FVector TileTop(FIntPoint P) const;
 	FIntPoint TileAt(const FVector& World) const;
@@ -131,6 +135,16 @@ private:
 	UPROPERTY()
 	TObjectPtr<UMaterialInterface> PaintedMaterial;
 	UPROPERTY()
+	TObjectPtr<UMaterialInterface> GroundMaterial;
+	UPROPERTY()
+	TObjectPtr<UProceduralMeshComponent> Land; // the whole board is one piece of ground
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Water;
+	UPROPERTY()
+	TObjectPtr<UTexture2D> TileMap;            // the kind of ground of each tile, for the two materials
+	UPROPERTY()
+	TObjectPtr<UMaterialInstanceDynamic> LandSkin;
+	UPROPERTY()
 	TObjectPtr<UMaterialInterface> WaterMaterial;
 	UPROPERTY()
 	TObjectPtr<UMaterialInterface> GlowMaterial;
@@ -180,6 +194,10 @@ private:
 	bool AddOwnWeapon(USceneComponent* Figure, const FiveBells::FUnit& Unit, const FVector& Hand);
 	/** Returns how far the camera is jolted this frame. */
 	FVector TickFeel(float DeltaSeconds);
+
+	/** Shapes the ground and water, in BattleStageLand.cpp. */
+	void BuildLand(const FiveBells::FGrid& Grid);
+	float Lines = 0.f; // how clearly the tile borders are drawn
 
 	FiveBells::FGrid Shown;
 	FVector Focus = FVector::ZeroVector;

@@ -1327,6 +1327,7 @@ void ABattleController::RefreshMarks()
 	}
 	const FBattle& B = Battle();
 	TArray<FIntPoint> Move, Attack, Heal, Toll, Danger;
+	Stage->bChoosing = bDanger || Screen == EScreen::Selected || Screen == EScreen::Aiming;
 	if (bDanger && Screen != EScreen::Watching && Screen != EScreen::Finished)
 	{
 		const TArray<bool> Zone = B.DangerZone();

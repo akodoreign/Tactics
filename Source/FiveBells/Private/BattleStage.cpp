@@ -37,7 +37,7 @@ namespace
 		{
 		case ETerrain::Hill:      return 34.f;
 		case ETerrain::Shallows:  return -12.f;
-		case ETerrain::DeepWater: return -22.f;
+		case ETerrain::DeepWater: return -12.f;
 		case ETerrain::Bridge:    return 6.f;
 		default:                  return 0.f;
 		}
@@ -56,6 +56,7 @@ ABattleStage::ABattleStage()
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> PlaneAsset(TEXT("/Engine/BasicShapes/Plane.Plane"));
 	// Our own materials, built by Scripts\MakeMaterials.py.
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> PaintedAsset(TEXT("/Game/Art/M_Painted.M_Painted"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> GroundAsset(TEXT("/Game/Art/M_Ground.M_Ground"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> WaterAsset(TEXT("/Game/Art/M_Water.M_Water"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> GlowAsset(TEXT("/Game/Art/M_Glow.M_Glow"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> MarkAsset(TEXT("/Game/Art/M_Mark.M_Mark"));
@@ -65,6 +66,7 @@ ABattleStage::ABattleStage()
 	Sphere = SphereAsset.Object;
 	Plane = PlaneAsset.Object;
 	PaintedMaterial = PaintedAsset.Object;
+	GroundMaterial = GroundAsset.Object;
 	WaterMaterial = WaterAsset.Object;
 	GlowMaterial = GlowAsset.Object;
 	MarkMaterial = MarkAsset.Object;
@@ -685,6 +687,10 @@ void ABattleStage::EndCloseUp()
 void ABattleStage::TurnCamera(int32 Quarters)
 {
 	YawGoal += 90.f * Quarters;
+	// Whatever stands in a tile goes round to the far side of it.
+	const FGrid Now = Shown;
+	Shown.Tiles.Reset();
+	RebuildTerrain(Now);
 }
 
 FIntPoint ABattleStage::OnBoard(FIntPoint Direction) const
@@ -714,6 +720,11 @@ void ABattleStage::Tick(float DeltaSeconds)
 	Yaw = FMath::FInterpTo(Yaw, YawGoal, DeltaSeconds, 7.f);
 	Zoom = FMath::FInterpTo(Zoom, ZoomGoal * Closer, DeltaSeconds, Before.IsSet() || Closer < 1.f ? 4.f : 6.f);
 	Lower = FMath::FInterpTo(Lower, Before.IsSet() ? 19.f : 0.f, DeltaSeconds, 4.f);
+	Lines = FMath::FInterpTo(Lines, bChoosing ? 0.5f : 0.13f, DeltaSeconds, 6.f);
+	if (LandSkin)
+	{
+		LandSkin->SetScalarParameterValue(TEXT("Lines"), Lines);
+	}
 	const FRotator Look(Pitch + Lower, Yaw, 0.f);
 	Camera->PostProcessSettings.DepthOfFieldFocalDistance = Zoom;
 	Camera->SetWorldLocationAndRotation(Focus - Look.Vector() * Zoom + TickFeel(DeltaSeconds), Look);
