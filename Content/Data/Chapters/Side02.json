@@ -1,5 +1,6 @@
 {
   "title": "Side Road: A Very Good Soup",
+  "scroll": "earth",
   "harsh_levels": 1,
   "merciless_levels": 3,
   "objective": "Keep two of the three pots on the fire through round 6",
@@ -56,7 +57,9 @@
   "victory": [
     { "who": "Ishigane Hatsu", "text": "There. Done. You, the warden with the sore head. Sit. Did you wash your hands?" },
     { "who": "Shiomi Rokuta", "text": "You are feeding them?" },
-    { "who": "Ishigane Hatsu", "text": "They were hungry. That was the whole trouble. Pass the bowls, and do not you dare charge him for it." }
+    { "who": "Ishigane Hatsu", "text": "They were hungry. That was the whole trouble. Pass the bowls, and do not you dare charge him for it." },
+    { "who": "Ishigane Gorou", "text": "Aunt, the scroll you keep the pot level with. It says here how to stand so that nobody can move you." },
+    { "who": "Ishigane Hatsu", "text": "Does it? I worked that out by myself. You have it. I will find another brick." }
   ],
   "defeat": [
     { "who": "Ishigane Hatsu", "text": "Two pots over and the fire out. Never mind. There is more barley. There is always more barley." }

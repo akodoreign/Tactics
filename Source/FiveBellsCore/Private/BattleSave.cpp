@@ -13,7 +13,7 @@ namespace FiveBells
 	namespace
 	{
 		// Raise this whenever a field below is added, removed or changes its meaning. Older files are then left aside.
-		constexpr int32 BattleVersion = 2;
+		constexpr int32 BattleVersion = 3;
 		constexpr uint32 Magic = 0x35524E47;
 		constexpr int32 HeaderSize = 12;
 		constexpr int32 TooMany = 4096; // of anything in one battle
@@ -73,10 +73,11 @@ namespace FiveBells
 			Plain(Ar, U.Pos);
 			Ar << U.Move << U.HP << U.Level << U.XP << U.ArriveStage << U.ResolvePhases << U.Braced << U.Keen << U.Group << U.GuardRadius << U.ChargeRound;
 			for (bool* Flag : { &U.bMounted, &U.bWader, &U.bLeader, &U.bRetreated, &U.bBruised, &U.bAlly, &U.bInGoal, &U.bArrived, &U.bWaiting, &U.bReturned,
-				&U.bMoved, &U.bActed, &U.bCarrying, &U.bCarryNext, &U.bArtUsed, &U.bArtReady, &U.bPinned })
+				&U.bMoved, &U.bActed, &U.bCarrying, &U.bCarryNext, &U.bArtUsed, &U.bArtReady, &U.bScrollUsed, &U.bPinned })
 			{
 				Plain(Ar, *Flag);
 			}
+			Plain(Ar, U.Scroll);
 			Plain(Ar, U.Temper);
 			Plain(Ar, U.Mode);
 			Plain(Ar, U.Post);
@@ -143,6 +144,7 @@ namespace FiveBells
 		});
 		Plain(Ar, Random);
 		Ar << Round << RewardRounds << RewardRetreats << HarshLevels << MercilessLevels << Stage << FirstOut << Holder << FogUntil << DeepRingRound;
+		Plain(Ar, Prize);
 		Plain(Ar, Phase);
 		Plain(Ar, Outcome);
 		Plain(Ar, ItemAt);

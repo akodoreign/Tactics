@@ -139,6 +139,19 @@ Battles that may be fought from camp, or left alone. `sides` in `Campaign.json` 
 | The Fare Box | 2 | Rokuta, Nagi, Haruka, Itsuki | Fetch something from an island before the ford floods |
 | A Very Good Soup | 4 | Hatsu, Gorou, Fumi, Rokuta, Itsuki | Guard three pots from every side at once, the hungry dead included |
 | Two Liars | 7 | Tsuzura, Sumire, Suzu, Jinpachi, Nagi, Hatsu | Split up over two bridges and catch both in the same moment |
+| Carry the Ember | 5 | Jinpachi, Kanae, Gorou, Sumire, Haruka | Bring one fragile person through narrow streets |
+| An Empty Room | 8 | Kanae, Orie | Two against a room |
+
+## Scrolls
+Five old scrolls, each about a way of fighting. The idea comes from Miyamoto Musashi's Book of Five Rings, and the words are ours. Winning the battle whose file names a `scroll` finds it. At camp each can be handed to one hero, for no action, and every hero carries one at most. A scroll is a technique, never a stat.
+
+| Scroll | Found in | Whoever carries it |
+|---|---|---|
+| Earth | A Very Good Soup | takes 3 less damage from each blow while they have not moved this round |
+| Water | The Fare Box | never has the stance edge against them |
+| Fire | Carry the Ember | deals 3 more damage with each blow when attacking someone unhurt |
+| Wind | Two Liars | is never struck twice by one foe, and every foe's card says whom it is after (`FBattle::Intent`) |
+| Void | An Empty Room | once in a battle, acts again after forcing someone out |
 
 ## Leaving a battle
 The whole battle, its luck included, is written to `Battle.sav` beside the campaign's save after every action and every foe's turn, with the states that could still be rewound. Coming back is therefore no second chance: the same choices give the same results. The file belongs to one campaign save and one version of its format (`BattleVersion` in `BattleSave.cpp`). If it does not fit or is damaged, the chapter simply starts again. A move that can still be undone does not count as made.

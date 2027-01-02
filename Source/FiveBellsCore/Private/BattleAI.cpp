@@ -73,6 +73,27 @@ namespace FiveBells
 		return Danger;
 	}
 
+	int32 FBattle::Intent(int32 Foe) const
+	{
+		FBattle Then = *this;
+		Then.UpdateModes();
+		if (!Units.IsValidIndex(Foe) || !Units[Foe].IsActive() || Units[Foe].Team == ETeam::Player)
+		{
+			return INDEX_NONE;
+		}
+		TArray<TArray<bool>> Threat;
+		Threat.SetNum(Units.Num());
+		for (const FUnit& Hero : Units)
+		{
+			if (Hero.IsHero() && Hero.IsActive())
+			{
+				Threat[Hero.Id] = ThreatOf(Hero);
+			}
+		}
+		const FPlan Plan = Then.BestPlan(Then.Units[Foe], Threat);
+		return Plan.bValid ? Plan.Target : INDEX_NONE;
+	}
+
 	void FBattle::UpdateModes()
 	{
 		TArray<int32> Woken;

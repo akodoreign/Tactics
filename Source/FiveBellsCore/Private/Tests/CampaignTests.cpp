@@ -54,6 +54,36 @@ namespace
 	}
 }
 
+FB_CAMPAIGN_TEST(FScrollCampTest, "Scrolls")
+bool FScrollCampTest::RunTest(const FString&)
+{
+	FCampaign C = Camped(1);
+	FBattle Won = FirstChapter(*this).Battle;
+	Won.Outcome = EOutcome::Victory;
+	Won.Prize = EScroll::Fire;
+	TestTrue(TEXT("A battle can be won for a scroll"), C.CompleteChapter(TEXT("Two"), Won) && C.Scrolls.Num() == 1 && C.Scrolls[0].Bearer.IsEmpty());
+	Won.Prize = EScroll::Earth;
+	C.CompleteChapter(TEXT("Three"), Won);
+	C.CompleteChapter(TEXT("Four"), Won);
+	TestEqual(TEXT("Each is found once"), C.Scrolls.Num(), 2);
+
+	const int32 Before = C.Actions;
+	TestTrue(TEXT("Given"), C.GiveScroll(EScroll::Fire, TEXT("sayo")) && C.ScrollOf(TEXT("sayo")) == EScroll::Fire);
+	TestTrue(TEXT("Two bearers swap"), C.GiveScroll(EScroll::Earth, TEXT("gorou")) && C.GiveScroll(EScroll::Earth, TEXT("sayo")) && C.ScrollOf(TEXT("gorou")) == EScroll::Fire);
+	TestEqual(TEXT("It costs nothing"), C.Actions, Before);
+	TestFalse(TEXT("Not to a stranger"), C.GiveScroll(EScroll::Fire, TEXT("nobody")));
+	TestFalse(TEXT("nor what was never found"), C.GiveScroll(EScroll::Void, TEXT("sayo")));
+
+	FBattle Next = FirstChapter(*this).Battle;
+	C.Prepare(Next);
+	TestEqual(TEXT("It goes into battle"), Next.Units[0].Scroll, EScroll::Earth);
+	FCampaign Back;
+	bool bNewer = false;
+	TestTrue(TEXT("A save keeps them"), CampaignFromJson(CampaignToJson(C), Back, bNewer) && Back.ScrollOf(TEXT("sayo")) == EScroll::Earth && Back.ScrollOf(TEXT("gorou")) == EScroll::Fire);
+	TestTrue(TEXT("They can be put away"), C.GiveScroll(EScroll::Earth, FString()) && C.ScrollOf(TEXT("sayo")) == EScroll::None);
+	return true;
+}
+
 FB_CAMPAIGN_TEST(FSideRoadTest, "SideRoads")
 bool FSideRoadTest::RunTest(const FString&)
 {

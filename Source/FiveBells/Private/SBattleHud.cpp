@@ -216,6 +216,20 @@ TSharedRef<SWidget> SBattleHud::CampPanel(const ABattleController& C) const
 			Button(Fixed(FString::Printf(TEXT("+%d XP"), Camp.TrainXP(Key))), [Key](X_ X) { return X.Campaign.CanTrain(Key); }, [Key](ABattleController& X) { X.Train(Key); }));
 	}
 
+	if (Camp.Scrolls.Num() > 0)
+	{
+		Heading(TEXT("Who carries which scroll"));
+		for (const FScrollRecord& S : Camp.Scrolls)
+		{
+			const EScroll Kind = S.Kind;
+			const FUnit* U = C.Roster.FindByPredicate([&S](const FUnit& X) { return !S.Bearer.IsEmpty() && X.Key == FName(*S.Bearer); });
+			Row(
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[Label(12, Paper, Fixed(ScrollName(Kind)), true)]
+				+ SVerticalBox::Slot().AutoHeight()[Label(11, Dim, Fixed(ScrollText(Kind)), false, 300.f)],
+				Button(Fixed(U ? U->Short : FString(TEXT("Nobody"))), [](X_ X) { return X.Screen == EScreen::Camp; }, [Kind](ABattleController& X) { X.PassScroll(Kind); }));
+		}
+	}
 	if (C.SideTitles.Num() > 0)
 	{
 		Heading(TEXT("Side roads"));
@@ -371,6 +385,15 @@ void SBattleHud::Construct(const FArguments& Args)
 				if (U->Team == ETeam::Enemy && U->bLeader && U->Art.Kind != EArt::None && !U->bArtUsed)
 				{
 					S += FString::Printf(TEXT("\n%s%s: %s"), U->bArtReady ? TEXT("NEXT TURN, ") : TEXT(""), *U->Art.Name, *U->Art.Text);
+				}
+				if (U->Scroll != EScroll::None)
+				{
+					S += FString::Printf(TEXT("\n%s%s: %s"), ScrollName(U->Scroll), U->bScrollUsed ? TEXT(" (used)") : TEXT(""), ScrollText(U->Scroll));
+				}
+				if (U->Team == ETeam::Enemy && X.Battle().Units.ContainsByPredicate([](const FUnit& H) { return H.Scroll == EScroll::Wind && H.IsActive(); }))
+				{
+					const int32 After = X.Battle().Intent(U->Id);
+					S += After == INDEX_NONE ? FString(TEXT("\nWind: it reaches nobody now")) : FString::Printf(TEXT("\nWind: it is after %s"), *X.Battle().Units[After].Name);
 				}
 				if (U->IsHero() && U->Art.Kind != EArt::None)
 				{

@@ -1,5 +1,6 @@
 {
   "title": "Side Road: The Fare Box",
+  "scroll": "water",
   "harsh_levels": 1,
   "merciless_levels": 3,
   "objective": "Take the fare box off the island and back to the west road",
@@ -47,9 +48,10 @@
     { "who": "Kurehana Itsuki", "text": "The ford closes at the third toll. In, out, and do try not to splash." }
   ],
   "victory": [
-    { "who": "Shiomi Rokuta", "text": "All here. Coins, deed, and a list of everyone who owes me." },
+    { "who": "Shiomi Rokuta", "text": "All here. Coins, deed, a list of everyone who owes me, and some old scroll about cups." },
     { "who": "Shiomi Nagi", "text": "My name is at the top. Twice." },
-    { "who": "Shiomi Rokuta", "text": "The second one is a compliment. Here. Your raft. Do not say I never gave you anything." }
+    { "who": "Shiomi Rokuta", "text": "The second one is a compliment. Here. Your raft. Do not say I never gave you anything." },
+    { "who": "Kurehana Itsuki", "text": "This is not about cups. This is a fighting manual, and the ink is older than my house. Who wraps coins in this?" }
   ],
   "defeat": [
     { "who": "Shiomi Nagi", "text": "They kept the box. We kept our boots, mostly. It will still be there tomorrow. Nobody can open it." },

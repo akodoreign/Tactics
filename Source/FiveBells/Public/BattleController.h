@@ -136,6 +136,8 @@ public:
 	/** Leaves camp for a side road, and comes back to the same camp if it is given up. */
 	void TakeSide(int32 Index);
 	void GiveUpSide();
+	/** Hands a scroll to the next hero in line, and after the last to nobody. */
+	void PassScroll(FiveBells::EScroll Kind);
 	void PickStance(FiveBells::EStance Stance);
 	void NextLine();
 	/** Moves the camera to the tiles the next Toll has marked. */

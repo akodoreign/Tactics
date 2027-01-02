@@ -66,6 +66,13 @@ namespace FiveBells
 		bool bTrained = false; // in this camp
 	};
 
+	/** A scroll the company has found, and who carries it: a hero's key, or nobody. */
+	struct FScrollRecord
+	{
+		EScroll Kind = EScroll::None;
+		FString Bearer;
+	};
+
 	struct FBondRecord
 	{
 		FString A;
@@ -98,6 +105,7 @@ namespace FiveBells
 		TArray<FString> Completed;
 		TArray<FHeroRecord> Heroes;
 		TArray<FBondRecord> Bonds;
+		TArray<FScrollRecord> Scrolls;
 		bool bCamping = false;
 		int32 Actions = 0; // camp actions left
 		EDifficulty Difficulty = EDifficulty::Steady;
@@ -123,6 +131,9 @@ namespace FiveBells
 		// Commands. Each returns false and changes nothing if it is not allowed.
 		/** Goes down a side road. Whatever is left of the evening is kept. */
 		bool TakeSide(const FCampaignData& Data, int32 Index);
+		/** Hands a scroll to a hero, or to nobody. Each hero carries one at most, so two swap. It costs no action. */
+		bool GiveScroll(EScroll Kind, const FString& Hero);
+		EScroll ScrollOf(const FString& Hero) const;
 		/** Gives a side road up. It stays open. */
 		bool LeaveSide();
 		/** Banks a won battle, takes in anyone who joins, and makes camp. A lost battle changes nothing: the chapter is simply tried again. */

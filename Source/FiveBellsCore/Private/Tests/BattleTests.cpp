@@ -396,6 +396,74 @@ bool FDangerTest::RunTest(const FString&)
 	return true;
 }
 
+FB_TEST(FScrollTest, "Rules.Scrolls")
+bool FScrollTest::RunTest(const FString&)
+{
+	const auto Scene = []()
+	{
+		FBattle B = Duel();
+		for (FUnit& U : B.Units)
+		{
+			U.Stats.MaxHP = U.HP = 60;
+			U.Stance = EStance::Stone;
+		}
+		return B;
+	};
+	const auto Cast = [](const FBattle& B, EStance S) { return B.Forecast(0, B.Units[0].Pos, 1, S); };
+	FBattle B = Scene();
+	const FForecast Plain = Cast(B, EStance::Stone);
+
+	B.Units[0].Scroll = EScroll::Earth;
+	TestEqual(TEXT("Earth: 3 less while standing still"), Cast(B, EStance::Stone).Defender.Damage, Plain.Defender.Damage - 3);
+	B.Units[0].bMoved = true;
+	TestEqual(TEXT("and nothing after a step"), Cast(B, EStance::Stone).Defender.Damage, Plain.Defender.Damage);
+
+	B = Scene();
+	TestEqual(TEXT("Wind loses to Stone"), Cast(B, EStance::Wind).Edge, -1);
+	B.Units[0].Scroll = EScroll::Water;
+	TestEqual(TEXT("but not with Water"), Cast(B, EStance::Wind).Edge, 0);
+	TestEqual(TEXT("which takes no edge of its own away"), Cast(B, EStance::Tide).Edge, 1);
+
+	B = Scene();
+	B.Units[0].Scroll = EScroll::Fire;
+	TestEqual(TEXT("Fire: 3 more against someone unhurt"), Cast(B, EStance::Stone).Attacker.Damage, Plain.Attacker.Damage + 3);
+	B.Units[1].HP -= 1;
+	TestEqual(TEXT("and no more once they are hurt"), Cast(B, EStance::Stone).Attacker.Damage, Plain.Attacker.Damage);
+
+	B = Scene();
+	B.Units[1].Stats.Speed = 30;
+	TestEqual(TEXT("The quick strike twice"), Cast(B, EStance::Stone).Defender.Strikes, 2);
+	B.Units[0].Scroll = EScroll::Wind;
+	TestEqual(TEXT("but not at Wind"), Cast(B, EStance::Stone).Defender.Strikes, 1);
+
+	B = Duel(16, 3);
+	B.Units[1].Mode = EMode::Charge;
+	B.Units[1].Pos = FIntPoint(3, 1);
+	TestEqual(TEXT("A foe in reach is after the hero"), B.Intent(1), 0);
+	B.Units[1].Pos = FIntPoint(15, 1);
+	TestEqual(TEXT("one far off is after nobody"), B.Intent(1), static_cast<int32>(INDEX_NONE));
+
+	for (const EScroll Kind : { EScroll::None, EScroll::Void })
+	{
+		B = Scene();
+		AddAlly(B, FIntPoint(0, 2));
+		B.Units[2].Team = ETeam::Enemy;
+		B.Units[2].bAlly = false;
+		B.Units[2].Mode = EMode::Hold;
+		B.Units[1].bLeader = false;
+		B.Units[2].bLeader = true; // so that the battle goes on
+		B.Units[0].Scroll = Kind;
+		B.Units[0].Weapon.Hit = 200;
+		B.Units[1].HP = 1;
+		TArray<FBattleEvent> Out;
+		TestTrue(TEXT("One blow"), B.Attack(0, 1, EStance::Tide, Out) && B.Units[1].bRetreated);
+		TestEqual(TEXT("Void acts again"), B.CanAct(0), Kind == EScroll::Void);
+	}
+	B.Units[0].bActed = true;
+	TestTrue(TEXT("and only once"), B.Units[0].bScrollUsed);
+	return true;
+}
+
 FB_TEST(FCaptainArtTest, "Rules.CaptainsAnnounceTheirArts")
 bool FCaptainArtTest::RunTest(const FString&)
 {

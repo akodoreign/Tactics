@@ -69,6 +69,20 @@ namespace FiveBells
 		Shove  // a foe beside this hero is pushed straight back
 	};
 
+	/** A scroll that teaches a way of fighting. Whoever carries it fights that way. */
+	enum class EScroll : uint8
+	{
+		None,
+		Earth, // harder to hurt while they have not moved this round
+		Water, // nobody has the edge over their stance
+		Fire,  // hits harder when striking someone who is unhurt
+		Wind,  // nobody strikes them twice, and the company sees whom each foe is after
+		Void,  // once in a battle, forcing someone out lets them act again
+		Num
+	};
+	FIVEBELLSCORE_API const TCHAR* ScrollName(EScroll Scroll);
+	FIVEBELLSCORE_API const TCHAR* ScrollText(EScroll Scroll);
+
 	struct FIVEBELLSCORE_API FArt
 	{
 		FString Name;
@@ -95,6 +109,7 @@ namespace FiveBells
 		FStats GrowthAcc; // carried remainder; starts at 50
 		FWeapon Weapon;
 		FArt Art;
+		EScroll Scroll = EScroll::None;
 		FIntPoint Pos = FIntPoint::ZeroValue;
 		int32 Move = 5;
 		int32 HP = 1;
@@ -124,6 +139,7 @@ namespace FiveBells
 		bool bArtReady = false;    // a captain has announced theirs; it comes as their next turn begins
 		int32 Braced = 0;          // extra defence until the unit's next phase starts
 		int32 Keen = 0;            // extra damage for the next attack this phase, which cannot miss
+		bool bScrollUsed = false;  // Void works once in a battle
 		bool bPinned = false;      // cannot walk until the end of its next phase
 
 		// Enemy behaviour
@@ -199,7 +215,7 @@ namespace FiveBells
 
 	enum class EEvent : uint8
 	{
-		Move, Strike, Miss, Retreat, Heal, XP, LevelUp, Stance, Toll, TilesChanged, Spawn, PhaseStart, Arrive, Beacon, ItemTaken, ItemDropped, Gate, Enter, Stage, Metals, BondRank, ArtReady, Art, Victory, Defeat
+		Move, Strike, Miss, Retreat, Heal, XP, LevelUp, Stance, Toll, TilesChanged, Spawn, PhaseStart, Arrive, Beacon, ItemTaken, ItemDropped, Gate, Enter, Stage, Metals, BondRank, ArtReady, Art, Scroll, Victory, Defeat
 	};
 
 	/** What happened, in order, for the presentation layer to play back. */

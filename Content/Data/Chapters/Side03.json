@@ -1,5 +1,6 @@
 {
   "title": "Side Road: Two Liars",
+  "scroll": "wind",
   "harsh_levels": 1,
   "merciless_levels": 3,
   "objective": "Force both couriers out within 2 rounds of each other",
@@ -55,7 +56,8 @@
     { "who": "Tsuzura", "text": "Both copies. Same hand, same spelling mistake. That is how you know it is official." },
     { "who": "Courier Aki", "text": "All right. We do know each other." },
     { "who": "Courier Aki the Other", "text": "He is my brother. He told me this was honest work." },
-    { "who": "Courier Aki", "text": "She told me!" }
+    { "who": "Courier Aki", "text": "She told me!" },
+    { "who": "Kurehana Sumire", "text": "There is a third paper in the satchel. It describes how every other school fights, and how each of them loses. I shall need to copy this." }
   ],
   "defeat": [
     { "who": "Tsuzura", "text": "One got clear. It will be in every inn by Thursday. Then we do it again on Wednesday." }

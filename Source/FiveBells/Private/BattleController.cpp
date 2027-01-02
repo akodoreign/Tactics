@@ -328,6 +328,7 @@ void ABattleController::MakeCamp()
 		{
 			Joined += (Joined.IsEmpty() ? TEXT("") : TEXT(" and ")) + U.Name;
 		}
+		const EScroll Found = Battle().Prize;
 		const int32 Many = Chapter.Joins.Num();
 		if (Campaign.HasEnded(Data))
 		{
@@ -345,6 +346,10 @@ void ABattleController::MakeCamp()
 		if (!bSaved)
 		{
 			Announce(TEXT("Your progress could not be saved"));
+		}
+		else if (Found != EScroll::None)
+		{
+			Announce(FString::Printf(TEXT("Found: the %s"), ScrollName(Found)));
 		}
 		else if (Many > 0)
 		{
@@ -473,6 +478,27 @@ void ABattleController::TakeSide(int32 Index)
 		{
 			Announce(TEXT("Your progress could not be saved"));
 		}
+	}
+}
+
+void ABattleController::PassScroll(EScroll Kind)
+{
+	const FScrollRecord* Scroll = Campaign.Scrolls.FindByPredicate([Kind](const FScrollRecord& S) { return S.Kind == Kind; });
+	if (Screen != EScreen::Camp || !Scroll)
+	{
+		return;
+	}
+	// Roster and Heroes stand in the same order.
+	int32 To = Campaign.Heroes.IndexOfByPredicate([Scroll](const FHeroRecord& H) { return H.Key == Scroll->Bearer; }) + 1;
+	while (Campaign.Heroes.IsValidIndex(To) && Campaign.ScrollOf(Campaign.Heroes[To].Key) != EScroll::None)
+	{
+		++To; // that one has their hands full
+	}
+	const FString Next = Campaign.Heroes.IsValidIndex(To) ? Campaign.Heroes[To].Key : FString();
+	if (Campaign.GiveScroll(Kind, Next))
+	{
+		const FUnit* U = Roster.FindByPredicate([&Next](const FUnit& X) { return X.Key == FName(*Next); });
+		CampChanged(U ? FString::Printf(TEXT("%s carries the %s"), *U->Short, ScrollName(Kind)) : FString::Printf(TEXT("The %s is put away"), ScrollName(Kind)));
 	}
 }
 
@@ -1213,6 +1239,16 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		}
 		return EventTime > 0.6f;
 
+	case EEvent::Scroll:
+		if (bFirst)
+		{
+			Stage->FocusOn(Battle().Units[Event.Unit].Pos);
+			Stage->Burst(EMote::Spark, Figure->Home + FVector(0, 0, 40), 30);
+			Float(Event.Unit, TEXT("Acts again"), FLinearColor(0.78f, 0.6f, 1.f));
+			Announce(Event.Text);
+		}
+		return EventTime > 0.9f;
+
 	case EEvent::ArtReady:
 		if (bFirst)
 		{
@@ -1894,6 +1930,15 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		}
 		break;
 	case 29:
+		if (Campaign.Scrolls.IsEmpty())
+		{
+			Campaign.Scrolls = { { EScroll::Wind, TEXT("sayo") }, { EScroll::Void, FString() } };
+			PassScroll(EScroll::Void);
+			PassScroll(EScroll::Wind);
+			Check(TEXT("scrolls change hands"), Campaign.ScrollOf(TEXT("gorou")) == EScroll::Void && Campaign.ScrollOf(TEXT("nagi")) == EScroll::Wind);
+			ShotClock = 0.f;
+			break;
+		}
 		if (ShotClock > 3.f)
 		{
 			Check(TEXT("twelve at camp"), Roster.Num() == 12);
@@ -1908,7 +1953,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		{
 			if (!Campaign.OpenSides(Data).Contains(TouredSides))
 			{
-				Check(TEXT("the side roads were open"), TouredSides == Data.Sides.Num());
+				Check(TEXT("the side roads were open"), TouredSides == 4);
 				ShotStep = 30;
 				ShotClock = 0.f;
 				break;

@@ -35,6 +35,7 @@ namespace FiveBells
 		/** Whether this foe will stay where it stands: it holds, and neither the time nor a wound has moved it. */
 		bool IsRooted(const FUnit& U) const;
 
+		EScroll Prize = EScroll::None; // found by whoever wins this battle
 		int32 HarshLevels = 2; // how many levels Harsh adds to this chapter's foes
 		int32 MercilessLevels = 5; // and Merciless
 		EOutcome Outcome = EOutcome::Ongoing;
@@ -75,6 +76,8 @@ namespace FiveBells
 		bool CanUseArt(int32 Id) const;
 		/** Foes the art could be used on. Empty for arts that need no target. */
 		TArray<int32> ArtTargets(int32 Id) const;
+		/** Whom this foe would attack if its turn came now, or INDEX_NONE. Foes do not roll dice over this, so it is exact until somebody moves. */
+		int32 Intent(int32 Foe) const;
 		/** By tile: a foe could strike here in its next phase. Foes under orders to hold only count from where they stand. */
 		TArray<bool> DangerZone() const;
 

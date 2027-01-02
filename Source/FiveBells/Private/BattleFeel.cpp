@@ -52,6 +52,7 @@ namespace FiveBells
 		case EEvent::Retreat:      Out = ESound::Charm; return true;
 		case EEvent::Arrive:
 		case EEvent::Heal:         Out = ESound::Heal; return true;
+		case EEvent::Scroll:
 		case EEvent::Art:
 		case EEvent::BondRank:
 		case EEvent::LevelUp:      Out = ESound::LevelUp; return true;

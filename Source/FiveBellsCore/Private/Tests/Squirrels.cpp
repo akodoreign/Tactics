@@ -287,6 +287,12 @@ namespace
 
 	void Camp(FCampaign& Company, const FCampaignData& Data, const FSquirrel& Who, FRandomStream& Mood)
 	{
+		for (const FScrollRecord& S : TArray<FScrollRecord>(Company.Scrolls))
+		{
+			// The sensible give each to someone it suits, the others to anyone.
+			const TCHAR* const Suits[] = { TEXT(""), TEXT("gorou"), TEXT("sayo"), TEXT("itsuki"), TEXT("fumi"), TEXT("haruka") };
+			Company.GiveScroll(S.Kind, Who.bPlansCamp ? FString(Suits[static_cast<int32>(S.Kind)]) : Company.Heroes[Mood.RandRange(0, Company.Heroes.Num() - 1)].Key);
+		}
 		while (Company.Actions > 0)
 		{
 			int32 Bruised = 0;

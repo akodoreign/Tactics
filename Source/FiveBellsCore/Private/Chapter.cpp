@@ -556,6 +556,11 @@ namespace FiveBells
 		{
 			R.Fail(TEXT("\"merciless_levels\" must be from \"harsh_levels\" to 15"));
 		}
+		if (Obj->HasField(TEXT("scroll")))
+		{
+			B.Prize = Pick<EScroll>(R, R.Str(Obj, TEXT("scroll")), { { TEXT("earth"), EScroll::Earth }, { TEXT("water"), EScroll::Water }, { TEXT("fire"), EScroll::Fire },
+				{ TEXT("wind"), EScroll::Wind }, { TEXT("void"), EScroll::Void } }, EScroll::None);
+		}
 		B.UnrestedTemplate = ReadUnit(R, Units, TEXT("unrested"));
 		const int32 UnrestedLevel = R.Int(Obj, TEXT("unrested_level"), 1);
 		if (UnrestedLevel < 1 || UnrestedLevel > 99)

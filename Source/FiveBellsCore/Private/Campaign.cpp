@@ -224,6 +224,30 @@ namespace FiveBells
 		return true;
 	}
 
+	EScroll FCampaign::ScrollOf(const FString& Key) const
+	{
+		const FScrollRecord* Carried = Scrolls.FindByPredicate([&Key](const FScrollRecord& S) { return !Key.IsEmpty() && S.Bearer == Key; });
+		return Carried ? Carried->Kind : EScroll::None;
+	}
+
+	bool FCampaign::GiveScroll(EScroll Kind, const FString& Key)
+	{
+		FScrollRecord* Given = Scrolls.FindByPredicate([Kind](const FScrollRecord& S) { return S.Kind == Kind; });
+		if (!bCamping || !Given || (!Key.IsEmpty() && !Hero(Key)) || Given->Bearer == Key)
+		{
+			return false;
+		}
+		for (FScrollRecord& Other : Scrolls)
+		{
+			if (!Key.IsEmpty() && Other.Bearer == Key)
+			{
+				Other.Bearer = Given->Bearer;
+			}
+		}
+		Given->Bearer = Key;
+		return true;
+	}
+
 	bool FCampaign::LeaveSide()
 	{
 		const bool bWas = !Side.IsEmpty();
@@ -238,6 +262,10 @@ namespace FiveBells
 			return false;
 		}
 		Completed.Add(Name);
+		if (Battle.Prize != EScroll::None && !Scrolls.ContainsByPredicate([&Battle](const FScrollRecord& S) { return S.Kind == Battle.Prize; }))
+		{
+			Scrolls.Add({ Battle.Prize, FString() });
+		}
 		for (FHeroRecord& H : Heroes)
 		{
 			H.bTrained = false;
@@ -368,6 +396,7 @@ namespace FiveBells
 				{
 					Restore(U, *H);
 				}
+				U.Scroll = ScrollOf(KeyOf(U));
 			}
 			else if (U.Team == ETeam::Enemy || U.Team == ETeam::Unrested)
 			{
@@ -576,6 +605,18 @@ namespace FiveBells
 		Root->SetArrayField(TEXT("completed"), Completed);
 		Root->SetBoolField(TEXT("camping"), Campaign.bCamping);
 		Root->SetNumberField(TEXT("actions"), Campaign.Actions);
+		if (Campaign.Scrolls.Num() > 0)
+		{
+			FArr Scrolls;
+			for (const FScrollRecord& S : Campaign.Scrolls)
+			{
+				const FObj Obj = MakeShared<FJsonObject>();
+				Obj->SetNumberField(TEXT("scroll"), static_cast<int32>(S.Kind));
+				Obj->SetStringField(TEXT("bearer"), S.Bearer);
+				Scrolls.Add(MakeShared<FJsonValueObject>(Obj));
+			}
+			Root->SetArrayField(TEXT("scrolls"), Scrolls);
+		}
 		if (!Campaign.Side.IsEmpty())
 		{
 			Root->SetStringField(TEXT("side"), Campaign.Side);
@@ -625,6 +666,20 @@ namespace FiveBells
 		}
 		C.bCamping = R.Bool(Root, TEXT("camping"));
 		C.Actions = R.Int(Root, TEXT("actions"), 0, MostActions);
+		if (Root->HasField(TEXT("scrolls")))
+		{
+			for (const TSharedPtr<FJsonValue>& Value : R.Array(Root, TEXT("scrolls")))
+			{
+				const FObj Obj = R.Object(Value);
+				FScrollRecord S;
+				S.Kind = static_cast<EScroll>(R.Int(Obj, TEXT("scroll"), 1, static_cast<int32>(EScroll::Num) - 1));
+				FString Bearer;
+				R.bOk &= Obj->TryGetStringField(TEXT("bearer"), Bearer);
+				S.Bearer = Bearer;
+				R.bOk &= !C.Scrolls.ContainsByPredicate([&S](const FScrollRecord& X) { return X.Kind == S.Kind || (!S.Bearer.IsEmpty() && X.Bearer == S.Bearer); });
+				C.Scrolls.Add(S);
+			}
+		}
 		if (Root->HasField(TEXT("side")))
 		{
 			C.Side = R.Text(Root->TryGetField(TEXT("side")));

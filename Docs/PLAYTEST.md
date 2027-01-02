@@ -117,4 +117,8 @@ A few points on Merciless and hardly anything elsewhere, so no level was changed
 
 Going pays: with the experience and the extra evenings, Hoarder wins 70 to 100% of the chapters after them on Merciless at the first try. Chapter 8 was then won every time, so Merciless adds 6 levels there instead of 4. That last change has not been played by the squirrels.
 
+## 1 January 2027: scrolls
+
+600 campaigns down every side road, with the scrolls handed out. They help, and do not take over: on Merciless, Hoarder wins 83 to 100% of chapters 4 to 10 at the first try, Scamper 60 to 100%. Carry the Ember and An Empty Room are won by Forager and better nearly every time below Merciless. A company that takes no side road has neither the scrolls nor the extra evenings, and the chapters are balanced for that one.
+
 These are simulations. They say who wins, not whether it is fun.

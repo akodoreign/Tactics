@@ -8,10 +8,30 @@ namespace FiveBells
 		constexpr int32 StanceDamage = 2;
 		constexpr int32 FollowUpSpeed = 4;
 		constexpr int32 ResolveDamage = 2;
+		constexpr int32 EarthGuard = 3;
+		constexpr int32 FireDamage = 3; // on each of its strikes
 		constexpr int32 RitualVsUnrested = 5;
 		constexpr int32 FogHit = 25;
 		constexpr int32 CarryRange = 3;
 		constexpr int32 MaxBondPerBattle = 6;
+	}
+
+	const TCHAR* ScrollName(EScroll Scroll)
+	{
+		static const TCHAR* const Names[] = { TEXT(""), TEXT("Scroll of Earth"), TEXT("Scroll of Water"), TEXT("Scroll of Fire"), TEXT("Scroll of Wind"), TEXT("Scroll of the Void") };
+		return Names[static_cast<int32>(Scroll)];
+	}
+
+	const TCHAR* ScrollText(EScroll Scroll)
+	{
+		static const TCHAR* const Texts[] = {
+			TEXT(""),
+			TEXT("Stand like a hill: 3 less damage from each blow while they have not moved this round."),
+			TEXT("Take the shape of the cup: nobody ever has the edge over their stance."),
+			TEXT("Be the first spark: 3 more damage with each blow when they attack someone unhurt."),
+			TEXT("Know the other school: nobody strikes them twice, and the card of a foe says whom it is after."),
+			TEXT("Act before the thought: once in a battle, forcing someone out lets them act again.") };
+		return Texts[static_cast<int32>(Scroll)];
 	}
 
 	void FUnit::LevelUp()
@@ -144,13 +164,14 @@ namespace FiveBells
 		{
 			Defence += 3;
 		}
+		Defence += To.Scroll == EScroll::Earth && !To.bMoved ? EarthGuard : 0;
 		int32 Damage = From.Stats.Power + From.Weapon.Might + Edge * StanceDamage + (MyBond >= 2 ? 1 : 0) - Defence;
 		Damage += (From.ResolvePhases > 0 ? ResolveDamage : 0) + From.Keen;
 		Damage += From.Weapon.bRitual && To.Team == ETeam::Unrested ? RitualVsUnrested : 0;
 		L.Damage = FMath::Max(1, Damage);
 
 		L.Crit = FMath::Clamp(From.Weapon.Crit + From.Stats.Skill - To.Stats.Skill, 0, 30);
-		L.Strikes = From.Stats.Speed >= To.Stats.Speed + FollowUpSpeed ? 2 : 1;
+		L.Strikes = From.Stats.Speed >= To.Stats.Speed + FollowUpSpeed && To.Scroll != EScroll::Wind ? 2 : 1;
 		return L;
 	}
 
@@ -162,8 +183,13 @@ namespace FiveBells
 		// A unit that steps to a new tile has moved, which matters during the Deep Ring.
 		A.bMoved = A.bMoved || From != A.Pos;
 		F.Edge = StanceEdge(Stance, D.Stance);
+		if ((F.Edge > 0 && D.Scroll == EScroll::Water) || (F.Edge < 0 && A.Scroll == EScroll::Water))
+		{
+			F.Edge = 0;
+		}
 		F.Attacker = Line(A, From, D, D.Pos, F.Edge);
 		F.Defender = Line(D, D.Pos, A, From, -F.Edge);
+		F.Attacker.Damage += A.Scroll == EScroll::Fire && F.Attacker.bCanStrike && D.HP == D.Stats.MaxHP ? FireDamage : 0;
 		return F;
 	}
 
@@ -479,6 +505,15 @@ namespace FiveBells
 		};
 		Reward(A, D, D.HP < HPBeforeD);
 		Reward(D, A, A.HP < HPBeforeA);
+		if (A.Scroll == EScroll::Void && !A.bScrollUsed && D.bRetreated && A.IsActive())
+		{
+			A.bScrollUsed = true;
+			A.bActed = A.bMoved = false;
+			FBattleEvent& E = Out.AddDefaulted_GetRef();
+			E.Type = EEvent::Scroll;
+			E.Unit = Id;
+			E.Text = ScrollName(A.Scroll);
+		}
 		CheckOutcome(Out);
 		return true;
 	}
