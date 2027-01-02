@@ -39,7 +39,17 @@ Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is
 - [ ] **28. Other computers.** A graphics setting with a light choice, measured, and text that can be made larger.
 - [ ] **29. Last pass.** Every screen looked at, every text read, every chapter played in the packaged game, a version number and a list of credits. Then tell the owner it is ready to play.
 
-When the list runs low, propose the next round of growth to the owner instead of treating the game as closed. Other ideas are parked in [IDEAS.md](IDEAS.md).
+### Round after round
+**Maps: 10 of about 100.** The owner's standing order: whenever this list is done, start another round that expands everything, until the game has about 100 maps. There is no need to ask before each round.
+- Write the next round's milestones, then build them in order. Each round grows every side: story, heroes, foes, goals, terrain, camp, looks, sound and how well it plays.
+- A map counts when it has its own layout and its own idea and has passed the check. A mirrored or recoloured copy does not.
+- About five maps at a time, each batch finished and pushed. Mix main chapters with optional battles, so the story does not become a hundred battles long. Plan the larger story before writing a batch, and keep what DESIGN.md promises.
+- Good maps matter more than many. If a batch feels like more of the same, make new goals, foes or terrain first.
+- Every map is tested and played by the squirrels. Run them side by side as they grow in number, and drop none.
+- Watch file sizes, loading, saves, the chapter list and the list of camp talks.
+- At about 100: the last pass once more, tell the owner, and stop.
+
+Other ideas are parked in [IDEAS.md](IDEAS.md).
 
 ### Making pictures and models
 - A new face: a class of its own beside `Tools/Portraits/kanae.py`, a line in `Scripts/MakePortraits.ps1`, and the picture named after the person. The game shows it by itself, on the left, and mirrored on the right when they are struck. On the computer this is made on, set `PORTRAIT_PYTHON` to `E:\TravelerStage\venv\Scripts\python.exe`.
@@ -52,8 +62,7 @@ When the list runs low, propose the next round of growth to the owner instead of
 
 ## For the owner to decide
 - Whether and where to release the game. Nothing has been published except this source code. The packaged program is not signed, so Windows will probably warn about an unknown publisher.
-- The subtitle "War of the Bells" and the name Arai Kanae for the lead (she was Arai Sayo until a Traveler of that name came along) were picked for the owner, who may still change both.
-- How Yosai's "Yoshi" act goes.
+- The subtitle "War of the Bells" was picked for the owner, who may still change it.
 
 ## Known gaps
 - Nobody has played the campaign by hand. All balance numbers come from simulated players.
@@ -70,6 +79,7 @@ When the list runs low, propose the next round of growth to the owner instead of
 
 ## Rules for the work
 - The owner named the game **Five Rings** on 1 January 2027. It was Five Bells before. Use the new name for whatever a player sees. Code, modules, folders, the repository and the save folder stay `FiveBells`, and so do the five bells of the story. Nothing may be taken from Legend of the Five Rings. The subtitle, War of the Bells, is a suggestion the owner has not confirmed.
+- For anything inspired by the owner's earlier games, their rule is: "rename as you need and just keep the feel". Our own names and stories; the same mood, humour and kind of person. This does not loosen the limit on Legend of the Five Rings.
 - Everything stays original: no names, characters, places, plots, art or music from any existing game or setting.
 - `FiveBellsCore` never includes Engine, actors or UI, and has no randomness outside `FBattle::Random`.
 - New rules come with tests. New chapters are data, not code: add the file to `Content/Data/Chapters` and its name to `Content/Data/Campaign.json`, which also holds the camp talks.

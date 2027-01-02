@@ -41,7 +41,9 @@ The lead is Arai Kanae. In the data and in saved games her id is still `sayo`, h
 | Tamotsu | emissary and trader |
 | Sayo | wandering herbalist, born on a rice barge |
 
-And Yosai, a monk who is never serious, going by "Yoshi". Write no scenes for him until the owner has explained the joke.
+**Yosai** (planned, optional too). A monk who is never serious and has a habit of rounding up adventurers: he is why the Travelers are on the road again. He jokes, keeps count of the attempts on his life, and now and then mentions something from hundreds of years ago as if he had been there. His tattoos are the marks struck into bells. He goes by no other name taken from elsewhere.
+
+*The game never settles whether he is truly ancient or a very good liar.* This is the owner's rule, and it holds for chapters, camp talks, endings, item texts and his unit card. Nothing confirms it or rules it out, the narrator included, and every hint has an ordinary explanation that is just as likely. Others may be sure either way, and disagree. He never hides a scroll, and does not give his life to reveal one.
 
 ## Retreat
 - At 0 HP a unit leaves at once. Enemies follow the same law.
