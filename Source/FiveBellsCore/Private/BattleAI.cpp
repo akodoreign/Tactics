@@ -37,13 +37,13 @@ namespace FiveBells
 			{
 				continue;
 			}
-			const int32 R = U.Weapon.MaxRange;
+			const int32 R = U.Weapon.MaxRange + 1; // from a tower
 			for (int32 Y = From.Y - R; Y <= From.Y + R; ++Y)
 			{
 				for (int32 X = From.X - R; X <= From.X + R; ++X)
 				{
 					const FIntPoint P(X, Y);
-					if (Grid.Contains(P) && U.Weapon.Reaches(Distance(From, P)))
+					if (Grid.Contains(P) && Grid.Strikes(U.Weapon, From, P))
 					{
 						Threat[Grid.Index(P)] = true;
 					}
@@ -67,7 +67,7 @@ namespace FiveBells
 			const TArray<bool> Threat = bStays ? TArray<bool>() : ThreatOf(Foe);
 			for (int32 I = 0; I < Danger.Num(); ++I)
 			{
-				Danger[I] |= bStays ? Foe.Weapon.Reaches(Distance(Foe.Pos, Grid.Point(I))) : Threat[I];
+				Danger[I] |= bStays ? Grid.Strikes(Foe.Weapon, Foe.Pos, Grid.Point(I)) : Threat[I];
 			}
 		}
 		return Danger;
@@ -153,7 +153,7 @@ namespace FiveBells
 
 			for (const FUnit& Target : Units)
 			{
-				if (!Target.IsActive() || !U.IsHostileTo(Target) || !U.Weapon.Reaches(Distance(Tile, Target.Pos)))
+				if (!Target.IsActive() || !U.IsHostileTo(Target) || !Grid.Strikes(U.Weapon, Tile, Target.Pos))
 				{
 					continue;
 				}
@@ -176,7 +176,7 @@ namespace FiveBells
 					Liking += Units.ContainsByPredicate([&Target](const FUnit& X) { return X.IsActive() && X.Id != Target.Id && X.Team == Target.Team && Distance(X.Pos, Target.Pos) <= 2; }) ? 0 : 350;
 					break;
 				case ETemper::Wary:
-					Liking += Target.Weapon.Reaches(Distance(Tile, Target.Pos)) ? 0 : 300;
+					Liking += Grid.Strikes(Target.Weapon, Target.Pos, Tile) ? 0 : 300;
 					break;
 				case ETemper::Drilled:
 					Liking += 500 * (Target.Stats.MaxHP - Target.HP) / Target.Stats.MaxHP;
@@ -429,7 +429,7 @@ namespace FiveBells
 			if (Step == Hero.Pos && Leader && Distance(Step, Leader->Pos) > Hero.Weapon.MaxRange)
 			{
 				// Something is in the way of the straight line, so go round it.
-				return StepToward(Hero, [&](FIntPoint P) { return Hero.Weapon.Reaches(Distance(P, Leader->Pos)); }, Cost);
+				return StepToward(Hero, [&](FIntPoint P) { return Grid.Strikes(Hero.Weapon, P, Leader->Pos); }, Cost);
 			}
 			return Step;
 		}
@@ -451,7 +451,7 @@ namespace FiveBells
 				return Hero.Pos;
 			}
 			const FIntPoint At = Captains[Order % Captains.Num()]->Pos;
-			return StepToward(Hero, [&](FIntPoint P) { return Hero.Weapon.Reaches(Distance(P, At)); }, Cost);
+			return StepToward(Hero, [&](FIntPoint P) { return Grid.Strikes(Hero.Weapon, P, At); }, Cost);
 		}
 
 		// Keep company with the nearest unit the goal names. In Survive there is none, so stand fast.
@@ -621,7 +621,7 @@ namespace FiveBells
 			}
 			for (const FUnit& Foe : Units)
 			{
-				if (!Foe.IsActive() || !Hero->IsHostileTo(Foe) || !Hero->Weapon.Reaches(Distance(P, Foe.Pos)))
+				if (!Foe.IsActive() || !Hero->IsHostileTo(Foe) || !Grid.Strikes(Hero->Weapon, P, Foe.Pos))
 				{
 					continue;
 				}

@@ -21,6 +21,9 @@ namespace
 		case ETerrain::Shrine:    return FLinearColor(0.50f, 0.40f, 0.20f);
 		case ETerrain::Grave:     return FLinearColor(0.16f, 0.16f, 0.17f);
 		case ETerrain::Wall:      return FLinearColor(0.03f, 0.03f, 0.035f);
+		case ETerrain::Reeds:     return FLinearColor(0.20f, 0.24f, 0.05f);
+		case ETerrain::Ice:       return FLinearColor(0.50f, 0.66f, 0.74f);
+		case ETerrain::Tower:     return FLinearColor(0.36f, 0.20f, 0.08f);
 		default:                  return FLinearColor(0.08f, 0.17f, 0.04f);
 		}
 	}

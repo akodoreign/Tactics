@@ -478,6 +478,8 @@ void SBattleHud::Construct(const FArguments& Args)
 			FString S = FString::Printf(TEXT("%s     avoid %+d     guard %+d"), T.Name, T.Avoid, T.Guard);
 			S += T.FootCost == 0 ? TEXT("     impassable") : *FString::Printf(TEXT("     move %d"), T.FootCost);
 			S += T.Heal > 0 ? *FString::Printf(TEXT("     heals %d"), T.Heal) : TEXT("");
+			const FString Note = TerrainNote(B.Grid.At(X.Hovered));
+			S += Note.IsEmpty() ? Note : TEXT("\n") + Note.TrimStart();
 			return S;
 		}), [InBattle](C X) { return InBattle(X) && X.Battle().Grid.Contains(X.Hovered); });
 

@@ -133,10 +133,10 @@ namespace FiveBells
 		{
 			return Path;
 		}
-		for (int32 I = 1; I <= From.Art.Amount; ++I)
+		for (int32 I = 1; I <= From.Art.Amount || (Path.Num() > 0 && Grid.At(Path.Last()) == ETerrain::Ice); ++I) // nobody stops on ice
 		{
 			const FIntPoint P = Foe.Pos + Way * I;
-			if (!Grid.Contains(P) || TerrainInfo(Grid.At(P)).FootCost == 0 || UnitAt(P))
+			if (!Grid.Contains(P) || TerrainInfo(Grid.At(P)).FootCost == 0 || Grid.At(P) == ETerrain::Tower || UnitAt(P))
 			{
 				break;
 			}

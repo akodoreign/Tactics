@@ -17,8 +17,22 @@ namespace FiveBells
 			{ TEXT("Grave"),            1,   1,     0,    0,   0 },
 			{ TEXT("Wall"),             0,   0,     0,    0,   0 },
 			{ TEXT("Deep water"),       0,   0,     0,    0,   0 },
+			{ TEXT("Tall reeds"),       2,   2,     0,    0,   0 },
+			{ TEXT("Ice"),              1,   1,   -10,    0,   0 },
+			{ TEXT("Watchtower"),       2,   0,    10,    1,   0 },
 		};
 		return Table[static_cast<int32>(Terrain)];
+	}
+
+	const TCHAR* TerrainNote(ETerrain Terrain)
+	{
+		switch (Terrain)
+		{
+		case ETerrain::Reeds: return TEXT(" Whoever stands here can only be struck from the next tile.");
+		case ETerrain::Ice:   return TEXT(" Whoever is shoved onto it slides until something stops them.");
+		case ETerrain::Tower: return TEXT(" Bows and rituals reach one tile further from up here.");
+		default:              return TEXT("");
+		}
 	}
 
 	const TCHAR* StanceName(EStance Stance)
@@ -68,6 +82,16 @@ namespace FiveBells
 		case EToll::Turning:        return TEXT("Every stance changes to the one that beat it.");
 		default:                    return TEXT("This round: -2 move, and +3 defence for units that hold still.");
 		}
+	}
+
+	bool FGrid::Strikes(const FWeapon& Weapon, FIntPoint From, FIntPoint To) const
+	{
+		const int32 Range = Distance(From, To);
+		if (Range > 1 && At(To) == ETerrain::Reeds)
+		{
+			return false;
+		}
+		return Weapon.Reaches(Range) || (Weapon.MaxRange > 1 && Range == Weapon.MaxRange + 1 && At(From) == ETerrain::Tower);
 	}
 
 	FReach FGrid::Search(const FUnit& Mover, const TArray<FUnit>& Units, int32 Budget) const

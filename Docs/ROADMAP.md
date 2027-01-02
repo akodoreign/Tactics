@@ -41,7 +41,7 @@ Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is
 
 ### The second round
 - [x] **30. Houses.** The wall tiles of a map are gathered into buildings, each raised as a whole (`BattleStageHouses.cpp`): thatched farms, tiled shops, green temples near a shrine, great houses, and garden walls where a row is long and thin. Doors, porches, lanterns, lit windows, barrels and wood.
-- [ ] **31. New ground.** Two or three kinds of terrain that change how a battle is fought, such as tall reeds to hide in, ice that slides, or a roof to climb, so that new maps have new ideas.
+- [x] **31. New ground.** Tall reeds hide from everything but the next tile, whoever is shoved onto ice slides, and bows and rituals reach further from a watchtower. Foes and squirrels know the rules. No map uses them yet: maps 25 to 34 will.
 - [ ] **32. New foes and goals.** At least three foes who need a different answer, and two goals that are not in the game yet.
 - [ ] **33. The story goes on.** Plan a second part after the new bell, in DESIGN.md, before any map of it is written.
 - [ ] **34. Maps 25 to 34.** Two batches of five, chapters and side roads mixed.

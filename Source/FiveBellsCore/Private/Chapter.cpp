@@ -101,7 +101,7 @@ namespace FiveBells
 	{
 		void ReadMap(FReader& R, const FObj& Obj, FGrid& Grid)
 		{
-			static const FString Symbols = TEXT(".=BFH~Sg#W"); // order matches ETerrain
+			static const FString Symbols = TEXT(".=BFH~Sg#WriT"); // order matches ETerrain
 			for (const TSharedPtr<FJsonValue>& Value : R.Array(Obj, TEXT("map")))
 			{
 				const FString Row = Value->AsString();

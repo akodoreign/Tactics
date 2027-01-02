@@ -1546,7 +1546,7 @@ void ABattleController::RefreshMarks()
 			for (int32 J = 0; J < B.Grid.Tiles.Num(); ++J)
 			{
 				const FIntPoint Q = B.Grid.Point(J);
-				if (U.Weapon.Reaches(Distance(P, Q)))
+				if (B.Grid.Strikes(U.Weapon, P, Q))
 				{
 					Reds.Add(Q);
 				}

@@ -106,7 +106,7 @@ namespace FiveBells
 					}
 					for (int32 J = 0; J < Tiles.Num(); ++J)
 					{
-						Tiles[J] = Tiles[J] || Foe.Weapon.Reaches(Distance(From, B.Grid.Point(J)));
+						Tiles[J] = Tiles[J] || B.Grid.Strikes(Foe.Weapon, From, B.Grid.Point(J));
 					}
 				}
 			}
@@ -240,7 +240,7 @@ namespace FiveBells
 					case EArt::Pin: // the strongest foe who could reach someone, but is not beside anyone yet
 						if (Foes.Contains(X.Id) && !Threat[X.Id].IsEmpty())
 						{
-							const bool bBeside = B.Units.ContainsByPredicate([&](const FUnit& F) { return F.IsHero() && F.IsActive() && X.Weapon.Reaches(Distance(F.Pos, X.Pos)); });
+							const bool bBeside = B.Units.ContainsByPredicate([&](const FUnit& F) { return F.IsHero() && F.IsActive() && B.Grid.Strikes(X.Weapon, X.Pos, F.Pos); });
 							const bool bCould = B.Units.ContainsByPredicate([&](const FUnit& F) { return F.IsHero() && F.IsActive() && Threat[X.Id][B.Grid.Index(F.Pos)]; });
 							const float Weight = bCould && !bBeside ? X.Stats.Power + X.Weapon.Might * 0.5f + (X.bLeader ? 4.f : 0.f) : 0.f;
 							if (Weight > Worth)
@@ -424,7 +424,7 @@ namespace FiveBells
 					Consider(Gain + Stand(P, INDEX_NONE), P, INDEX_NONE, false, Hero.Stance);
 					for (const FUnit& Other : B.Units)
 					{
-						if (!Other.IsActive() || Other.Id == Hero.Id || !Hero.Weapon.Reaches(Distance(P, Other.Pos)))
+						if (!Other.IsActive() || Other.Id == Hero.Id || !(Hero.IsHostileTo(Other) ? B.Grid.Strikes(Hero.Weapon, P, Other.Pos) : Hero.Weapon.Reaches(Distance(P, Other.Pos))))
 						{
 							continue;
 						}

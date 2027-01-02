@@ -18,19 +18,20 @@ namespace FiveBells
 			{ TEXT("The circle"), TEXT("Stone beats Wind, Wind beats Tide, and Tide beats Stone. Whoever has the better stance does 2 more damage and hits 10 more often. The other does less, and hits less.") },
 			{ TEXT("Choosing"), TEXT("You choose a stance each time you strike. The hero keeps it until their next strike, so it also decides how well they are hit back in the foes' turn.") },
 			{ TEXT("Reading"), TEXT("The letter beside each health bar is the stance: S, W or T.") } } });
-		FGuidePage Ground{ TEXT("The ground"), {} };
-		for (const ETerrain T : { ETerrain::Forest, ETerrain::Hill, ETerrain::Shallows, ETerrain::Shrine, ETerrain::Road, ETerrain::Grave })
+		FGuidePage Ground{ TEXT("The ground"), {} }, Odd{ TEXT("Odd ground"), {} };
+		for (const ETerrain T : { ETerrain::Forest, ETerrain::Hill, ETerrain::Shallows, ETerrain::Shrine, ETerrain::Road, ETerrain::Grave, ETerrain::Reeds, ETerrain::Ice, ETerrain::Tower })
 		{
 			const FTerrainInfo& Info = TerrainInfo(T);
-			FString How = FString::Printf(TEXT("Costs %d to walk, %d to ride."), Info.FootCost, Info.MountedCost);
+			FString How = Info.MountedCost > 0 ? FString::Printf(TEXT("Costs %d to walk, %d to ride."), Info.FootCost, Info.MountedCost) : FString::Printf(TEXT("Costs %d to climb. Horses stay below."), Info.FootCost);
 			How += Info.Avoid > 0 ? FString::Printf(TEXT(" Foes hit %d less often."), Info.Avoid) : Info.Avoid < 0 ? FString::Printf(TEXT(" Foes hit %d more often."), -Info.Avoid) : FString();
 			How += Info.Guard > 0 ? FString::Printf(TEXT(" Blows do %d less damage."), Info.Guard) : FString();
 			How += Info.Heal > 0 ? FString::Printf(TEXT(" Heals %d at the start of a turn."), Info.Heal) : FString();
-			How += T == ETerrain::Shallows ? TEXT(" Boat people wade through as if it were a road.") : T == ETerrain::Grave ? TEXT(" The dead may climb out of it.") : TEXT("");
-			Ground.Entries.Add({ Info.Name, How });
+			How += T == ETerrain::Shallows ? TEXT(" Boat people wade through as if it were a road.") : T == ETerrain::Grave ? TEXT(" The dead may climb out of it.") : TerrainNote(T);
+			(*TerrainNote(T) ? Odd : Ground).Entries.Add({ Info.Name, How });
 		}
 		Ground.Entries.Add({ TEXT("Walls and deep water"), TEXT("Nobody gets through. Everything above is also shown when you point at a tile.") });
 		Out.Add(Ground);
+		Out.Add(Odd);
 		FGuidePage Tolls{ TEXT("The Tolls"), { { TEXT("The cracked bell"), TEXT("It tolls every few rounds and changes the field for both sides. What comes next, and when, is always shown at the top right, and the tiles it will touch are marked.") } } };
 		for (const EToll T : { EToll::RisingTide, EToll::GraveFog, EToll::RestlessRising, EToll::Turning, EToll::DeepRing })
 		{

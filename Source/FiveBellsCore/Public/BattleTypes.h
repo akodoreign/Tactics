@@ -9,7 +9,7 @@ namespace FiveBells
 	enum class EStance : uint8 { Stone, Wind, Tide };
 	/** Unrested act in the enemy phase and are hostile to everyone else. */
 	enum class ETeam : uint8 { Player, Enemy, Unrested };
-	enum class ETerrain : uint8 { Plain, Road, Bridge, Forest, Hill, Shallows, Shrine, Grave, Wall, DeepWater };
+	enum class ETerrain : uint8 { Plain, Road, Bridge, Forest, Hill, Shallows, Shrine, Grave, Wall, DeepWater, Reeds, Ice, Tower };
 	enum class EMode : uint8 { Charge, Zone, Guard, Hold };
 	enum class EToll : uint8 { RisingTide, GraveFog, RestlessRising, Turning, DeepRing };
 	enum class EOutcome : uint8 { Ongoing, Victory, Defeat };
@@ -258,6 +258,8 @@ namespace FiveBells
 	};
 
 	FIVEBELLSCORE_API const FTerrainInfo& TerrainInfo(ETerrain Terrain);
+	/** What the numbers of a terrain do not say, with a space in front, or nothing. */
+	FIVEBELLSCORE_API const TCHAR* TerrainNote(ETerrain Terrain);
 	FIVEBELLSCORE_API const TCHAR* StanceName(EStance Stance);
 	FIVEBELLSCORE_API const TCHAR* TollName(EToll Toll);
 	FIVEBELLSCORE_API const TCHAR* TollText(EToll Toll);

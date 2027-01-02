@@ -71,7 +71,12 @@ One of them at a time comes along to the chapters, chosen at camp, and stands be
 | Hill | 2 (3) | 10 | 2 |
 | Shallows | 3 (4), Shiomi 1 | -10 | 0 |
 | Shrine, heals 5 at phase start | 1 (1) | 10 | 1 |
+| Tall reeds: can only be struck from the next tile | 2 (2) | 0 | 0 |
+| Ice: whoever is shoved onto it slides until something stops them | 1 (1) | -10 | 0 |
+| Watchtower: bows and rituals reach one tile further from it | 2 (blocked) | 10 | 1 |
 | Deep water, wall | blocked | | |
+
+Map symbols in that order: `.` plain, `=` road, `B` bridge, `g` grave, `F` forest, `H` hill, `~` shallows, `S` shrine, `r` reeds, `i` ice, `T` watchtower, `W` deep water, `#` wall.
 
 XP: 100 per level. Damaging exchange clamp(10 + 3*(foe level - own), 4, 20), no damage 3, heal 12, forcing a retreat +20 (leader +50).
 Growth has no luck in it: each stat starts at 50, gains its growth % per level, and every full 100 is +1.

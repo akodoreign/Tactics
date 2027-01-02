@@ -28,7 +28,7 @@ namespace
 		float Lift;       // of the corners
 		bool bTiles;
 	};
-	const FLook Looks[] = {
+	const FLook HouseLooks[] = {
 		{ FColor(178, 146, 90), FColor(132, 104, 62), FColor(92, 66, 44), FColor(196, 174, 136), FColor(120, 88, 58), 50.f, 0.70f, 0.85f, 0.f, false }, // thatch over clay
 		{ FColor(74, 80, 96), FColor(96, 102, 118), FColor(78, 52, 38), FColor(222, 212, 192), FColor(112, 76, 50), 56.f, 0.52f, 0.f, 3.f, true },     // tiles over plaster
 		{ FColor(58, 86, 82), FColor(84, 116, 108), FColor(176, 54, 40), FColor(236, 228, 210), FColor(122, 48, 38), 60.f, 0.60f, 0.8f, 15.f, true },  // copper green on vermilion
@@ -140,7 +140,7 @@ void ABattleStage::BuildHouses(const FGrid& Grid)
 			continue;
 		}
 
-		const FLook& Look = Looks[static_cast<int32>(B.Kind)];
+		const FLook& Look = HouseLooks[static_cast<int32>(B.Kind)];
 		// The front is the long side that is seen, or whichever other side is open.
 		const auto Open = [&](FIntPoint Step)
 		{

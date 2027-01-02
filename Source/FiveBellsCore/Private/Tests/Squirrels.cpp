@@ -144,7 +144,7 @@ namespace
 			for (int32 T = 0; T < Before.Grid.Tiles.Num() && !bCould; ++T)
 			{
 				const FIntPoint P = Before.Grid.Point(T);
-				bCould = Reach.Cost[T] != INDEX_NONE && Was.Weapon.Reaches(Distance(P, Hero.Pos)) && Before.CanStop(Who, Reach, P);
+				bCould = Reach.Cost[T] != INDEX_NONE && Before.Grid.Strikes(Was.Weapon, P, Hero.Pos) && Before.CanStop(Who, Reach, P);
 			}
 			InReach += bCould ? 1 : 0;
 		}

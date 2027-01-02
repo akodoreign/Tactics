@@ -40,6 +40,8 @@ namespace
 		case ETerrain::Shallows:  return -12.f;
 		case ETerrain::DeepWater: return -12.f;
 		case ETerrain::Bridge:    return 6.f;
+		case ETerrain::Ice:       return 1.5f;
+		case ETerrain::Tower:     return 50.f;
 		default:                  return 0.f;
 		}
 	}

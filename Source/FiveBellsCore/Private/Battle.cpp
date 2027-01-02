@@ -142,7 +142,7 @@ namespace FiveBells
 	{
 		FStrikeLine L;
 		const int32 Range = Distance(FromPos, ToPos);
-		L.bCanStrike = From.Weapon.Reaches(Range);
+		L.bCanStrike = Grid.Strikes(From.Weapon, FromPos, ToPos);
 		if (!L.bCanStrike)
 		{
 			return L;
@@ -457,7 +457,7 @@ namespace FiveBells
 		}
 		FUnit& A = Units[Id];
 		FUnit& D = Units[Target];
-		if (!D.IsActive() || !A.IsHostileTo(D) || !A.Weapon.Reaches(Distance(A.Pos, D.Pos)))
+		if (!D.IsActive() || !A.IsHostileTo(D) || !Grid.Strikes(A.Weapon, A.Pos, D.Pos))
 		{
 			return false;
 		}

@@ -275,6 +275,35 @@ bool FTollTest::RunTest(const FString&)
 	return true;
 }
 
+FB_TEST(FNewGroundTest, "Rules.ReedsAndTowers")
+bool FNewGroundTest::RunTest(const FString&)
+{
+	FBattle B = Duel();
+	B.Units[1].Pos = B.Units[1].Post = FIntPoint(8, 1);
+	B.Units[0].Weapon.MaxRange = 2;
+	const auto Could = [&B](int32 X) { return B.Forecast(0, FIntPoint(X, 1), 1, EStance::Stone).Attacker.bCanStrike; };
+	TestTrue(TEXT("On open ground a bow reaches two tiles and not three"), Could(6) && !Could(5));
+	B.Grid.Tiles[B.Grid.Index({ 5, 1 })] = ETerrain::Tower;
+	TestTrue(TEXT("From a tower it reaches three"), Could(5));
+	B.Units[0].Weapon.MaxRange = 1;
+	B.Grid.Tiles[B.Grid.Index({ 6, 1 })] = ETerrain::Tower;
+	TestFalse(TEXT("but a sword does not grow"), Could(6));
+
+	B.Units[0].Weapon.MaxRange = 2;
+	B.Grid.Tiles[B.Grid.Index({ 8, 1 })] = ETerrain::Reeds;
+	TestFalse(TEXT("Reeds hide from afar, even from a tower"), Could(6) || Could(5));
+	TestTrue(TEXT("but not from the next tile"), Could(7));
+	TArray<FBattleEvent> Out;
+	B.Units[0].Pos = FIntPoint(6, 1);
+	TestFalse(TEXT("and no blow is struck there"), B.Attack(0, 1, EStance::Stone, Out));
+
+	B = Duel();
+	B.Units[0].bMounted = true;
+	B.Grid.Tiles[B.Grid.Index({ 1, 1 })] = ETerrain::Tower;
+	TestEqual(TEXT("Horses do not climb"), B.ReachOf(0).Cost[B.Grid.Index({ 1, 1 })], static_cast<int32>(INDEX_NONE));
+	return true;
+}
+
 FB_TEST(FAITest, "Rules.EnemyBehaviour")
 bool FAITest::RunTest(const FString&)
 {
@@ -647,6 +676,10 @@ bool FArtsTest::RunTest(const FString&)
 	B = With(EArt::Shove, 2, 1);
 	B.Grid.Tiles[B.Grid.Index(FIntPoint(2, 1))] = ETerrain::Wall;
 	TestFalse(TEXT("With no room there is no shove"), B.CanUseArt(0));
+	B = With(EArt::Shove, 1, 1);
+	B.Grid.Tiles[B.Grid.Index(FIntPoint(2, 1))] = B.Grid.Tiles[B.Grid.Index(FIntPoint(3, 1))] = ETerrain::Ice;
+	B.UseArt(0, 1, Out);
+	TestEqual(TEXT("On ice they slide until they are off it"), B.Units[1].Pos, FIntPoint(4, 1));
 
 	B = With(EArt::Swap, 4, 3);
 	TestFalse(TEXT("Nobody to change places with"), B.CanUseArt(0));

@@ -238,6 +238,76 @@ void ABattleStage::BuildTile(const FGrid& Grid, FIntPoint P)
 		Tuft(Corner(), FColor(110, 116, 72));
 		break;
 
+	case ETerrain::Reeds:
+		// Thick at the edges and thin in the middle, so that whoever hides there can still be found.
+		for (int32 I = 0; I < 46; ++I)
+		{
+			const FVector Foot = Top + FVector(Vary.FRandRange(-49.f, 49.f), Vary.FRandRange(-49.f, 49.f), 0);
+			const bool bMiddle = FVector::Dist2D(Foot, Top) < 27.f;
+			const float Tall = bMiddle ? Vary.FRandRange(10.f, 18.f) : Vary.FRandRange(30.f, 54.f);
+			const FRotator Lean(Vary.FRandRange(-9.f, 9.f), 0, Vary.FRandRange(-9.f, 9.f));
+			Piece(Cone, I % 3 == 0 ? FColor(168, 158, 84) : I % 3 == 1 ? FColor(126, 142, 66) : FColor(146, 152, 76), Foot + FVector(0, 0, Tall / 2), FVector(4.5f, 4.5f, Tall), Lean);
+			if (!bMiddle && I % 4 == 0)
+			{
+				Piece(Cylinder, FColor(104, 66, 38), Foot + Lean.RotateVector(FVector(0, 0, Tall / 2)) + FVector(0, 0, Tall / 2), FVector(4.5f, 4.5f, 11), Lean);
+			}
+		}
+		break;
+
+	case ETerrain::Ice:
+		Piece(Cube, FColor(176, 212, 226), Top - FVector(0, 0, 4), FVector(100, 100, 8), FRotator::ZeroRotator, ESkin::Satin);
+		for (int32 I = 0; I < 3; ++I) // cracks
+		{
+			Piece(Cube, FColor(226, 242, 248), Somewhere(30.f) + FVector(0, 0, 0.1f), FVector(Vary.FRandRange(18.f, 44.f), 1.2f, 0.5f), FRotator(0, Vary.FRandRange(0.f, 180.f), 0), ESkin::Satin);
+		}
+		for (const FIntPoint& Step : { FIntPoint(1, 0), FIntPoint(-1, 0), FIntPoint(0, 1), FIntPoint(0, -1) })
+		{
+			if (At(P + Step) != ETerrain::Ice)
+			{
+				for (int32 I = 0; I < 5; ++I) // snow along the shore
+				{
+					const FVector Out(-Step.Y, Step.X, 0), Along(Step.X, Step.Y, 0);
+					const float Long = Vary.FRandRange(30.f, 52.f), Across = Vary.FRandRange(12.f, 26.f);
+					Piece(Sphere, FColor(222, 230, 236), Top + Out * Vary.FRandRange(43.f, 49.f) + Along * (I * 22.f - 44.f) - FVector(0, 0, 1), FVector(FMath::Abs(Out.X) * Across + FMath::Abs(Along.X) * Long, FMath::Abs(Out.Y) * Across + FMath::Abs(Along.Y) * Long, 5));
+				}
+			}
+		}
+		break;
+
+	case ETerrain::Tower:
+	{
+		// A platform of planks on four legs, with a rail and a small roof at the back.
+		const FColor Beam(104, 70, 46);
+		const float High = Top.Z;
+		const auto Lay = [&](FColor Color, FVector Place, FVector Size) { Piece(Cube, Color, Top + Back.RotateVector(Place), Size, Back); };
+		for (int32 I = 0; I < 5; ++I)
+		{
+			Lay(I % 2 ? FColor(158, 114, 74) : FColor(146, 102, 64), FVector(0, I * 18.4f - 36.8f, -2.5f), FVector(92, 17.6f, 5));
+		}
+		for (const float X : { -40.f, 40.f })
+		{
+			for (const float Y : { -40.f, 40.f })
+			{
+				Lay(Beam, FVector(X, Y, X > 0 ? 7.f - High / 2 : -High / 2), FVector(7, 7, X > 0 ? High + 14 : High));
+			}
+			Lay(Beam, FVector(X, 0, -High * 0.45f), FVector(4, 80, 5));
+		}
+		for (const float Y : { -40.f, 40.f })
+		{
+			Lay(Beam, FVector(0, Y, -High * 0.45f), FVector(80, 4, 5));
+		}
+		Lay(Beam, FVector(40, 0, 13), FVector(4, 84, 4));
+		for (const float Y : { -9.f, 9.f })
+		{
+			Lay(Beam, FVector(-47, Y, 1 - High / 2), FVector(3, 3, High + 2)); // the ladder
+		}
+		for (float Z = 8.f; Z < High; Z += 10.f)
+		{
+			Lay(Beam, FVector(-47, 0, Z - High), FVector(3, 18, 2));
+		}
+		break;
+	}
+
 	case ETerrain::Wall:
 		break; // BuildHouses raises whole buildings
 

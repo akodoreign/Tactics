@@ -22,6 +22,9 @@ namespace FiveBells
 		FIntPoint Point(int32 I) const { return FIntPoint(I % Width, I / Width); }
 		ETerrain At(FIntPoint P) const { return Tiles[Index(P)]; }
 
+		/** Whether a blow struck at one tile lands on another. Reeds hide whoever stands in them from all but the next tile, and a tower lets bows and rituals reach one tile further. */
+		bool Strikes(const FWeapon& Weapon, FIntPoint From, FIntPoint To) const;
+
 		/**
 		 * Cheapest cost to every tile within Budget. Foes block the way and friends can be passed through.
 		 * Ties resolve by tile index, so the same state always gives the same paths.
