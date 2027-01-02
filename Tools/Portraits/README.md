@@ -9,6 +9,7 @@ Every face is a formula: a small Python class says what somebody looks like, and
 | `kanae.py` | Arai Kanae |
 | `person.py` | What the others share: skulls, a face painted from a few numbers, pieces of hairstyles |
 | `company.py` | Gorou, Nagi, Itsuki, Fumi and Haruka |
+| `joined.py` | The eight who join later, and Chancellor Uzen |
 | `render.py` | Blender: flat light and shade, dark outlines |
 
 `Scripts\MakePortraits.ps1` makes them all and puts them in `Content\Data\Portraits`. It needs Python with numpy and OpenCV, and Blender 5. The game itself needs neither.

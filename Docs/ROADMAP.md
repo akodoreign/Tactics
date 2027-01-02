@@ -25,7 +25,7 @@ The owner will play when the game feels finished, and is busy until then. So do 
 
 Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is small enough to push by itself. Look at the screenshots before and after, and compare the time a frame takes with the one under Known gaps.
 
-- [ ] **17. Looks: every face.** Busts for all heroes, Uzen and the captains, and hatted or helmeted ones for common foes. Done: the first six heroes, and both people in a camp talk. Left: Rokuta, Sumire, Hatsu, Jinpachi, Suzu, Tsuzura, Orie, Kanbei Roku, Uzen, the captains, the common foes and the new forecast. The forecast laid out anew around two busts, with HP before and after.
+- [ ] **17. Looks: every face.** Busts for all heroes, Uzen and the captains, and hatted or helmeted ones for common foes. Done: all fourteen heroes, Uzen, and both people in a camp talk. Left: the captains, the common foes and the new forecast. The forecast laid out anew around two busts, with HP before and after.
 - [ ] **18. Captains with arts.** Each house's captain and Uzen get one art, announced before it can hurt, and shown on their card. Set the levels again from the squirrels.
 - [ ] **19. Looks: real ground.** No checkerboard: tiles show only when they matter. Worn, ragged edges where grounds meet, better trees, houses and props. Shrines and graves no longer stand in front of a figure when the camera turns.
 - [ ] **20. A longer road.** Chapter 8 gets a second half. Two or three optional battles between chapters, each with its own idea, a small story and a reason to go.

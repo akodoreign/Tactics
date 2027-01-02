@@ -1,7 +1,7 @@
 # Draws the portraits in Tools\Portraits into Content\Data\Portraits. Only needed after changing one.
 # Python needs numpy and OpenCV. Set PORTRAIT_PYTHON and BLENDER if they are not found. -Draft is quick and coarse.
 # -Who Gorou,Nagi draws only those.
-param([string[]]$Who = @('Kanae', 'Gorou', 'Nagi', 'Itsuki', 'Fumi', 'Haruka'), [switch]$Draft)
+param([string[]]$Who = @('Kanae', 'Gorou', 'Nagi', 'Itsuki', 'Fumi', 'Haruka', 'Rokuta', 'Sumire', 'Hatsu', 'Jinpachi', 'Suzu', 'Tsuzura', 'Orie', 'Kanbei', 'Uzen'), [switch]$Draft)
 $ErrorActionPreference = 'Stop'
 $Tools = Join-Path (Split-Path $PSScriptRoot) 'Tools\Portraits'
 $Out = Join-Path (Split-Path $PSScriptRoot) 'Content\Data\Portraits'
@@ -9,6 +9,8 @@ $Out = Join-Path (Split-Path $PSScriptRoot) 'Content\Data\Portraits'
 $People = @{
     Kanae = @('kanae', 'arai_kanae'); Gorou = @('company', 'ishigane_gorou'); Nagi = @('company', 'shiomi_nagi')
     Itsuki = @('company', 'kurehana_itsuki'); Fumi = @('company', 'tomoshibi_fumi'); Haruka = @('company', 'nobori_haruka')
+    Rokuta = @('joined', 'shiomi_rokuta'); Sumire = @('joined', 'kurehana_sumire'); Hatsu = @('joined', 'ishigane_hatsu'); Jinpachi = @('joined', 'tomoshibi_jinpachi')
+    Suzu = @('joined', 'nobori_suzu'); Tsuzura = @('joined', 'tsuzura'); Orie = @('joined', 'naruko_orie'); Kanbei = @('joined', 'kanbei_roku'); Uzen = @('joined', 'chancellor_uzen')
 }
 $Python = if ($env:PORTRAIT_PYTHON) { $env:PORTRAIT_PYTHON } else { (Get-Command python).Source }
 $Blender = if ($env:BLENDER) { $env:BLENDER } else { Get-ChildItem "$env:LOCALAPPDATA\Programs\Blender\*\blender.exe", "$env:ProgramFiles\Blender Foundation\*\blender.exe" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName }
