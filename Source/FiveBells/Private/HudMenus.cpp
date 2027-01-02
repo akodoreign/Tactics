@@ -45,8 +45,10 @@ void SBattleHud::ChoosePad(int32 Direction)
 		PadMenu = INDEX_NONE;
 		return;
 	}
-	const int32 Menu = static_cast<int32>(Owner->Screen) * 2 + (Owner->bAskNewGame ? 1 : 0);
-	if (Menu != PadMenu)
+	const bool bCamp = Owner->Screen == EScreen::Camp;
+	const int32 Menu = static_cast<int32>(Owner->Screen) * 2 + (Owner->bAskNewGame ? 1 : 0) + (bCamp ? 100 * (Owner->CampTab + 1) : 0);
+	const bool bOpened = Menu != PadMenu;
+	if (bOpened)
 	{
 		PadMenu = Menu;
 		PadIndex = Owner->bAskNewGame ? static_cast<int32>(EDifficulty::Steady) : 0;
@@ -54,6 +56,11 @@ void SBattleHud::ChoosePad(int32 Direction)
 
 	TArray<TSharedRef<SPadButton>> Buttons;
 	HudMenus::Collect(AsShared(), Buttons);
+	// A page of the camp opens on its first row: three other pages come before it, and three buttons for leaving after the last.
+	if (bOpened && bCamp && Buttons.Num() > 6)
+	{
+		PadIndex = 3;
+	}
 	TArray<bool> Usable;
 	for (const TSharedRef<SPadButton>& Button : Buttons)
 	{

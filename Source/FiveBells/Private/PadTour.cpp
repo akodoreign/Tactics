@@ -165,10 +165,9 @@ bool ABattleController::TourCamp()
 {
 	return RunTour({
 		[this]() { TourActions = Campaign.Actions; TourPress(EKeys::Gamepad_DPad_Up); },
-		[this]() { TourPress(EKeys::Gamepad_DPad_Up); },
 		[this]() { TourCheck(TEXT("pad moves through the camp"), Hud->HasPadFocus()); Shot(TEXT("8b_camp_pad")); },
-		[this]() { TourPress(EKeys::Gamepad_DPad_Down); },
-		[this]() { TourPress(EKeys::Gamepad_DPad_Down); },
+		[this]() { TourPress(EKeys::Gamepad_FaceButton_Bottom); },
+		[this]() { TourCheck(TEXT("pad opens another page of the camp"), CampTab != 0 && Campaign.Actions == TourActions); ShowCampTab(0); },
 		[this]() { TourPress(EKeys::Gamepad_FaceButton_Bottom); },
 		[this]() { TourCheck(TEXT("pad spends a camp action"), Screen == EScreen::Camp && Campaign.Actions == TourActions - 1); },
 	});

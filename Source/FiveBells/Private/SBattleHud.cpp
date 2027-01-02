@@ -193,11 +193,43 @@ TSharedRef<SWidget> SBattleHud::CampPanel(const ABattleController& C) const
 		[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Left]
-			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(130.f)[Right]]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(130.f)[Right]]
 		];
 	};
 	const auto Heading = [&](const TCHAR* Text) { Rows->AddSlot().AutoHeight().Padding(0, 8, 0, 2)[Label(14, Gold, Fixed(Text), true)]; };
 
+	const TArray<int32> Ready = Camp.OpenTalks(C.Data);
+	const bool bCarry = Camp.Scrolls.Num() > 0 || Camp.Heroes.ContainsByPredicate([](const FHeroRecord& H) { return H.bTraveler; });
+	const int32 Counts[] = { 0, Ready.Num(), 0, C.SideTitles.Num() };
+	const TCHAR* const Names[] = { TEXT("Company"), TEXT("Talks"), TEXT("Travel"), TEXT("Side roads") };
+	const TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
+	for (int32 I = 0; I < UE_ARRAY_COUNT(Names); ++I)
+	{
+		const FString Name = Counts[I] > 0 ? FString::Printf(TEXT("%s (%d)"), Names[I], Counts[I]) : FString(Names[I]);
+		const TSharedRef<SWidget> Open = SNew(SBox).Padding(4.f)
+			[
+				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0.5f, 0.3f, 0.06f, 0.55f)).Padding(FMargin(16.f, 9.f))[Label(12, Gold, Fixed(Name), true)]
+			];
+		Tabs->AddSlot().AutoWidth()[I == C.CampTab ? Open : Button(Fixed(Name), Always, [I](ABattleController& X) { X.ShowCampTab(I); })];
+	}
+	const auto Face = [&](const FString& Key) -> TSharedRef<SWidget>
+	{
+		const FUnit* U = C.Roster.FindByPredicate([&Key](const FUnit& X) { return X.Key == FName(*Key); });
+		return SNew(SBox).WidthOverride(36.f).HeightOverride(36.f)[SNew(SImage).Image(U ? TokenOf(U->Name) : nullptr)];
+	};
+	const auto WithFaces = [&](TArray<FString> Keys, TSharedRef<SWidget> Words) -> TSharedRef<SWidget>
+	{
+		const TSharedRef<SHorizontalBox> Line = SNew(SHorizontalBox);
+		for (const FString& Key : Keys)
+		{
+			Line->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 1, 5, 1)[Face(Key)];
+		}
+		Line->AddSlot().FillWidth(1.f).VAlign(VAlign_Center).Padding(4, 0, 0, 0)[Words];
+		return Line;
+	};
+
+	if (C.CampTab == 0)
+	{
 	Heading(TEXT("Rest"));
 	const bool bBruises = Camp.Heroes.ContainsByPredicate([](const FHeroRecord& H) { return H.bBruised; });
 	Row(Label(12, bBruises ? Paper : Dim, Fixed(bBruises ? TEXT("Heals every bruise") : TEXT("Nobody is bruised"))),
@@ -209,21 +241,26 @@ TSharedRef<SWidget> SBattleHud::CampPanel(const ABattleController& C) const
 		const FString Key = U.Key.ToString().ToLower();
 		const FHeroRecord* H = Camp.Hero(Key);
 		const FString State = U.bBruised ? FString(TEXT("     Bruised, rest first")) : H && H->bTrained ? FString(TEXT("     Trained")) : FString();
-		Row(
+		Row(WithFaces({ Key },
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Label(12, Paper, Fixed(U.Name), true)]
-			+ SVerticalBox::Slot().AutoHeight()[Label(11, U.bBruised ? FLinearColor(1.f, 0.55f, 0.45f) : Dim, Fixed(FString::Printf(TEXT("Level %d     XP %d     HP %d%s"), U.Level, U.XP, U.Stats.MaxHP, *State)))],
+			+ SVerticalBox::Slot().AutoHeight()[Label(11, U.bBruised ? FLinearColor(1.f, 0.55f, 0.45f) : Dim, Fixed(FString::Printf(TEXT("Level %d     XP %d     HP %d%s"), U.Level, U.XP, U.Stats.MaxHP, *State)))]),
 			Button(Fixed(FString::Printf(TEXT("+%d XP"), Camp.TrainXP(Key))), [Key](X_ X) { return X.Campaign.CanTrain(Key); }, [Key](ABattleController& X) { X.Train(Key); }));
 	}
+	}
 
-	if (Camp.Heroes.ContainsByPredicate([](const FHeroRecord& H) { return H.bTraveler; }))
+	if (C.CampTab == 2 && !bCarry)
+	{
+		Rows->AddSlot().AutoHeight().Padding(0, 8)[Label(12, Dim, Fixed(TEXT("Nothing to decide here yet. Scrolls that the company finds, and travelers who join it, are kept on this page.")), false, 440.f)];
+	}
+	if (C.CampTab == 2 && Camp.Heroes.ContainsByPredicate([](const FHeroRecord& H) { return H.bTraveler; }))
 	{
 		Heading(TEXT("The Travelers"));
 		const FUnit* U = C.Roster.FindByPredicate([&Camp](const FUnit& X) { return !Camp.Companion.IsEmpty() && X.Key == FName(*Camp.Companion); });
 		Row(Label(12, Paper, Fixed(TEXT("One of them may come along to the next chapter")), false, 300.f),
 			Button(Fixed(U ? U->Short : FString(TEXT("Nobody"))), [](X_ X) { return X.Screen == EScreen::Camp; }, [](ABattleController& X) { X.PassCompanion(); }));
 	}
-	if (Camp.Scrolls.Num() > 0)
+	if (C.CampTab == 2 && Camp.Scrolls.Num() > 0)
 	{
 		Heading(TEXT("Who carries which scroll"));
 		for (const FScrollRecord& S : Camp.Scrolls)
@@ -237,9 +274,13 @@ TSharedRef<SWidget> SBattleHud::CampPanel(const ABattleController& C) const
 				Button(Fixed(U ? U->Short : FString(TEXT("Nobody"))), [](X_ X) { return X.Screen == EScreen::Camp; }, [Kind](ABattleController& X) { X.PassScroll(Kind); }));
 		}
 	}
-	if (C.SideTitles.Num() > 0)
+	if (C.CampTab == 3 && C.SideTitles.IsEmpty())
 	{
-		Heading(TEXT("Side roads"));
+		Rows->AddSlot().AutoHeight().Padding(0, 8)[Label(12, Dim, Fixed(TEXT("No road leads off from here tonight.")))];
+	}
+	if (C.CampTab == 3 && C.SideTitles.Num() > 0)
+	{
+		Heading(TEXT("Optional battles"));
 		for (const TPair<int32, FString>& Way : C.SideTitles)
 		{
 			const int32 Index = Way.Key;
@@ -252,11 +293,22 @@ TSharedRef<SWidget> SBattleHud::CampPanel(const ABattleController& C) const
 		}
 	}
 
-	const TArray<int32> Open = Camp.OpenTalks(C.Data);
+	// Whoever is closest to the next rank of their bond comes first.
+	TArray<int32> Open = C.CampTab == 1 ? Ready : TArray<int32>();
+	const auto ToGo = [&](int32 Index)
+	{
+		const int32 Points = Camp.BondPoints(C.Data.Talks[Index].A, C.Data.Talks[Index].B);
+		const int32 Rank = BondRankAt(Points);
+		return Rank == 3 ? 100 : (Rank == 0 ? 10 : Rank == 1 ? 25 : 45) - Points;
+	};
+	Open.StableSort([&ToGo](int32 A, int32 B) { return ToGo(A) < ToGo(B); });
+	if (C.CampTab == 1)
+	{
 	Heading(TEXT("Let two heroes talk"));
 	if (Open.IsEmpty())
 	{
 		Rows->AddSlot().AutoHeight()[Label(12, Dim, Fixed(TEXT("Nobody has more to say tonight")))];
+	}
 	}
 	for (const int32 Index : Open)
 	{
@@ -269,10 +321,10 @@ TSharedRef<SWidget> SBattleHud::CampPanel(const ABattleController& C) const
 		const int32 Points = Camp.BondPoints(Scene.A, Scene.B);
 		const int32 Rank = BondRankAt(Points);
 		const FString Bond = Rank == 3 ? FString(TEXT("Bond rank 3")) : FString::Printf(TEXT("Bond rank %d     %d of %d to the next"), Rank, Points, Rank == 0 ? 10 : Rank == 1 ? 25 : 45);
-		Row(
+		Row(WithFaces({ Scene.A, Scene.B },
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Label(12, Paper, Fixed(NameOf(Scene.A) + TEXT(" and ") + NameOf(Scene.B)), true)]
-			+ SVerticalBox::Slot().AutoHeight()[Label(11, Dim, Fixed(Bond))],
+			+ SVerticalBox::Slot().AutoHeight()[Label(11, Dim, Fixed(Bond))]),
 			Button(Fixed(FString::Printf(TEXT("+%d bond"), FCampaign::TalkPoints)), [](X_ X) { return X.Campaign.Actions > 0; }, [Index](ABattleController& X) { X.Talk(Index); }));
 	}
 
@@ -283,6 +335,7 @@ TSharedRef<SWidget> SBattleHud::CampPanel(const ABattleController& C) const
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Label(24, Gold, Fixed(TEXT("Camp")), true)]
 			+ SVerticalBox::Slot().AutoHeight()[Label(13, Paper, Fixed(FString::Printf(TEXT("Actions left tonight: %d"), Camp.Actions)))]
+			+ SVerticalBox::Slot().AutoHeight().Padding(-4, 4, 0, 0)[Tabs]
 			+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[Rows]]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 10, 0, 4)[Label(12, bRoad ? Paper : Dim,
 				Fixed(bRoad ? TEXT("Next, ") + C.NextTitle : FString(TEXT("The next chapter is still being written. Your company is saved and will march when it arrives."))), false, 460.f)]

@@ -397,9 +397,11 @@ void ABattleController::OpenCamp()
 		return;
 	}
 
+	CampTab = 0;
+
 	// Seats round the fire, the closest first.
 	const FIntPoint Fire(5, 4);
-	const FIntPoint Seats[] = { { -1, -1 }, { 1, -1 }, { -2, 0 }, { 2, 0 }, { -1, 1 }, { 1, 1 }, { 0, -2 }, { 0, 2 }, { -2, -2 }, { 2, -2 }, { -2, 2 }, { 2, 2 }, { -3, -1 }, { 3, -1 }, { -3, 1 }, { 3, 1 }, { 0, -3 }, { -1, 3 }, { 1, 3 }, { -4, 0 }, { 4, 0 }, { -2, -3 }, { 2, -3 } };
+	const FIntPoint Seats[] = { { -1, -1 }, { 1, -1 }, { -2, 0 }, { 2, 0 }, { -1, 1 }, { 1, 1 }, { 0, -2 }, { 0, 2 }, { -2, -2 }, { 2, -2 }, { -2, 2 }, { 2, 2 }, { -3, -1 }, { 3, -1 }, { -3, 1 }, { 3, 1 }, { 0, -3 }, { -1, 3 }, { 1, 3 }, { -4, 0 }, { 0, 3 }, { -2, -3 }, { 2, -3 } };
 	TArray<FUnit> Seated = Roster;
 	Seated.SetNum(FMath::Min(Seated.Num(), static_cast<int32>(UE_ARRAY_COUNT(Seats))));
 	for (FUnit& U : Seated)
@@ -408,6 +410,7 @@ void ABattleController::OpenCamp()
 	}
 	ShowScene({ TEXT("FFFFFFFFFFFFFF"), TEXT("FF.......FFFFF"), TEXT("F.........FFFF"), TEXT("F.........FFFF"), TEXT("...........FFF"), TEXT("F.........FFFF"), TEXT("F.........FFFF"), TEXT("FF.......FFFFF"), TEXT("FFFF..FFFFFFFF") }, Seated);
 	Stage->DressCamp(Fire);
+	Stage->StepBack(Roster.Num() > 18 ? 1.24f : 1.f); // the outer ring of seats is filled
 	bAtCamp = true;
 	Screen = EScreen::Camp;
 	++CampRevision;
@@ -1974,8 +1977,50 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		{
 			Check(TEXT("twelve at camp"), Roster.Num() == 12);
 			Shot(TEXT("14_camp_twelve"));
+			TouredSides = 1;
+			ShotStep = 93;
+			ShotClock = 0.f;
+		}
+		break;
+	case 93: // every page of the camp, the last time with everyone who could ever sit there
+		if (ShotClock > 0.6f && TouredSides < 5)
+		{
+			if (TouredSides == 4)
+			{
+				TourSave = CampaignToJson(Campaign);
+				for (const TCHAR* Key : { TEXT("orie"), TEXT("kanbei"), TEXT("natsuko"), TEXT("rensei"), TEXT("gendo"), TEXT("shizue"), TEXT("haruki"), TEXT("mitsue"), TEXT("tamotsu"), TEXT("barge_sayo"), TEXT("yosai") })
+				{
+					if (!Campaign.Hero(Key))
+					{
+						FHeroRecord& H = Campaign.Heroes.AddDefaulted_GetRef();
+						H = Campaign.Heroes[0];
+						H.Key = Key;
+						H.bTraveler = Campaign.Heroes.Num() > 14;
+					}
+				}
+				OpenCamp();
+				Check(TEXT("a seat for everyone"), Roster.Num() == 23 && Stage->Figures.Num() == Roster.Num());
+			}
+			ShowCampTab(TouredSides % 4);
+			ShotStep = 94;
+			ShotClock = 0.f;
+		}
+		else if (ShotClock > 0.6f)
+		{
+			bool bNewer = false;
+			Check(TEXT("and the company is as it was"), CampaignFromJson(TourSave, Campaign, bNewer));
+			OpenCamp();
 			TouredSides = 0;
 			ShotStep = 90;
+			ShotClock = 0.f;
+		}
+		break;
+	case 94:
+		if (ShotClock > (TouredSides == 4 ? 3.f : 0.6f))
+		{
+			Shot(*FString::Printf(TEXT("14_camp_page%d"), TouredSides));
+			++TouredSides;
+			ShotStep = 93;
 			ShotClock = 0.f;
 		}
 		break;

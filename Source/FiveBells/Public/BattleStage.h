@@ -92,6 +92,8 @@ public:
 	/** Which way a figure looks to face the camera, turned a little aside. */
 	float FacingCamera() const { return Yaw + 180.f - 24.f; }
 	/** A little closer while blows are struck. */
+	/** Further out at once, to fit more people in. */
+	void StepBack(float Times) { Zoom = ZoomGoal *= Times; }
 	void Lean(bool bIn) { Closer = bIn ? 0.8f : 1.f; }
 	/** Which way on the board a direction on the screen is, as the camera now stands. */
 	FIntPoint OnBoard(FIntPoint Direction) const;

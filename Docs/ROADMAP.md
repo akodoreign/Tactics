@@ -32,7 +32,7 @@ The owner will play when the game feels finished, and is busy until then. So do 
 Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is small enough to push by itself. Look at the screenshots before and after, and compare the time a frame takes with the one under Known gaps.
 
 - [x] **22. The Travelers.** Optional older recruits: see DESIGN.md. Done: Natsuko, Rensei, Gendo, Shizue, Haruki, Mitsue, Tamotsu, Sayo (her id is `barge_sayo`), Yosai, and the way one of them comes along.
-- [ ] **24. A company worth knowing.** Camp talks in a sensible order, more of them for the later heroes, and an ending page that depends on the bonds formed.
+- [ ] **24. A company worth knowing.** Done: the camp has four pages with faces, and lists the talks closest to the next rank first. Left: more talks for the later heroes, and an ending page that depends on the bonds formed.
 - [ ] **25. Looks: movement.** Hair that moves, blinking, walking and striking, effects, light, and a small map in the corner.
 - [ ] **26. Sound.** Levels that suit each other as measured, a theme for each house, and more variety in long battles.
 - [ ] **27. The first hour.** Lessons that come when they are needed, a page of rules to look things up in, and no words used before they are explained.
