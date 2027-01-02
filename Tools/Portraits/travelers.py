@@ -55,19 +55,19 @@ class Natsuko(Person):
 
 
 class Rensei(Person):
-    """A bodyguard of fifty who listens more than he looks: lean, unshaven, long dark hair with grey in it tied low, a cut through one brow, and a coat slept in."""
+    """A bodyguard of fifty who listens more than he looks: lean, unshaven, long white hair tied back, a small mole on the left cheek, a cut through one brow, and a coat slept in."""
     SKIN, SHADE = np.array((218., 172., 136.)), np.array((160., 104., 84.))
     SKULL = jaw(.10, .42, -.12)
     FORM = {**nose(.24, .30, .04), "cheek": .26, "brow": .22, "chin": .18}
     NECK = (.6, 3.0, 3.1, .18, .1)
     SHOULDERS = tuple((y, side * (1.0 + .10 * min(1, (98 - y) / 3)), front * 1.05, back * 1.05) for y, side, front, back in Person.SHOULDERS)
-    SCALP, INK = (46, 46, 56), (28, 26, 32)
-    HAIR = tones((132, 134, 146), (62, 64, 78), (50, 51, 63), (36, 37, 46), (26, 27, 34))
-    HAIR_INK, SHINE = (16, 16, 22), {"light": ((214, 218, 230), .45)}
+    SCALP, INK = (186, 186, 192), (34, 32, 40)
+    HAIR = tones((240, 240, 244), (222, 223, 230), (198, 200, 210), (164, 166, 180), (134, 136, 152))
+    HAIR_INK, SHINE, RIM = (104, 106, 122), {"light": ((255, 255, 255), .55)}, .5
     HAIRLINE = WORN
     EYES = (46, 56, 62), (108, 130, 136), (62, 78, 86), (184, 204, 206)
     EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = .94, .64, -.02, .84, .42
-    BROW, BROW_WIDE, BROW_COLOR = ((.95, 108.85), (2.0, 109.35), (3.6, 109.65), (5.0, 109.0)), (.22, .46, .46, .28, .03), (50, 50, 60)
+    BROW, BROW_WIDE, BROW_COLOR = ((.95, 108.85), (2.0, 109.35), (3.6, 109.65), (5.0, 109.0)), (.22, .46, .46, .28, .03), (112, 112, 124)
     BLUSH, FRINGE = ((204, 126, 100), .16), 111.6
     MOUTH = ((1.10, 103.56), (.45, 103.42), (-.45, 103.42), (-1.15, 103.46))
     CREASES = ((((1.35, 104.9), (1.72, 104.3), (1.80, 103.6)), (.01, .09, .01)), (((1.7, 105.75), (2.7, 105.45), (3.7, 105.8)), (.01, .07, .01)), (((4.65, 107.05), (5.05, 106.75), (5.35, 106.3)), (.06, .04, .01)))
@@ -82,6 +82,7 @@ class Rensei(Person):
             low, high = 100.5 + max(0, abs(z) - 2) * .8, 102.5 + max(0, abs(z) - 1.5) * .55
             y = low + k * (high - low)
             c.stroke(np.array(((z, y + .12), (z, y), (z * .99, y - .12))), (.01, .05, .01), (74, 66, 72), .7)
+        c.fill(oval(2.55, 104.75, .17, .17), (74, 46, 42), .03)
         c.stroke(np.array(((-3.5, 110.9), (-3.1, 109.5), (-3.3, 108.4))), (.03, .24, .03), (236, 192, 164))      # the cut through the brow
 
     def make_hair(self):
@@ -115,15 +116,15 @@ class Rensei(Person):
 
 
 class Gendo(Person):
-    """A magistrate past sixty who has retired twice: round and unhurried, a moustache like a snowdrift, a soft green cap, and eyes that have already counted the spoons."""
+    """A magistrate past sixty who has retired twice: round and unhurried, hair still black and a moustache like a snowdrift, thin round spectacles of gold, a soft green cap, and eyes that have already counted the spoons."""
     SKIN, SHADE = np.array((228., 184., 152.)), np.array((178., 118., 94.))
     SKULL = jaw(.42, .05, .16)
     FORM = {**nose(.10, .26, .24), "chin": .10, "cheek": .24}
     NECK = (1.1, 3.4, 3.5, .24, 0.)
     SHOULDERS = tuple((y, side * (1.0 + .14 * min(1, (98 - y) / 3)), front * (1.1 + .03 * max(0, 94 - y)), back * 1.1) for y, side, front, back in Person.SHOULDERS)
-    SCALP, INK = (176, 172, 170), (46, 38, 38)
-    HAIR = tones((238, 236, 232), (222, 220, 216), (198, 196, 194), (162, 160, 160), (132, 130, 132))
-    HAIR_INK, SHINE, RIM = (112, 108, 110), {"light": ((255, 255, 255), .5)}, .5
+    SCALP, INK = (36, 34, 38), (30, 26, 30)
+    HAIR = tones((66, 64, 72), (52, 50, 58), (42, 40, 47), (30, 28, 34), (21, 20, 25))
+    HAIR_INK, SHINE = (12, 11, 15), {"light": ((178, 180, 196), .45)}
     HAIRLINE = WORN
     EYES = (40, 48, 36), (96, 116, 76), (54, 68, 46), (176, 194, 138)
     EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = .90, .66, -.08, .70, .34
@@ -160,9 +161,11 @@ class Gendo(Person):
         for y, r, color in ((112.5, 0., (38, 62, 50)), (113.2, .05, (38, 62, 50)), (113.9, .42, (176, 140, 70))):
             body.rod(np.stack((x0 + (9.5 + r) * np.cos(t), y - .35 * np.cos(t), (8.3 + r) * np.sin(t)), 1), .48 if color[0] < 100 else .16, color, 9)
         body.rod([np.array((x0 - .2, 118.6, 0)), np.array((x0 - .2, 119.5, 0))], .8, (176, 140, 70), 12)
-        self.band(body, ((-3.0, 96.0, .9), (-3.9, 93.0, .95), (-4.4, 89.6, 1.0)), .16, .1, (40, 36, 40))      # a glass on a cord, for small print
-        at = self.on_trunk(-4.5, 87.6, 1.1)
-        body.rod(np.stack((at[0] + 0 * t, at[1] + 1.55 * np.cos(t), at[2] + 1.55 * np.sin(t)), 1), .22, (214, 176, 92), 9)
-        h, a = np.linspace(0, 1, 6)[:, None], np.linspace(0, 2 * np.pi, 25)
-        body.sheet(np.stack(np.broadcast_arrays(at[0] + .18 * (1 - h * h), at[1] + 1.5 * h * np.cos(a), at[2] + 1.5 * h * np.sin(a)), -1), (198, 222, 226), at - (2, 0, 0))
+        gold = (222, 182, 92)
+        for s in (1, -1):                                       # spectacles, thin and round
+            ring = np.array([self.skin_at(s * (2.72 + 1.62 * np.cos(a)), 107.05 + 1.5 * np.sin(a), 0) for a in np.linspace(0, 2 * np.pi, 49)])
+            ring[:, 0] = ring[:, 0] * .15 + 9.75 * .85 - .10 * np.abs(ring[:, 2])
+            body.rod(ring, .07, gold, 8)
+            body.rod([(ring[:, 0].min(), 107.2, s * 4.35), (5.0, 107.2, s * 6.3), (.2, 107.0, s * 6.8)], .07, gold, 8)
+        body.rod([(9.45, 107.3, 1.12), (9.75, 107.55, 0), (9.45, 107.3, -1.12)], .07, gold, 8)
         self.charm(body, 91.0)

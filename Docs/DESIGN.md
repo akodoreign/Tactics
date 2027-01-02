@@ -28,18 +28,18 @@ The lead is Arai Kanae. In the data and in saved games her id is still `sayo`, h
 
 **The law of the charm.** Every warrior carries a small brass charm. When it rings, comrades carry them off the field. Striking a retreating warrior is the one law nobody breaks. It is why the war has lasted so long.
 
-**The Travelers** (Natsuko, Rensei and Gendo are in the game, the others are planned). Eight wanderers of no house, heroes of the owner's earlier game, now more than ten years older. They can be found and asked along, one at a time, mostly in optional battles. Nobody needs them to finish the game, none of them leads a chapter, and the story stays with the new heroes. They come with given names only, and with new looks and new lives; nothing of the world they came from comes along.
+**The Travelers** (Natsuko, Rensei and Gendo are in the game, the others are planned). Eight wanderers of no house, heroes of the owner's earlier game, now more than ten years older. They can be found and asked along, one at a time, mostly in optional battles. Nobody needs them to finish the game, none of them leads a chapter, and the story stays with the new heroes. They come with given names only, and with new lives, drawn anew but for the one or two features in the table that make them who they are; nothing of the world they came from comes along.
 
-| Name | Was |
-|---|---|
-| Natsuko | scout and wrestler |
-| Rensei | duelist and bodyguard |
-| Gendo | magistrate who follows the evidence |
-| Shizue | tactician |
-| Haruki | priest who studies silent spirits. Keep him apart from our Haruka in looks |
-| Mitsue | actress and spy |
-| Tamotsu | emissary and trader |
-| Sayo | wandering herbalist, born on a rice barge |
+| Name | Was | To be known by |
+|---|---|---|
+| Natsuko | scout and wrestler | short dark hair, brown skin, a scar across the nose |
+| Rensei | duelist and bodyguard | white hair, a small mole on the left cheek |
+| Gendo | magistrate who follows the evidence | black hair, thin round gold spectacles |
+| Shizue | tactician | brown hair to the jaw, a round, friendly face |
+| Haruki | priest who studies silent spirits. Keep him apart from our Haruka in looks | short tousled brown hair, thick brows |
+| Mitsue | actress and spy | black hair combed back, a red half mask over the eyes (the Kurehana captain then needs another mask) |
+| Tamotsu | emissary and trader | a full beard, now grey, a broad smile, laugh lines |
+| Sayo | wandering herbalist, born on a rice barge | long brown hair with a fringe, freckles (Haruka has freckles too: let hair and age tell them apart) |
 
 One of them at a time comes along to the chapters, chosen at camp, and stands beside the company wherever there is room. Side roads have companies of their own. `traveler` in `Units.json` marks them, `joins` or the heroes of a side road bring them in, and chapters are balanced without them.
 

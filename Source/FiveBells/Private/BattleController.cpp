@@ -1993,8 +1993,24 @@ void ABattleController::TakeShots(float DeltaSeconds)
 			ShotStep = 91;
 		}
 		break;
+	case 92: // the first place to search, as it looks once somebody has
+		if (ShotClock > 2.5f)
+		{
+			Shot(TEXT("14f_clue"));
+			ShotStep = 91;
+			ShotClock = 3.f;
+		}
+		break;
 	case 91:
-		if (ShotClock > 3.2f)
+		if (ShotClock > 3.2f && Battle().Goal.Clues.Num() > 0 && Battle().Lit.IsEmpty())
+		{
+			Chapter.Battle.Lit.Add(Battle().Goal.Tiles[0]);
+			Stage->ShowGoal(Battle());
+			Stage->FocusOn(Battle().Goal.Tiles[0]);
+			ShotStep = 92;
+			ShotClock = 0.f;
+		}
+		else if (ShotClock > 3.2f)
 		{
 			GiveUpSide();
 			Check(TEXT("and given up again"), Screen == EScreen::Camp && CampaignToJson(Campaign) == TourSave);
