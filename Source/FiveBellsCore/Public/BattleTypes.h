@@ -66,7 +66,8 @@ namespace FiveBells
 		Swift, // this hero may move again
 		Mend,  // allies nearby recover
 		Pin,   // a foe cannot walk in its next phase
-		Shove  // a foe beside this hero is pushed straight back
+		Shove, // a foe beside this hero is pushed straight back
+		Swap   // changes places with a friend, and is braced
 	};
 
 	/** A scroll that teaches a way of fighting. Whoever carries it fights that way. */

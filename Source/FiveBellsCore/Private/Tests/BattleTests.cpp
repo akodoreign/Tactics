@@ -648,6 +648,25 @@ bool FArtsTest::RunTest(const FString&)
 	B.Grid.Tiles[B.Grid.Index(FIntPoint(2, 1))] = ETerrain::Wall;
 	TestFalse(TEXT("With no room there is no shove"), B.CanUseArt(0));
 
+	B = With(EArt::Swap, 4, 3);
+	TestFalse(TEXT("Nobody to change places with"), B.CanUseArt(0));
+	const FIntPoint Mine = B.Units[0].Pos, Theirs(0, 2);
+	AddAlly(B, Theirs);
+	AddAlly(B, FIntPoint(6, 1));
+	TestFalse(TEXT("A foe cannot be asked to"), B.UseArt(0, 1, Out));
+	TestFalse(TEXT("nor a friend too far away"), B.UseArt(0, 3, Out));
+	TestTrue(TEXT("Swap"), B.UseArt(0, 2, Out));
+	TestTrue(TEXT("trades the places"), B.Units[0].Pos == Theirs && B.Units[2].Pos == Mine && B.UnitAt(Mine) == &B.Units[2]);
+	TestTrue(TEXT("braces whoever stepped in, and only them"), B.Units[0].Braced == 4 && B.Units[2].Braced == 0);
+	TestTrue(TEXT("and both may still act"), B.CanAct(0) && !B.Units[0].bMoved && B.CanAct(2) && !B.Units[2].bMoved);
+	B = With(EArt::Swap, 4, 3);
+	AddAlly(B, Theirs).Move = 0;
+	TestFalse(TEXT("What is rooted stays"), B.CanUseArt(0));
+	B = With(EArt::Swap, 4, 3);
+	AddAlly(B, Theirs).bMounted = true;
+	B.Grid.Tiles[B.Grid.Index(Mine)] = ETerrain::Wall;
+	TestFalse(TEXT("Nobody is put where they cannot stand"), B.CanUseArt(0));
+
 	B = With(EArt::Rally, 0, 2);
 	const FBattle Before = B;
 	B.UseArt(0, INDEX_NONE, Out);

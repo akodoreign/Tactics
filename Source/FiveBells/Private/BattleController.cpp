@@ -1299,7 +1299,7 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 			if (Event.Target != INDEX_NONE)
 			{
 				Stage->Burst(EMote::Dust, Stage->Figures[Event.Target].Home + FVector(0, 0, 8), 14);
-				Float(Event.Target, U.Art.Kind == EArt::Pin ? TEXT("Pinned") : TEXT("Pushed"), Note);
+				Float(Event.Target, U.Art.Kind == EArt::Pin ? TEXT("Pinned") : U.Art.Kind == EArt::Swap ? TEXT("Changes places") : TEXT("Pushed"), Note);
 			}
 		}
 		return EventTime > 0.9f;
@@ -1452,7 +1452,7 @@ void ABattleController::RefreshMarks()
 	{
 		for (const int32 Foe : B.ArtTargets(Selected))
 		{
-			Attack.Add(B.Units[Foe].Pos);
+			(B.Units[Foe].IsHostileTo(B.Units[Selected]) ? Attack : Heal).Add(B.Units[Foe].Pos);
 		}
 	}
 	else if (Shown != INDEX_NONE && (Screen == EScreen::Selected || Screen == EScreen::Choosing))
@@ -1976,7 +1976,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		{
 			if (!Campaign.OpenSides(Data).Contains(TouredSides))
 			{
-				Check(TEXT("the side roads were open"), TouredSides == 5);
+				Check(TEXT("the side roads were open"), TouredSides == 6);
 				ShotStep = 30;
 				ShotClock = 0.f;
 				break;

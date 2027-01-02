@@ -5,10 +5,23 @@
     { "chapter": "Side06", "after": "Chapter03", "text": "A woman at the crossroads will wrestle anyone for a bowl of noodles. Somebody has bet a great deal that she loses. Three go." },
     { "chapter": "Side02", "after": "Chapter04", "text": "Hatsu is feeding the miners tonight, and the whole valley can smell it. Five go." },
     { "chapter": "Side04", "after": "Chapter05", "text": "The last kiln in the valley has gone cold, and only Jinpachi can carry an ember there. Five go." },
+    { "chapter": "Side07", "after": "Chapter06", "text": "A swordsman has stood by the same palanquin for three days, and lets nobody look inside. Tonight somebody means to. Four go." },
     { "chapter": "Side03", "after": "Chapter07", "text": "Two couriers carry two copies of the same lie. Tsuzura wants both. Six go." },
     { "chapter": "Side05", "after": "Chapter08", "text": "Orie knows a room in the tower that nobody talks about. Only two fit through the door." }
   ],
   "talks": [
+    { "pair": ["rensei", "sayo"], "lines": [
+      { "who": "Arai Kanae", "text": "You keep standing between me and the door." },
+      { "who": "Rensei", "text": "Habit. I can stand between you and the window, if you would like the air." },
+      { "who": "Arai Kanae", "text": "Nobody is paying you to." },
+      { "who": "Rensei", "text": "People paid me for the sword. This part I always did for nothing. They never asked, so I never said." }
+    ] },
+    { "pair": ["rensei", "natsuko"], "lines": [
+      { "who": "Natsuko", "text": "You got old." },
+      { "who": "Rensei", "text": "You got loud." },
+      { "who": "Natsuko", "text": "I was always loud. You were always facing the other way, watching the door." },
+      { "who": "Rensei", "text": "Somebody had to hear them coming over you." }
+    ] },
     { "pair": ["natsuko", "gorou"], "lines": [
       { "who": "Ishigane Gorou", "text": "I was told you once threw a man over a tea house." },
       { "who": "Natsuko", "text": "Through. Over was the second time. I was younger, and it was a smaller tea house." },
@@ -251,7 +264,8 @@
       { "hero": "tsuzura", "text": "Tsuzura put the sixth line back in the registry, and signed it, so that somebody can be blamed." },
       { "hero": "orie", "text": "Naruko Orie mended the drowned stair. In the evenings she sings a silly song with no names in it." },
       { "hero": "kanbei", "text": "Kanbei Roku carried the first stone, and apologised in front of three houses, and then of all six." },
-      { "hero": "natsuko", "text": "Natsuko drew a ring in the dust outside the foundry. Nobody has put her out of it yet. She feeds everyone who tries." }
+      { "hero": "natsuko", "text": "Natsuko drew a ring in the dust outside the foundry. Nobody has put her out of it yet. She feeds everyone who tries." },
+      { "hero": "rensei", "text": "Rensei was paid at last, by an old woman with an excellent memory. He bought a new coat, and then nothing else came to mind." }
     ],
     "last": "Five Bells was the old name for the realm. The children, who have only ever counted six, find that very funny."
   }

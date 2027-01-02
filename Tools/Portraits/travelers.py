@@ -5,6 +5,8 @@ from head_model import oval
 from joined import PLAIN_LINE, tones
 from person import Person, jaw, nose
 
+WORN = ((0, 113.5), (22, 113.5), (40, 112.5), (56, 111.0), (68, 108.6), (80, 107.6), (100, 105.6), (122, 103.6), (180, 102.8))
+
 
 class Natsuko(Person):
     """A wrestler past forty who has stopped counting: weathered, broad, cropped black hair, a nose broken twice and a grin that was not."""
@@ -50,3 +52,63 @@ class Natsuko(Person):
         h, a = np.linspace(0, np.pi / 2, 9)[:, None], np.linspace(0, 2 * np.pi, 25)
         body.sheet(np.stack(np.broadcast_arrays(bowl[0] + .9 * np.cos(h), bowl[1] + 1.7 * np.sin(h) * np.cos(a), bowl[2] + 1.7 * np.sin(h) * np.sin(a)), -1), (164, 52, 44), bowl - (2, 0, 0))
         self.charm(body, 90.8)
+
+
+class Rensei(Person):
+    """A bodyguard of fifty who listens more than he looks: lean, unshaven, long dark hair with grey in it tied low, a cut through one brow, and a coat slept in."""
+    SKIN, SHADE = np.array((218., 172., 136.)), np.array((160., 104., 84.))
+    SKULL = jaw(.10, .42, -.12)
+    FORM = {**nose(.24, .30, .04), "cheek": .26, "brow": .22, "chin": .18}
+    NECK = (.6, 3.0, 3.1, .18, .1)
+    SHOULDERS = tuple((y, side * (1.0 + .10 * min(1, (98 - y) / 3)), front * 1.05, back * 1.05) for y, side, front, back in Person.SHOULDERS)
+    SCALP, INK = (46, 46, 56), (28, 26, 32)
+    HAIR = tones((132, 134, 146), (62, 64, 78), (50, 51, 63), (36, 37, 46), (26, 27, 34))
+    HAIR_INK, SHINE = (16, 16, 22), {"light": ((214, 218, 230), .45)}
+    HAIRLINE = WORN
+    EYES = (46, 56, 62), (108, 130, 136), (62, 78, 86), (184, 204, 206)
+    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = .94, .64, -.02, .84, .42
+    BROW, BROW_WIDE, BROW_COLOR = ((.95, 108.85), (2.0, 109.35), (3.6, 109.65), (5.0, 109.0)), (.22, .46, .46, .28, .03), (50, 50, 60)
+    BLUSH, FRINGE = ((204, 126, 100), .16), 111.6
+    MOUTH = ((1.10, 103.56), (.45, 103.42), (-.45, 103.42), (-1.15, 103.46))
+    CREASES = ((((1.35, 104.9), (1.72, 104.3), (1.80, 103.6)), (.01, .09, .01)), (((1.7, 105.75), (2.7, 105.45), (3.7, 105.8)), (.01, .07, .01)), (((4.65, 107.05), (5.05, 106.75), (5.35, 106.3)), (.06, .04, .01)))
+
+    def marks(self, c):
+        dice = np.random.default_rng(3)
+        for s in (1, -1):                                       # three nights unshaven
+            c.fill(np.array(((0, 102.8), (1.2, 102.8), (2.3, 103.4), (3.8, 103.6), (5.3, 105.2), (5.8, 105.2), (4.8, 102.6), (3.0, 100.8), (0, 100.2))) * (s, 1), (112, 92, 88), .5, .34)
+            c.fill(np.array(((.15, 104.35), (1.3, 104.15), (1.7, 103.6), (1.2, 103.85), (.15, 104.0))) * (s, 1), (112, 92, 88), .12, .42)
+        for _ in range(90):
+            z, k = dice.uniform(-4.6, 4.6), dice.uniform(0, 1)
+            low, high = 100.5 + max(0, abs(z) - 2) * .8, 102.5 + max(0, abs(z) - 1.5) * .55
+            y = low + k * (high - low)
+            c.stroke(np.array(((z, y + .12), (z, y), (z * .99, y - .12))), (.01, .05, .01), (74, 66, 72), .7)
+        c.stroke(np.array(((-3.5, 110.9), (-3.1, 109.5), (-3.3, 108.4))), (.03, .24, .03), (236, 192, 164))      # the cut through the brow
+
+    def make_hair(self):
+        on, hair = self.lie.on, self.start_hair(167)
+        knot = np.array((-5.4, 116.2, 0.))
+        self.comb(hair, knot, (-.6, .9, 0.))
+        self.tail(hair, knot, ((0, 0, 0), (-2.6, .2, .2), (-4.6, -5.0, .6), (-4.6, -13.0, 1.0), (-3.6, -18.0, 1.2)), .8, 9, 1.0)
+        part = on(8, 115.6, .25)
+        self.fringe(hair, part, ((40, 107.0, 1.0, .9, .10), (26, 109.6, .7, .9, .04), (-38, 109.0, .7, .9, -.08), (-50, 106.0, 1.0, .8, -.10)))
+        for s, low in ((1, 102.4), (-1, 103.4)):
+            self.sidelock(hair, s, low, .6, 6.6, 2.7, 64)
+        return hair
+
+    def dress(self, body):
+        robe = (70, 84, 112)
+        self.robe(body, robe)
+        self.collar(body, (222, 214, 200), (58, 50, 52), robe)
+        cloak = (128, 104, 82)                                  # a travelling coat over the shoulders, patched at one of them
+        for s in (1, -1):
+            turn, y = np.radians(np.linspace(38, 178, 40)), np.linspace(97.0, 78.4, 50)
+            fold = .22 * np.sin(turn[None] * 11 + y[:, None] * .3) * np.clip((95 - y[:, None]) / 6, 0, 1)
+            edge = self.trunk(s * turn[None], y[:, None], .75 + fold)
+            body.sheet(edge, cloak, (0, 90, 0))
+            body.rod(edge[:, 0], .24, (92, 72, 58), 8)
+        a, h = np.radians(np.linspace(58, 80, 9)), np.linspace(92.6, 89.4, 9)
+        body.sheet(self.trunk(a[None], h[:, None], 1.12), (96, 110, 92), (0, 90, 0))
+        for k in np.linspace(90, 92.2, 4):
+            for turn in (58, 80):
+                body.rod([self.trunk(np.radians(turn - 1.6), k, 1.2), self.trunk(np.radians(turn + 1.6), k + .1, 1.2)], .07, (226, 214, 190), 6)
+        self.charm(body, 91.2)

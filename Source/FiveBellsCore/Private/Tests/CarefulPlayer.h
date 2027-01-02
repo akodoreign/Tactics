@@ -257,6 +257,17 @@ namespace FiveBells
 							Target = X.Id;
 						}
 						break;
+					case EArt::Swap: // step in for someone who could not take what is coming, if this hero can
+						if (Foes.Contains(X.Id))
+						{
+							const float Here = Danger(X, X.Pos, INDEX_NONE);
+							if (Here >= X.HP && Danger(X, Hero.Pos, INDEX_NONE) < X.HP && Here * 0.7f < Hero.HP)
+							{
+								Worth = 10.f;
+								Target = X.Id;
+							}
+						}
+						break;
 					default:
 						break;
 					}

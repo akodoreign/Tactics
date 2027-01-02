@@ -1,0 +1,60 @@
+{
+  "title": "Side Road: The Third Night",
+  "harsh_levels": 2,
+  "merciless_levels": 4,
+  "objective": "Let nobody break the palanquin open through round 6",
+  "goal": { "type": "protect", "units": ["palanquin"], "need": 1, "rounds": 6 },
+  "reward_rounds": 6,
+  "map": [
+    "FFF..==..FFFF",
+    "F....==.....F",
+    "..##.==.HH...",
+    "..##.==.HH..g",
+    "=============",
+    "=============",
+    ".HH..==..##..",
+    "g.H..==..##..",
+    "F....==.....F",
+    "FFFF.==..FFFF"
+  ],
+  "heroes": [
+    { "unit": "rensei",   "at": [7,5], "level": 7 },
+    { "unit": "itsuki",   "at": [5,3], "level": 6, "stance": "wind" },
+    { "unit": "jinpachi", "at": [5,4], "level": 6, "stance": "tide" },
+    { "unit": "haruka",   "at": [4,5], "level": 6, "stance": "wind" }
+  ],
+  "allies": [
+    { "unit": "palanquin", "at": [6,4] }
+  ],
+  "foes": [
+    { "unit": "levy",       "at": [11,4], "level": 6, "mode": "charge" },
+    { "unit": "levy",       "at": [11,5], "level": 6, "stance": "tide", "mode": "charge" },
+    { "unit": "archer",     "at": [12,5], "level": 6, "mode": "charge" },
+    { "unit": "warden",     "at": [5,9],  "level": 6, "stance": "wind", "mode": "hold", "charge_round": 2 },
+    { "unit": "levy",       "at": [6,9],  "level": 6, "mode": "hold", "charge_round": 2 },
+    { "unit": "outrider",   "at": [0,4],  "level": 5, "stance": "tide", "mode": "hold", "charge_round": 3 },
+    { "unit": "skirmisher", "at": [0,5],  "level": 6, "stance": "wind", "mode": "hold", "charge_round": 3 },
+    { "unit": "warden",     "at": [6,0],  "level": 6, "mode": "hold", "charge_round": 4, "name": "Patient Warden" }
+  ],
+  "unrested_level": 4,
+  "tolls": [
+    { "round": 3, "effect": "restless_rising", "tiles": [[12,3],[0,7]] },
+    { "round": 5, "effect": "deep_ring" }
+  ],
+  "intro": [
+    { "who": "Nobori Haruka", "text": "The bearers ran off. The rice merchant who hired you ran off first. What are you still guarding?" },
+    { "who": "Rensei", "text": "What I was asked to. He said until the third night is over. This is the third night." },
+    { "who": "Tomoshibi Jinpachi", "text": "Every raider on the road believes his strongbox is in there. We will be surrounded, and then it will rain." },
+    { "who": "Kurehana Itsuki", "text": "And is it in there?" },
+    { "who": "Rensei", "text": "I have not looked. It seemed rude. Stand where you like. If it is a bad place, I will come and take it from you." }
+  ],
+  "victory": [
+    { "who": "Rensei", "text": "That is the sun. My word is kept. You may open it now, if you have to." },
+    { "who": "Nobori Haruka", "text": "It is ... an old lady. She is asleep. She has been asleep this whole time!" },
+    { "who": "Kurehana Itsuki", "text": "The merchant saved his strongbox, and forgot his mother." },
+    { "who": "Rensei", "text": "Then it was worth standing here. Somebody carry the other end. Quietly. I will walk with you after that. You leave a great many doors open." }
+  ],
+  "defeat": [
+    { "who": "Rensei", "text": "I was looking left. Give me that step again. I know where I should have been standing." }
+  ]
+}

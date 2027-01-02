@@ -291,6 +291,22 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 		Part(R, Cylinder, FColor(206, 150, 84), FVector(0, 0, 67), FVector(46, 46, 4));
 		return;
 	}
+	if (Unit.Role == TEXT("Palanquin"))
+	{
+		// A box of dark lacquer with a paper window, set down on its feet, under the pole that carries it.
+		const FColor Lacquer(62, 30, 32), Gold(214, 170, 70);
+		Part(R, Cube, Lacquer, FVector(0, 0, 40), FVector(62, 42, 48));
+		Part(R, Cube, FColor(236, 222, 190), FVector(0, 0, 46), FVector(34, 43.5f, 24));
+		for (const float Side : { -1.f, 1.f })
+		{
+			Part(R, Cube, Lacquer, FVector(Side * 8, 0, 46), FVector(2, 44.5f, 24));
+			Part(R, Cube, Lacquer, FVector(Side * 26, 0, 11), FVector(7, 40, 12));
+			Part(R, Cube, House, FVector(Side * 17, 0, 70), FVector(40, 50, 4), FRotator(-Side * 14, 0, 0));
+			Part(R, Sphere, Gold, FVector(Side * 60, 0, 84), FVector(9, 9, 9));
+		}
+		Part(R, Cylinder, Pole, FVector(0, 0, 84), FVector(7, 7, 120), FRotator(90, 0, 0));
+		return;
+	}
 	if (Unit.Move == 0)
 	{
 		// Rooted: a tall stone lantern with a lit window, under a wide cap.

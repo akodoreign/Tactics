@@ -13,6 +13,7 @@ $People = @{
     Rokuta = @('joined', 'shiomi_rokuta'); Sumire = @('joined', 'kurehana_sumire'); Hatsu = @('joined', 'ishigane_hatsu'); Jinpachi = @('joined', 'tomoshibi_jinpachi')
     Suzu = @('joined', 'nobori_suzu'); Tsuzura = @('joined', 'tsuzura'); Orie = @('joined', 'naruko_orie'); Kanbei = @('joined', 'kanbei_roku'); Uzen = @('joined', 'chancellor_uzen')
     Natsuko = @('travelers', 'natsuko')
+    Rensei = @('travelers', 'rensei')
     # foes: named after their key in Units.json
     Levy = @('foes', 'levy'); Archer = @('foes', 'archer'); Warden = @('foes', 'warden'); Outrider = @('foes', 'outrider'); Wrecker = @('foes', 'wrecker'); Smoke = @('foes', 'smoke')
     Skirmisher = @('foes', 'skirmisher'); Reeve = @('foes', 'reeve'); Sealbow = @('foes', 'sealbow'); RidgeGuard = @('foes', 'ridge_guard'); RidgeCaptain = @('foes', 'ridge_captain')

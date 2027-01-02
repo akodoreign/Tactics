@@ -6,7 +6,7 @@ namespace FiveBells
 {
 	bool FArt::NeedsTarget() const
 	{
-		return Kind == EArt::Pin || Kind == EArt::Shove;
+		return Kind == EArt::Pin || Kind == EArt::Shove || Kind == EArt::Swap;
 	}
 
 	bool FBattle::CanUseArt(int32 Id) const
@@ -26,6 +26,7 @@ namespace FiveBells
 			return Units.ContainsByPredicate([&U](const FUnit& X) { return X.IsActive() && X.Team == U.Team && X.HP < X.Stats.MaxHP && Distance(X.Pos, U.Pos) <= U.Art.Range; });
 		case EArt::Pin:
 		case EArt::Shove:
+		case EArt::Swap:
 			return ArtTargets(Id).Num() > 0;
 		default:
 			return true;
@@ -36,6 +37,23 @@ namespace FiveBells
 	{
 		TArray<int32> Out;
 		const FUnit& U = Units[Id];
+		if (U.Art.Kind == EArt::Swap)
+		{
+			// Each must be able to stand where the other is.
+			const auto Fits = [this](const FUnit& X, FIntPoint P)
+			{
+				const FTerrainInfo& Ground = TerrainInfo(Grid.At(P));
+				return (X.bMounted ? Ground.MountedCost : Ground.FootCost) > 0;
+			};
+			for (const FUnit& X : Units)
+			{
+				if (X.Id != Id && X.IsActive() && X.Team == U.Team && X.Move > 0 && Distance(X.Pos, U.Pos) <= U.Art.Range && Fits(X, U.Pos) && Fits(U, X.Pos))
+				{
+					Out.Add(X.Id);
+				}
+			}
+			return Out;
+		}
 		for (const FUnit& Foe : Units)
 		{
 			if (!Foe.IsActive() || !U.IsHostileTo(Foe) || Distance(Foe.Pos, U.Pos) > U.Art.Range)
@@ -134,6 +152,17 @@ namespace FiveBells
 			Units[Target].Pos = M.Path.Last();
 			break;
 		}
+		case EArt::Swap:
+			Swap(U.Pos, Units[Target].Pos);
+			U.Braced = FMath::Max(U.Braced, Art.Amount);
+			for (const int32 Who : { Id, Target })
+			{
+				FBattleEvent& M = Out.AddDefaulted_GetRef();
+				M.Type = EEvent::Move;
+				M.Unit = Who;
+				M.Path = { Units[Who].Pos };
+			}
+			break;
 		default:
 			break;
 		}

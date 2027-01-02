@@ -129,4 +129,8 @@ Beginners ran into a wall on the first side road they met, so The Fare Box and T
 
 600 campaigns in which she was met and came along. Her side road, won at the first try on Steady: Acorn 60%, everyone else 97 to 100%. On Merciless 7 to 67%. With side roads, scrolls and a Traveler, the later chapters are won nearly every time even on Merciless by everyone but Acorn. That is the reward for going, but if more Travelers and maps add to it, Merciless will need to grow with the company.
 
+## 1 January 2027: Rensei
+
+600 campaigns with Rensei's side road, The Third Night. Won at the first try: Steady 97 to 100%, Harsh 87 to 100%, Merciless 27 to 77%. It stands or falls with the palanquin. Small changes matter: with 2 more health for it and foes one level lower, everyone but Acorn won nearly always on Merciless.
+
 These are simulations. They say who wins, not whether it is fun.
