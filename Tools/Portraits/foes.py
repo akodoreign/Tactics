@@ -42,6 +42,7 @@ class Foe(Person):
     # ---- things to wear
 
     def cone(self, body, color, rim=11.2, low=111.2, top=121.0, band=None):
+        self.hat = lambda r: top + (low - top) * np.clip(r / rim, 0, 1) ** 1.7 - .6          # no hair of a figure stands higher than this
         t, r = np.linspace(0, 2 * np.pi, 91), np.linspace(.02, 1, 22)[:, None]
         rib = .10 * np.cos(t * 30) * r
         p = np.stack(np.broadcast_arrays(-.2 + rim * r * np.cos(t), top + (low - top) * r ** 1.7 + rib + .5 * r * np.cos(t), rim * r * np.sin(t)), -1)

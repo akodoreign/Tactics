@@ -148,7 +148,7 @@ class Hatsu(Person):
 class Jinpachi(Person):
     """A ward-caster sure that all will end badly, and delighted about it: ash-blond tufts in all directions, paper charms, tired eyes, a crooked smile."""
     SKIN, SHADE = np.array((240., 206., 180.)), np.array((194., 134., 112.))
-    SKULL = jaw(-.06, .70, -.09)
+    SKULL = jaw(-.06, .67, -.09)
     FORM = nose(.30, .18, .0)
     UNEVEN = .30
     SCALP, INK = (128, 104, 72), (48, 36, 34)

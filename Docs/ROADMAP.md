@@ -24,7 +24,7 @@ Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the scr
 - [x] **19. Looks: real ground.** The board is one piece of land with slopes, banks and ragged borders, and water that laps at it. Tile lines are faint until a tile has to be chosen. Fuller trees, undergrowth, and shrines and graves that stay behind whoever stands there when the camera turns.
 - [x] **20. A longer road.** Side roads: battles to take from camp, or leave alone. The first three are The Fare Box, A Very Good Soup and Two Liars. In chapter 8 the lake drains, and the names on its stair have to be kept from the scrapers.
 - [x] **21. The five scrolls.** Earth, Water, Fire, Wind and Void, each found on a side road, handed out at camp and carried into battle. Two more side roads: Carry the Ember and An Empty Room.
-- [x] **23. Looks: real figures.** Everyone on the board is a person with a face, clothes and a weapon, and four of them ride, each made from the same formula as their portrait. A ring on the ground shows their side, and whoever has acted stands in the shade. Boats, lanterns, pots and a few guests are still plain pieces.
+- [x] **23. Looks: real figures.** Everyone on the board is a person with a face, clothes and a weapon, and four of them ride, each made from the same formula as their portrait. A ring on the ground shows their side, and whoever has acted stands in the shade. A second pass gave them legs, trousers and a stance for each weapon, weapons and horses larger than life, open rings, and the face of each hero floating over them. Boats, lanterns, pots and a few guests are still plain pieces.
 
 ## Next: a finished game, growing as it goes
 The owner will play when the game feels finished, and is busy until then. So do not wait: take these from the top, one at a time, and finish each before the next. This is a marathon. The owner wants everything to expand along the way, the graphics too: start small and work up. After any change to rules, foes or chapters, send the squirrels (`Scripts\Squirrels.ps1`) and compare with [PLAYTEST.md](PLAYTEST.md).
@@ -70,7 +70,6 @@ Other ideas are parked in [IDEAS.md](IDEAS.md).
 - Nobody has listened to the sound. It was only measured, and the music may be too quiet at the default volumes. The console command `FiveBells.WriteSounds` writes every clip to `Saved/Sounds`.
 - A real gamepad, full screen in a visible window, and the packaged game on a computer without Unreal have not been tried. Only chapter 1 was played in the packaged build.
 - The lessons were written without watching a new player. The play-through logs how long a frame takes: about 6 ms on the computer it was made on. Slower ones have not been tried.
-- Hair pokes through the straw hats of levies and Shiomi spears in a few places.
 - Beacons and sluice gates stand at the north side of their tile, so with the camera turned they can stand in front of a figure.
 - Average players and better almost never lose on Steady, and seldom on Harsh. That may be right, since heroes are still forced out, but only people can say whether it feels too safe.
 - With 14 heroes, scrolls and side roads, the camp is one long list. Milestone 24 should give it tabs.

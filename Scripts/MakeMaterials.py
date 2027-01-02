@@ -227,6 +227,11 @@ def figure():
     LIB.connect_material_expressions(sheet, "RGB", out, "A")
     LIB.connect_material_expressions(shade, "", out, "B")
     wire(out, MP.MP_BASE_COLOR)
+    # A little light of their own, so that faces under hair and hats can be read from above.
+    own = node(m, unreal.MaterialExpressionMultiply, -200, 200)
+    LIB.connect_material_expressions(out, "", own, "A")
+    LIB.connect_material_expressions(number(m, "Own", 0.16, 600), "", own, "B")
+    wire(own, MP.MP_EMISSIVE_COLOR)
     wire(number(m, "Roughness", 0.78, 400), MP.MP_ROUGHNESS)
     wire(number(m, "Specular", 0.3, 500), MP.MP_SPECULAR)
     finish(m)

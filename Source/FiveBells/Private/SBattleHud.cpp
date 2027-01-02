@@ -785,6 +785,21 @@ int32 SBattleHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, con
 			}
 		}
 
+		for (int32 I = 0; C->IsBattle() && I < FMath::Min(Figures.Num(), C->Battle().Units.Num()); ++I)
+		{
+			// Each hero's face floats over them, so that they are quickly found.
+			const FUnit& U = C->Battle().Units[I];
+			FVector2D At;
+			const FSlateBrush* Token = U.IsHero() && Figures[I].bVisible && Figures[I].HP > 0 ? TokenOf(U.Name) : nullptr;
+			if (Token && ToHud(Figures[I].Root->GetComponentLocation() + FVector(0, 0, U.bMounted ? 148.f : 132.f), At))
+			{
+				const FVector2D Size(40, 40);
+				const bool bSpent = U.bActed && C->Battle().Phase == ETeam::Player;
+				FSlateDrawElement::MakeBox(Out, Layer, Geometry.ToPaintGeometry(FVector2f(Size), FSlateLayoutTransform(FVector2f(At - FVector2D(Size.X / 2, Size.Y)))), Token,
+					ESlateDrawEffect::None, bSpent ? FLinearColor(0.3f, 0.3f, 0.34f) : FLinearColor::White);
+			}
+		}
+
 		for (const FFloater& F : C->Floaters)
 		{
 			FVector2D At;

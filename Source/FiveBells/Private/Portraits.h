@@ -10,3 +10,6 @@ struct FSlateBrush;
  * They look to the right. Each is read from disk once and kept.
  */
 const FSlateBrush* PortraitOf(const FString& Name, const TArray<FiveBells::FUnit>& Units = {});
+
+/** Only the face, small and in a round frame, to float over someone on the board. Made from the bust once and kept. Null while they have none. */
+const FSlateBrush* TokenOf(const FString& Name);

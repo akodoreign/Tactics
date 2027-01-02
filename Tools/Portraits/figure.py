@@ -15,10 +15,19 @@ from head_model import grid_faces, spline
 
 SHEET = 1024                                                # the picture: skin and hair above, one swatch for each plain colour below
 GROUND = 27.                                                # where the soles are, in the units of the head
-SADDLE = 13.                                                # how much higher a rider sits
+SADDLE = 25.                                                # how much higher a rider sits
 STEEL, WOOD, DARK_IRON, BRASS, PAPER = (196, 202, 212), (118, 82, 52), (78, 82, 94), (226, 176, 74), (248, 242, 226)
 
 
+WEAPON = 1.35                                               # and so do weapons, which tell a player who can do what
+HORSE = 1.27
+ROBES = "lantern", "slips", "brush", "censer", "none"       # whoever holds these wears a long robe, everyone else trousers
+HANDS = {                                                   # where the hands are: right (-z), left (+z)
+    "bow": ((3.5, 84, -7.5), (17, 84, 8.5)), "spear": ((12, 79, -12.5), (7, 72, 11.5)), "harpoon": ((12, 79, -12.5), (7, 72, 11.5)), "hook": ((12, 79, -12.5), (7, 72, 11.5)),
+    "halberd": ((12, 76, -12.5), (8, 72, 11.5)), "club": ((12, 74, -12.5), (6, 72, 12)), "maul": ((12, 74, -12.5), (6, 72, 12.5)), "sword": ((13, 74, -12.5), (6, 73, 12)),
+    "chime": ((13, 75, -12.5), (9, 78, 10)), "knives": ((12, 77, -13), (12, 77, 13)), "fists": ((13, 82, -9), (15, 78, 9)), "shield": ((8, 73, -11.5), (13, 70, 5)),
+    "lantern": ((11, 75, -11.5), (9, 73, 8)), "slips": ((13, 80, -11), (8, 74, 10)), "brush": ((11, 75, -11.5), (8, 74, 8)), "censer": ((13, 77, -11), (7, 73, 10)),
+    "lance": ((11, 74, -12), (11, 72, 6)), "none": ((6, 68, -11), (6, 68, 11))}
 HEAD = 1.16                                                 # from above, faces need to be a little larger than life
 
 
@@ -78,9 +87,8 @@ def blade(body, at, way, flat, long, wide, color, thick=.35):
     body.sheet(np.array(rows), color, at + way * long / 2)
 
 
-def arm(body, h, kind):
-    """What is held in the right hand, at h (-z is their right here). Returns where the left hand goes."""
-    free = np.array((5.5, 74., 11.))
+def arm(body, h, free, kind):
+    """What is held: h is the right hand, at -z, and the left is at free."""
 
     def pole(low, high, lean=(0, 1, 0), thick=.62, color=WOOD):
         lean = np.array(lean, float) / np.linalg.norm(lean)
@@ -89,7 +97,7 @@ def arm(body, h, kind):
     if kind == "sword":
         body.rod([h + (-1.2, -2.6, 0), h + (1.0, 2.2, 0)], .7, (60, 42, 50), 9)
         body.rod([h + (.95, 2.1, 0), h + (1.25, 2.75, 0)], 1.5, BRASS, 12)
-        blade(body, h + (1.2, 2.7, 0), (.42, .9, 0), (.9, -.42, 0), 27, 1.15, STEEL)
+        blade(body, h + (1.2, 2.7, 0), (.42, .9, 0), (.9, -.42, 0), 27, 1.5, STEEL)
     elif kind in ("club", "maul"):
         big = kind == "maul"
         end, way = pole(-22, 20, (.12, 1, 0), .85)
@@ -98,7 +106,7 @@ def arm(body, h, kind):
             body.rod([end + way * k, end + way * (k + .8)], 3.8 if big else 3.0, BRASS, 14)
     elif kind in ("spear", "harpoon", "halberd", "hook"):
         end, way = pole(-44, 36, (.06, 1, -.02))
-        blade(body, end, way, (1, 0, 0), *((15, 2.0, STEEL, .45) if kind == "halberd" else (11, 1.35, STEEL, .6)))
+        blade(body, end, way, (1, 0, 0), *((16, 2.9, STEEL, .5) if kind == "halberd" else (11, 1.7, STEEL, .6)))
         if kind in ("harpoon", "hook"):
             body.rod([end + way * 2, end + way * 5 + (3.2, 0, 0), end + (3.6, -1.5, 0)], .5, STEEL, 8)
         body.rod([end - way * 1.5, end - way * .2], 1.1, (176, 58, 46), 10)
@@ -107,14 +115,16 @@ def arm(body, h, kind):
         body.rod([h - way * 24, h + way * 46], .75, WOOD, 9)
         blade(body, h + way * 46, way, (0, 1, 0), 11, 1.3, STEEL, .6)
     elif kind == "bow":
-        grip = np.array((8.5, 79., 11.5))
-        body.rod([grip + (-7.5 * u * u, 25 * u + 5, 0) for u in np.linspace(-1, 1, 21)], .62, (96, 44, 44), 9)
-        body.rod([grip + (-7.5, 30, 0), grip + (-7.5, -20, 0)], .14, PAPER, 5)
+        grip = free - (0, 5, 0)
+        body.rod([grip + (-9.5 * u * u, 25 * u + 5, 0) for u in np.linspace(-1, 1, 21)], .85, (150, 58, 44), 10)
+        for end in (30, -20):                               # the string, drawn back to the other hand
+            body.rod([grip + (-9.5, end, 0), h], .2, PAPER, 5)
+        body.rod([h, grip + (2.5, 5, 0)], .28, WOOD, 6)
+        blade(body, grip + (2.5, 5, 0), (1, .02, -.02), (0, 1, 0), 3.2, .8, STEEL)
         for i in range(4):                                  # arrows at the back
-            a = np.array((-5.4 - .5 * (i % 2), 78., -3.5 - 1.1 * i))
-            body.rod([a, a + (-3.0, 25 + i % 2, -2.0)], .22, WOOD, 6)
-            body.rod([a + (-2.5, 20.5 + i % 2, -1.7), a + (-2.9, 24.5 + i % 2, -2.0)], .75, PAPER, 6)
-        return grip + (0, 5., 0)
+            a = np.array((-6.4 - .5 * (i % 2), 76., -2.5 - 1.5 * i))
+            body.rod([a, a + (-3.0, 27 + i % 2, -2.0)], .32, WOOD, 6)
+            body.rod([a + (-2.5, 20.5 + i % 2, -1.7), a + (-2.9, 26.5 + i % 2, -2.0)], 1.1, PAPER, 6)
     elif kind == "lantern":
         end, _ = pole(-44, 30)
         body.rod([end, end + (4, 2, 0), end + (7, 0, 0)], .45, WOOD, 7)
@@ -131,14 +141,12 @@ def arm(body, h, kind):
         for side in (1, -1):
             at = h * (1, 1, side)
             body.rod([at + (-.8, -1.8, 0), at + (.8, 1.8, 0)], .6, (58, 40, 66), 8)
-            blade(body, at + (.9, 2.0, 0), (.6, .8, 0), (.8, -.6, 0), 15, .9, STEEL)
-        return h * (1, 1, -1)
+            blade(body, at + (.9, 2.0, 0), (.6, .8, 0), (.8, -.6, 0), 22, 1.3, STEEL)
     elif kind == "shield":
         z, y = np.meshgrid(np.linspace(-9.5, 9.5, 9), np.linspace(40, 86, 9))
         body.sheet(np.stack((15.5 - .024 * z ** 2, y, z - 3), -1), (112, 78, 50), (0, 60, -3))
         for k in (48, 63, 78):
             body.sheet(np.stack((16.1 - .024 * z ** 2, k + (y - 63) * .07, z - 3), -1), DARK_IRON, (0, 60, -3))
-        return np.array((13., 70., 5.))
     elif kind == "chime":
         end, _ = pole(-3, 3, (.5, .9, 0), .7, (92, 74, 120))
         way = np.array((.5, .9, 0))
@@ -155,7 +163,6 @@ def arm(body, h, kind):
         end, way = pole(-16, 22, (.1, 1, 0), .6, (52, 44, 52))
         body.rod([end, end + way * 2], 1.3, BRASS, 10)
         limb(body, [end + way * 2, end + way * 5, end + way * 10], (1.5, 1.7, .1), (26, 24, 32))
-    return free
 
 
 def horse(body, coat, mane, cloth):
@@ -205,35 +212,58 @@ def groups(person, kind, mounted, coat):
         out.append((slim(q) * turn + lift, f[:, ::-1], np.broadcast_to(np.array(person.SKIN, float), q.shape)))
 
     own, shoe = Body(), (52, 42, 42)
-    if mounted:
-        rings(own, ((82, 6.6, 5.2, .3), (78, 6.9, 5.4, .2), (68, 9.6, 8.2, -.4), (60, 11.5, 11, -1.5)), lower, folds=.05)
-    else:
-        rings(own, ((82, 6.6, 5.2, .3), (76, 6.9, 5.4, .2), (60, 8.2, 6.6, 0), (GROUND + 2.5, 9.6, 7.8, -.4)), lower, folds=.05)
     rings(own, ((84.2, 7.0, 5.9, .4), (77.5, 7.2, 5.9, .3)), sash)
-    for s in (1, -1):
-        if mounted:
-            limb(own, [(1, 72, s * 7), (6, 62, s * 12.5), (3, 47, s * 12.8)], (4.6, 3.8, 2.6), lower)
-            ball(own, (5, 45, s * 12.8), (3.6, 1.8, 1.9), shoe)
-        else:
-            ball(own, (2.2, GROUND + 1.6, s * 3.6), (4.2, 1.8, 2.1), shoe)
+    right, left = (np.array(v, float) for v in HANDS[kind])
+    if mounted:
+        rings(own, ((82, 6.6, 5.2, .3), (78, 6.9, 5.4, .2), (70, 9.6, 8.2, -.4), (62, 12.5, 11.5, -1.5)), lower, folds=.05)
+        for s in (1, -1):
+            limb(own, [(1, 73, s * 7), (7, 62, s * 14), (4, 47, s * 14.5)], (4.8, 4.4, 3.4), lower)
+            ball(own, (6, 44, s * 14.5), (4.2, 2.0, 2.2), shoe)
+    elif kind in ROBES:
+        rings(own, ((82, 6.6, 5.2, .3), (76, 7.0, 5.6, .2), (58, 9.0, 7.6, .2), (GROUND + 5, 12.5, 11.0, .4)), lower, folds=.07)
+        rings(own, ((GROUND + 7.5, 11.6, 10.2, .4), (GROUND + 3.2, 11.0, 9.6, .4)), (236, 228, 212))      # the hem of the robe beneath
+        for s, x in ((1, 5.5), (-1, 2.5)):
+            ball(own, (x, GROUND + 1.8, s * 4.8), (5.2, 2.0, 2.5), shoe)
+    else:                                                   # trousers, wide as the country wears them, and a stance: the left foot first
+        rings(own, ((82, 6.6, 5.2, .3), (74, 7.6, 6.2, .2), (66, 8.8, 7.0, .2)), lower, folds=.03)
+        for s, x in ((1, 7.5), (-1, -5.5)):
+            knee = (x * .75 + 2.2, 54, s * 6.4)
+            limb(own, [(.2, 73, s * 3.2), (x * .35 + .8, 64, s * 4.6), knee, (x, 42, s * 7.6), (x, GROUND + 8, s * 8.0)], (4.6, 5.8, 6.3, 6.9, 6.6), lower, 16)
+            limb(own, [(x, GROUND + 9, s * 8.0), (x + .2, GROUND + 5, s * 8.0), (x + .3, GROUND + 2, s * 8.0)], (2.7, 2.5, 2.3), (222, 212, 192))   # wound cloth at the shins
+            ball(own, (x + 1.8, GROUND + 1.9, s * 8.3), (5.0, 2.1, 2.6), shoe)
+        for s in (1, -1):                                   # the coat's two skirts over them
+            a, k = np.radians(np.linspace(18, 162, 15)), np.linspace(0, 1, 8)[:, None]
+            own.sheet(np.stack(np.broadcast_arrays((6.4 + 2.6 * k) * np.cos(a) + .3, 78 - 17 * k, s * (7.6 + 3.2 * k) * np.sin(a)), -1), robe * .86, (0, 70, 0))
 
     tools = Body()
-    right = np.array((9.5, 73., -11.5))
-    left = arm(tools, right, kind)
+    arm(tools, right, left, kind)
+
+    def larger(q):
+        if kind in ("knives", "fists", "none", "shield"):
+            return q
+        k = np.where((q[:, :1] < 0) & (kind == "bow"), 1., WEAPON)                       # the quiver stays where it is slung
+        at = left if kind == "bow" else right
+        q = at + (q - at) * k
+        if kind == "bow":                                   # but the string still ends at the hand
+            near = np.linalg.norm((q - at) / k - (right - at), axis=1) < .6
+            q[near] = right
+        q[:, 1] = np.maximum(q[:, 1], GROUND + .3)
+        return q
     wide = max(row[1] for row in person.SHOULDERS)
     for s, hand in ((-1, right), (1, left)):
         joint = np.array((-.2, 94.2, s * wide * .58))
         shoulder = np.array((-.3, 92.9, s * wide * .80))
-        elbow = (shoulder + hand) / 2 + (-3.2, -2.2, s * 2.4)
-        limb(own, [joint, shoulder, elbow, hand + (elbow - hand) * .16], (1.6, 3.5, 3.5, 4.3), robe * .94)
-        limb(own, [hand + (elbow - hand) * .24, hand + (elbow - hand) * .17, hand + (elbow - hand) * .1], (3.7, 3.7, 3.6), (244, 238, 226))
-        ball(own, hand, (1.75, 1.9, 1.75), person.SKIN)
+        elbow = (shoulder + hand) / 2 + (-3.2, -3.0, s * 3.2)
+        limb(own, [joint, shoulder, elbow, hand + (elbow - hand) * .18], (1.6, 3.6, 4.0, 5.4), robe * .94)
+        limb(own, [hand + (elbow - hand) * .26, hand + (elbow - hand) * .19, hand + (elbow - hand) * .12], (4.6, 4.6, 4.5), (244, 238, 226))
+        limb(own, [hand + (elbow - hand) * .30, hand], (1.5, 1.4), person.SKIN)
+        ball(own, hand, (2.1, 2.3, 2.1), person.SKIN)
     take(own, False)
-    take(tools, False)
+    take(tools, False, change=larger)
     if mounted:
         ride = Body()
         horse(ride, *coat)
-        take(ride, False, 0)
+        take(ride, False, 0, lambda q: (q - (2, GROUND, 0)) * (HORSE, HORSE, HORSE) + (2, GROUND, 0))
     return out, lift
 
 
@@ -257,6 +287,8 @@ def write(person, kind, folder, mounted=False, coat=((150, 104, 66), (66, 44, 34
     parts = {}
     for name, part, across in zip(("skin", "hair"), person.build(), (0, .5)):
         q, uv, _, f, _ = part.join()
+        if name == "hair" and hasattr(person, "hat"):       # pressed down under a straw hat
+            q[:, 1] = np.minimum(q[:, 1], person.hat(np.hypot(q[:, 0] + .2, q[:, 2])))
         parts[name] = grown(q) + lift, np.clip(uv, 0, 1) * .5 + (across, 0), f
     points, places, faces, n = [], [], [], 0
     for q, f, c in plain:
@@ -267,6 +299,8 @@ def write(person, kind, folder, mounted=False, coat=((150, 104, 66), (66, 44, 34
         n += len(q)
     parts["body"] = np.concatenate(points), np.concatenate(places), np.concatenate(faces)
     for name, (q, uv, f) in parts.items():
+        if not (np.isfinite(q).all() and np.isfinite(uv).all()):
+            sys.exit(f"the {name} has points that are nowhere")
         np.savez(folder / f"{name}.npz", p=q - (0, GROUND, 0), uv=uv, f=f)
     cv2.imwrite(str(folder / "sheet.png"), sheet[..., ::-1])
 

@@ -54,6 +54,26 @@ bool FPortraitTest::RunTest(const FString&)
 		{
 			TestTrue(Body + Kind, FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Figures") / Body + Kind));
 		}
+		// Every point must lie somewhere near the person: "FIG1", two counts, then three floats a point.
+		TArray<uint8> Bytes;
+		FFileHelper::LoadFileToArray(Bytes, *(FPaths::ProjectContentDir() / TEXT("Data/Figures") / Body + TEXT(".fig")));
+		int32 Points = 0;
+		if (Bytes.Num() >= 12)
+		{
+			FMemory::Memcpy(&Points, &Bytes[4], 4);
+		}
+		if (!TestTrue(Body + TEXT(" has points"), Points > 1000 && Points < 100000 && Bytes.Num() > 12 + Points * 12))
+		{
+			continue;
+		}
+		int32 Lost = 0;
+		for (int32 I = 0; I < Points * 3; ++I)
+		{
+			float At;
+			FMemory::Memcpy(&At, &Bytes[12 + I * 4], 4);
+			Lost += !(FMath::Abs(At) < 200.f); // true for a point that is not a number as well
+		}
+		TestEqual(Body + TEXT(" has no lost points"), Lost, 0);
 	}
 	for (const FString& Kind : Kinds)
 	{

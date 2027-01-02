@@ -8,6 +8,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "ProceduralMeshComponent.h"
 #include "StaticMeshAttributes.h"
 #include "UObject/StrongObjectPtr.h"
 
@@ -101,6 +102,35 @@ namespace
 		}
 		return New;
 	}
+}
+
+void ABattleStage::AddRing(USceneComponent* Figure, FColor Color)
+{
+	// Flat and open, so that the ground shows through: a dark edge, and the colour of their side within it.
+	UProceduralMeshComponent* Ring = NewObject<UProceduralMeshComponent>(this);
+	Ring->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Ring->SetCastShadow(false);
+	Ring->SetupAttachment(Figure);
+	Ring->RegisterComponent();
+	constexpr int32 Sides = 48;
+	const auto Band = [Ring](int32 Section, float Inner, float Outer, float Height)
+	{
+		TArray<FVector> Points, Normals;
+		TArray<int32> Triangles;
+		for (int32 I = 0; I < Sides; ++I)
+		{
+			const FVector Out = FRotator(0.f, 360.f * I / Sides, 0.f).Vector();
+			Points.Append({ Out * Inner + FVector(0, 0, Height), Out * Outer + FVector(0, 0, Height) });
+			Normals.Append({ FVector::UpVector, FVector::UpVector });
+			const int32 A = I * 2, B = (I + 1) % Sides * 2;
+			Triangles.Append({ A, B, A + 1, A + 1, B, B + 1 });
+		}
+		Ring->CreateMeshSection(Section, Points, Triangles, Normals, {}, {}, {}, false);
+	};
+	Band(0, 27.f, 31.f, 2.6f);
+	Band(1, 31.f, 32.6f, 2.6f);
+	Ring->SetMaterial(0, Paint(Color, ESkin::Satin));
+	Ring->SetMaterial(1, Paint(FColor(34, 28, 26), ESkin::Satin));
 }
 
 bool ABattleStage::AddPerson(FFigure& Figure, const FUnit& Unit)

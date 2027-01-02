@@ -12,7 +12,7 @@ from mathutils import Vector
 
 folder, out, *picture = sys.argv[sys.argv.index("--") + 1:]
 folder = Path(folder)
-MOST = {"skin": 2600, "hair": 5200, "body": 6800}           # triangles
+MOST = {"skin": 2600, "hair": 5200, "body": 9000}           # triangles
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 made = []
@@ -86,7 +86,7 @@ if picture:
     camera = bpy.data.cameras.new("camera")
     camera.lens = 70
     o = bpy.data.objects.new("camera", camera)
-    o.location = (215, -95, 105)
+    o.location = (235, -105, 115)
     o.rotation_euler = (Vector((2, 0, 50)) - o.location).to_track_quat("-Z", "Y").to_euler()
     scene.collection.objects.link(o)
     scene.camera = o

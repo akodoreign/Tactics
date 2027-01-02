@@ -271,8 +271,7 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 	if (AddPerson(Figure, Unit))
 	{
 		// A ring on the ground says whose side they are on.
-		Part(R, Cylinder, Team, FVector(0, 0, 1.2f), FVector(60, 60, 3));
-		Part(R, Cylinder, FColor(58, 50, 38), FVector(0, 0, 1.5f), FVector(50, 50, 3));
+		AddRing(R, Team);
 		return;
 	}
 	Part(R, Cylinder, FColor(40, 28, 24), FVector(0, 0, 2), FVector(72, 72, 4)); // a turned base

@@ -192,6 +192,7 @@ private:
 
 	/** A modelled person, if there is one: in BattleStageFigures.cpp. False leaves it to the plain wooden piece. */
 	bool AddPerson(FFigure& Figure, const FiveBells::FUnit& Unit);
+	void AddRing(USceneComponent* Figure, FColor Color);
 	void BuildTollBell();
 	void PlantTollFlags(const TArray<FIntPoint>& Tiles);
 	void SetMood(const FiveBells::FBattle& Battle);
