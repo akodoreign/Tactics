@@ -503,6 +503,10 @@ void SBattleHud::Construct(const FArguments& Args)
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
 			[
+				SNew(SBox).WidthOverride(320.f).Visibility(ShowIf([](C X) { return X.HasBattle() && !X.bAskNewGame; }))[Button(TEXT("Start this battle over"), Always, &ABattleController::StartOver)]
+			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
+			[
 				SNew(SBox).WidthOverride(320.f).Visibility(ShowIf(TitleMenu))
 				[
 					Button([](C X) { return FString(X.CanContinue() ? TEXT("New game") : TEXT("New game (Enter)")); },

@@ -167,7 +167,7 @@ TSharedRef<SWidget> SBattleHud::SettingsPanel() const
 	}
 	Row(static_cast<int32>(ESetting::Num), SNew(SBox).HAlign(HAlign_Center)[Button(TEXT("Done (Esc)"), Always, &ABattleController::CloseSettings)]);
 	const TSharedRef<SBox> Leave = SNew(SBox).HAlign(HAlign_Center).Visibility(ShowIf([](C X) { return X.IsBattle(); }))
-		[Button([](C X) { return FString(X.bAskLeave ? TEXT("This battle will be lost. Leave?") : TEXT("Leave battle")); }, Always, [](ABattleController& X) { X.LeaveBattle(); })];
+		[Button([](C X) { return FString(X.bAskLeave ? TEXT("This battle could not be saved. Leave it?") : TEXT("Leave battle (it is saved)")); }, Always, [](ABattleController& X) { X.LeaveBattle(); })];
 	Row(static_cast<int32>(ESetting::Num) + 1, Leave);
 	Rows->AddSlot().AutoHeight().Padding(10, 8, 0, 0)[Label(12, HudMenus::Faint, [](C X)
 	{

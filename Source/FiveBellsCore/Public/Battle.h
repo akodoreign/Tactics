@@ -44,6 +44,9 @@ namespace FiveBells
 		int32 Holder = INDEX_NONE;   // the hero with the goal's item
 		FIntPoint ItemAt = FIntPoint(-1, -1); // where the item lies while nobody holds it
 
+		/** Reads or writes the whole state. In BattleSave.cpp. */
+		void Serialize(FArchive& Ar);
+
 		// Queries
 		const FUnit* UnitAt(FIntPoint P) const;
 		int32 MoveOf(const FUnit& U) const;

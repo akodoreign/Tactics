@@ -51,6 +51,11 @@ void ABattleController::BeginPlay()
 			IFileManager::Get().Delete(*(SavePath + Suffix), false, false, true);
 		}
 	}
+	BattlePath = FPaths::GetPath(SavePath) / TEXT("Battle.sav");
+	if (!ShotFolder.IsEmpty())
+	{
+		ForgetBattle(BattlePath);
+	}
 	LoadSettings();
 	if (LoadCampaignData(Data, LoadError))
 	{
@@ -131,6 +136,8 @@ bool ABattleController::StartChapter(const FString& Name)
 	Campaign.Prepare(Chapter.Battle);
 	ChapterName = Name;
 	RewindsLeft = DifficultyInfo(Campaign.Difficulty).Rewinds;
+	ForgetBattle(BattlePath);
+	bBattleSaved = true; // nothing has happened yet that could be lost
 	bResultStoryShown = false;
 	StageShown = 1;
 	bAtCamp = false;
@@ -140,6 +147,65 @@ bool ABattleController::StartChapter(const FString& Name)
 	Screen = Story.Num() > 0 ? EScreen::Story : EScreen::Choosing;
 	RefreshMarks();
 	return true;
+}
+
+FBattleSave ABattleController::BattleNow() const
+{
+	FBattleSave Now;
+	Now.Chapter = ChapterName;
+	Now.Battle = MoveUndo.IsSet() ? MoveUndo.GetValue() : Chapter.Battle; // a move that can be undone has not happened yet
+	Now.RewindsLeft = RewindsLeft;
+	Now.StageShown = FMath::Min(StageShown, Now.Battle.Stage);
+	for (int32 I = FMath::Max(0, History.Num() - RewindsLeft); I < History.Num(); ++I)
+	{
+		Now.History.Add(History[I]);
+	}
+	return Now;
+}
+
+void ABattleController::SaveBattle()
+{
+	bBattleSaved = WriteBattle(BattlePath, BattleNow(), Campaign);
+}
+
+void ABattleController::ResumeBattle()
+{
+	// Words come from the chapter, everything else from the battle as it was left.
+	FChapter Loaded;
+	if (!LoadChapterFile(LeftBattle.Chapter, 0, Loaded, LoadError))
+	{
+		UE_LOG(LogFiveBells, Error, TEXT("%s: %s"), *LeftBattle.Chapter, *LoadError);
+		return;
+	}
+	Chapter = MoveTemp(Loaded);
+	Chapter.Battle = LeftBattle.Battle;
+	ChapterName = LeftBattle.Chapter;
+	RewindsLeft = LeftBattle.RewindsLeft;
+	StageShown = LeftBattle.StageShown;
+	bBattleSaved = true;
+	bResultStoryShown = false;
+	bAtCamp = false;
+	bAtEnding = false;
+	ShowStage();
+	History = LeftBattle.History;
+	LeftBattle = FBattleSave();
+	Stage->ShowGoal(Battle());
+	AfterPlayback();
+	if (Screen == EScreen::Choosing)
+	{
+		Announce(FString::Printf(TEXT("Round %d, where you left it"), Battle().Round));
+	}
+}
+
+void ABattleController::StartOver()
+{
+	if (Screen == EScreen::Title && HasBattle())
+	{
+		const FString Name = LeftBattle.Chapter;
+		LeftBattle = FBattleSave();
+		bAskNewGame = false;
+		StartChapter(Name);
+	}
 }
 
 void ABattleController::Retry()
@@ -165,9 +231,15 @@ void ABattleController::GoToTitle()
 	FString Problem;
 	const ELoad Found = ReadSave(SavePath, Campaign, Problem);
 	bHasSave = Found == ELoad::Loaded;
+	LeftBattle = FBattleSave();
+	if (bHasSave && !Campaign.bCamping && (!ReadBattle(BattlePath, Campaign, LeftBattle) || LeftBattle.Chapter != Campaign.NextChapter(Data)))
+	{
+		LeftBattle = FBattleSave();
+	}
 	const int32 Won = Campaign.Completed.Num();
 	TitleNote = Found == ELoad::Unreadable ? Problem + TEXT(" A new game will keep the old file beside it.")
-		: bHasSave ? FString::Printf(TEXT("%s, %d chapter%s won, %s"), DifficultyInfo(Campaign.Difficulty).Name, Won, Won == 1 ? TEXT("") : TEXT("s"), Campaign.HasEnded(Data) ? TEXT("the bell is cast") : Campaign.bCamping ? TEXT("the company is at camp") : TEXT("on the road"))
+		: bHasSave ? FString::Printf(TEXT("%s, %d chapter%s won, %s"), DifficultyInfo(Campaign.Difficulty).Name, Won, Won == 1 ? TEXT("") : TEXT("s"), Campaign.HasEnded(Data) ? TEXT("the bell is cast") : Campaign.bCamping ? TEXT("the company is at camp")
+			: HasBattle() ? *FString::Printf(TEXT("in battle, round %d"), LeftBattle.Battle.Round) : TEXT("on the road"))
 		: FString();
 
 	FCampaign Alone;
@@ -204,6 +276,10 @@ void ABattleController::ContinueGame()
 	{
 		OpenCamp();
 	}
+	else if (HasBattle())
+	{
+		ResumeBattle();
+	}
 	else
 	{
 		StartChapter(Next);
@@ -229,7 +305,7 @@ void ABattleController::StartNewGame(EDifficulty Difficulty)
 	}
 	Campaign = FCampaign();
 	Campaign.Difficulty = Difficulty;
-	bHasSave = false;
+	Save(); // so that even the first battle can be left
 	StartChapter(Campaign.NextChapter(Data));
 }
 
@@ -243,6 +319,10 @@ void ABattleController::MakeCamp()
 	if (Screen == EScreen::Finished && Campaign.CompleteChapter(ChapterName, Battle(), Chapter.Joins))
 	{
 		const bool bSaved = Save();
+		if (bSaved)
+		{
+			ForgetBattle(BattlePath);
+		}
 		FString Joined;
 		for (const FUnit& U : Chapter.Joins)
 		{
@@ -503,7 +583,7 @@ void ABattleController::LeaveBattle()
 	{
 		return;
 	}
-	if (!bAskLeave)
+	if (!bAskLeave && !bBattleSaved)
 	{
 		bAskLeave = true;
 		return;
@@ -861,6 +941,7 @@ void ABattleController::Rewind()
 		bAuto = false;
 		bResultStoryShown = false;
 		UGameSound::Play(this, ESound::Rewind);
+		SaveBattle();
 		Stage->Sync(Battle());
 		Deselect();
 		Announce(TEXT("The bell rings backward"));
@@ -888,6 +969,7 @@ void ABattleController::Play(TArray<FBattleEvent>&& Events)
 	EventTime = 0.f;
 	bEventStarted = false;
 	Screen = EScreen::Watching;
+	SaveBattle();
 	RefreshMarks();
 }
 
@@ -1540,14 +1622,33 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		if (ShotClock > 0.8f) { TourPutDownPad(); Shot(TEXT("4_combat")); Next(); }
 		break;
 	case 8: // then check that a rewind restores the round exactly
+		if (!TourLeft.IsEmpty()) // on the title, with the battle waiting
+		{
+			if (ShotClock > 3.f && !bTouredLeave)
+			{
+				Shot(TEXT("5b_battle_left"));
+				bTouredLeave = true;
+				ShotClock = 2.5f;
+			}
+			else if (ShotClock > 3.f)
+			{
+				ContinueGame();
+				Check(TEXT("a battle goes on from the same moment"), Screen == EScreen::Choosing && !HasBattle() && BattleToBytes(BattleNow(), Campaign) == TourLeft);
+				bAuto = true;
+				Next();
+			}
+			break;
+		}
 		if (Screen == EScreen::Choosing)
 		{
 			const int32 Before = RewindsLeft;
 			Rewind();
 			const bool bReady = !Battle().Units.ContainsByPredicate([](const FUnit& U) { return U.Team == ETeam::Player && U.bActed; });
 			UE_LOG(LogFiveBells, Display, TEXT("AutoShot check: rewind %s"), RewindsLeft == Before - 1 && bReady ? TEXT("ok") : TEXT("FAILED"));
-			bAuto = true;
-			Next();
+			TourLeft = BattleToBytes(BattleNow(), Campaign);
+			LeaveBattle();
+			Check(TEXT("a battle can be left"), Screen == EScreen::Title && HasBattle());
+			ShotClock = 0.f;
 		}
 		break;
 	case 9:

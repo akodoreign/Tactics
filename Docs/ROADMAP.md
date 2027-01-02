@@ -18,13 +18,13 @@ Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the scr
 - [x] **13. Squirrels.** Five simulated players of rising skill, who log every blow and every foe's turn. From their data: foes with tempers, no more standoffs, Harsh set anew and a fourth difficulty, Merciless. See [PLAYTEST.md](PLAYTEST.md).
 - [x] **14. Even battles.** The peaks of Merciless smoothed, no rest on shrines for foes who have lost patience, and squirrels who press a beaten enemy. No battle played by an average or better squirrel lasts beyond 28 rounds.
 - [x] **15. Looks: one face.** Arai Kanae as a painted bust, in dialogue and in the forecast, made by formula in `Tools/Portraits`.
+- [x] **16. Save anywhere.** A battle is written down after every action. Leave at any moment, or lose power, and Continue goes back to the same turn with the same luck and rewinds.
 
 ## Next: a finished game, growing as it goes
 The owner will play when the game feels finished, and is busy until then. So do not wait: take these from the top, one at a time, and finish each before the next. This is a marathon. The owner wants everything to expand along the way, the graphics too: start small and work up. After any change to rules, foes or chapters, send the squirrels (`Scripts\Squirrels.ps1`) and compare with [PLAYTEST.md](PLAYTEST.md).
 
 Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is small enough to push by itself. Look at the screenshots before and after, and compare the time a frame takes with the one under Known gaps.
 
-- [ ] **16. Save anywhere.** Leave in the middle of a battle and come back to the same turn, with the same luck and rewinds.
 - [ ] **17. Looks: every face.** Busts for all heroes, Uzen and the captains, and hatted or helmeted ones for common foes. The forecast laid out anew around two busts, with HP before and after.
 - [ ] **18. Captains with arts.** Each house's captain and Uzen get one art, announced before it can hurt, and shown on their card. Set the levels again from the squirrels.
 - [ ] **19. Looks: real ground.** No checkerboard: tiles show only when they matter. Worn, ragged edges where grounds meet, better trees, houses and props. Shrines and graves no longer stand in front of a figure when the camera turns.
@@ -69,7 +69,6 @@ Other ideas are parked in [IDEAS.md](IDEAS.md).
 - Nobody has listened to the sound. It was only measured, and the music may be too quiet at the default volumes. The console command `FiveBells.WriteSounds` writes every clip to `Saved/Sounds`.
 - A real gamepad, full screen in a visible window, and the packaged game on a computer without Unreal have not been tried. Only chapter 1 was played in the packaged build.
 - The lessons were written without watching a new player. The play-through logs how long a frame takes: about 6 ms on the computer it was made on. Slower ones have not been tried.
-- Progress is saved at camp, not in the middle of a battle.
 - Shrines and graves stand at the north side of their tile, so with the camera turned they can stand in front of a figure.
 - Average players and better almost never lose on Steady, and seldom on Harsh. That may be right, since heroes are still forced out, but only people can say whether it feels too safe.
 - With 14 heroes the camp talks are far down the list.

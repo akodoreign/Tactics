@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BattleStage.h"
+#include "BattleSave.h"
 #include "Campaign.h"
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
@@ -75,7 +76,7 @@ public:
 	FString SettingsNote;
 	bool bDanger = false;     // every tile the foes could strike next is marked
 	bool bAskEndTurn = false; // End turn was pressed while heroes could still act
-	bool bAskLeave = false;   // Leave battle was pressed once
+	bool bAskLeave = false;   // Leave battle was pressed once, and the battle could not be saved
 	bool bArtAim = false;     // choosing whom the selected hero's art is for
 	bool bPadBar = false; // in battle, the pad is on the row of buttons and not the board
 
@@ -86,6 +87,8 @@ public:
 	/** The board shows a battle, not the title or the camp. */
 	bool IsBattle() const { return Screen != EScreen::Title && Screen != EScreen::Camp && !bAtCamp && !bAtEnding; }
 	bool CanContinue() const { return bHasSave; }
+	/** Continue goes back into a battle that was left. */
+	bool HasBattle() const { return bHasSave && !LeftBattle.Chapter.IsEmpty(); }
 	/** Winning this battle finishes the story. */
 	bool IsLastBattle() const { return !Data.Ending.After.IsEmpty() && ChapterName == Data.Ending.After; }
 	/** Heroes who could still do something this turn. */
@@ -107,12 +110,14 @@ public:
 	void UseArt();
 	void TurnLeft() { Turn(-1); }
 	void TurnRight() { Turn(1); }
-	/** Asks once, then goes back to the title. The battle is lost, the campaign is not. */
+	/** Back to the title. The battle waits there; if it could not be saved, this asks once first. */
 	void LeaveBattle();
 	void Rewind();
 	void ToggleAuto();
 	void Retry();
 	void ContinueGame();
+	/** From the title: forgets the battle that was left and begins its chapter again. */
+	void StartOver();
 	/** Asks how hard the campaign should be. */
 	void NewGame();
 	void StartNewGame(FiveBells::EDifficulty Difficulty);
@@ -170,6 +175,9 @@ private:
 	bool bHasSave = false;
 	FString ChapterName;
 	FString SavePath;
+	FString BattlePath;
+	FiveBells::FBattleSave LeftBattle; // what Continue goes back to, if it names a chapter
+	bool bBattleSaved = true;
 	FString AfterStory; // announced when a camp scene ends
 	TArray<FiveBells::FBattle> History; // the state before each hero action
 	TOptional<FiveBells::FBattle> MoveUndo;
@@ -227,6 +235,8 @@ private:
 	bool bTouredBattle = false;
 	bool bTouredAim = false;
 	bool bTouredBust = false;
+	bool bTouredLeave = false;
+	TArray<uint8> TourLeft;
 	bool TourTitle();
 	bool TourToll(); // in BattleControllerFeel.cpp
 	bool TourGoal(); // there too
@@ -284,6 +294,10 @@ private:
 	void Deselect();
 	void Aim(int32 Unit);
 	void SaveHistory();
+	/** Writes the battle down as it stands, so that it can be left at any moment. */
+	void SaveBattle();
+	FiveBells::FBattleSave BattleNow() const;
+	void ResumeBattle();
 	void Play(TArray<FiveBells::FBattleEvent>&& Events);
 	/** Shows the current event. Returns true when it has finished. */
 	bool ShowEvent(const FiveBells::FBattleEvent& Event, bool bFirst);

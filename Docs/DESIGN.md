@@ -116,6 +116,9 @@ Each hero has one art. It works once in a battle, is not an action, and needs no
 - **End turn** asks once if heroes could still act. **Leave battle**, in Settings, asks once too; the battle is lost, the campaign is not.
 - A new bond rank is announced when it happens.
 
+## Leaving a battle
+The whole battle, its luck included, is written to `Battle.sav` beside the campaign's save after every action and every foe's turn, with the states that could still be rewound. Coming back is therefore no second chance: the same choices give the same results. The file belongs to one campaign save and one version of its format (`BattleVersion` in `BattleSave.cpp`). If it does not fit or is damaged, the chapter simply starts again. A move that can still be undone does not count as made.
+
 ## Difficulty
 Chosen at New game and kept for the whole campaign. The strengths come from simulated players: see [PLAYTEST.md](PLAYTEST.md). Chapters are written and balanced for Steady. Heroes and allies are the same on every difficulty.
 
