@@ -1,5 +1,7 @@
 #include "SBattleHud.h"
 
+#include "SSmallMap.h"
+
 #include "GameSound.h"
 #include "Portraits.h"
 #include "TollPointer.h"
@@ -751,7 +753,16 @@ void SBattleHud::Construct(const FArguments& Args)
 				Panel(Label(13, FLinearColor(0.72f, 0.9f, 1.f), [](C X) { return X.Lesson(); }, false, 400.f), [](C X) { return !X.Lesson().IsEmpty(); })
 			]
 		]
-		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(22.f)[TollPanel]
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(22.f)
+		[
+			SNew(SVerticalBox)
+			.Visibility(EVisibility::SelfHitTestInvisible)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[TollPanel]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0, 8, 0, 0)
+			[
+				Panel(SNew(SSmallMap).Controller(Owner), [](C X) { return X.bSmallMap && X.LoadError.IsEmpty() && X.IsBattle() && X.Screen != EScreen::Story && X.Screen != EScreen::Finished && X.Screen != EScreen::Aiming; })
+			]
+		]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(22.f)[UnitPanel]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(22.f)[Forecast]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(22.f)[StoryPanel]

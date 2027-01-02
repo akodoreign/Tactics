@@ -44,6 +44,7 @@ The packaged game needs only the `Packaged\Windows` folder. Start `FiveRings.exe
 | WASD or arrows, wheel | Right stick, press it to zoom | Move and zoom the camera |
 | Q, C | Press left stick | Turn the camera a quarter |
 | V | Y, then Danger | Show every tile the foes could strike next |
+| M | | Show or hide the small map. Click on it to look there |
 | T | View | Look at the tiles the next Toll has marked |
 | G | LT | Look at what the goal needs: a beacon, an item, an exit |
 

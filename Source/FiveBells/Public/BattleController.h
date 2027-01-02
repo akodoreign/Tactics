@@ -71,6 +71,7 @@ public:
 	FString TitleNote;
 	bool bAskNewGame = false; // New game was pressed and the difficulty is being chosen
 	TArray<FiveBells::FEndingPage> Pages; // of the ending, the one on screen first
+	bool bSmallMap = true;    // the board in the corner
 	bool bEyesShut = false;   // for a picture of a blink
 	int32 CampTab = 0;        // which page of the camp panel is open: the company, talks, what they carry, side roads
 	void ShowCampTab(int32 Tab) { CampTab = Tab; ++CampRevision; }
@@ -111,6 +112,8 @@ public:
 	/** Ends the turn, but asks first if heroes could still act. */
 	void AskEndTurn();
 	void EndTurn();
+	void LookAtTile(FIntPoint P);
+	void ToggleSmallMap() { bSmallMap = !bSmallMap; }
 	void ToggleDanger();
 	bool CanUseArt() const { return Screen == EScreen::Selected && Battle().CanUseArt(Selected); }
 	/** Uses the selected hero's art, or first asks whom it is for. */

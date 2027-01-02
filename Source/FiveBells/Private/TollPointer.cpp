@@ -71,7 +71,7 @@ void PaintPointers(const ABattleController& C, const FGeometry& Geometry, FSlate
 		const FString Text = FString::Printf(TEXT("%s (%s)"), TollName(Next->Effect), C.IsPad() ? TEXT("View") : TEXT("T"));
 		for (const TArray<FIntPoint>& Place : TollPlaces(C.GetStage()->TollTiles))
 		{
-			Point(C, Geometry, Out, Layer, Place, Text, FLinearColor(0.6f, 0.25f, 1.f), FLinearColor(0.9f, 0.76f, 1.f), FMargin(70.f, 170.f, 70.f, 150.f)); // clear of the panels
+			Point(C, Geometry, Out, Layer, Place, Text, FLinearColor(0.6f, 0.25f, 1.f), FLinearColor(0.9f, 0.76f, 1.f), FMargin(70.f, 170.f, C.bSmallMap ? 290.f : 70.f, 150.f)); // clear of the panels
 		}
 	}
 	for (const FGoalPlace& Place : GoalPlaces(C.Battle().GoalMarks()))

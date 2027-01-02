@@ -583,6 +583,14 @@ void ABattleController::CycleZoom()
 	}
 }
 
+void ABattleController::LookAtTile(FIntPoint P)
+{
+	if (Stage)
+	{
+		Stage->FocusOn(P);
+	}
+}
+
 void ABattleController::ToggleDanger()
 {
 	if (IsBattle())
@@ -726,6 +734,7 @@ void ABattleController::SetupInputComponent()
 	InputComponent->BindKey(EKeys::C, IE_Pressed, this, &ABattleController::TurnRight);
 	InputComponent->BindKey(EKeys::X, IE_Pressed, this, &ABattleController::UseArt);
 	InputComponent->BindKey(EKeys::V, IE_Pressed, this, &ABattleController::ToggleDanger);
+	InputComponent->BindKey(EKeys::M, IE_Pressed, this, &ABattleController::ToggleSmallMap);
 	BindPad();
 }
 
