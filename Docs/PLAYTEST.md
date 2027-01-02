@@ -149,4 +149,8 @@ Beginners ran into a wall on the first side road they met, so The Fare Box and T
 
 600 campaigns with Mitsue's side road, A Full House. Won at the first try: Steady and Harsh 100%, Merciless 57% for Acorn and 90 to 100% for everyone else. Nobody gets away clean: careful play sees about three heroes carried off on Steady.
 
+## 1 January 2027: Tamotsu
+
+600 campaigns with Tamotsu's side road, The Wedding Gifts. Won at the first try: Steady 100%, Harsh 60 to 100%, Merciless 60 to 100%. Hoarder, who waits behind the line, does worst on Harsh: the carts do not wait.
+
 These are simulations. They say who wins, not whether it is fun.

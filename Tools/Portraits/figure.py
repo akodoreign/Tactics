@@ -25,7 +25,7 @@ ROBES = "parasol", "silent", "fan", "lantern", "slips", "brush", "censer", "none
 HANDS = {                                                   # where the hands are: right (-z), left (+z)
     "bow": ((3.5, 84, -7.5), (17, 84, 8.5)), "spear": ((12, 79, -12.5), (7, 72, 11.5)), "harpoon": ((12, 79, -12.5), (7, 72, 11.5)), "hook": ((12, 79, -12.5), (7, 72, 11.5)),
     "halberd": ((12, 76, -12.5), (8, 72, 11.5)), "club": ((12, 74, -12.5), (6, 72, 12)), "maul": ((12, 74, -12.5), (6, 72, 12.5)), "sword": ((13, 74, -12.5), (6, 73, 12)),
-    "parasol": ((13, 78, -12.5), (8, 73, 9.5)), "silent": ((12, 76, -12), (9, 74, 9)), "fan": ((13, 82, -11.5), (9, 74, 9.5)), "notes": ((12.5, 75, -12), (13.5, 80, 6.5)), "long": ((14, 75, -2.2), (12.5, 71, 2.0)), "chime": ((13, 75, -12.5), (9, 78, 10)), "knives": ((12, 77, -13), (12, 77, 13)), "fists": ((13, 82, -9), (15, 78, 9)), "shield": ((8, 73, -11.5), (13, 70, 5)),
+    "pack": ((12, 77, -12.5), (9, 73, 9.5)), "parasol": ((13, 78, -12.5), (8, 73, 9.5)), "silent": ((12, 76, -12), (9, 74, 9)), "fan": ((13, 82, -11.5), (9, 74, 9.5)), "notes": ((12.5, 75, -12), (13.5, 80, 6.5)), "long": ((14, 75, -2.2), (12.5, 71, 2.0)), "chime": ((13, 75, -12.5), (9, 78, 10)), "knives": ((12, 77, -13), (12, 77, 13)), "fists": ((13, 82, -9), (15, 78, 9)), "shield": ((8, 73, -11.5), (13, 70, 5)),
     "lantern": ((11, 75, -11.5), (9, 73, 8)), "slips": ((13, 80, -11), (8, 74, 10)), "brush": ((11, 75, -11.5), (8, 74, 8)), "censer": ((13, 77, -11), (7, 73, 10)),
     "lance": ((11, 74, -12), (11, 72, 6)), "none": ((6, 68, -11), (6, 68, 11))}
 HEAD = 1.16                                                 # from above, faces need to be a little larger than life
@@ -98,6 +98,20 @@ def arm(body, h, free, kind):
         body.rod([h + (-1.2, -2.6, 0), h + (1.0, 2.2, 0)], .7, (60, 42, 50), 9)
         body.rod([h + (.95, 2.1, 0), h + (1.25, 2.75, 0)], 1.5, BRASS, 12)
         blade(body, h + (1.2, 2.7, 0), (.42, .9, 0), (.9, -.42, 0), 27, 1.5, STEEL)
+    elif kind == "pack":                                    # a tall staff, and a shop on his back
+        end, _ = pole(-44, 27, (.03, 1, 0), .8)
+        body.rod([end, end + (0, 1.6, 0)], 1.2, BRASS, 10)
+        for lo, hi, deep, wide, color in ((72, 88, 7.5, 7.6, (132, 92, 58)), (88, 96.5, 6.2, 6.6, (176, 138, 84))):
+            corners = [(-6.0 - deep * (1 - c), s * wide) for c, s in ((1, -1), (0, -1), (0, 1), (1, 1))]
+            ring = np.array([(x, y, z) for y in (lo, hi) for x, z in (*corners, corners[0])]).reshape(2, 5, 3)
+            body.sheet(ring, color, (-6.0 - deep / 2, (lo + hi) / 2, 0))
+            body.sheet(np.array([[(x, hi, z) for x, z in corners[:2]], [(x, hi, z) for x, z in (corners[3], corners[2])]]), tuple(int(v * 1.1) for v in color), (-9, lo, 0))
+        for z in (-4, 4):
+            body.sheet(np.stack((np.full((2, 2), -14.0), np.array(((72, 72), (88, 88))), np.array(((z - .7, z + .7),) * 2)), -1), (70, 46, 38), (0, 80, z))
+        body.rod([(-10, 98.6, -9.5), (-10, 98.6, 9.5)], 2.5, (74, 110, 112), 14)        # a rolled blanket
+        for z in (-5.5, 5.5):
+            body.rod([(-10, 98.6, z - .5), (-10, 98.6, z + .5)], 2.7, (214, 178, 92), 14)
+        body.rod([(-9.5, 84, -8.2), (-9.5, 80, -9.4)], 1.9, (150, 58, 48), 12)          # a kettle, or possibly a helmet
     elif kind == "parasol":                                 # red paper on many ribs, held out to the side
         end, way = pole(-13, 21, (.05, 1, -.34), .5, (70, 46, 40))
         out = np.cross(way, (1, 0, 0)); out /= np.linalg.norm(out); up = np.cross(out, way)
@@ -287,6 +301,8 @@ def groups(person, kind, mounted, coat):
     def larger(q):
         if kind in ("knives", "fists", "none", "shield"):
             return q
+        if kind == "pack":                                  # the staff grows, the pack does not
+            return np.where(q[:, :1] < -4, q, right + (q - right) * WEAPON * (1, .78, 1))
         k = np.where((q[:, :1] < 0) & (kind == "bow"), 1., WEAPON)                       # the quiver stays where it is slung
         at = left if kind == "bow" else right
         q = at + (q - at) * k

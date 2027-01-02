@@ -53,6 +53,9 @@
   "mitsue":   { "name": "Mitsue", "role": "Actress", "house": "Travelers", "traveler": true, "stats": [21,7,9,9,4,5,6], "growth": [70,50,60,55,25,35], "weapon": { "name": "Parasol sword", "might": 5, "hit": 90, "crit": 15 },
                 "art": { "name": "This Way, Please", "kind": "lure", "range": 4, "text": "A foe within 4 tiles walks over to stand beside Mitsue." } },
 
+  "tamotsu":  { "name": "Tamotsu", "role": "Trader", "house": "Travelers", "traveler": true, "stats": [27,8,7,5,7,5,5], "growth": [95,50,40,30,45,40], "weapon": { "name": "Walking staff", "might": 6, "hit": 85, "crit": 0, "range": [1,2] },
+                "art": { "name": "Let Us Be Reasonable", "kind": "parley", "range": 3, "text": "A foe within 3 tiles with half its HP or less, and who is not a captain, goes home." } },
+
   "levy":     { "name": "Levy", "temper": "steadfast",     "role": "Spear",  "house": "Raiders", "stats": [20,6,4,5,4,1,5], "growth": [70,40,30,30,30,15], "weapon": { "name": "Levy spear", "might": 7, "hit": 80, "crit": 0 } },
   "archer":   { "name": "Archer", "temper": "wary",   "role": "Bow",    "house": "Raiders", "stats": [17,5,6,6,3,2,5], "growth": [60,40,45,40,20,20], "weapon": { "name": "Short bow", "might": 7, "hit": 80, "crit": 0, "range": [2,2] } },
   "warden":   { "name": "Warden", "temper": "steadfast",   "role": "Maul",   "house": "Raiders", "stats": [24,7,4,3,6,0,4], "growth": [100,50,25,15,45,10], "weapon": { "name": "Maul", "might": 8, "hit": 70, "crit": 0 },
@@ -82,6 +85,9 @@
   "unrested": { "name": "Unrested", "temper": "steadfast", "role": "Restless dead", "house": "Unrested", "stats": [22,7,3,4,3,6,4], "growth": [80,45,20,25,20,40], "weapon": { "name": "Claws", "might": 6, "hit": 75, "crit": 0 } },
 
   "palanquin": { "name": "The palanquin", "role": "Palanquin", "house": "Travelers", "stats": [36,0,0,7,5,5,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Lacquer", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } },
+  "cart_rice":  { "name": "The rice", "role": "Cart", "house": "Travelers", "stats": [26,4,4,5,6,4,4], "growth": [80,20,20,15,40,30], "weapon": { "name": "Driver's stick", "might": 4, "hit": 70, "crit": 0 } },
+  "cart_cloth": { "name": "The cloth", "role": "Cart", "house": "Kurehana", "stats": [26,4,4,5,6,4,4], "growth": [80,20,20,15,40,30], "weapon": { "name": "Driver's stick", "might": 4, "hit": 70, "crit": 0 } },
+  "cart_chest": { "name": "The chest", "role": "Cart", "house": "Shiomi", "stats": [26,4,4,5,6,4,4], "growth": [80,20,20,15,40,30], "weapon": { "name": "Driver's stick", "might": 4, "hit": 70, "crit": 0 } },
   "pot_left":  { "name": "Barley soup", "role": "Soup pot", "house": "Ishigane", "stats": [26,0,0,7,4,4,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Steam", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } },
   "pot_right": { "name": "Fish soup", "role": "Soup pot", "house": "Ishigane", "stats": [26,0,0,7,4,4,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Steam", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } },
   "pot_back":  { "name": "The good soup", "role": "Soup pot", "house": "Ishigane", "stats": [26,0,0,7,4,4,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Steam", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } },

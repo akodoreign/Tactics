@@ -291,6 +291,25 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 		Part(R, Cylinder, FColor(206, 150, 84), FVector(0, 0, 67), FVector(46, 46, 4));
 		return;
 	}
+	if (Unit.Role == TEXT("Cart"))
+	{
+		// Two tall wheels, a bed of planks, and straw sacks tied down with the giver's colour.
+		const FColor Sack(206, 176, 120), Iron(70, 72, 80);
+		Part(R, Cube, Wood, FVector(-4, 0, 32), FVector(70, 40, 6));
+		for (const float Side : { -1.f, 1.f })
+		{
+			Part(R, Cylinder, Pole, FVector(-6, Side * 25, 25), FVector(50, 50, 5), FRotator(0, 0, 90));
+			Part(R, Cylinder, Iron, FVector(-6, Side * 28, 25), FVector(13, 13, 5), FRotator(0, 0, 90));
+			Part(R, Cube, Pole, FVector(44, Side * 15, 36), FVector(50, 5, 5), FRotator(8, 0, 0));
+			Part(R, Cylinder, Sack, FVector(-4, Side * 11, 46), FVector(22, 22, 58), FRotator(90, 0, 0));
+		}
+		Part(R, Cylinder, Sack, FVector(-4, 0, 63), FVector(22, 22, 58), FRotator(90, 0, 0));
+		for (const float End : { -20.f, 12.f })
+		{
+			Part(R, Cube, House, FVector(End, 0, 54), FVector(5, 47, 42));
+		}
+		return;
+	}
 	if (Unit.Role == TEXT("Palanquin"))
 	{
 		// A box of dark lacquer with a paper window, set down on its feet, under the pole that carries it.

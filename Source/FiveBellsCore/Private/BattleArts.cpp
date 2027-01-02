@@ -6,7 +6,7 @@ namespace FiveBells
 {
 	bool FArt::NeedsTarget() const
 	{
-		return Kind == EArt::Pin || Kind == EArt::Shove || Kind == EArt::Swap || Kind == EArt::Expose || Kind == EArt::Encore || Kind == EArt::Lure;
+		return Kind == EArt::Pin || Kind == EArt::Shove || Kind == EArt::Swap || Kind == EArt::Expose || Kind == EArt::Encore || Kind == EArt::Lure || Kind == EArt::Parley;
 	}
 
 	bool FBattle::CanUseArt(int32 Id) const
@@ -32,6 +32,7 @@ namespace FiveBells
 		case EArt::Expose:
 		case EArt::Encore:
 		case EArt::Lure:
+		case EArt::Parley:
 			return ArtTargets(Id).Num() > 0;
 		default:
 			return true;
@@ -76,7 +77,8 @@ namespace FiveBells
 			{
 				continue;
 			}
-			if ((U.Art.Kind == EArt::Pin && !Foe.bPinned) || U.Art.Kind == EArt::Expose || (U.Art.Kind == EArt::Lure && LureTile(U, Foe) != Foe.Pos) || (U.Art.Kind == EArt::Shove && ShovePath(U, Foe).Num() > 0))
+			if ((U.Art.Kind == EArt::Pin && !Foe.bPinned) || U.Art.Kind == EArt::Expose || (U.Art.Kind == EArt::Lure && LureTile(U, Foe) != Foe.Pos)
+				|| (U.Art.Kind == EArt::Parley && Foe.Team != ETeam::Unrested && !Foe.bLeader && Foe.HP * 2 <= Foe.Stats.MaxHP) || (U.Art.Kind == EArt::Shove && ShovePath(U, Foe).Num() > 0))
 			{
 				Out.Add(Foe.Id);
 			}
@@ -193,6 +195,9 @@ namespace FiveBells
 			Units[Target].Pos = M.Path.Last();
 			break;
 		}
+		case EArt::Parley:
+			Retreat(Units[Target], Out);
+			break;
 		case EArt::Lure:
 		{
 			FBattleEvent& M = Out.AddDefaulted_GetRef();

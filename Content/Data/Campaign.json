@@ -3,6 +3,7 @@
   "sides": [
     { "chapter": "Side01", "after": "Chapter02", "text": "Rokuta would like to mention a small matter of a stolen fare box. Four go." },
     { "chapter": "Side06", "after": "Chapter03", "text": "A woman at the crossroads will wrestle anyone for a bowl of noodles. Somebody has bet a great deal that she loses. Three go." },
+    { "chapter": "Side12", "after": "Chapter03", "text": "Two villages that hate each other are having a wedding. The gifts are late, and so is the man who talked them into it. Five go." },
     { "chapter": "Side02", "after": "Chapter04", "text": "Hatsu is feeding the miners tonight, and the whole valley can smell it. Five go." },
     { "chapter": "Side04", "after": "Chapter05", "text": "The last kiln in the valley has gone cold, and only Jinpachi can carry an ember there. Five go." },
     { "chapter": "Side11", "after": "Chapter04", "text": "The Maple Players need five extras tonight. The pay is poor, the seats are full, and every man in them has a sword under his coat." },
@@ -14,6 +15,19 @@
     { "chapter": "Side05", "after": "Chapter08", "text": "Orie knows a room in the tower that nobody talks about. Only two fit through the door." }
   ],
   "talks": [
+    { "pair": ["tamotsu", "rokuta"], "lines": [
+      { "who": "Shiomi Rokuta", "text": "Forty for the pair, and I carry them to the river." },
+      { "who": "Tamotsu", "text": "Forty! For those? My friend. Thirty, and you tell me how your mother is." },
+      { "who": "Shiomi Rokuta", "text": "Thirty-five, and she is well, and she asks after your knees." },
+      { "who": "Tamotsu", "text": "Done. Now, what were we selling?" },
+      { "who": "Shiomi Rokuta", "text": "I thought you were the one selling." }
+    ] },
+    { "pair": ["tamotsu", "gendo"], "lines": [
+      { "who": "Gendo", "text": "You have told that story four times. The number of bandits is never the same." },
+      { "who": "Tamotsu", "text": "Because the people listening are never the same! For Hatsu there were three. She worries." },
+      { "who": "Gendo", "text": "How many were there?" },
+      { "who": "Tamotsu", "text": "One. He was very hungry, and he keeps an inn now. But that is a long story, and you would only write it down." }
+    ] },
     { "pair": ["mitsue", "itsuki"], "lines": [
       { "who": "Kurehana Itsuki", "text": "Take off the mask. I would like to know who I am talking to." },
       { "who": "Mitsue", "text": "Nobody has ever asked so politely! Very well." },
@@ -325,7 +339,8 @@
       { "hero": "gendo", "text": "Gendo read the whole registry, all forty shelves, and wrote one line beneath it: Now it is correct. Then he asked who had moved his cushion." },
       { "hero": "shizue", "text": "Shizue taught the foundry children to play. By spring nobody over the age of nine could beat them, and she had never looked happier to lose." },
       { "hero": "haruki", "text": "Haruki stayed a while with the names on the stair, and read them aloud. He says the last of them said thank you, and asked about the weather." },
-      { "hero": "mitsue", "text": "Mitsue opened a new play that autumn, about a foundry. She played the chancellor herself, and was so sorry for him that people wept." }
+      { "hero": "mitsue", "text": "Mitsue opened a new play that autumn, about a foundry. She played the chancellor herself, and was so sorry for him that people wept." },
+      { "hero": "tamotsu", "text": "Tamotsu got all six houses to sign one sheet of paper. It was a soup recipe. It was, he says, a start." }
     ],
     "last": "Five Bells was the old name for the realm. The children, who have only ever counted six, find that very funny."
   }

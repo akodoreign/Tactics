@@ -667,6 +667,17 @@ bool FArtsTest::RunTest(const FString&)
 	B.Grid.Tiles[B.Grid.Index(Mine)] = ETerrain::Wall;
 	TestFalse(TEXT("Nobody is put where they cannot stand"), B.CanUseArt(0));
 
+	B = With(EArt::Parley, 0, 3);
+	B.Units[1].bLeader = false;
+	B.Units[1].HP = B.Units[1].Stats.MaxHP / 2 + 1;
+	TestFalse(TEXT("A fresh foe does not listen"), B.CanUseArt(0));
+	B.Units[1].HP = B.Units[1].Stats.MaxHP / 2;
+	FBattle Led = B;
+	Led.Units[1].bLeader = true;
+	TestFalse(TEXT("nor a captain"), Led.CanUseArt(0));
+	TestTrue(TEXT("Parley"), B.UseArt(0, 1, Out));
+	TestTrue(TEXT("sends a tired foe home"), B.Units[1].bRetreated);
+
 	B = With(EArt::Lure, 0, 4);
 	TestFalse(TEXT("Whoever is beside already cannot be lured"), B.CanUseArt(0));
 	B.Units[1].Pos = B.Units[1].Post = FIntPoint(4, 1);

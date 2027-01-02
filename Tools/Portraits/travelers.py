@@ -1,7 +1,7 @@
 """The Travelers: optional recruits, some twelve years older than when anyone last wrote about them, and in their prime. Drawn anew, all of them."""
 import numpy as np
 
-from head_model import oval
+from head_model import bezier, oval
 from joined import PLAIN_LINE, tones
 from person import Person, jaw, nose
 
@@ -315,3 +315,76 @@ class Mitsue(Person):
                 body.rod([at, at + (.4, up, s * out)], .14, gold, 7)
                 body.rod([at + (.4, up, s * out), at + (.45, up * 1.12, s * out * 1.1)], .36, (206, 60, 58), 9)
         self.charm(body, 91.2)
+
+
+class Tamotsu(Person):
+    """A trader of forty-one who would rather sell you peace: a great black beard with the first grey in it, a grin that fills the rest, and lines from ten thousand earlier ones."""
+    SKIN, SHADE = np.array((214., 164., 124.)), np.array((160., 102., 76.))
+    SKULL = jaw(.36, .05, .16)
+    FORM = {**nose(.06, .30, .22), "chin": .16, "brow": .16}
+    NECK = (1.0, 3.3, 3.4, .24, 0.)
+    SHOULDERS = tuple((y, side * (1.0 + .20 * min(1, (98 - y) / 3)), front * 1.14, back * 1.1) for y, side, front, back in Person.SHOULDERS)
+    SCALP, INK = (36, 32, 34), (32, 24, 26)
+    HAIR = tones((92, 86, 86), (48, 44, 47), (39, 35, 38), (28, 25, 28), (20, 18, 20))
+    HAIR_INK, SHINE = (11, 9, 11), {"light": ((176, 170, 172), .4)}
+    HAIRLINE = WORN
+    EYES = (58, 36, 20), (134, 90, 48), (78, 50, 28), (220, 172, 104)
+    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = .98, .68, -.04, .80, .40
+    BROW, BROW_WIDE, BROW_COLOR, UNEVEN = ((1.0, 109.6), (2.2, 110.4), (3.8, 110.5), (5.3, 109.6)), (.28, .60, .60, .38, .05), (42, 36, 40), .25
+    BLUSH, FRINGE = ((214, 112, 86), .34), 112.2
+    MOUTH = ((1.75, 104.18), (.75, 103.5), (-.75, 103.5), (-1.75, 104.18))
+    CREASES = ((((1.85, 105.5), (2.45, 104.95), (2.65, 104.3)), (.02, .10, .02)), (((4.7, 107.5), (5.15, 107.4), (5.5, 107.1)), (.07, .05, .01)), (((4.65, 107.1), (5.1, 106.85), (5.4, 106.5)), (.07, .04, .01)), (((1.8, 105.75), (2.7, 105.6), (3.6, 105.9)), (.01, .06, .01)))
+
+    def marks(self, c):
+        top = bezier(((1.75, 104.22), (.7, 103.62), (-.7, 103.62), (-1.75, 104.22)), 40)
+        low = bezier(((-1.75, 104.22), (-1.0, 102.3), (1.0, 102.3), (1.75, 104.22)), 40)
+        smile = np.concatenate((top, low))
+        for s in (1, -1):                                       # the ground the beard grows from
+            c.fill(np.array(((0, 104.9), (1.2, 104.85), (2.2, 104.4), (3.4, 104.3), (4.9, 105.0), (5.6, 105.3), (6.2, 105.0), (6.2, 104.0), (4.9, 101.8), (3.0, 100.0), (0, 99.6))) * (s, 1), (44, 38, 41), .12, .97)
+        c.fill(smile, (142, 52, 50), .01)
+        c.fill(np.concatenate((top, top[::-1] - (0, .46))), (255, 252, 244), .005, 1., c.mask(smile))
+        c.fill(oval(0, 102.72, .7, .28), (206, 104, 96), .02, 1., c.mask(smile))
+        c.stroke(low, (.02, .10, .02), (96, 36, 36))
+
+    def make_hair(self):
+        hair, dice = self.start_hair(239), np.random.default_rng(8)
+        knot = np.array((-5.2, 117.0, 0.))
+        self.comb(hair, knot, (-.5, 1., 0.))
+        self.knot(hair, knot, .55)
+        for row, (drop, long, out) in enumerate(((0., 3.6, .7), (1.3, 2.9, .55), (2.5, 2.3, .4))):      # the beard, in three falls from the jaw
+            for z in np.linspace(-5.4 + .3 * row, 5.4 - .3 * row, 13 - row):
+                k = abs(z) / 5.6
+                y = 101.3 + 3.9 * k ** 2.2 + drop * (.9 - .2 * k)
+                if abs(z) < 2.2 and y > 102.3:
+                    continue
+                a = self.skin_at(z, max(y, 100.95), .1)
+                fall = long * (1.05 - .45 * k) * dice.uniform(.85, 1.1)
+                away = np.array((out * (1.2 - k), 0, .18 * z * out))
+                hair.lock([a, a + away + (.25, -fall * .3, 0), a + away * 1.3 + (.1, -fall * .7, 0), a + away * .7 + (-.5, -fall, -.12 * z)], .95, .42, "light" if dice.random() < .2 else "plain", rows=24, body=np.array((2., 102., 0.)), taper=1.1, waist=.5, root=.75, shine=False)
+        for s in (1, -1):
+            self.sidelock(hair, s, 104.4, .95, 6.5, 1.6, 78)
+            self.sidelock(hair, s, 104.0, .8, 6.3, 2.6, 72)
+        for s in (1, -1):                                       # and a moustache that is part of the smile
+            for i in range(3):
+                a = self.skin_at(s * (.25 + .5 * i), 104.75 - .05 * i, .12)
+                b, d = self.skin_at(s * (1.5 + .55 * i), 104.75 - .12 * i, .40), self.skin_at(s * (2.7 + .45 * i), 104.0 - .1 * i, .25)
+                hair.lock([a, (a + b) / 2 + (.25, .15, 0), b, d], .62, .34, "plain", rows=22, body=np.array((2., 103., 0.)), taper=1.0, waist=.4, root=.7, shine=False)
+        return hair
+
+    def dress(self, body):
+        robe, vest = (176, 92, 58), (62, 98, 100)
+        self.robe(body, robe)
+        self.collar(body, (244, 232, 212), (224, 180, 86), robe)
+        for s in (1, -1):                                       # a striped waistcoat from five markets ago
+            turn, y = np.radians(np.linspace(40, 96, 30)), np.linspace(96.4, 78.4, 40)
+            body.sheet(self.trunk(s * turn[None], y[:, None], .55), vest, (0, 90, 0))
+            for i, deg in enumerate((46, 58, 70, 82, 94)):
+                body.sheet(self.trunk(s * np.radians(np.linspace(deg - 1.7, deg + 1.7, 4))[None], y[:, None], .64), (228, 196, 120) if i % 2 == 0 else (150, 62, 50), (0, 90, 0))
+            body.rod(self.trunk(s * np.radians(np.full(40, 40.)), y, .62), .2, (44, 66, 70), 8)
+        for s in (1, -1):
+            self.band(body, ((s * 4.6, 96.6, .95), (s * 5.6, 91.0, 1.1), (s * 6.4, 84.0, 1.1)), .8, .22, (92, 62, 44))      # the straps of the pack
+        for i in range(5):                                      # coins on a cord, from places that have no coins any more
+            at = self.on_trunk(-2.4 + 1.2 * i, 86.6 - .5 * (2 - abs(i - 2)), .85)
+            t = np.linspace(0, 2 * np.pi, 25)
+            body.sheet(np.stack((np.stack((at[0] + 0 * t, at[1] + .62 * np.cos(t), at[2] + .62 * np.sin(t)), 1), np.stack((at[0] + .12 + 0 * t, at[1] + .17 * np.cos(t), at[2] + .17 * np.sin(t)), 1))), (226, 184, 92) if i % 2 else (196, 142, 92), at - (3, 0, 0))
+        self.charm(body, 90.2)

@@ -1,0 +1,64 @@
+{
+  "title": "Side Road: The Wedding Gifts",
+  "harsh_levels": 2,
+  "merciless_levels": 4,
+  "objective": "Bring 2 of the 3 carts to the east end of the road",
+  "goal": { "type": "escort", "units": ["cart_rice", "cart_cloth", "cart_chest"], "tiles": [[15,4],[16,4],[15,5],[16,5]], "need": 2 },
+  "reward_rounds": 8,
+  "map": [
+    "FFFF..HHHH...FFFF",
+    "FF....HHHH....FFF",
+    "F......HH......F.",
+    ".................",
+    "=================",
+    "=================",
+    ".....F.....F.....",
+    "F......HH......F.",
+    "FF....HHHH....FFF",
+    "FFFF..HHHH...FFFF"
+  ],
+  "heroes": [
+    { "unit": "tamotsu", "at": [3,4], "level": 4 },
+    { "unit": "sayo",    "at": [3,5], "level": 4 },
+    { "unit": "nagi",    "at": [2,3], "level": 4, "stance": "tide" },
+    { "unit": "haruka",  "at": [2,6], "level": 4, "stance": "wind" },
+    { "unit": "sumire",  "at": [4,3], "level": 4, "stance": "wind" }
+  ],
+  "allies": [
+    { "unit": "cart_rice",  "at": [1,4], "level": 3 },
+    { "unit": "cart_cloth", "at": [1,5], "level": 3 },
+    { "unit": "cart_chest", "at": [0,4], "level": 3 }
+  ],
+  "foes": [
+    { "unit": "levy",     "at": [8,4],  "level": 4, "mode": "zone", "group": 1, "name": "Somebody's Cousin" },
+    { "unit": "levy",     "at": [8,5],  "level": 4, "stance": "tide", "mode": "zone", "group": 1, "name": "Somebody's Cousin" },
+    { "unit": "archer",   "at": [7,2],  "level": 3, "stance": "wind", "mode": "zone", "group": 1 },
+    { "unit": "archer",   "at": [8,7],  "level": 3, "mode": "zone", "group": 1 },
+    { "unit": "outrider", "at": [12,2], "level": 3, "stance": "wind", "mode": "hold", "charge_round": 3 },
+    { "unit": "levy",     "at": [12,6], "level": 4, "stance": "wind", "mode": "guard", "radius": 3, "name": "Somebody's Uncle" },
+    { "unit": "warden",   "at": [13,4], "level": 4, "mode": "guard", "radius": 3, "name": "The Other Uncle" },
+    { "unit": "levy",     "at": [2,8],  "level": 3, "stance": "tide", "mode": "hold", "charge_round": 3, "name": "Late Cousin" }
+  ],
+  "unrested_level": 3,
+  "tolls": [
+    { "round": 4, "effect": "turning" },
+    { "round": 7, "effect": "grave_fog" }
+  ],
+  "intro": [
+    { "who": "Tamotsu", "text": "My friends! You have the look of people who would push a cart. Two villages have not spoken for a hundred years, and today they are having a wedding." },
+    { "who": "Nobori Haruka", "text": "That is lovely! Who are the men across the road?" },
+    { "who": "Tamotsu", "text": "The cousins. On both sides. It is the first thing the two families have ever done together." },
+    { "who": "Arai Kanae", "text": "What happens if the gifts do not arrive?" },
+    { "who": "Tamotsu", "text": "Then it was an insult, and it will be a hundred and one. Two carts out of three would do. I told them the third was a surprise. I did not say for whom." }
+  ],
+  "victory": [
+    { "who": "Tamotsu", "text": "And there is the bride, and there is the groom, and look! The uncles are shouting at each other about the soup. That is family. That is what it sounds like." },
+    { "who": "Kurehana Sumire", "text": "You told each village that the other had asked first." },
+    { "who": "Tamotsu", "text": "Did I? One of them had to be true by now. Listen, I have sold rope, rice, and peace, and there is only money in the rope." },
+    { "who": "Arai Kanae", "text": "We could use someone who is good at the other two." },
+    { "who": "Tamotsu", "text": "I hoped you would say that. I have already packed." }
+  ],
+  "defeat": [
+    { "who": "Tamotsu", "text": "So. A small delay. I shall go and tell them the gifts were so heavy that they broke the road. Meanwhile, you go round again." }
+  ]
+}

@@ -257,6 +257,13 @@ namespace FiveBells
 							Target = X.Id;
 						}
 						break;
+					case EArt::Parley: // whoever would still take the most blows
+						if (Foes.Contains(X.Id) && X.HP >= 6 && 4.f + X.HP * 0.4f > Worth)
+						{
+							Worth = 4.f + X.HP * 0.4f;
+							Target = X.Id;
+						}
+						break;
 					case EArt::Lure: // a captain, or someone dangerous, into the middle of friends who can still strike
 						if (Foes.Contains(X.Id))
 						{
