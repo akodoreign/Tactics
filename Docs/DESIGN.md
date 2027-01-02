@@ -222,6 +222,44 @@ Maps 25 to 34: chapters 11 to 15 and side roads 15 to 19. It begins in the first
 
 **Kiyo** trusts a spade and a count of days, never a promise. Her art lets water in: a dry tile nearby becomes shallows for 3 rounds. **Chota** is very loyal and always half a beat late. His art puts a foe off the beat: no trait, and 2 less damage, until its next phase is over.
 
+## Part three: The Loan
+Maps 35 to 44: chapters 16 to 20 and side roads 20 to 24. From late summer to the first snow, over the ridge.
+
+- **The question:** what did the borrower promise, and can it still be paid?
+- **How it starts:** the Long Ditch is dug, and then the water over the ridge stops. Without it the gates cannot open again, so Orie stays at the stair, saying the names that are still under. She is away for the whole part. Kanae goes over the ridge to ask.
+- **The opponent:** Tokuji, the Reckoner of the High Pans. Every family there holds its water as a written loan. Naruko's side of it was work on the upper channel each autumn, and nobody has come for ninety years. He is honest, reads every term aloud, and is afraid of one thing: if the largest debtor is let off, no loan holds, and the strong houses take the wells.
+- **The turn** (chapter 18): the company opens his gates by force, and sees the town's cistern run dry on the same board. Kanae has done again what she did at the dam. In chapter 19 they carry it back.
+- **The end:** Kanae signs as surety, sixty pairs of hands come over the ridge, and the water runs. The next page of the ledger is headed Shiomi.
+- **The country:** a high, dry basin under snow peaks: white salt pans, red rock, hard short shadows at noon and a long blue dusk. Poles with dyed cloth stand everywhere and stream the way the next wind will blow.
+- The cracked bell hangs silent at the foundry again. There are no bell Tolls here, only weather. Nobody dies, no Traveler is needed, and nothing touches Yosai's riddle.
+
+New rules, each used by at least two maps:
+
+| What | Rule | Answer |
+|---|---|---|
+| Salt crust | firm until somebody walks off it, then it is shallows | plan the way back |
+| Scree | move 2, and whoever stands on it cannot strike back | fight from firm rock |
+| Roped (`rope`) | half damage while next to another roped foe | shove or draw them apart, strike them off the beat, or use rituals |
+| Water-bearer (`pour`) | friends next to them heal 6 as their turn begins | force them out first |
+| Watcher (`watch`) | once a round, strikes the first hero who stops in reach | send the sturdiest first, or stay out of reach |
+| `haul` | end a move on a well to take a jar, and on a marked place to pour it out; whoever carries walks 1 less, and drops it when forced out | share the carrying |
+| Long Wind | announced like a Toll, with its direction: everyone without a wall, rock or house on the windward side is moved 1 tile | stand in the lee |
+
+| Map | Title | What is new in it |
+|---|---|---|
+| Chapter 16 | The Notch | the wind moves both sides; Kiyo must reach the marker stone |
+| Side 20, after 16 | Salt Harvest | pans that can be crossed only once; Mosuke the plank carrier may join |
+| Side 21, after 16 | The Tally Window | four Watchers, so the order of moves is the puzzle |
+| Chapter 17 | Share Day | your own fighters are the water carts |
+| Side 22, after 17 | Weathervanes | each vane taken turns the next wind; Hiwa the vane-keeper may join |
+| Chapter 18 | The Sill | every gate won visibly empties the town's cistern |
+| Side 23, after 18 | Before Sunrise | lead mules over breaking salt at night |
+| Chapter 19 | Put It Back | each jar poured raises the water and closes the ground behind you |
+| Side 24, after 19 | No Footing | scree almost everywhere, so hardly anybody can strike back |
+| Chapter 20 | First Snow | pay, then hold out while the gate is drawn |
+
+**Mosuke** is never in a hurry, because he has seen where it goes. His art lays a plank: one tile of crust, water or gap becomes firm bridge for the rest of the battle. **Hiwa** agrees with everyone, and then points the other way. Her art turns the next wind round. Both are optional, like Chota.
+
 ## Ending
 The `ending` in `Campaign.json` plays when the chapter named in `after` is won, and again whenever that finished save is continued. It changes nothing in the save. `parts` in the same file holds scenes of the same form that close a part of the story; after those the company is back at camp. When part two is in, the pouring of the bell becomes the close of part one, and the epilogues and the lines for pairs stay with the ending. The new bell sounds once, after the first line of the closing scene.
 - **Metals:** a house gives its metal if one of its heroes has a bond of rank 2 or more with a hero of another house. Kanae's bronze is always there. It is worked out from the saved bonds.

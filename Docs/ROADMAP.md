@@ -48,6 +48,13 @@ Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is
 - [x] **35. Merciless grows with the company.** Foes keep up with the levels that side roads give: all of them on Merciless, half on Harsh, none on Steady or Gentle. The weakest squirrel now wins 5 to 60 percent of the late battles at the first try on Merciless, and the best one nearly all.
 - [x] **36. Hair apart from the face.** Each head is painted on three sheets: the head, the loose hair before it, and the same hair behind it. `loose.py` checks that at rest they add up to the whole picture. The owner's hair formula now moves the hair up to three times as far without tearing.
 
+### The third round
+- [ ] **37. Weather and white ground.** Salt crust, scree, the Long Wind, and the look of the country over the ridge: white pans, red rock, cloth poles that show the wind, snow.
+- [ ] **38. Roped, Water-bearer, Watcher, and `haul`.** Three foes with faces and figures, and the goal of carrying water.
+- [ ] **39. Maps 35 to 39.** Chapters 16 and 17, side roads 20 to 22. Tokuji, Mosuke and Hiwa.
+- [ ] **40. Maps 40 to 44.** Chapters 18 to 20, side roads 23 and 24. Part two gets its own close, and the ending moves on.
+- [ ] **41. People come alive on the board.** Cloth and hair of the figures move in the wind, and they turn their heads to whoever speaks.
+
 ### Round after round
 **Maps: 34 of about 100.** The owner's standing order: whenever this list is done, start another round that expands everything, until the game has about 100 maps. There is no need to ask before each round.
 - Write the next round's milestones, then build them in order. Each round grows every side: story, heroes, foes, goals, terrain, camp, looks, sound and how well it plays.
