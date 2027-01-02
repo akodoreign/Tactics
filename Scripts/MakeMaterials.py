@@ -364,6 +364,38 @@ def mark():
     finish(m)
 
 
-for make in (ground, figure, painted, water, glow, mark):
+PORTRAIT = """
+// Loose hair swings like a pendulum, its ends a little behind the rest. Lids lie over the eyes for a blink.
+float W = Texture2DSample(Loose, LooseSampler, UV).r;
+float T = Seconds * 1.3 - UV.y * 2.6;
+float2 D = float2((sin(T) + 0.45 * sin(T * 1.73 + 1.1)) * 0.0060, cos(T * 2) * 0.0009) * W * Sway;
+float4 C = Texture2DSample(Face, FaceSampler, UV - D);
+float4 L = Texture2DSample(Lids, LidsSampler, UV);
+C.rgb = lerp(C.rgb, L.rgb, L.a * Shut);
+return C;
+"""
+
+
+def portrait():
+    m = fresh("M_Portrait")
+    m.set_editor_property("material_domain", unreal.MaterialDomain.MD_UI)
+    m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    plain = unreal.load_asset("/Engine/EngineResources/Black")
+    sheets = {name: (node(m, unreal.MaterialExpressionTextureObjectParameter, -900, 300 * i, parameter_name=name, texture=plain), "") for i, name in enumerate(("Face", "Lids", "Loose"))}
+    out = custom(m, PORTRAIT, unreal.CustomMaterialOutputType.CMOT_FLOAT4, 0, UV=(node(m, unreal.MaterialExpressionTextureCoordinate, -900, 900), ""), Seconds=(number(m, "Seconds", 0.0, 1000), ""),
+                 Sway=(number(m, "Sway", 1.0, 1100), ""), Shut=(number(m, "Shut", 0.0, 1200), ""), **sheets)
+    light = node(m, unreal.MaterialExpressionVertexColor, -400, 500)
+    for mask, prop, y in (((True, True, True, False), MP.MP_EMISSIVE_COLOR, 0), ((False, False, False, True), MP.MP_OPACITY, 400)):
+        r, g, b, a = mask
+        part = node(m, unreal.MaterialExpressionComponentMask, -200, y, r=r, g=g, b=b, a=a)
+        LIB.connect_material_expressions(out, "", part, "")
+        both = node(m, unreal.MaterialExpressionMultiply, 0, y)
+        LIB.connect_material_expressions(part, "", both, "A")
+        LIB.connect_material_expressions(light, "A" if a else "", both, "B")
+        wire(both, prop)
+    finish(m)
+
+
+for make in (ground, figure, painted, water, glow, mark, portrait):
     make()
 unreal.log("FiveBells materials done")

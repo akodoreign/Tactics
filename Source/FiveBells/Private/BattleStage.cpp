@@ -61,6 +61,8 @@ ABattleStage::ABattleStage()
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> FigureAsset(TEXT("/Game/Art/M_Figure.M_Figure"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> WaterAsset(TEXT("/Game/Art/M_Water.M_Water"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> GlowAsset(TEXT("/Game/Art/M_Glow.M_Glow"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> PortraitAsset(TEXT("/Game/Art/M_Portrait.M_Portrait"));
+	PortraitMaterial = PortraitAsset.Object; // not for the board. Held here so that it is packaged, and there for Portraits.cpp
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> MarkAsset(TEXT("/Game/Art/M_Mark.M_Mark"));
 	Cube = CubeAsset.Object;
 	Cone = ConeAsset.Object;

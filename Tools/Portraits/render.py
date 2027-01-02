@@ -1,6 +1,8 @@
 """Blender: turns the files of bust.py into one picture, drawn like a painted cel: flat light and shade, and dark outlines.
 
-    blender -b -P render.py -- FOLDER OUT.png WIDTH HEIGHT [turn in degrees]
+    blender -b -P render.py -- FOLDER OUT.png WIDTH HEIGHT [turn in degrees] [loose]
+
+With "loose" it draws how freely each bit of hair hangs, white on black, for the game to move it.
 """
 import sys
 from pathlib import Path
@@ -10,7 +12,7 @@ import numpy as np
 from mathutils import Vector
 
 folder, out, wide, high, *more = sys.argv[sys.argv.index("--") + 1:]
-folder, turn = Path(folder), float(more[0]) if more else 24.
+folder, turn, loose = Path(folder), float(more[0]) if more else 24., "loose" in more
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
@@ -60,8 +62,27 @@ def outline(color):
     return m
 
 
+def flat():
+    m = bpy.data.materials.new("flat")
+    m.use_nodes = True
+    tree = m.node_tree
+    tree.nodes.clear()
+    color, glow, end = tree.nodes.new("ShaderNodeVertexColor"), tree.nodes.new("ShaderNodeEmission"), tree.nodes.new("ShaderNodeOutputMaterial")
+    color.layer_name = "color"
+    tree.links.new(color.outputs[0], glow.inputs[0])
+    tree.links.new(glow.outputs[0], end.inputs[0])
+    return m
+
+
 def model(name, material, ink, width):
-    d = np.load(folder / f"{name}.npz")
+    d = dict(np.load(folder / f"{name}.npz"))
+    if loose:                                               # held at the crown, free at the tips, and all else black in front of it
+        p, free = d["p"], np.zeros(len(d["p"]))
+        if name == "hair":
+            far = np.linalg.norm((p - (-.5, 109.4, 0)) * (1, .9, 1), axis=1)
+            free = np.clip(np.maximum((113.5 - p[:, 1]) / 13, (far - 9.6) / 7), 0, 1)
+        d = {"p": p, "f": d["f"], "c": np.repeat(free[:, None], 3, 1) ** (1 / 2.2) * 255}
+        material, width = flat(), .001
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata((d["p"][:, [0, 2, 1]] * (1, -1, 1)).tolist(), [], d["f"].astype(int).tolist())
     corner = np.empty(len(mesh.loops), int)
@@ -110,7 +131,9 @@ scene.world.use_nodes = True
 scene.world.node_tree.nodes["Background"].inputs[0].default_value = (.10, .10, .10, 1)
 scene.render.engine = "BLENDER_EEVEE" if "BLENDER_EEVEE" in {i.identifier for i in scene.render.bl_rna.properties["engine"].enum_items} else "BLENDER_EEVEE_NEXT"
 scene.view_settings.view_transform = "Standard"
-scene.render.film_transparent = True
+scene.render.film_transparent = not loose
+if loose:
+    scene.world.node_tree.nodes["Background"].inputs[0].default_value = (0, 0, 0, 1)
 scene.eevee.taa_render_samples = 128
 scene.render.resolution_x, scene.render.resolution_y = int(wide), int(high)
 scene.render.image_settings.color_mode = "RGBA"

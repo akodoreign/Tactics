@@ -11,7 +11,10 @@ struct FSlateBrush;
  */
 const FSlateBrush* PortraitOf(const FString& Name, const TArray<FiveBells::FUnit>& Units = {});
 
-/** What to lay over that portrait while the eyes are shut. Null if it cannot blink. */
+/** The same portrait, alive: its hair sways, and its eyes can shut. Null while there is none. */
+const FSlateBrush* LivingOf(const FString& Name, const TArray<FiveBells::FUnit>& Units, double Seconds, bool bShut);
+
+/** What to lay over a portrait while the eyes are shut. Null if it cannot blink. */
 const FSlateBrush* BlinkOf(const FString& Name, const TArray<FiveBells::FUnit>& Units = {});
 
 /** True for a moment every few seconds, and for everyone at a time of their own. */

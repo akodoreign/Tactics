@@ -161,6 +161,8 @@ private:
 	UPROPERTY()
 	TObjectPtr<UMaterialInterface> GlowMaterial;
 	UPROPERTY()
+	TObjectPtr<UMaterialInterface> PortraitMaterial;
+	UPROPERTY()
 	TObjectPtr<UMaterialInterface> MarkMaterial;
 	UPROPERTY()
 	TMap<FName, TObjectPtr<UMaterialInstanceDynamic>> Paints;

@@ -4,6 +4,7 @@
 #include "Engine/Texture2D.h"
 #include "ImageCore.h"
 #include "ImageUtils.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "UObject/StrongObjectPtr.h"
@@ -60,6 +61,51 @@ const FSlateBrush* PortraitOf(const FString& Name, const TArray<FiveBells::FUnit
 const FSlateBrush* BlinkOf(const FString& Name, const TArray<FiveBells::FUnit>& Units)
 {
 	return PictureOf(Name, Units, TEXT("_blink"));
+}
+
+const FSlateBrush* LivingOf(const FString& Name, const TArray<FiveBells::FUnit>& Units, double Seconds, bool bShut)
+{
+	struct FAlive
+	{
+		TStrongObjectPtr<UMaterialInstanceDynamic> Skin;
+		FSlateBrush Brush;
+		bool bLids = false;
+	};
+	static TMap<FString, TUniquePtr<FAlive>> Kept;
+	const FSlateBrush* Still = PortraitOf(Name, Units);
+	if (!Still)
+	{
+		return nullptr;
+	}
+	// Several people may share the picture of their kind, and then they share this as well.
+	TUniquePtr<FAlive>& Alive = Kept.FindOrAdd(Still->GetResourceObject()->GetName());
+	if (!Alive)
+	{
+		UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Art/M_Portrait.M_Portrait"));
+		if (!Base)
+		{
+			return Still;
+		}
+		Alive = MakeUnique<FAlive>();
+		Alive->Skin.Reset(UMaterialInstanceDynamic::Create(Base, GetTransientPackage()));
+		const auto Give = [&Alive](const TCHAR* Slot, const FSlateBrush* From)
+		{
+			UTexture* Sheet = From ? Cast<UTexture>(From->GetResourceObject()) : nullptr;
+			if (Sheet)
+			{
+				Alive->Skin->SetTextureParameterValue(Slot, Sheet);
+			}
+			return Sheet != nullptr;
+		};
+		Give(TEXT("Face"), Still);
+		Alive->bLids = Give(TEXT("Lids"), BlinkOf(Name, Units));
+		Alive->Skin->SetScalarParameterValue(TEXT("Sway"), Give(TEXT("Loose"), PictureOf(Name, Units, TEXT("_loose"))) ? 1.f : 0.f);
+		Alive->Brush.SetResourceObject(Alive->Skin.Get());
+		Alive->Brush.ImageSize = Still->ImageSize;
+	}
+	Alive->Skin->SetScalarParameterValue(TEXT("Seconds"), FMath::Fmod(Seconds, 3600.));
+	Alive->Skin->SetScalarParameterValue(TEXT("Shut"), bShut && Alive->bLids ? 1.f : 0.f);
+	return &Alive->Brush;
 }
 
 bool IsBlinking(const FString& Name, double Seconds)

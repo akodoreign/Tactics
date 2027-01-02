@@ -700,11 +700,12 @@ void SBattleHud::Construct(const FArguments& Args)
 			const ABattleController* X = Owner.Get();
 			return X && X->LoadError.IsEmpty() ? PortraitOf(Who(*X), X->Battle().Units) : nullptr;
 		};
-		const auto Lids = [Owner = Owner, Who]() -> const FSlateBrush*
+		const auto Alive = [Owner = Owner, Who]() -> const FSlateBrush*
 		{
 			const ABattleController* X = Owner.Get();
 			const FString Name = X && X->LoadError.IsEmpty() ? Who(*X) : FString();
-			return !Name.IsEmpty() && (X->bEyesShut || IsBlinking(Name, FSlateApplication::Get().GetCurrentTime())) ? BlinkOf(Name, X->Battle().Units) : nullptr;
+			const double Now = FSlateApplication::Get().GetCurrentTime();
+			return Name.IsEmpty() ? nullptr : LivingOf(Name, X->Battle().Units, Now, X->bEyesShut || IsBlinking(Name, Now));
 		};
 		const auto Light = [Owner = Owner, Who]()
 		{
@@ -724,8 +725,7 @@ void SBattleHud::Construct(const FArguments& Args)
 					const float Breath = 1.5f + 1.5f * FMath::Sin(FSlateApplication::Get().GetCurrentTime() * 1.7 + (bRight ? 2. : 0.));
 					return TOptional<FSlateRenderTransform>(FSlateRenderTransform(FScale2D(bRight ? -1.f : 1.f, 1.f), FVector2D(0.f, Breath)));
 				})
-				+ SOverlay::Slot()[SNew(SImage).Image_Lambda(Brush).ColorAndOpacity_Lambda(Light)]
-				+ SOverlay::Slot()[SNew(SImage).Image_Lambda(Lids).ColorAndOpacity_Lambda(Light)]
+				+ SOverlay::Slot()[SNew(SImage).Image_Lambda(Alive).ColorAndOpacity_Lambda(Light)]
 			];
 	};
 	const TSharedRef<SWidget> Speaker = Bust(false, [](C X) { return X.Screen != EScreen::Story || X.Story.Num() == 0 ? FString() : X.Talker(false).IsEmpty() ? X.Story[0].Who : X.Talker(false); });

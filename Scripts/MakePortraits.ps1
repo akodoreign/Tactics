@@ -42,6 +42,9 @@ foreach ($Name in $Who -split ',') {
     & $Blender -b --python-exit-code 1 -P "$Tools\render.py" -- "$Work\shut" "$Work\shut.png" 800 960 -24 | Out-Null
     & $Python -B "$Tools\blink.py" "$Out\$File.png" "$Work\shut.png" "$Out\$($File)_blink.png"
     if ($LASTEXITCODE -ne 0) { Write-Output "$Name cannot blink"; exit 1 }
+    & $Blender -b --python-exit-code 1 -P "$Tools\render.py" -- $Work "$Work\loose.png" 200 240 -24 loose | Out-Null
+    & $Python -B "$Tools\loose.py" "$Work\loose.png" "$Out\$($File)_loose.png"
+    if ($LASTEXITCODE -ne 0) { Write-Output "$Name has hair that cannot move"; exit 1 }
     Write-Output "$File.png"
 }
 exit 0
