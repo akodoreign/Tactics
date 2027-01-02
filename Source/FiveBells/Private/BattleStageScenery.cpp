@@ -30,6 +30,7 @@ void ABattleStage::RebuildTerrain(const FGrid& Grid)
 	{
 		BuildTile(Grid, Grid.Point(I));
 	}
+	BuildHouses(Grid);
 	BuildLand(Grid);
 
 	// The lacquered tray the diorama sits in, with a gilt lip.
@@ -238,46 +239,7 @@ void ABattleStage::BuildTile(const FGrid& Grid, FIntPoint P)
 		break;
 
 	case ETerrain::Wall:
-	{
-		// A plastered house with dark posts and a tiled roof. The roof stays low, so it never hides much of what is behind.
-		Piece(Cube, FColor(214, 204, 184), Top + FVector(0, 0, 31), FVector(90, 98, 62));
-		Piece(Cube, FColor(104, 96, 88), Top + FVector(0, 0, 5), FVector(96, 100, 10));
-		for (const FIntPoint& Step : { FIntPoint(0, 1), FIntPoint(0, -1), FIntPoint(1, 0), FIntPoint(-1, 0) })
-		{
-			if (At(P + Step) == ETerrain::Wall)
-			{
-				continue;
-			}
-			const FVector Out(-Step.Y, Step.X, 0);
-			const FVector Along(Step.X, Step.Y, 0);
-			const bool bLong = Step.X == 0; // a face the ridge runs along
-			const FVector Face = Top + Out * (bLong ? 45.f : 49.f);
-			const FRotator Turn(0.f, bLong ? 0.f : 90.f, 0.f);
-			for (const float End : { -45.f, 0.f, 45.f })
-			{
-				Piece(Cube, FColor(70, 48, 36), Face + Along * End + FVector(0, 0, 34), FVector(4, 5, 56), Turn);
-			}
-			Piece(Cube, FColor(70, 48, 36), Face + FVector(0, 0, 58), FVector(4, 96, 5), Turn);
-			if (Vary.FRand() < 0.6f)
-			{
-				Piece(Cube, FColor(255, 214, 130), Face + Along * 22.f + FVector(0, 0, 38), FVector(2, 30, 26), Turn); // a lit paper window
-				Piece(Cube, FColor(70, 48, 36), Face + Along * 22.f + FVector(0, 0, 38), FVector(3, 2, 26), Turn);
-				Piece(Cube, FColor(70, 48, 36), Face + Along * 22.f + FVector(0, 0, 38), FVector(3, 30, 2), Turn);
-			}
-		}
-		// The ridge runs east to west, so a row of houses shares one roof.
-		const FColor Tiles(62, 68, 82), Ridge(84, 90, 104);
-		for (int32 I = 0; I < 5; ++I)
-		{
-			Piece(Cube, I % 2 ? FColor(70, 76, 92) : Tiles, Top + FVector(0, 0, 65 + I * 5.f), FVector(112 - I * 21.f, 102, 6));
-		}
-		Piece(Cube, Ridge, Top + FVector(0, 0, 91), FVector(12, 104, 6));
-		for (int32 I = -2; I <= 2; ++I)
-		{
-			Piece(Cylinder, Ridge, Top + FVector(0, I * 20.f, 77), FVector(4, 4, 88), FRotator(90, 0, 0)); // rows of round tiles
-		}
-		break;
-	}
+		break; // BuildHouses raises whole buildings
 
 	default:
 	{

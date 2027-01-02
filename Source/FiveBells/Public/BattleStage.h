@@ -213,6 +213,10 @@ private:
 	/** A modelled person, if there is one: in BattleStageFigures.cpp. False leaves it to the plain wooden piece. */
 	bool AddPerson(FFigure& Figure, const FiveBells::FUnit& Unit);
 	void AddRing(USceneComponent* Figure, FColor Color);
+	/** Finds the buildings among the wall tiles and raises them, in BattleStageHouses.cpp. */
+	void BuildHouses(const FiveBells::FGrid& Grid);
+	UPROPERTY()
+	TArray<TObjectPtr<UProceduralMeshComponent>> Roofs;
 
 	/** In BattleStageEffects.cpp. */
 	void BuildEffects();

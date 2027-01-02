@@ -40,12 +40,12 @@ Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is
 - [x] **29. Last pass.** Every screen looked at, every text checked by a script, version 0.9, a page of credits. The packaged game plays all 24 battles to an end by itself whenever it is built. The owner has been told that it is ready to play. Version 1.0 is theirs to call.
 
 ### The second round
-- [ ] **30. Houses.** Corners, doors, verandas and lanterns, and different roofs for a farm, a shop, a temple and a great house. They are the plainest thing on the board.
+- [x] **30. Houses.** The wall tiles of a map are gathered into buildings, each raised as a whole (`BattleStageHouses.cpp`): thatched farms, tiled shops, green temples near a shrine, great houses, and garden walls where a row is long and thin. Doors, porches, lanterns, lit windows, barrels and wood.
 - [ ] **31. New ground.** Two or three kinds of terrain that change how a battle is fought, such as tall reeds to hide in, ice that slides, or a roof to climb, so that new maps have new ideas.
 - [ ] **32. New foes and goals.** At least three foes who need a different answer, and two goals that are not in the game yet.
 - [ ] **33. The story goes on.** Plan a second part after the new bell, in DESIGN.md, before any map of it is written.
 - [ ] **34. Maps 25 to 34.** Two batches of five, chapters and side roads mixed.
-- [ ] **35. Merciless grows with the company.** The squirrels find it easy late in the game once every side road has been taken.
+- [ ] **35. Merciless grows with the company.** In 100 campaigns each, with every side road taken, all squirrels but Acorn won nearly every battle on Merciless from chapter 5 on at the first try.
 - [ ] **36. Hair apart from the face,** so that the owner's hair formula can swing as far as it wants to.
 
 ### Round after round
