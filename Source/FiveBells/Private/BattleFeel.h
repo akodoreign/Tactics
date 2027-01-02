@@ -29,6 +29,8 @@ namespace FiveBells
 	/** How high a figure is thrown as the ring passes under it. */
 	float TollHop(float T, float DistanceInTiles);
 
+	/** How a blow lands that hits: Blow is the kind of movement, from figure.py. Clubs and mauls thump, whatever their wielder does. */
+	ESound LandingOf(const FUnit& Who, int32 Blow);
 	/** The sound that goes with the start of an event. False if it has none, or has it later, as a blow does. */
 	bool SoundOf(const FBattleEvent& Event, ESound& Out);
 

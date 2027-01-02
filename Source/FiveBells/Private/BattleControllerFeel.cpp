@@ -38,7 +38,36 @@ void ABattleController::TickSound()
 	if (UGameSound* Sound = UGameSound::Get(this))
 	{
 		Sound->Follow(PieceNow());
+		Sound->Breathe(AirNow());
 	}
+}
+
+/** Crickets after dark, water where there is much of it, and birds otherwise. Fog hushes everything. */
+EAir ABattleController::AirNow() const
+{
+	if (Screen == EScreen::Title)
+	{
+		return EAir::None;
+	}
+	if (!IsBattle())
+	{
+		return EAir::Night; // the camp, and the ending by the bell
+	}
+	const FBattle& B = Battle();
+	if (B.IsFoggy())
+	{
+		return EAir::None;
+	}
+	if (Chapter.Hour == TEXT("night") || Chapter.Hour == TEXT("dusk"))
+	{
+		return EAir::Night;
+	}
+	int32 Wet = 0;
+	for (const ETerrain T : B.Grid.Tiles)
+	{
+		Wet += T == ETerrain::Shallows || T == ETerrain::DeepWater ? 1 : 0;
+	}
+	return Wet * 6 > B.Grid.Tiles.Num() ? EAir::River : EAir::Day;
 }
 
 EMusic ABattleController::PieceNow() const
@@ -123,12 +152,13 @@ void ABattleController::LandBlow(const FBattleEvent& Blow)
 		Stage->Burst(EMote::Spark, Stage->Figures[Blow.Target].Home + FVector(0, 0, 48), Blow.bCrit ? 30 : 13);
 	}
 	const float Pitch = 0.94f + 0.03f * (Blow.Amount % 5);
-	UGameSound::Play(this, Blow.Type == EEvent::Miss ? ESound::Miss : Blow.bCrit ? ESound::Critical : ESound::Strike, 1.f, Pitch);
+	UGameSound::Play(this, Blow.Type == EEvent::Miss ? ESound::Miss : Blow.bCrit ? ESound::Critical : LandingOf(Battle().Units[Blow.Unit], Stage->Figures[Blow.Unit].Blow), 1.f, Pitch);
 }
 
 void ABattleController::StepSound(int32 Leg)
 {
-	UGameSound::Play(this, ESound::Step, 1.f, Leg % 2 ? 0.92f : 1.06f);
+	const bool bHoof = Queue.IsValidIndex(QueueAt) && Battle().Units.IsValidIndex(Queue[QueueAt].Unit) && Battle().Units[Queue[QueueAt].Unit].bMounted;
+	UGameSound::Play(this, bHoof ? ESound::Hoof : ESound::Step, 1.f, Leg % 2 ? 0.92f : 1.06f);
 }
 
 bool ABattleController::ShowRetreat(const FBattleEvent& Event, bool bFirst)

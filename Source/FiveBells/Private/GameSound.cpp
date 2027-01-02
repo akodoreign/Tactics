@@ -62,6 +62,10 @@ bool UGameSound::Ready()
 		{
 			Sounds.Add(UE::Tasks::Launch(UE_SOURCE_LOCATION, [I]() { return TSharedPtr<const FClip>(MakeShared<FClip>(MakeSound(static_cast<ESound>(I)))); }, UE::Tasks::ETaskPriority::BackgroundNormal));
 		}
+		for (int32 I = 1; I < static_cast<int32>(EAir::Num); ++I)
+		{
+			Airs.Add(UE::Tasks::Launch(UE_SOURCE_LOCATION, [I]() { return TSharedPtr<const FClip>(MakeShared<FClip>(MakeAir(static_cast<EAir>(I)))); }, UE::Tasks::ETaskPriority::BackgroundNormal));
+		}
 		for (int32 I = 1; I < static_cast<int32>(EMusic::Num); ++I)
 		{
 			Pieces.Add(UE::Tasks::Launch(UE_SOURCE_LOCATION, [I]() { return TSharedPtr<const FClip>(MakeShared<FClip>(MakeMusic(static_cast<EMusic>(I)))); }, UE::Tasks::ETaskPriority::BackgroundNormal));
@@ -165,8 +169,57 @@ void UGameSound::Follow(EMusic Piece)
 	}
 }
 
+void UGameSound::Breathe(EAir Air)
+{
+	if (!Ready())
+	{
+		return;
+	}
+	const double Now = GetGameInstance()->GetWorld()->GetRealTimeSeconds();
+	if (AirPlayer && !AirPlayer->IsPlaying())
+	{
+		Around = EAir::None;
+		AirPlayer = nullptr;
+		NextAir = Now + 2.0;
+	}
+	if (Air != Around && Now >= NextAir && (Air == EAir::None || Airs[static_cast<int32>(Air) - 1].IsCompleted()))
+	{
+		if (AirPlayer)
+		{
+			AirPlayer->bAutoDestroy = true;
+			AirPlayer->FadeOut(2.f, 0.f);
+			AirPlayer = nullptr;
+		}
+		Around = Air;
+		if (Air != EAir::None)
+		{
+			AirSet = EffectsLevel();
+			AirPlayer = Start(Airs[static_cast<int32>(Air) - 1], AirSet, 1.f, false);
+			if (AirPlayer)
+			{
+				AirPlayer->FadeIn(2.5f);
+				UE_LOG(LogFiveBellsSound, Display, TEXT("Air: %s"), AirName(Air));
+			}
+			else
+			{
+				Around = EAir::None;
+			}
+		}
+	}
+	if (AirPlayer && AirSet != EffectsLevel())
+	{
+		AirSet = EffectsLevel();
+		AirPlayer->SetVolumeMultiplier(AirSet);
+	}
+}
+
 void UGameSound::Deinitialize()
 {
+	if (AirPlayer)
+	{
+		AirPlayer->Stop();
+		AirPlayer = nullptr;
+	}
 	if (Player)
 	{
 		Player->Stop();
@@ -175,6 +228,7 @@ void UGameSound::Deinitialize()
 	// The worker threads run this module's code, so none may outlive it.
 	UE::Tasks::Wait(Sounds);
 	UE::Tasks::Wait(Pieces);
+	UE::Tasks::Wait(Airs);
 	Super::Deinitialize();
 }
 
@@ -191,6 +245,10 @@ static FAutoConsoleCommand WriteSounds(TEXT("FiveBells.WriteSounds"), TEXT("Writ
 		for (int32 I = 1; I < static_cast<int32>(EMusic::Num); ++I)
 		{
 			bOk &= FFileHelper::SaveArrayToFile(ToWav(MakeMusic(static_cast<EMusic>(I))), *(Folder / MusicName(static_cast<EMusic>(I)) + TEXT(".wav")));
+		}
+		for (int32 I = 1; I < static_cast<int32>(EAir::Num); ++I)
+		{
+			bOk &= FFileHelper::SaveArrayToFile(ToWav(MakeAir(static_cast<EAir>(I))), *(Folder / AirName(static_cast<EAir>(I)) + TEXT(".wav")));
 		}
 		UE_LOG(LogFiveBellsSound, Display, TEXT("%s %s"), bOk ? TEXT("Sounds written to") : TEXT("Could not write every sound to"), *Folder);
 	}));

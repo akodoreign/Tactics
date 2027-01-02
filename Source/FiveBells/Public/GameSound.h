@@ -48,6 +48,8 @@ public:
 
 	/** Call every frame with the piece that should be playing. Changing it fades from one to the other. */
 	void Follow(FiveBells::EMusic Piece);
+	/** The same for the air of a place. It counts as an effect for the volume. */
+	void Breathe(FiveBells::EAir Air);
 
 	virtual void Deinitialize() override;
 
@@ -57,7 +59,14 @@ private:
 	UPROPERTY()
 	TObjectPtr<UAudioComponent> Player;
 
+	UPROPERTY()
+	TObjectPtr<UAudioComponent> AirPlayer;
+
 	TArray<FMade> Sounds;
+	TArray<FMade> Airs;
+	FiveBells::EAir Around = FiveBells::EAir::None;
+	float AirSet = -1.f;
+	double NextAir = 0.0;
 	TArray<FMade> Pieces;
 	FiveBells::EMusic Playing = FiveBells::EMusic::None;
 	float Master = 1.f;

@@ -21,10 +21,15 @@ namespace FiveBells
 		Flame, Douse,                              // a beacon lit, a lantern gone dark
 		Alarm, Drop,                               // the goal's item taken, and let fall
 		Victory, Defeat,
+		Cut, Thrust, ArrowHit, Punch, Ward,        // how a blow lands, by what struck it. Strike is for clubs and mauls
+		Hoof,
 		Num
 	};
 
 	enum class EMusic : uint8 { None, Title, Camp, Battle, Num };
+
+	/** What a place sounds like when nobody does anything. */
+	enum class EAir : uint8 { None, Day, Night, River, Num };
 
 	struct FClip
 	{
@@ -43,6 +48,9 @@ namespace FiveBells
 	FIVEBELLS_API FClip MakeSound(ESound Sound);
 	/** A seamless loop. Notes that ring past the end carry on over the start. */
 	FIVEBELLS_API FClip MakeMusic(EMusic Music);
+	FIVEBELLS_API const TCHAR* AirName(EAir Air);
+	/** A seamless loop, far quieter than music. */
+	FIVEBELLS_API FClip MakeAir(EAir Air);
 	/** Copies the next samples and moves At along. Past the end it writes silence, or starts over if the clip loops. */
 	FIVEBELLS_API void ReadClip(const FClip& Clip, int32& At, int16* Out, int32 Count);
 	/** The clip as the bytes of a .wav file. */

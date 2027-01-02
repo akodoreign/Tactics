@@ -45,7 +45,19 @@ namespace FiveBells
 		return Since > 0.f && Since < 2.f ? 18.f * FMath::Sin(Since * PI / 2.f) : 0.f;
 	}
 
-	bool SoundOf(const FBattleEvent& Event, ESound& Out)
+	ESound LandingOf(const FUnit& Who, int32 Blow)
+{
+	switch (Blow)
+	{
+	case 2: return ESound::Thrust;
+	case 3: return ESound::ArrowHit;
+	case 4: return ESound::Ward;
+	case 5: return ESound::Punch;
+	default: return Who.Weapon.Might >= 7 && Who.Weapon.Crit == 0 ? ESound::Strike : ESound::Cut;
+	}
+}
+
+bool SoundOf(const FBattleEvent& Event, ESound& Out)
 	{
 		switch (Event.Type)
 		{

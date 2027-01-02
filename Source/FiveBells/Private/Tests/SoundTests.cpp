@@ -113,6 +113,48 @@ bool FSoundMusicTest::RunTest(const FString&)
 	return true;
 }
 
+FB_FEEL_TEST(FSoundAirTest, "Sound.Air")
+bool FSoundAirTest::RunTest(const FString&)
+{
+	const float Music = Measure(MakeMusic(EMusic::Battle)).Power;
+	for (int32 I = 1; I < static_cast<int32>(EAir::Num); ++I)
+	{
+		const EAir Air = static_cast<EAir>(I);
+		const FString Name = AirName(Air);
+		const FClip Clip = MakeAir(Air);
+		const FLevels All = Measure(Clip);
+		const int32 End = Clip.Samples.Num();
+		const float Seam = FMath::Max(FMath::Abs(Clip.Samples[0] - Clip.Samples[End - 2]), FMath::Abs(Clip.Samples[1] - Clip.Samples[End - 1])) / 32768.f;
+		AddInfo(FString::Printf(TEXT("Air %s: %.2f s, peak %.3f, rms %.4f, seam %.4f, largest step inside %.4f"), *Name, Clip.Seconds(), All.Peak, All.Power, Seam, All.Jump));
+		TestTrue(Name + TEXT(" goes on for a while"), Clip.bLoop && Clip.Seconds() >= 30.f);
+		TestTrue(Name + TEXT(" is there, and stays behind the music"), All.Power >= 0.003f && All.Power < Music * 0.8f && All.Peak <= 0.12f);
+		TestTrue(Name + TEXT(" has no click where it loops"), Seam <= All.Jump);
+		TestTrue(Name + TEXT(" is the same every time"), MakeAir(Air).Samples == Clip.Samples);
+	}
+	const FClip Night = MakeAir(EAir::Night), Day = MakeAir(EAir::Day);
+	TestTrue(TEXT("Crickets are of the night"), Tone(Night, 4200, 0.f, 8.f) > 4 * Tone(Day, 4200, 0.f, 8.f));
+	return true;
+}
+
+FB_FEEL_TEST(FSoundLandingTest, "Sound.EveryWeaponItsOwn")
+bool FSoundLandingTest::RunTest(const FString&)
+{
+	FUnit Who;
+	Who.Weapon.Might = 5;
+	Who.Weapon.Crit = 5;
+	TSet<ESound> All;
+	for (int32 Blow = 1; Blow <= 5; ++Blow)
+	{
+		All.Add(LandingOf(Who, Blow));
+	}
+	TestEqual(TEXT("Five ways to strike, five sounds"), All.Num(), 5);
+	TestTrue(TEXT("Two hands on a sword cut like one"), LandingOf(Who, 6) == LandingOf(Who, 1));
+	Who.Weapon.Might = 8;
+	Who.Weapon.Crit = 0;
+	TestTrue(TEXT("A maul thumps"), LandingOf(Who, 1) == ESound::Strike);
+	return true;
+}
+
 FB_FEEL_TEST(FSoundBellTest, "Sound.TheTollIsABell")
 bool FSoundBellTest::RunTest(const FString&)
 {

@@ -145,6 +145,20 @@ namespace SynthParts
 			}
 		}
 
+		/** A short tone that glides: a bird, or one scrape of a cricket's wing. */
+		void Chirp(float Start, float Seconds, float FromHz, float ToHz, float Gain, float Pan)
+		{
+			const int32 First = FramesIn(Start);
+			const int32 Count = FramesIn(Seconds);
+			double Phase = 0.0;
+			for (int32 I = 0; I < Count; ++I)
+			{
+				const float T = float(I) / Count;
+				Phase += 2.0 * PI * FMath::Lerp(FromHz, ToHz, FMath::Sin(T * PI * 0.5f)) / PerSecond;
+				Add(First + I, float(FMath::Sin(Phase)) * FMath::Square(FMath::Sin(PI * T)) * Gain, Pan);
+			}
+		}
+
 		/** A bamboo-like breath tone with a slow start and a little shake. */
 		void Breath(float Start, float Seconds, float Freq, float Gain, float Pan, int32 Seed)
 		{
@@ -378,7 +392,8 @@ const TCHAR* SoundName(ESound Sound)
 {
 	static const TCHAR* Names[] = { TEXT("Click"), TEXT("Select"), TEXT("Cancel"), TEXT("Page"), TEXT("Step"), TEXT("Strike"), TEXT("Critical"), TEXT("Miss"),
 		TEXT("Bow"), TEXT("Heal"), TEXT("Charm"), TEXT("LevelUp"), TEXT("HeroPhase"), TEXT("EnemyPhase"), TEXT("Toll"), TEXT("NewBell"), TEXT("Water"), TEXT("Fog"),
-		TEXT("Rise"), TEXT("Rewind"), TEXT("Flame"), TEXT("Douse"), TEXT("Alarm"), TEXT("Drop"), TEXT("Victory"), TEXT("Defeat") };
+		TEXT("Rise"), TEXT("Rewind"), TEXT("Flame"), TEXT("Douse"), TEXT("Alarm"), TEXT("Drop"), TEXT("Victory"), TEXT("Defeat"),
+		TEXT("Cut"), TEXT("Thrust"), TEXT("ArrowHit"), TEXT("Punch"), TEXT("Ward"), TEXT("Hoof") };
 	static_assert(UE_ARRAY_COUNT(Names) == static_cast<int32>(ESound::Num));
 	return Names[static_cast<int32>(Sound)];
 }
@@ -438,6 +453,64 @@ FClip MakeSound(ESound Sound)
 		X.Ring(0.f, 240.f, Wood, 0.7f);
 		X.Ring(0.004f, 1130.f, Blade, 0.28f, 0.2f);
 		return X.Finish(0.5f);
+	}
+	case ESound::Cut:
+	{
+		// The blade in the air, then on cloth and lath, and singing after.
+		FTape X(0.6f, false);
+		X.Rush(0.f, 0.09f, 5200.f, 1900.f, 0.5f, 0.9f, 0.1f, 201, Swell);
+		X.Drum(0.03f, 150.f, 0.6f, 0.11f, 1.8f, 0.f, 203);
+		X.Ring(0.03f, 1460.f, Blade, 0.55f, 0.15f);
+		X.Ring(0.034f, 2210.f, Blade, 0.3f, -0.15f);
+		return X.Finish(0.46f);
+	}
+	case ESound::Thrust:
+	{
+		// Shorter and deeper: a shaft driven home.
+		FTape X(0.42f, false);
+		X.Rush(0.f, 0.07f, 2600.f, 1200.f, 0.5f, 0.6f, 0.f, 211, Swell);
+		X.Drum(0.025f, 128.f, 1.f, 0.14f, 1.1f, 0.f, 213);
+		X.Ring(0.025f, 300.f, Wood, 0.8f);
+		X.Ring(0.03f, 455.f, Wood, 0.4f, 0.1f);
+		return X.Finish(0.48f);
+	}
+	case ESound::ArrowHit:
+	{
+		// A knock, and the shaft trembling.
+		FTape X(0.5f, false);
+		X.Drum(0.f, 170.f, 0.8f, 0.07f, 1.4f, 0.f, 217);
+		X.Ring(0.f, 620.f, Wood, 0.9f);
+		for (int32 I = 0; I < 7; ++I)
+		{
+			X.Ring(0.03f + I * 0.021f, 410.f, Wood, 0.34f * FMath::Pow(0.72f, I), I % 2 ? 0.2f : -0.2f);
+		}
+		return X.Finish(0.44f);
+	}
+	case ESound::Punch:
+	{
+		FTape X(0.34f, false);
+		X.Drum(0.f, 92.f, 1.f, 0.16f, 2.2f, 0.f, 221);
+		X.Rush(0.f, 0.06f, 900.f, 400.f, 0.9f, 0.5f, 0.f, 223, Fall);
+		return X.Finish(0.5f);
+	}
+	case ESound::Ward:
+	{
+		// Paper fire and a small bell, with the air drawn in first.
+		FTape X(1.1f, false);
+		X.Rush(0.f, 0.5f, 420.f, 2400.f, 0.45f, 0.8f, -0.2f, 227, Fall);
+		X.Ring(0.01f, Midi(81), Brass, 0.7f, 0.2f, 0.004f);
+		X.Ring(0.05f, Midi(74), Brass, 0.5f, -0.2f, 0.006f);
+		X.Drum(0.f, 110.f, 0.4f, 0.2f, 0.4f, 0.f, 229);
+		X.Hall(0.45f, 0.75f);
+		return X.Finish(0.42f);
+	}
+	case ESound::Hoof:
+	{
+		FTape X(0.2f, false);
+		X.Drum(0.f, 96.f, 1.f, 0.09f, 0.9f, -0.1f, 233);
+		X.Ring(0.f, 215.f, Wood, 0.5f);
+		X.Drum(0.07f, 88.f, 0.7f, 0.08f, 0.8f, 0.15f, 239);
+		return X.Finish(0.24f);
 	}
 	case ESound::Critical:
 	{
@@ -657,6 +730,78 @@ FClip MakeSound(ESound Sound)
 		return X.Finish(0.42f);
 	}
 	}
+}
+
+const TCHAR* AirName(EAir Air)
+{
+	static const TCHAR* Names[] = { TEXT("None"), TEXT("DayAir"), TEXT("NightAir"), TEXT("RiverAir") };
+	static_assert(UE_ARRAY_COUNT(Names) == static_cast<int32>(EAir::Num));
+	return Names[static_cast<int32>(Air)];
+}
+
+FClip MakeAir(EAir Air)
+{
+	using namespace SynthParts;
+	const auto Swell = [](float T) { return FMath::Square(FMath::Sin(PI * T)); };
+	constexpr float Long = 36.f;
+	FTape X(Long, true);
+	const FRandomStream Dice(700 + static_cast<int32>(Air));
+	// Two layers of breeze, each half a length behind the other, so that one is always there.
+	const float Low = Air == EAir::River ? 700.f : 260.f, High = Air == EAir::River ? 1150.f : 520.f;
+	const float Wind = Air == EAir::River ? 0.9f : Air == EAir::Night ? 0.45f : 0.6f;
+	for (int32 I = 0; I < 12; ++I)
+	{
+		const float Tone = Dice.FRandRange(Low, High);
+		X.Rush(I * 3.f, 6.f, Tone, Dice.FRandRange(Low, High), Air == EAir::River ? 0.9f : 0.5f, Wind, Dice.FRandRange(-0.5f, 0.5f), 710 + I, Swell);
+	}
+	if (Air == EAir::River)
+	{
+		const FPartial Drop[] = { { 1.f, 0.16f, 0.08f }, { 1.13f, 0.1f, 0.05f } };
+		for (int32 I = 0; I < 90; ++I)
+		{
+			X.Ring(Dice.FRandRange(0.f, Long), Dice.FRandRange(380.f, 1000.f), Drop, Dice.FRandRange(0.3f, 0.9f), Dice.FRandRange(-0.8f, 0.8f), 0.012f);
+		}
+	}
+	if (Air == EAir::Night)
+	{
+		// Two crickets who do not agree on the time, and an owl who does not care.
+		for (float At = 0.3f; At < Long - 0.3f; At += 0.72f)
+		{
+			for (int32 I = 0; I < 3; ++I)
+			{
+				X.Chirp(At + I * 0.045f, 0.034f, 4150.f, 4250.f, 0.20f * (0.6f + 0.4f * FMath::Sin(At * 0.5f)), -0.7f);
+			}
+		}
+		for (float At = 0.5f; At < Long - 0.4f; At += 1.13f)
+		{
+			for (int32 I = 0; I < 4; ++I)
+			{
+				X.Chirp(At + I * 0.05f, 0.036f, 3620.f, 3680.f, 0.13f * (0.6f + 0.4f * FMath::Cos(At * 0.37f)), 0.75f);
+			}
+		}
+		for (const float At : { 9.f, 27.f })
+		{
+			X.Breath(At, 0.5f, 348.f, 0.22f, 0.45f, 731);
+			X.Breath(At + 0.85f, 0.28f, 348.f, 0.18f, 0.45f, 733);
+			X.Breath(At + 1.2f, 0.9f, 330.f, 0.22f, 0.45f, 737);
+		}
+	}
+	else
+	{
+		// Small birds, a phrase at a time, from different trees.
+		for (int32 I = 0; I < (Air == EAir::Day ? 9 : 4); ++I)
+		{
+			const float At = (I + Dice.FRandRange(0.1f, 0.8f)) * Long / (Air == EAir::Day ? 9 : 4);
+			const float Voice = Dice.FRandRange(2300.f, 3900.f), Pan = Dice.FRandRange(-0.8f, 0.8f), Loud = Dice.FRandRange(0.14f, 0.34f);
+			const int32 Notes = Dice.RandRange(3, 7);
+			for (int32 N = 0; N < Notes; ++N)
+			{
+				X.Chirp(At + N * 0.13f, Dice.FRandRange(0.05f, 0.11f), Voice * Dice.FRandRange(0.9f, 1.05f), Voice * Dice.FRandRange(0.95f, 1.3f), Loud, Pan);
+			}
+		}
+	}
+	X.Hall(0.25f, 0.7f);
+	return X.Finish(Air == EAir::Day ? 0.11f : 0.10f);
 }
 
 FClip MakeMusic(EMusic Music)
