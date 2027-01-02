@@ -400,7 +400,8 @@ const TCHAR* SoundName(ESound Sound)
 
 const TCHAR* MusicName(EMusic Music)
 {
-	static const TCHAR* Names[] = { TEXT("None"), TEXT("TitleTheme"), TEXT("CampTheme"), TEXT("BattleTheme") };
+	static const TCHAR* Names[] = { TEXT("None"), TEXT("TitleTheme"), TEXT("CampTheme"), TEXT("BattleTheme"),
+		TEXT("RegistryTheme"), TEXT("IshiganeTheme"), TEXT("ShiomiTheme"), TEXT("KurehanaTheme"), TEXT("LastTheme") };
 	static_assert(UE_ARRAY_COUNT(Names) == static_cast<int32>(EMusic::Num));
 	return Names[static_cast<int32>(Music)];
 }
@@ -732,6 +733,76 @@ FClip MakeSound(ESound Sound)
 	}
 }
 
+namespace SynthParts
+{
+	/** What makes one house's battle piece different from another's. */
+	struct FWar
+	{
+		int32 Seed;
+		float Tempo;
+		FScale Scale;
+		float Drum;             // how deep the big drum is, in hertz
+		TArray<float> Big;      // beats of a bar on the big drum
+		TArray<float> Small;    // on the small one
+		TArray<float> Clack;    // on wood
+		int32 Steps;            // notes of the low string in a bar
+		TArray<int32> Under;    // where it starts, by bar
+		TArray<int32> Turn;     // and how it moves within one
+		float Flute;            // how much of the tune is blown, the rest being plucked
+		bool bBell;
+	};
+
+	FClip War(const FWar& W)
+	{
+		const float Beat = 60.f / W.Tempo;
+		FTape X(64 * Beat, true);
+		X.Drone(W.Scale.Freq(-5), 0.045f, 0.f, 7);
+		const FRandomStream Dice(W.Seed);
+		for (int32 Bar = 0; Bar < 16; ++Bar)
+		{
+			const auto At = [&](float B) { return (Bar * 4 + B) * Beat; };
+			// The third phrase lets go of the drums, so that the last can bring them back.
+			const float Push = Bar / 4 == 2 ? 0.45f : 1.f;
+			for (const float B : W.Big)
+			{
+				X.Drum(At(B), W.Drum * (B == 0.f ? 1.f : 1.1f), (B == 0.f ? 0.56f : 0.38f) * Push, 0.55f, 0.7f, 0.f, W.Seed + Bar * 16 + int32(B * 4));
+			}
+			for (const float B : W.Small)
+			{
+				X.Drum(At(B), W.Drum * 2.6f, 0.22f * Push, 0.2f, 1.2f, 0.4f, W.Seed + 300 + Bar * 16 + int32(B * 4));
+			}
+			for (const float B : W.Clack)
+			{
+				X.Ring(At(B), 760.f, Wood, 0.20f, -0.45f);
+			}
+			for (int32 I = 0; I < W.Steps; ++I)
+			{
+				const int32 Degree = W.Under[Bar % W.Under.Num()] - 5 + W.Turn[I % W.Turn.Num()];
+				X.Pluck(At(I * 4.f / W.Steps), W.Scale.Freq(Degree), I == 0 ? 0.42f : 0.25f + Dice.FRandRange(0.f, 0.05f), 0.65f, 0.4f, -0.2f, W.Seed + 600 + Bar * 16 + I);
+			}
+			if (W.bBell && Bar % 8 == 0)
+			{
+				GreatBell(X, At(0.f), Midi(50), 0.16f);
+			}
+		}
+		const TArray<float> Rhythms[] = { { 1.f, 1.f, -2.f }, { 0.5f, 0.5f, 1.f, 0.5f, 0.5f, 1.f }, { 1.5f, 0.5f, 1.f, -1.f }, { 1.f, 0.5f, 0.5f, 2.f } };
+		const FRandomStream Who(W.Seed + 1);
+		for (const FNote& N : Compose(W.Seed + 2, 4, Rhythms))
+		{
+			if (Who.FRand() < W.Flute)
+			{
+				X.Breath(N.Beat * Beat, N.Length * Beat, W.Scale.Freq(N.Degree), 0.24f, -0.2f, W.Seed + 1500 + int32(N.Beat * 4));
+			}
+			else
+			{
+				X.Pluck(N.Beat * Beat, W.Scale.Freq(N.Degree), 0.6f, 1.5f, 0.7f, 0.2f, W.Seed + 1300 + int32(N.Beat * 4));
+			}
+		}
+		X.Hall(0.4f, 0.76f);
+		return X.Finish(0.34f);
+	}
+}
+
 const TCHAR* AirName(EAir Air)
 {
 	static const TCHAR* Names[] = { TEXT("None"), TEXT("DayAir"), TEXT("NightAir"), TEXT("RiverAir") };
@@ -864,6 +935,16 @@ FClip MakeMusic(EMusic Music)
 		X.Hall(0.7f, 0.82f);
 		return X.Finish(0.3f);
 	}
+	case EMusic::Registry: // exact and cold: wood on every beat, and a string that turns like a wheel
+		return War({ 2003, 96.f, { 52, { 0, 1, 5, 7, 8 } }, 58.f, { 0.f, 2.f }, {}, { 0.f, 1.f, 2.f, 3.f }, 8, { 0, 0, 1, 1 }, { 0, 5, 3, 5, 0, 5, 3, 5 }, 0.15f, false });
+	case EMusic::Ishigane: // slow and very heavy
+		return War({ 2111, 84.f, { 48, { 0, 3, 5, 7, 10 } }, 52.f, { 0.f, 1.f, 1.5f, 3.f }, { 2.f, 2.5f }, {}, 4, { 0, 0, -2, -1 }, { 0, 0, 3, 2 }, 0.1f, false });
+	case EMusic::Shiomi: // three notes to the beat, like a boat
+		return War({ 2203, 92.f, { 55, { 0, 2, 5, 7, 9 } }, 66.f, { 0.f, 2.f }, { 1.33f, 3.33f }, {}, 12, { 0, 2, 1, -1 }, { 0, 2, 4, 5, 4, 2 }, 0.45f, false });
+	case EMusic::Kurehana: // quick, light and not quite friendly
+		return War({ 2309, 116.f, { 54, { 0, 1, 5, 6, 10 } }, 74.f, { 0.f, 2.5f }, { 1.f, 1.5f, 3.f }, { 3.5f }, 8, { 0, 1, 0, 2 }, { 0, 3, 5, 6, 5, 3, 6, 5 }, 0.25f, false });
+	case EMusic::Last: // all of it, and the bell
+		return War({ 2411, 108.f, { 50, { 0, 1, 5, 7, 8 } }, 56.f, { 0.f, 1.5f, 2.f, 3.5f }, { 1.f, 3.f }, { 0.f, 2.f }, 8, { 0, 1, 3, -2 }, { 0, 5, 3, 5, 6, 5, 3, 1 }, 0.35f, true });
 	case EMusic::Battle:
 	default:
 	{

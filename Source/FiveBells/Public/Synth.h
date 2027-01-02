@@ -26,7 +26,8 @@ namespace FiveBells
 		Num
 	};
 
-	enum class EMusic : uint8 { None, Title, Camp, Battle, Num };
+	/** Battle is the raiders' piece. The houses have their own, and Last is for the end of the story. */
+	enum class EMusic : uint8 { None, Title, Camp, Battle, Registry, Ishigane, Shiomi, Kurehana, Last, Num };
 
 	/** What a place sounds like when nobody does anything. */
 	enum class EAir : uint8 { None, Day, Night, River, Num };

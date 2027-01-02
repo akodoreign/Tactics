@@ -332,6 +332,7 @@ private:
 	void StepSound(int32 Leg);
 	void TickSound();
 	FiveBells::EAir AirNow() const;
+	FiveBells::EMusic WarPiece() const;
 	/** The music that belongs to this screen. */
 	FiveBells::EMusic PieceNow() const;
 	void SetVolumes();

@@ -85,7 +85,42 @@ EMusic ABattleController::PieceNow() const
 	{
 		return Outcome == EOutcome::Victory ? EMusic::Camp : EMusic::Title;
 	}
-	return Screen == EScreen::Story && StageShown == 1 ? EMusic::Title : EMusic::Battle; // the title piece before the first move
+	return Screen == EScreen::Story && StageShown == 1 ? EMusic::Title : WarPiece(); // the title piece before the first move
+}
+
+/** The piece of whichever house sent the most foes. In a long battle it makes way for the other one every few rounds. */
+EMusic ABattleController::WarPiece() const
+{
+	const FBattle& B = Battle();
+	if (ChapterName == Data.Ending.After && !Data.Ending.After.IsEmpty())
+	{
+		return (B.Round - 1) / 5 % 2 == 0 ? EMusic::Last : EMusic::Registry;
+	}
+	const TPair<const TCHAR*, EMusic> Houses[] = { { TEXT("Registry"), EMusic::Registry }, { TEXT("Ishigane"), EMusic::Ishigane }, { TEXT("Shiomi"), EMusic::Shiomi }, { TEXT("Kurehana"), EMusic::Kurehana } };
+	EMusic Theirs = EMusic::Battle;
+	int32 Most = 0, Raiders = 0;
+	for (const FUnit& U : B.Units)
+	{
+		Raiders += U.Team == ETeam::Enemy && U.House == TEXT("Raiders") ? 1 : 0;
+	}
+	for (const auto& House : Houses)
+	{
+		int32 Count = 0;
+		for (const FUnit& U : B.Units)
+		{
+			Count += U.Team == ETeam::Enemy && U.House == House.Key ? 1 : 0;
+		}
+		if (Count > Most)
+		{
+			Most = Count;
+			Theirs = House.Value;
+		}
+	}
+	const bool bTheirs = Most > 0 && Most * 2 >= Raiders;
+	const EMusic First = bTheirs ? Theirs : EMusic::Battle;
+	// Raiders have no house. Where they fight alone, the tide's piece or the quick one takes the second turn.
+	const EMusic Second = bTheirs ? EMusic::Battle : Chapter.Hour == TEXT("night") || Chapter.Hour == TEXT("dusk") ? EMusic::Kurehana : EMusic::Shiomi;
+	return (B.Round - 1) / 5 % 2 == 0 ? First : Second;
 }
 
 /** The pad's cursor goes along, or its next step would pull the camera back. */
