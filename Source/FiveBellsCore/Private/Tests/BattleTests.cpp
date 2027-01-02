@@ -716,6 +716,22 @@ bool FArtsTest::RunTest(const FString&)
 	B.UseArt(0, 1, Out);
 	TestEqual(TEXT("On ice they slide until they are off it"), B.Units[1].Pos, FIntPoint(4, 1));
 
+	// A blow does the same to whoever stands on ice, and deep water is cold.
+	B = With(EArt::Shove, 1, 1);
+	B.Units[0].Weapon.Hit = 300;
+	B.Units[1].Weapon.MinRange = B.Units[1].Weapon.MaxRange = 0;
+	B.Units[1].HP = B.Units[1].Stats.MaxHP = 60;
+	const FIntPoint Stood = B.Units[1].Pos;
+	TestFalse(TEXT("On firm ground nobody slides"), B.Forecast(0, B.Units[0].Pos, 1, EStance::Stone).bSlides);
+	B.Grid.Tiles[B.Grid.Index(Stood)] = B.Grid.Tiles[B.Grid.Index(Stood + FIntPoint(1, 0))] = ETerrain::Ice;
+	B.Grid.Tiles[B.Grid.Index(Stood + FIntPoint(2, 0))] = ETerrain::DeepWater;
+	const FForecast Cold = B.Forecast(0, B.Units[0].Pos, 1, EStance::Stone);
+	TestTrue(TEXT("The forecast warns of the water"), Cold.bSlides && Cold.bSplash);
+	Out.Reset();
+	B.Attack(0, 1, EStance::Stone, Out);
+	TestEqual(TEXT("They slide to the edge"), B.Units[1].Pos, Stood + FIntPoint(1, 0));
+	TestTrue(TEXT("and the water costs half of their health"), B.Units[1].HP <= 30 && Out.ContainsByPredicate([](const FBattleEvent& E) { return E.Type == EEvent::Splash && E.Amount == 30; }));
+
 	B = With(EArt::Swap, 4, 3);
 	TestFalse(TEXT("Nobody to change places with"), B.CanUseArt(0));
 	const FIntPoint Mine = B.Units[0].Pos, Theirs(0, 2);

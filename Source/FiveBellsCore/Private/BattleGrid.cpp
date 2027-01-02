@@ -29,7 +29,7 @@ namespace FiveBells
 		switch (Terrain)
 		{
 		case ETerrain::Reeds: return TEXT(" Whoever stands here can only be struck from the next tile.");
-		case ETerrain::Ice:   return TEXT(" Whoever is shoved onto it slides until something stops them.");
+		case ETerrain::Ice:   return TEXT(" Whoever is struck here from the next tile, or shoved onto it, slides until something stops them. Falling into deep water costs half of their health.");
 		case ETerrain::Tower: return TEXT(" Bows and rituals reach one tile further from up here.");
 		default:              return TEXT("");
 		}

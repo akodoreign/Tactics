@@ -125,24 +125,70 @@ namespace FiveBells
 		return Best;
 	}
 
-	TArray<FIntPoint> FBattle::ShovePath(const FUnit& From, const FUnit& Foe) const
+	TArray<FIntPoint> FBattle::SlidePath(const FUnit& Who, FIntPoint From, FIntPoint Way, int32 Steps, bool& bSplash) const
 	{
 		TArray<FIntPoint> Path;
-		const FIntPoint Way = Foe.Pos - From.Pos; // they stand side by side, so this is one step
-		if (Foe.Move == 0 || Distance(From.Pos, Foe.Pos) != 1)
+		bSplash = false;
+		if (Who.Move == 0)
 		{
 			return Path;
 		}
-		for (int32 I = 1; I <= From.Art.Amount || (Path.Num() > 0 && Grid.At(Path.Last()) == ETerrain::Ice); ++I) // nobody stops on ice
+		FIntPoint At = From;
+		for (int32 I = 1; I <= Steps || Grid.At(At) == ETerrain::Ice; ++I) // nobody stops on ice
 		{
-			const FIntPoint P = Foe.Pos + Way * I;
-			if (!Grid.Contains(P) || TerrainInfo(Grid.At(P)).FootCost == 0 || Grid.At(P) == ETerrain::Tower || UnitAt(P))
+			const FIntPoint P = At + Way;
+			if (!Grid.Contains(P))
+			{
+				break;
+			}
+			if (Grid.At(P) == ETerrain::DeepWater)
+			{
+				bSplash = Grid.At(At) == ETerrain::Ice;
+				break;
+			}
+			const FUnit* There = UnitAt(P);
+			if (TerrainInfo(Grid.At(P)).FootCost == 0 || Grid.At(P) == ETerrain::Tower || (There && There->Id != Who.Id))
 			{
 				break;
 			}
 			Path.Add(P);
+			At = P;
 		}
 		return Path;
+	}
+
+	TArray<FIntPoint> FBattle::ShovePath(const FUnit& From, const FUnit& Foe) const
+	{
+		bool bSplash = false;
+		return Distance(From.Pos, Foe.Pos) == 1 ? SlidePath(Foe, Foe.Pos, Foe.Pos - From.Pos, From.Art.Amount, bSplash) : TArray<FIntPoint>();
+	}
+
+	void FBattle::Slide(int32 Id, FIntPoint Way, int32 Steps, TArray<FBattleEvent>& Out)
+	{
+		FUnit& U = Units[Id];
+		bool bSplash = false;
+		const TArray<FIntPoint> Path = SlidePath(U, U.Pos, Way, Steps, bSplash);
+		if (Path.Num() > 0)
+		{
+			FBattleEvent& M = Out.AddDefaulted_GetRef();
+			M.Type = EEvent::Move;
+			M.Unit = Id;
+			M.Path = Path;
+			M.Amount = 1; // not on their own feet
+			U.Pos = Path.Last();
+		}
+		if (bSplash)
+		{
+			FBattleEvent& E = Out.AddDefaulted_GetRef();
+			E.Type = EEvent::Splash;
+			E.Unit = Id;
+			E.Amount = FMath::Min(U.HP, SplashDamage(U));
+			U.HP -= E.Amount;
+			if (U.HP <= 0)
+			{
+				Retreat(U, Out);
+			}
+		}
 	}
 
 	bool FBattle::UseArt(int32 Id, int32 Target, TArray<FBattleEvent>& Out)
@@ -202,11 +248,8 @@ namespace FiveBells
 			break;
 		case EArt::Shove:
 		{
-			FBattleEvent& M = Out.AddDefaulted_GetRef();
-			M.Type = EEvent::Move;
-			M.Unit = Target;
-			M.Path = ShovePath(U, Units[Target]);
-			Units[Target].Pos = M.Path.Last();
+			Slide(Target, Units[Target].Pos - U.Pos, Art.Amount, Out);
+			CheckOutcome(Out);
 			break;
 		}
 		case EArt::Riddle:

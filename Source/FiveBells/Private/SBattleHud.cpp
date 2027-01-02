@@ -574,7 +574,8 @@ void SBattleHud::Construct(const FArguments& Args)
 			const int32 Edge = AimForecast(X).Edge;
 			const TCHAR* Foe = StanceName(X.Battle().Units[X.Target].Stance);
 			return FString::Printf(TEXT("%s stands in %s: %s"), *X.Battle().Units[X.Target].Name, Foe,
-				Edge > 0 ? TEXT("you have the edge") : Edge < 0 ? TEXT("they have the edge") : TEXT("evenly matched")) + (AimForecast(X).bDefenderFirst ? TEXT(". They strike first!") : TEXT(""));
+				Edge > 0 ? TEXT("you have the edge") : Edge < 0 ? TEXT("they have the edge") : TEXT("evenly matched")) + (AimForecast(X).bDefenderFirst ? TEXT(". They strike first!") : TEXT(""))
+				+ (AimForecast(X).bSplash ? TEXT(". A hit sends them into the water!") : AimForecast(X).bSlides ? TEXT(". A hit sends them sliding") : TEXT(""));
 		})]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 6, 0, 0)
 		[

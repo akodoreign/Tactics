@@ -72,7 +72,7 @@ One of them at a time comes along to the chapters, chosen at camp, and stands be
 | Shallows | 3 (4), Shiomi 1 | -10 | 0 |
 | Shrine, heals 5 at phase start | 1 (1) | 10 | 1 |
 | Tall reeds: can only be struck from the next tile | 2 (2) | 0 | 0 |
-| Ice: whoever is shoved onto it slides until something stops them | 1 (1) | -10 | 0 |
+| Ice: whoever is struck on it from the next tile, or shoved onto it, slides until something stops them. Deep water costs them half their health | 1 (1) | -10 | 0 |
 | Watchtower: bows and rituals reach one tile further from it | 2 (blocked) | 10 | 1 |
 | Deep water, wall | blocked | | |
 

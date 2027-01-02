@@ -191,6 +191,10 @@ namespace FiveBells
 		}
 		F.Attacker = Line(A, From, D, D.Pos, F.Edge);
 		F.Defender = Line(D, D.Pos, A, From, -F.Edge);
+		if (F.Attacker.bCanStrike && Distance(From, D.Pos) == 1 && Grid.At(D.Pos) == ETerrain::Ice)
+		{
+			F.bSlides = SlidePath(D, D.Pos, D.Pos - From, 0, F.bSplash).Num() > 0 || F.bSplash;
+		}
 		F.bDefenderFirst = D.Trait == ETrait::Duel && F.Defender.bCanStrike && Distance(From, D.Pos) == 1;
 		F.Attacker.Damage += A.Scroll == EScroll::Fire && F.Attacker.bCanStrike && D.HP == D.Stats.MaxHP ? FireDamage : 0;
 		return F;
@@ -504,6 +508,22 @@ namespace FiveBells
 		else if (F.Defender.Strikes == 2)
 		{
 			Strike(D, A, F.Defender, Out);
+		}
+
+		// On ice, a blow from the next tile sends whoever took it sliding.
+		if (Distance(A.Pos, D.Pos) == 1)
+		{
+			const FIntPoint Way = D.Pos - A.Pos;
+			const bool bFoeSlides = D.IsActive() && D.HP < HPBeforeD && Grid.At(D.Pos) == ETerrain::Ice;
+			const bool bOwnSlide = A.IsActive() && A.HP < HPBeforeA && Grid.At(A.Pos) == ETerrain::Ice;
+			if (bFoeSlides)
+			{
+				Slide(Target, Way, 0, Out);
+			}
+			if (bOwnSlide)
+			{
+				Slide(Id, FIntPoint::ZeroValue - Way, 0, Out);
+			}
 		}
 
 		// Everyone is rewarded for the exchange they took part in, on either side of it.

@@ -75,6 +75,8 @@ namespace FiveBells
 		int32 Stopped() const;
 		/** Places of the goal that a hero stands on now. */
 		int32 TilesHeld() const;
+		/** What a fall into cold water costs. */
+		static int32 SplashDamage(const FUnit& U) { return (U.Stats.MaxHP + 1) / 2; }
 		bool IsCourier(const FUnit& U) const;
 		/** Where the goal stands, in words for the player. */
 		FString GoalProgress() const;
@@ -148,6 +150,10 @@ namespace FiveBells
 		/** Where a lured foe would stand: the free tile beside From that is nearest to it. Its own tile if there is none. */
 		FIntPoint LureTile(const FUnit& From, const FUnit& Foe) const;
 		TArray<FIntPoint> ShovePath(const FUnit& From, const FUnit& Foe) const;
+		/** The way someone goes who is pushed: this many steps, and on from ice until something stops them. bSplash if that is deep water. */
+		TArray<FIntPoint> SlidePath(const FUnit& Who, FIntPoint From, FIntPoint Way, int32 Steps, bool& bSplash) const;
+		/** Pushes them that way. They climb out of the water again, but it costs half of their health. */
+		void Slide(int32 Id, FIntPoint Way, int32 Steps, TArray<FBattleEvent>& Out);
 
 		// In BattleGoals.cpp
 		void OpenGate(FIntPoint Gate, TArray<FBattleEvent>& Out);

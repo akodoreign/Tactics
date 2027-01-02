@@ -1137,7 +1137,7 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		{
 			Stage->FocusOn(Event.Path.Last());
 		}
-		const float StepTime = !Figure->Skin ? HopTime : Figure->bMounted ? RideTime : WalkTime;
+		const float StepTime = Event.Amount == 1 ? HopTime * 0.5f : !Figure->Skin ? HopTime : Figure->bMounted ? RideTime : WalkTime;
 		const float Along = EventTime / StepTime;
 		const int32 Leg = FMath::FloorToInt32(Along);
 		if (Leg >= Event.Path.Num())
@@ -1160,6 +1160,10 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		}
 		// A plain piece hops, as if a hand were moving it. People use their legs, and turn into the way they go.
 		Figure->Root->SetRelativeLocation(FMath::Lerp(From, To, T) + FVector(0, 0, Figure->Skin ? 0.f : FMath::Sin(T * PI) * 14.f));
+		if (Event.Amount == 1)
+		{
+			return false; // sliding, and not by choice
+		}
 		const FRotator Ahead(0.f, (To - From).Rotation().Yaw, 0.f);
 		Figure->Root->SetRelativeRotation(Figure->Skin ? FMath::RInterpTo(Figure->Root->GetRelativeRotation(), Ahead, EventStep, 16.f) : Ahead);
 		Stage->SetStride(Event.Unit, Along, FMath::Min3(1.f, Along * 2.5f, (Event.Path.Num() - Along) * 2.5f));
@@ -1212,6 +1216,17 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		}
 		return false;
 	}
+
+	case EEvent::Splash:
+		if (bFirst)
+		{
+			Stage->FocusOn(Stage->TileAt(Figure->Home));
+			Stage->Burst(EMote::Dust, Figure->Home + FVector(0, 0, 10), 14);
+			Float(Event.Unit, FString::Printf(TEXT("Splash! %d"), Event.Amount), FLinearColor(0.45f, 0.8f, 1.f));
+			Figure->HP -= Event.Amount;
+			UGameSound::Play(this, ESound::Water);
+		}
+		return EventTime > 0.7f;
 
 	case EEvent::Retreat:
 		return ShowRetreat(Event, bFirst);

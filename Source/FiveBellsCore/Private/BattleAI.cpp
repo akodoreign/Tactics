@@ -211,6 +211,7 @@ namespace FiveBells
 
 					int32 Score = Dealt - Taken / 2 + 100 * Ground.Guard + 5 * Ground.Avoid - Caution * Threats + Liking;
 					Score += bLethal ? 40 * F.Attacker.Hit : 0;
+					Score += F.bSplash ? F.Attacker.Hit * SplashDamage(Target) : 0;
 					if (!Best.bValid || Score > Best.Score)
 					{
 						Best = { true, bLethal, Score, Tile, Target.Id, static_cast<EStance>(S) };
@@ -664,7 +665,7 @@ namespace FiveBells
 				for (int32 S = 0; S < 3; ++S)
 				{
 					const FForecast F = Forecast(Id, P, Foe.Id, static_cast<EStance>(S));
-					const int32 Score = F.Attacker.Hit * F.Attacker.Damage * F.Attacker.Strikes * (IsCourier(Foe) ? 3 : 1) * (Goal.Type == EGoal::HoldGround && Goal.Tiles.Contains(P) ? 3 : 1);
+					const int32 Score = F.Attacker.Hit * F.Attacker.Damage * F.Attacker.Strikes * (IsCourier(Foe) ? 3 : 1) * (Goal.Type == EGoal::HoldGround && Goal.Tiles.Contains(P) ? 3 : 1) + (F.bSplash ? F.Attacker.Hit * SplashDamage(Foe) : 0);
 					if (Score > BestScore)
 					{
 						BestScore = Score;

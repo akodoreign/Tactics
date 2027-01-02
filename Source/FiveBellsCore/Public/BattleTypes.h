@@ -238,7 +238,7 @@ namespace FiveBells
 
 	enum class EEvent : uint8
 	{
-		Move, Strike, Miss, Retreat, Heal, XP, LevelUp, Stance, Toll, TilesChanged, Spawn, PhaseStart, Arrive, Beacon, ItemTaken, ItemDropped, Gate, Enter, Stage, Metals, BondRank, ArtReady, Art, Scroll, Victory, Defeat
+		Move, Splash, Strike, Miss, Retreat, Heal, XP, LevelUp, Stance, Toll, TilesChanged, Spawn, PhaseStart, Arrive, Beacon, ItemTaken, ItemDropped, Gate, Enter, Stage, Metals, BondRank, ArtReady, Art, Scroll, Victory, Defeat
 	};
 
 	/** What happened, in order, for the presentation layer to play back. */
@@ -268,6 +268,8 @@ namespace FiveBells
 		FStrikeLine Attacker;
 		FStrikeLine Defender;
 		int32 Edge = 0; // stance edge for the attacker: +1, 0 or -1
+		bool bSlides = false;  // whoever is struck stands on ice: a hit sends them sliding
+		bool bSplash = false;  // and into deep water
 		bool bDefenderFirst = false; // a duellist is quicker than whoever steps up to them
 	};
 

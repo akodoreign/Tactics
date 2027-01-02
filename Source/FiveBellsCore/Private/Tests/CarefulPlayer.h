@@ -472,7 +472,7 @@ namespace FiveBells
 							const bool bOut = Full >= Other.HP;
 							const float Sure = F.Attacker.Hit / 100.f;
 							const float Taken = F.Defender.bCanStrike ? F.Defender.Hit * F.Defender.Damage * F.Defender.Strikes / 100.f * (bOut && !F.bDefenderFirst ? 1.f - Sure : 1.f) : 0.f;
-							const float Score = Sure * FMath::Min(Full, Other.HP) + (bOut ? 14.f * Sure : 0.f) + (Stalks(Other) ? 5.f * Sure : 0.f) + (Other.Trait == ETrait::Drum ? 4.f * Sure : 0.f) - FMath::Min(1.f, Fear + 0.2f) * Taken - (Fear > 0.5f && Taken > 0.f && F.Defender.Damage >= Hero.HP ? 10.f : 0.f) - (bOut && TooSoon(Other) ? 40.f : 0.f);
+							const float Score = Sure * FMath::Min(Full, Other.HP) + (bOut ? 14.f * Sure : 0.f) + (Stalks(Other) ? 5.f * Sure : 0.f) + (Other.Trait == ETrait::Drum ? 4.f * Sure : 0.f) + (F.bSplash && !bOut ? Sure * FMath::Min(Other.HP - Full, FBattle::SplashDamage(Other)) : 0.f) - FMath::Min(1.f, Fear + 0.2f) * Taken - (Fear > 0.5f && Taken > 0.f && F.Defender.Damage >= Hero.HP ? 10.f : 0.f) - (bOut && TooSoon(Other) ? 40.f : 0.f);
 							Consider(Gain + Score + Stand(P, bOut && Sure > 0.7f ? Other.Id : INDEX_NONE), P, Other.Id, false, static_cast<EStance>(S));
 						}
 					}
