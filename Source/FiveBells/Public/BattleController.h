@@ -3,6 +3,7 @@
 #include "BattleStage.h"
 #include "BattleSave.h"
 #include "Campaign.h"
+#include "Guide.h"
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include "Settings.h"
@@ -78,6 +79,10 @@ public:
 	int32 CampRevision = 0;   // changes whenever the camp panel must be drawn again
 	FiveBells::FSettings Settings;
 	bool bSettingsOpen = false; // over whatever screen is showing, which waits
+	bool bGuideOpen = false;    // the rules are shown in place of the settings
+	bool bGuideAlone = false;   // and were asked for from the game
+	int32 GuidePage = 0;
+	TArray<FiveBells::FGuidePage> Guide;
 	int32 SettingsRow = 0;      // an ESetting, or one past the last for Done
 	FString SettingsNote;
 	bool bDanger = false;     // every tile the foes could strike next is marked
@@ -158,6 +163,9 @@ public:
 	bool IsAuto() const { return bAuto; }
 	void OpenSettings();
 	void CloseSettings();
+	/** The rules, over the settings screen and by its keys. Straight from the game it also closes straight back to it. */
+	void OpenGuide();
+	void ShowGuidePage(int32 Page);
 	void StepSetting(FiveBells::ESetting Which, int32 Direction);
 
 	/** A gamepad was used last, not the mouse or keyboard. */
@@ -214,8 +222,8 @@ private:
 	void PressSetting();
 	void SettingUp() { MoveSettingsRow(-1); }
 	void SettingDown() { MoveSettingsRow(1); }
-	void SettingLess() { StepSetting(static_cast<FiveBells::ESetting>(SettingsRow), -1); }
-	void SettingMore() { StepSetting(static_cast<FiveBells::ESetting>(SettingsRow), 1); }
+	void SettingLess() { bGuideOpen ? ShowGuidePage(GuidePage - 1) : StepSetting(static_cast<FiveBells::ESetting>(SettingsRow), -1); }
+	void SettingMore() { bGuideOpen ? ShowGuidePage(GuidePage + 1) : StepSetting(static_cast<FiveBells::ESetting>(SettingsRow), 1); }
 
 	// Gamepad, in PadControls.cpp
 	bool bPad = false;

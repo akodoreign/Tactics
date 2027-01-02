@@ -6,7 +6,7 @@ using namespace FiveBells;
 FString ABattleController::Lesson() const
 {
 	const int32 Won = Campaign.Completed.Num();
-	if (!Settings.bLessons || bAuto || bSettingsOpen || Won > 2)
+	if (!Settings.bLessons || bAuto || bSettingsOpen || Won > 5)
 	{
 		return FString();
 	}
@@ -16,6 +16,31 @@ FString ABattleController::Lesson() const
 	if (Screen == EScreen::Camp && Won == 1)
 	{
 		return TEXT("Every action is saved at once. Rest heals all bruises together. Train helps one hero, most of all one who has fallen behind. Talk brings two heroes closer: from bond rank 1 they aim and dodge better side by side.");
+	}
+	if (Screen == EScreen::Camp)
+	{
+		// What is new since the last camp, one thing at a time.
+		const bool bTraveler = Campaign.Heroes.ContainsByPredicate([](const FHeroRecord& H) { return H.bTraveler; });
+		if (CampTab == 2 && bTraveler)
+		{
+			return TEXT("A Traveler who is chosen here stands beside the company in the next chapter. Nobody is forced to come, and nobody minds staying.");
+		}
+		if (CampTab == 3)
+		{
+			return TEXT("Side roads can be fought now, later, or never. They cost no action. Compare the levels before you go: you can always come back stronger.");
+		}
+		return CampTab != 0 ? FString()
+			: Campaign.Scrolls.Num() == 1 ? FString(TEXT("You have found a scroll. Whoever carries it gains its strength. Give it to somebody on the Travel page."))
+			: Won == 2 ? FString(TEXT("The pages at the top lead to talks, to what you carry, and to side roads: battles that you may fight, or leave alone."))
+			: FString();
+	}
+	if (IsBattle() && Screen == EScreen::Choosing)
+	{
+		const FUnit* Captain = Battle().Units.FindByPredicate([](const FUnit& U) { return U.IsActive() && U.bArtReady; });
+		if (Captain)
+		{
+			return FString::Printf(TEXT("%s has announced an art: %s It comes in the foes' next turn. Move away, or force them out before it does."), *Captain->Name, *Captain->Art.Text);
+		}
 	}
 	if (!IsBattle() || Won > 1)
 	{

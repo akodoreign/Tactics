@@ -37,6 +37,7 @@ private:
 	int32 CampShown = 0;
 	// Settings, difficulty and gamepad, in HudMenus.cpp
 	TSharedRef<SWidget> SettingsPanel() const;
+	TSharedRef<SWidget> GuidePanel() const;
 	TSharedRef<SWidget> DifficultyPanel() const;
 	TSharedRef<SWidget> PadHelp() const;
 	/** Keeps the pad on a usable button of the menu on show, one along in Direction, or as near as possible for 0. */

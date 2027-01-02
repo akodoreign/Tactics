@@ -1,6 +1,7 @@
 // The settings and difficulty panels, and moving between buttons with a gamepad.
 #include "SBattleHud.h"
 
+#include "Guide.h"
 #include "PadCursor.h"
 #include "SPadButton.h"
 #include "Styling/CoreStyle.h"
@@ -8,6 +9,7 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
 
 using namespace FiveBells;
 
@@ -175,7 +177,8 @@ TSharedRef<SWidget> SBattleHud::SettingsPanel() const
 	Row(static_cast<int32>(ESetting::Num), SNew(SBox).HAlign(HAlign_Center)[Button(TEXT("Done (Esc)"), Always, &ABattleController::CloseSettings)]);
 	const TSharedRef<SBox> Leave = SNew(SBox).HAlign(HAlign_Center).Visibility(ShowIf([](C X) { return X.IsBattle(); }))
 		[Button([](C X) { return FString(X.bAskLeave ? TEXT("This battle could not be saved. Leave it?") : TEXT("Leave battle (it is saved)")); }, Always, [](ABattleController& X) { X.LeaveBattle(); })];
-	Row(static_cast<int32>(ESetting::Num) + 1, Leave);
+	Row(static_cast<int32>(ESetting::Num) + 1, SNew(SBox).HAlign(HAlign_Center)[Button(TEXT("How to play (H)"), Always, &ABattleController::OpenGuide)]);
+	Row(static_cast<int32>(ESetting::Num) + 2, Leave);
 	Rows->AddSlot().AutoHeight().Padding(10, 8, 0, 0)[Label(12, HudMenus::Faint, [](C X)
 	{
 		return !X.SettingsNote.IsEmpty() ? X.SettingsNote : FString(X.IsPad() ? TEXT("Up and down choose, left and right change") : TEXT("Click, or use the arrow keys"));
@@ -186,9 +189,57 @@ TSharedRef<SWidget> SBattleHud::SettingsPanel() const
 		.BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.6f))
 		.HAlign(HAlign_Center)
 		.VAlign(VAlign_Center)
-		.Visibility(ShowIf([](C X) { return X.bSettingsOpen; }, EVisibility::Visible)) // so that no click reaches the game below
+		.Visibility(ShowIf([](C X) { return X.bSettingsOpen && !X.bGuideOpen; }, EVisibility::Visible)) // so that no click reaches the game below
 		[
 			Panel(SNew(SBox).WidthOverride(500.f)[Rows], Always)
+		];
+}
+
+TSharedRef<SWidget> SBattleHud::GuidePanel() const
+{
+	using C = const ABattleController&;
+	const FCheck Always = [](C) { return true; };
+	const TArray<FGuidePage> Pages = GuidePages();
+	const TSharedRef<SVerticalBox> Names = SNew(SVerticalBox);
+	const TSharedRef<SOverlay> Texts = SNew(SOverlay);
+	for (int32 I = 0; I < Pages.Num(); ++I)
+	{
+		const FString Title = Pages[I].Title;
+		Names->AddSlot().AutoHeight().Padding(0, 2)
+		[
+			SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).Padding(FMargin(2.f))
+			.BorderBackgroundColor_Lambda([Owner = Owner, I]() { return Owner.IsValid() && Owner->GuidePage == I ? FLinearColor(0.5f, 0.3f, 0.06f, 0.7f) : FLinearColor::Transparent; })
+			[Button([Title](C) { return Title; }, Always, [I](ABattleController& X) { X.ShowGuidePage(I); })]
+		];
+		const TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox).Visibility(ShowIf([I](C X) { return X.GuidePage == I; }));
+		Rows->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[Label(22, HudMenus::Bright, [Title](C) { return Title; }, true)];
+		for (const FGuideEntry& Entry : Pages[I].Entries)
+		{
+			Rows->AddSlot().AutoHeight().Padding(0, 5, 0, 1)[Label(14, HudMenus::Ink, [Entry](C) { return Entry.What; }, true)];
+			Rows->AddSlot().AutoHeight()[Label(13, HudMenus::Ink, [Entry](C) { return Entry.How; }, false, 640.f)];
+		}
+		Texts->AddSlot()[Rows];
+	}
+	return SNew(SBorder)
+		.BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+		.BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.6f))
+		.HAlign(HAlign_Center)
+		.VAlign(VAlign_Center)
+		.Visibility(ShowIf([](C X) { return X.bSettingsOpen && X.bGuideOpen; }, EVisibility::Visible))
+		[
+			Panel(SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(200.f)[Names]]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(18, 4, 6, 4)[SNew(SBox).WidthOverride(660.f).HeightOverride(560.f)[Texts]]
+				]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 12, 0)[Label(12, HudMenus::Faint, [](C X) { return FString(X.IsPad() ? TEXT("Up and down turn the page") : TEXT("Click, or use the arrow keys")); })]
+					+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Done (Esc)"), Always, &ABattleController::CloseSettings)]
+				], Always)
 		];
 }
 

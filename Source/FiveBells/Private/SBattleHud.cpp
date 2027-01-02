@@ -688,6 +688,7 @@ void SBattleHud::Construct(const FArguments& Args)
 						Always, [](ABattleController& X) { X.NewGame(); })
 				]
 			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[SNew(SBox).WidthOverride(320.f).Visibility(ShowIf(TitleMenu))[Button(TEXT("How to play (H)"), Always, &ABattleController::OpenGuide)]]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[SNew(SBox).WidthOverride(320.f).Visibility(ShowIf(TitleMenu))[Button(TEXT("Settings (O)"), Always, &ABattleController::OpenSettings)]]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[SNew(SBox).WidthOverride(320.f).Visibility(ShowIf(TitleMenu))[Button(TEXT("Quit"), Always, &ABattleController::QuitGame)]]
 			+ SVerticalBox::Slot().AutoHeight().Padding(4, 12)[Label(13, Paper, [](C X) { return X.bAskNewGame ? FString() : X.TitleNote; }, false, 540.f)]
@@ -792,6 +793,7 @@ void SBattleHud::Construct(const FArguments& Args)
 			Label(22, FLinearColor(1.f, 0.4f, 0.3f), [](C X) { return X.LoadError; }, true, 900.f)
 		]
 		+ SOverlay::Slot()[SettingsPanel()]
+		+ SOverlay::Slot()[GuidePanel()]
 	];
 }
 

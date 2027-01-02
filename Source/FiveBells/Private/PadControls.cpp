@@ -23,6 +23,7 @@ void ABattleController::BindPad()
 	InputComponent->BindKey(EKeys::Gamepad_LeftTrigger, IE_Pressed, this, &ABattleController::LookAtGoal);
 	InputComponent->BindKey(EKeys::Gamepad_Special_Right, IE_Pressed, this, &ABattleController::OpenSettings);
 	InputComponent->BindKey(EKeys::O, IE_Pressed, this, &ABattleController::OpenSettings);
+	InputComponent->BindKey(EKeys::H, IE_Pressed, this, &ABattleController::OpenGuide);
 	for (const EInputEvent Event : { IE_Pressed, IE_Repeat })
 	{
 		for (const FKey& Key : { EKeys::Gamepad_DPad_Up, EKeys::Gamepad_LeftStick_Up })

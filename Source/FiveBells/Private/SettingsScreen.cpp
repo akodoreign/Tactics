@@ -1,6 +1,8 @@
 // The settings screen's side of the controller: opening, changing, keeping and applying what the player prefers.
 #include "BattleController.h"
 
+#include "GameSound.h"
+
 #include "Components/InputComponent.h"
 #include "Engine/Engine.h"
 #include "GameFramework/GameUserSettings.h"
@@ -33,7 +35,7 @@ void ABattleController::OpenSettings()
 	// This sits on top of the game's own keys and stops every one of them.
 	SettingsInput = NewObject<UInputComponent>(this, UInputSettings::GetDefaultInputComponentClass());
 	SettingsInput->bBlockInput = true;
-	for (const FKey& Key : { EKeys::Escape, EKeys::O, EKeys::Gamepad_FaceButton_Right, EKeys::Gamepad_Special_Right })
+	for (const FKey& Key : { EKeys::Escape, EKeys::O, EKeys::H, EKeys::Gamepad_FaceButton_Right, EKeys::Gamepad_Special_Right })
 	{
 		SettingsInput->BindKey(Key, IE_Pressed, this, &ABattleController::CloseSettings);
 	}
@@ -63,8 +65,33 @@ void ABattleController::OpenSettings()
 	PushInputComponent(SettingsInput);
 }
 
+void ABattleController::OpenGuide()
+{
+	bGuideAlone = !bSettingsOpen;
+	OpenSettings();
+	if (Guide.IsEmpty())
+	{
+		Guide = GuidePages();
+	}
+	bGuideOpen = true;
+}
+
+void ABattleController::ShowGuidePage(int32 Page)
+{
+	GuidePage = Guide.IsEmpty() ? 0 : (Page + Guide.Num()) % Guide.Num();
+	UGameSound::Play(this, ESound::Page);
+}
+
 void ABattleController::CloseSettings()
 {
+	if (bGuideOpen)
+	{
+		bGuideOpen = false;
+		if (!bGuideAlone)
+		{
+			return; // back to the settings
+		}
+	}
 	if (bSettingsOpen)
 	{
 		bSettingsOpen = false;
@@ -75,8 +102,13 @@ void ABattleController::CloseSettings()
 
 void ABattleController::MoveSettingsRow(int32 Step)
 {
+	if (bGuideOpen)
+	{
+		ShowGuidePage(GuidePage + Step);
+		return;
+	}
 	bAskLeave = false;
-	const int32 Rows = static_cast<int32>(ESetting::Num) + (IsBattle() ? 2 : 1); // then Done, and Leave battle if there is one
+	const int32 Rows = static_cast<int32>(ESetting::Num) + (IsBattle() ? 3 : 2); // then Done, the rules, and Leave battle if there is one
 	SettingsRow = (SettingsRow + Step + Rows) % Rows;
 }
 
@@ -92,7 +124,17 @@ void ABattleController::StepSetting(ESetting Which, int32 Direction)
 
 void ABattleController::PressSetting()
 {
+	if (bGuideOpen)
+	{
+		ShowGuidePage(GuidePage + 1);
+		return;
+	}
 	const ESetting Which = static_cast<ESetting>(SettingsRow);
+	if (SettingsRow == static_cast<int32>(ESetting::Num) + 1)
+	{
+		OpenGuide();
+		return;
+	}
 	if (Which > ESetting::Num)
 	{
 		LeaveBattle();

@@ -74,6 +74,16 @@ bool ABattleController::TourTitle()
 			TourCheck(TEXT("settings are kept in their own file"), Settings.Master == FSettings().Master - 1 && ReadSettings(SettingsPath) == Settings);
 			Shot(TEXT("0b_settings"));
 		},
+		[this]() { OpenGuide(); TourPress(EKeys::Gamepad_DPad_Down); },
+		[this]() { TourCheck(TEXT("pad turns the pages of the rules"), bGuideOpen && GuidePage == 1); Shot(TEXT("0d_guide1")); },
+		[this]() { TourPress(EKeys::Gamepad_DPad_Down); },
+		[this]() { TourPress(EKeys::Gamepad_DPad_Down); },
+		[this]() { TourPress(EKeys::Gamepad_DPad_Down); },
+		[this]() { TourPress(EKeys::Gamepad_DPad_Down); },
+		[this]() { TourPress(EKeys::Gamepad_DPad_Down); },
+		[this]() { Shot(TEXT("0d_guide6")); },
+		[this]() { TourPress(EKeys::Gamepad_FaceButton_Right); },
+		[this]() { TourCheck(TEXT("and goes back to the settings"), !bGuideOpen && bSettingsOpen); GuidePage = 0; },
 		[this]() { TourPress(EKeys::Gamepad_FaceButton_Right); },
 		[this]()
 		{
