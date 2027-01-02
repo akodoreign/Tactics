@@ -274,7 +274,7 @@ void ABattleController::ContinueGame()
 	const FString Next = Campaign.NextChapter(Data);
 	if (Campaign.HasEnded(Data))
 	{
-		PlayEnding();
+		PlayEnding(Data.Ending);
 	}
 	else if ((Campaign.bCamping && Campaign.Side.IsEmpty()) || Next.IsEmpty())
 	{
@@ -334,9 +334,10 @@ void ABattleController::MakeCamp()
 		}
 		const EScroll Found = Battle().Prize;
 		const int32 Many = Chapter.Joins.Num();
-		if (Campaign.HasEnded(Data))
+		const FEnding* Part = Campaign.HasEnded(Data) ? &Data.Ending : Data.PartAfter(ChapterName);
+		if (Part)
 		{
-			PlayEnding();
+			PlayEnding(*Part);
 			if (!bSaved && Pages.Num() > 0)
 			{
 				// A banner would pass unseen behind the closing scene.

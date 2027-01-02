@@ -197,8 +197,33 @@ Harsh uses levels because flat health and hit were uneven: they hurt most in cha
 
     "joins": [ { "unit": "kanbei", "level": 8 } ]
 
+## Part two: The Dry Spring
+Maps 25 to 34: chapters 11 to 15 and side roads 15 to 19. It begins in the first spring after the new bell was poured, and works whatever the metals, bonds and recruits were.
+
+- **The question:** the names are back. Who pays for them?
+- **The opponent:** Sode, headwoman of the Low Fields. The dam that drowned the Naruko stair also watered her people's rice, and chapter 8 drained it. Planting is days away. Nobody answered her letters. She is right about the water and wrong about the bell.
+- **The cracked bell** was never melted. It has hung silent in the foundry yard since the new one was poured. Water listens to it, so Sode takes it. There are no Tolls in this part until she hangs it up, in chapter 13.
+- **The turn:** the company stops her runners, and finds that they carried pleas for help, addressed to Kanae.
+- **The end:** Orie herself chooses to close the gates as far as the third step, for one planting, while the old Long Ditch is dug out. Open at the end: a boundary stone says that the water was lent, and not by whom.
+- Nobody dies, no Traveler is needed, and nothing here touches Yosai's riddle.
+
+| Map | Title | What is new in it |
+|---|---|---|
+| Chapter 11 | Read It Again | protect Uzen, whom you fought, while he finishes reading the names to angry farmers |
+| Side 15, after 11 | Thin Ice | a frozen tarn, where a shove beats a blow |
+| Side 16, after 11 | Scarecrow Towers | the ground to hold is the watchtowers |
+| Chapter 12 | The Runners | couriers in a reed marsh, who cannot be shot from afar |
+| Side 17, after 12 | Off the Beat | two drum bands; Chota the drummer may join |
+| Chapter 13 | Her Side of the Water | lead out the villagers you came to fight, when their hired swords turn on them; Kiyo the ditch-keeper joins |
+| Side 18, after 13 | The Frozen Stair | a stair of ice |
+| Chapter 14 | The Long Ditch | hold the sluice stones while the old bell changes the ground |
+| Side 19, after 14 | Seed Rice | two porters on two ice roads, under towers |
+| Chapter 15 | One Season | hold the gates, then make her listen; the price is chosen afterwards |
+
+**Kiyo** trusts a spade and a count of days, never a promise. Her art lets water in: a dry tile nearby becomes shallows for 3 rounds. **Chota** is very loyal and always half a beat late. His art puts a foe off the beat: no trait, and 2 less damage, until its next phase is over.
+
 ## Ending
-The `ending` in `Campaign.json` plays when the chapter named in `after` is won, and again whenever that finished save is continued. It changes nothing in the save. The new bell sounds once, after the first line of the closing scene.
+The `ending` in `Campaign.json` plays when the chapter named in `after` is won, and again whenever that finished save is continued. It changes nothing in the save. `parts` in the same file holds scenes of the same form that close a part of the story; after those the company is back at camp. When part two is in, the pouring of the bell becomes the close of part one, and the epilogues and the lines for pairs stay with the ending. The new bell sounds once, after the first line of the closing scene.
 - **Metals:** a house gives its metal if one of its heroes has a bond of rank 2 or more with a hero of another house. Kanae's bronze is always there. It is worked out from the saved bonds.
 - **Epilogues:** one line for each hero in the company.
 

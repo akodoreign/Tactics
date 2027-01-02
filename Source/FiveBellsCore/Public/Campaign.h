@@ -59,7 +59,11 @@ namespace FiveBells
 		TArray<FString> Chapters; // file names in playing order
 		TArray<FSideRoad> Sides;
 		TArray<FTalk> Talks;
+		TArray<FEnding> Parts; // scenes that close a part of the story, after which it goes on from camp
 		FEnding Ending;
+
+		/** The part that this chapter closes, or null. */
+		const FEnding* PartAfter(const FString& Chapter) const { return Parts.FindByPredicate([&Chapter](const FEnding& Part) { return Part.After == Chapter; }); }
 
 		/** Every battle there is: the chapters in order, each followed by the side roads it opens. */
 		FIVEBELLSCORE_API TArray<FString> Road() const;

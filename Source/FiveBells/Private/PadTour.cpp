@@ -267,7 +267,7 @@ bool ABattleController::TourEnding()
 		{
 			TourSave = CampaignToJson(Campaign);
 			GatherEveryone();
-			PlayEnding();
+			PlayEnding(Data.Ending);
 			while (Screen == EScreen::Story) { NextLine(); }
 			TourCheck(TEXT("a place for everyone at the end"), Roster.Num() == 23 && Stage->Figures.Num() == Roster.Num());
 		},
@@ -277,7 +277,7 @@ bool ABattleController::TourEnding()
 		{
 			bool bNewer = false;
 			CampaignFromJson(TourSave, Campaign, bNewer);
-			PlayEnding();
+			PlayEnding(Data.Ending);
 			while (Screen == EScreen::Story) { NextLine(); }
 			TourCheck(TEXT("back to the page"), Screen == EScreen::Ending);
 		},

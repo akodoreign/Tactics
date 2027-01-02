@@ -664,7 +664,7 @@ void SBattleHud::Construct(const FArguments& Args)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 12)[Label(15, Paper, [](C X) { return X.Pages.Num() > 0 ? FString::Join(X.Pages[0].Lines, TEXT("\n\n")) : FString(); }, false, 610.f)]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
 			[
-				Button([](C X) { return FString(X.Pages.Num() > 1 ? TEXT("Next (Enter)") : TEXT("Title screen (Enter)")); }, Always, [](ABattleController& X) { X.NextPage(); })
+				Button([](C X) { return FString(X.Pages.Num() > 1 ? TEXT("Next (Enter)") : X.IsPartOnly() ? TEXT("Back to camp (Enter)") : TEXT("Title screen (Enter)")); }, Always, [](ABattleController& X) { X.NextPage(); })
 			]
 		], [](C X) { return X.Screen == EScreen::Ending; });
 

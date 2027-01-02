@@ -92,7 +92,7 @@ EMusic ABattleController::PieceNow() const
 EMusic ABattleController::WarPiece() const
 {
 	const FBattle& B = Battle();
-	if (ChapterName == Data.Ending.After && !Data.Ending.After.IsEmpty())
+	if ((ChapterName == Data.Ending.After && !Data.Ending.After.IsEmpty()) || Data.PartAfter(ChapterName))
 	{
 		return (B.Round - 1) / 5 % 2 == 0 ? EMusic::Last : EMusic::Registry;
 	}

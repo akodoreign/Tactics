@@ -104,6 +104,7 @@ public:
 	/** Continue goes back into a battle that was left. */
 	bool HasBattle() const { return bHasSave && !LeftBattle.Chapter.IsEmpty(); }
 	/** Winning this battle finishes the story. */
+	bool IsPartOnly() const { return bPartOnly; }
 	bool IsLastBattle() const { return !Data.Ending.After.IsEmpty() && ChapterName == Data.Ending.After; }
 	/** Heroes who could still do something this turn. */
 	int32 HeroesReady() const;
@@ -201,6 +202,7 @@ private:
 	int32 StageShown = 1; // the last stage of the goal whose words have been read
 	bool bAtCamp = false;
 	bool bAtEnding = false;
+	bool bPartOnly = false; // the scene closes a part, and camp comes after it
 	int32 BellRings = 0; // of the new bell, in this telling of the ending
 	bool bHasSave = false;
 	FString ChapterName;
@@ -317,7 +319,8 @@ private:
 	void ShowScene(const TArray<FString>& Map, const TArray<FiveBells::FUnit>& Units);
 	void OpenCamp();
 	/** The closing scene and the pages after it. Changes nothing in the save, so it can be seen again. */
-	void PlayEnding();
+	/** The closing scene of the story, or of a part of it. */
+	void PlayEnding(const FiveBells::FEnding& Ending);
 	/** Once, when the first line of the closing scene has been read. */
 	void RingNewBell();
 	void GatherEveryone();

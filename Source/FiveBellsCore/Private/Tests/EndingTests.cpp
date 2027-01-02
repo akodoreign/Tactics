@@ -115,6 +115,26 @@ bool FMetalsTest::RunTest(const FString&)
 	return true;
 }
 
+FB_ENDING_TEST(FPartsTest, "Parts")
+bool FPartsTest::RunTest(const FString&)
+{
+	const auto Read = [](const TCHAR* PartAfter, FCampaignData& Data, FString& Error)
+	{
+		const TCHAR* Scene = TEXT("\"title\":\"T\",\"lines\":[{\"who\":\"X\",\"text\":\"Y\"}],\"last\":\"L\"}");
+		return ReadCampaignData(FString::Printf(TEXT("{\"chapters\":[\"A\",\"B\"],\"parts\":[{\"after\":\"%s\",%s],\"ending\":{\"after\":\"B\",%s}"), PartAfter, Scene, Scene), Data, Error);
+	};
+	FCampaignData Data;
+	FString Error;
+	TestTrue(TEXT("A part may close before the end"), Read(TEXT("A"), Data, Error));
+	TestTrue(TEXT("It is found by its chapter, and only by that"), Data.PartAfter(TEXT("A")) && !Data.PartAfter(TEXT("B")));
+	FCampaign C;
+	C.Completed = { TEXT("A") };
+	TestTrue(TEXT("and the story goes on"), !C.HasEnded(Data) && C.NextChapter(Data) == TEXT("B"));
+	TestEqual(TEXT("Without metals there is only its last page"), EndingPages(C, *Data.PartAfter(TEXT("A")), {}).Num(), 1);
+	TestFalse(TEXT("A part cannot close with the last chapter"), Read(TEXT("B"), Data, Error));
+	return true;
+}
+
 FB_ENDING_TEST(FEndingTest, "Ending")
 bool FEndingTest::RunTest(const FString&)
 {

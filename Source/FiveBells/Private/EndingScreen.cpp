@@ -3,8 +3,9 @@
 
 using namespace FiveBells;
 
-void ABattleController::PlayEnding()
+void ABattleController::PlayEnding(const FEnding& Ending)
 {
+	bPartOnly = Ending.After != Data.Ending.After;
 	if (!LoadRoster(Campaign, Roster, LoadError))
 	{
 		return; // the HUD shows LoadError
@@ -25,8 +26,8 @@ void ABattleController::PlayEnding()
 	bAtCamp = false;
 	bAtEnding = true;
 	BellRings = 0;
-	Pages = EndingPages(Campaign, Data.Ending, Roster);
-	Story = Data.Ending.Lines;
+	Pages = EndingPages(Campaign, Ending, Roster);
+	Story = Ending.Lines;
 	Screen = EScreen::Story;
 	RefreshMarks();
 }
@@ -51,6 +52,6 @@ void ABattleController::NextPage()
 	UGameSound::Play(this, ESound::Page);
 	if (Pages.IsEmpty())
 	{
-		GoToTitle();
+		bPartOnly ? OpenCamp() : GoToTitle();
 	}
 }

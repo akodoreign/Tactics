@@ -459,7 +459,10 @@ namespace FiveBells
 		{
 			Metals.Lines.Add(Metal.Kept.IsEmpty() || Houses.Contains(Metal.House) ? Metal.Given : Metal.Kept);
 		}
-		Pages.Add(Metals);
+		if (Metals.Lines.Num() > 0)
+		{
+			Pages.Add(Metals);
+		}
 
 		int32 Told = 0;
 		for (const FLine& Epilogue : Ending.Epilogues)
@@ -530,10 +533,8 @@ namespace FiveBells
 				R.Fail(TEXT("A talk needs two different heroes and at least one line"));
 			}
 		}
-		if (Obj->HasField(TEXT("ending")))
+		const auto ReadEnding = [&R](const FObj& Entry, FEnding& Ending)
 		{
-			const FObj Entry = R.Object(Obj->TryGetField(TEXT("ending")));
-			FEnding& Ending = Out.Ending;
 			Ending.After = R.Str(Entry, TEXT("after"));
 			Ending.Title = R.Str(Entry, TEXT("title"));
 			Ending.Lines = ReadLines(R, Entry, TEXT("lines"));
@@ -563,8 +564,21 @@ namespace FiveBells
 			{
 				R.Fail(TEXT("The ending has an empty field"));
 			}
+		};
+		for (const TSharedPtr<FJsonValue>& Value : R.Array(Obj, TEXT("parts")))
+		{
+			FEnding& Part = Out.Parts.AddDefaulted_GetRef();
+			ReadEnding(R.Object(Value), Part);
+			if (!Out.Chapters.Contains(Part.After) || Out.Chapters.Last() == Part.After)
+			{
+				R.Fail(TEXT("A part closes after a chapter that is not the last"));
+			}
+		}
+		if (Obj->HasField(TEXT("ending")))
+		{
+			ReadEnding(R.Object(Obj->TryGetField(TEXT("ending"))), Out.Ending);
 			// Anything after the closing chapter could never be played.
-			if (Out.Chapters.Contains(Ending.After) && Out.Chapters.Last() != Ending.After)
+			if (Out.Chapters.Contains(Out.Ending.After) && Out.Chapters.Last() != Out.Ending.After)
 			{
 				R.Fail(TEXT("The ending must follow the last chapter"));
 			}
