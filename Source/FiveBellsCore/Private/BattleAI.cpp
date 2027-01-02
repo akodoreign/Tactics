@@ -436,16 +436,6 @@ namespace FiveBells
 		}
 		if (Goal.Type == EGoal::HoldGround)
 		{
-			// Against more foes than heroes, let them come, and go when they are fewer.
-			int32 Balance = 0;
-			for (const FUnit& U : Units)
-			{
-				Balance += !U.IsActive() ? 0 : U.IsHero() ? 1 : U.Team == ETeam::Player ? 0 : -1;
-			}
-			if (Balance < 0)
-			{
-				return Hero.Pos;
-			}
 			return Goal.Tiles.Contains(Hero.Pos) ? Hero.Pos : StepToward(Hero, [this](FIntPoint P) { return Goal.Tiles.Contains(P); }, Cost);
 		}
 		if (Goal.Type == EGoal::Intercept)
@@ -658,29 +648,6 @@ namespace FiveBells
 				}
 			}
 		}
-		// While there are not enough to hold the ground, whoever can stands on it, and whoever does stays. But only once enough of them
-		// can be there together: whoever goes alone is soon carried home.
-		bool bHolds = Goal.Type == EGoal::HoldGround && TilesHeld() - (Goal.Tiles.Contains(Hero->Pos) ? 1 : 0) < GoalNeed();
-		if (bHolds)
-		{
-			int32 Could = 0;
-			for (const FUnit& U : Units)
-			{
-				const FReach There = U.IsHero() && U.IsActive() ? Grid.Search(U, Units, MoveOf(U)) : FReach();
-				Could += There.Cost.Num() > 0 && Goal.Tiles.ContainsByPredicate([&](const FIntPoint& P) { return U.Pos == P || (There.Cost[Grid.Index(P)] != INDEX_NONE && !UnitAt(P)); }) ? 1 : 0;
-			}
-			bHolds = Could >= GoalNeed();
-		}
-		if (bHolds && !Hero->bMoved && !Goal.Tiles.Contains(Hero->Pos))
-		{
-			for (const FIntPoint& P : Goal.Tiles)
-			{
-				if (MoveUnit(Id, P, Out))
-				{
-					return true;
-				}
-			}
-		}
 		if (!Hero->bMoved && Goal.Type == EGoal::TakeAndEscape)
 		{
 			// The same for the item, and whoever holds it keeps running.
@@ -697,7 +664,7 @@ namespace FiveBells
 		for (int32 I = 0; I < Grid.Tiles.Num(); ++I)
 		{
 			const FIntPoint P = Grid.Point(I);
-			if (!CanStop(Id, Reach, P) || (bHolds && Goal.Tiles.Contains(Hero->Pos) && !Goal.Tiles.Contains(P)) || (Hero->bMoved ? P != Hero->Pos : MustKeepClear(*Hero, P)))
+			if (!CanStop(Id, Reach, P) || (Hero->bMoved ? P != Hero->Pos : MustKeepClear(*Hero, P)))
 			{
 				continue;
 			}

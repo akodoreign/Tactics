@@ -122,7 +122,8 @@ namespace
 	 */
 	bool PlayChapter(FAutomationTestBase& Test, const FString& Name, EDifficulty Difficulty, bool bCareful, FTally& Tally)
 	{
-		constexpr int32 Runs = 20;
+		int32 Runs = 20; // -BalanceRuns=200 on the command line for a closer look
+		FParse::Value(FCommandLine::Get(), TEXT("BalanceRuns="), Runs);
 		struct FPlayed
 		{
 			FString Error;
@@ -373,8 +374,14 @@ bool FDifficultyBalanceTest::RunTest(const FString&)
 		AddError(Error);
 		return false;
 	}
+	FString Only; // -BalanceOnly=Side16
+	FParse::Value(FCommandLine::Get(), TEXT("BalanceOnly="), Only);
 	for (const FString& Name : Data.Road())
 	{
+		if (!Only.IsEmpty() && Name != Only)
+		{
+			continue;
+		}
 		FTally Auto[static_cast<int32>(EDifficulty::Num)];
 		FTally Careful[static_cast<int32>(EDifficulty::Num)];
 		for (int32 D = 0; D < static_cast<int32>(EDifficulty::Num); ++D)

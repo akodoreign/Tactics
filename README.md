@@ -21,7 +21,7 @@ Needs Windows, Unreal Engine 5.9 and MSVC 14.44.35211 or newer. In PowerShell:
     Scripts\Play.ps1       # play
     Scripts\Check.ps1      # all of it: build, tests and a scripted play-through with screenshots
     Scripts\MakeMaterials.ps1  # rebuild Content\Art, only after changing MakeMaterials.py
-    Scripts\Package.ps1    # a version that runs without the editor, into Packaged\Windows, started and checked
+    Scripts\Package.ps1    # a version that runs without the editor, checked, and then put into Packaged\Windows
 
 The scripts find the engine from the registry. Set `UE_ROOT` to override that.
 
