@@ -1980,7 +1980,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		{
 			if (!Campaign.OpenSides(Data).Contains(TouredSides))
 			{
-				Check(TEXT("the side roads were open"), TouredSides == 8);
+				Check(TEXT("the side roads were open"), TouredSides == 9);
 				ShotStep = 30;
 				ShotClock = 0.f;
 				break;

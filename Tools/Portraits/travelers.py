@@ -213,3 +213,51 @@ class Shizue(Person):
             at = at + (.9 * off, 0, 0)
             body.sheet(np.stack(np.broadcast_arrays(at[0] + .74 * np.sin(h) * np.cos(t), at[1] + .74 * np.sin(h) * np.sin(t), at[2] + .36 * np.cos(h)), -1), color, at)
         self.charm(body, 91.4)
+
+
+class Haruki(Person):
+    """A priest of thirty-two who answers people nobody else can see: short brown hair that lies down for no one, thick brows, and a very attentive sort of calm."""
+    SKIN, SHADE = np.array((232., 190., 156.)), np.array((182., 120., 96.))
+    SKULL = jaw(.10, .20, .02)
+    FORM = {**nose(.10, .16, .06), "chin": .12, "brow": .14}
+    NECK = (.5, 2.95, 3.05, .17, .1)
+    SHOULDERS = tuple((y, side * (1.0 + .07 * min(1, (98 - y) / 3)), front * 1.03, back * 1.03) for y, side, front, back in Person.SHOULDERS)
+    SCALP, INK = (62, 42, 32), (38, 28, 26)
+    HAIR = tones((122, 88, 62), (100, 70, 49), (82, 56, 40), (58, 40, 30), (43, 30, 23))
+    HAIR_INK, SHINE = (28, 18, 14), {"light": ((214, 176, 136), .45)}
+    HAIRLINE = PLAIN_LINE
+    EYES = (44, 52, 58), (104, 122, 128), (62, 74, 82), (188, 204, 204)
+    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = 1.06, .84, -.10, .84, .42
+    BROW, BROW_WIDE, BROW_COLOR, UNEVEN = ((.90, 109.25), (2.0, 109.85), (3.7, 110.0), (5.15, 109.15)), (.34, .64, .62, .42, .06), (72, 50, 38), .22
+    BLUSH, FRINGE = ((226, 140, 114), .26), 111.0
+    MOUTH = ((1.15, 103.72), (.48, 103.42), (-.48, 103.42), (-1.15, 103.72))
+
+    def make_hair(self):
+        on, hair, dice = self.lie.on, self.start_hair(211), np.random.default_rng(14)
+        self.crown(hair, 107.6, 20, 1.6, 84)
+        for turn in np.arange(40, 321, 16):                   # it was combed this morning, and it did not care
+            a = on(turn, dice.uniform(113.0, 116.8), .1)
+            out = (a - self.lie.middle) / np.linalg.norm(a - self.lie.middle)
+            side = np.array((-np.sin(np.radians(turn)), 0, np.cos(np.radians(turn)))) * dice.choice((-1, 1))
+            k = dice.uniform(.6, .95)
+            down = np.cross(side, out) * np.sign(np.cross(side, out)[1]) * -1
+            hair.lock([a - out * .1, a + out * .55 + down * .8 + side * .3, a + out * .75 + down * 2.0 + side * 1.0, a + out * .8 * k + down * 3.4 + side * 2.0], 1.15 * k, .40, "light" if k > .78 else "plain", rows=26, taper=1.0, waist=.4, root=.8, shine=False)
+        part = on(14, 116.3, .2)
+        self.fringe(hair, part, ((38, 109.4, 1.1, .5, -.05), (26, 110.6, 1.1, .62, .05), (13, 110.1, 1.15, .45, -.03), (1, 110.9, 1.1, .6, .05), (-12, 110.2, 1.2, .45, .03), (-25, 109.5, 1.2, .62, .06), (-38, 108.9, 1.1, .5, -.04)))
+        for s in (1, -1):
+            self.sidelock(hair, s, 105.6, .8, 6.9, 2.3)
+        return hair
+
+    def dress(self, body):
+        robe, stole = (212, 202, 184), (76, 92, 112)
+        self.robe(body, robe)
+        self.collar(body, (250, 246, 238), stole, robe)
+        for s in (1, -1):                                       # a stole over both shoulders
+            self.band(body, ((s * 4.3, 96.6, .6), (s * 4.9, 92.0, .8), (s * 5.0, 86.0, .85), (s * 4.9, 79.0, .8)), 1.15, .2, stole)
+            self.band(body, ((s * 4.3, 96.6, .85), (s * 4.9, 92.0, 1.05), (s * 5.0, 86.0, 1.1), (s * 4.9, 79.0, 1.05)), .12, .08, (196, 160, 92))
+        t, h = np.linspace(0, 2 * np.pi, 15), np.linspace(0, np.pi, 9)[:, None]
+        for i, u in enumerate(np.linspace(-1, 1, 17)):          # large wooden beads, worn smooth by one thumb
+            at = self.on_trunk(3.7 * np.sin(u * np.pi / 2), 87.2 + 8.6 * u * u, 1.5)
+            r, color = (.86, (176, 62, 48)) if i == 8 else (.66, (122, 78, 52) if i % 2 else (140, 92, 60))
+            body.sheet(np.stack(np.broadcast_arrays(at[0] + r * np.sin(h) * np.cos(t), at[1] + r * np.cos(h), at[2] + r * np.sin(h) * np.sin(t)), -1), color, at)
+        self.charm(body, 92.4)

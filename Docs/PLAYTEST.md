@@ -141,4 +141,8 @@ Beginners ran into a wall on the first side road they met, so The Fare Box and T
 
 600 campaigns with Shizue's side road, Tea With the Enemy. Won at the first try: Steady 100%, Harsh 100%, Merciless 83 to 100% for everyone but Acorn, who won 23%. It costs more than it looks: careful play sees two or three heroes carried off on Steady and Harsh.
 
+## 1 January 2027: Haruki
+
+600 campaigns with Haruki's side road, The Quiet Ones. The first version, on a smaller map, was won in two rounds by running to the lanterns. Now diggers stand on them. Won at the first try: Steady 100%, Harsh 80 to 100%, Merciless 60% for Acorn and 100% for everyone else. Without a campaign behind them, careful play won 13 of 20 on Harsh and 2 of 20 on Merciless.
+
 These are simulations. They say who wins, not whether it is fun.

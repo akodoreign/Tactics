@@ -1,0 +1,64 @@
+{
+  "title": "Side Road: The Quiet Ones",
+  "harsh_levels": 2,
+  "merciless_levels": 6,
+  "objective": "Light all four grave lanterns by the end of round 10",
+  "goal": { "type": "beacons", "tiles": [[1,2],[14,2],[1,8],[14,8]], "need": 4, "rounds": 10 },
+  "reward_rounds": 7,
+  "map": [
+    "FF..g......g..FF",
+    "F......~~......F",
+    "..g...~~~~...g..",
+    "...F..~~~~..F...",
+    "....##.WW.##....",
+    "=======BB=======",
+    "....##.WW.##....",
+    "...F..~~~~..F...",
+    "..g...~~~~...g..",
+    "F......~~......F",
+    "....g......g....",
+    "FFF....==....FFF"
+  ],
+  "heroes": [
+    { "unit": "haruki",   "at": [7,11], "level": 7, "stance": "tide" },
+    { "unit": "jinpachi", "at": [8,11], "level": 7, "stance": "tide" },
+    { "unit": "gorou",    "at": [7,10], "level": 7 },
+    { "unit": "haruka",   "at": [9,10], "level": 7, "stance": "wind" },
+    { "unit": "nagi",     "at": [8,10], "level": 7, "stance": "tide" }
+  ],
+  "foes": [
+    { "unit": "levy",    "at": [1,8],  "level": 7, "stance": "wind", "mode": "hold", "name": "Digger" },
+    { "unit": "archer",  "at": [2,7],  "level": 6, "mode": "zone", "group": 1 },
+    { "unit": "levy",    "at": [14,8], "level": 7, "stance": "tide", "mode": "hold", "name": "Digger" },
+    { "unit": "archer",  "at": [13,7], "level": 6, "stance": "wind", "mode": "zone", "group": 2 },
+    { "unit": "warden",  "at": [1,2],  "level": 7, "mode": "hold", "name": "Digger" },
+    { "unit": "wrecker", "at": [3,2],  "level": 7, "stance": "wind", "mode": "guard", "radius": 4, "name": "Digger" },
+    { "unit": "warden",  "at": [14,2], "level": 7, "stance": "tide", "mode": "hold", "name": "Digger" },
+    { "unit": "wrecker", "at": [12,2], "level": 7, "mode": "guard", "radius": 4, "name": "Digger" },
+    { "unit": "levy",    "at": [7,5],  "level": 7, "mode": "charge", "name": "Digger" },
+    { "unit": "levy",    "at": [8,5],  "level": 7, "stance": "tide", "mode": "charge", "name": "Digger" }
+  ],
+  "unrested_level": 5,
+  "tolls": [
+    { "round": 3, "effect": "restless_rising", "tiles": [[4,10],[11,10]] },
+    { "round": 5, "effect": "grave_fog" },
+    { "round": 7, "effect": "restless_rising", "tiles": [[4,0],[11,0],[2,2]] }
+  ],
+  "intro": [
+    { "who": "Haruki", "text": "Yes. Yes, I see. And did you tell your brother where you buried it? No. No, that would upset anybody." },
+    { "who": "Nobori Haruka", "text": "Who is he talking to?" },
+    { "who": "Haruki", "text": "Good evening. This is the miller. He has been dead for sixty years, and today is the first time anyone has stood on him with a shovel." },
+    { "who": "Tomoshibi Jinpachi", "text": "I knew it. They are going to rise, and they are going to be furious." },
+    { "who": "Haruki", "text": "They are going to be confused. It is much worse. If the lanterns were lit, they could read their own stones and go back to sleep. Would you mind?" }
+  ],
+  "victory": [
+    { "who": "Haruki", "text": "There. That is the miller, going home. He says the tall one has a very polite way of hitting people." },
+    { "who": "Ishigane Gorou", "text": "Please tell him he is very kind." },
+    { "who": "Haruki", "text": "You may tell him yourself. They are not deaf, you know. Only quiet. Nobody has answered them for so long that they have stopped beginning." },
+    { "who": "Tomoshibi Jinpachi", "text": "Is there one behind me?" },
+    { "who": "Haruki", "text": "Two. They like you. I think I had better come along. You are walking toward a great many people who would like a word." }
+  ],
+  "defeat": [
+    { "who": "Haruki", "text": "It is all right. They say nobody here ever got it right the first time, either. That is mostly how they got here. Shall we?" }
+  ]
+}

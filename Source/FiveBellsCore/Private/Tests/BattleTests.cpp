@@ -667,6 +667,17 @@ bool FArtsTest::RunTest(const FString&)
 	B.Grid.Tiles[B.Grid.Index(Mine)] = ETerrain::Wall;
 	TestFalse(TEXT("Nobody is put where they cannot stand"), B.CanUseArt(0));
 
+	B = With(EArt::Hush, 2, 0);
+	TestFalse(TEXT("No Toll, nothing to hush"), B.CanUseArt(0));
+	B.Tolls.Add({ 2, EToll::GraveFog, {} });
+	B.Tolls.Add({ 7, EToll::DeepRing, {} });
+	TestTrue(TEXT("Hush"), B.UseArt(0, INDEX_NONE, Out));
+	TestTrue(TEXT("holds the next Toll back, and only that one"), B.Tolls[0].Round == 4 && B.Tolls[1].Round == 7 && B.NextToll() == &B.Tolls[0]);
+	Out.Reset();
+	B.Units[1].Mode = EMode::Hold;
+	PassRound(B);
+	TestEqual(TEXT("so it stays quiet when it was due"), B.NextToll() ? B.NextToll()->Round : 0, 4);
+
 	B = With(EArt::Encore, 0, 3);
 	AddAlly(B, FIntPoint(0, 2));
 	TestFalse(TEXT("Nobody has acted yet"), B.CanUseArt(0));

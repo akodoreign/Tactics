@@ -772,7 +772,12 @@ FVector ABattleStage::Nearer(float Amount) const
 
 void ABattleStage::FocusOn(FIntPoint P)
 {
-	FocusGoal = FVector(TileTop(P).X, TileTop(P).Y, 0.f);
+	// Stay a little way inside the board, or at its edge half the screen would be table.
+	const float Depth = (Shown.Height - 1) * TileSize;
+	const float Width = (Shown.Width - 1) * TileSize;
+	const float InX = FMath::Min(2.5f * TileSize, Depth / 2);
+	const float InY = FMath::Min(2.5f * TileSize, Width / 2);
+	FocusGoal = FVector(FMath::Clamp(TileTop(P).X, -Depth + InX, -InX * 0.4f), FMath::Clamp(TileTop(P).Y, InY, Width - InY), 0.f);
 }
 
 void ABattleStage::Tick(float DeltaSeconds)

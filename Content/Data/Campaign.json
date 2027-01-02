@@ -6,12 +6,27 @@
     { "chapter": "Side02", "after": "Chapter04", "text": "Hatsu is feeding the miners tonight, and the whole valley can smell it. Five go." },
     { "chapter": "Side04", "after": "Chapter05", "text": "The last kiln in the valley has gone cold, and only Jinpachi can carry an ember there. Five go." },
     { "chapter": "Side08", "after": "Chapter05", "text": "A village says the company stole its offering box. A magistrate who has given it up says nobody leaves until he has looked into it. Five go." },
+    { "chapter": "Side10", "after": "Chapter06", "text": "A priest in a graveyard is holding half of a conversation, and grave robbers are interrupting. Five go." },
     { "chapter": "Side07", "after": "Chapter06", "text": "A swordsman has stood by the same palanquin for three days, and lets nobody look inside. Tonight somebody means to. Four go." },
     { "chapter": "Side09", "after": "Chapter07", "text": "A woman in a lake teahouse is losing a board game by letter to the general who is about to attack her. She would like a few more rounds. Five go." },
     { "chapter": "Side03", "after": "Chapter07", "text": "Two couriers carry two copies of the same lie. Tsuzura wants both. Six go." },
     { "chapter": "Side05", "after": "Chapter08", "text": "Orie knows a room in the tower that nobody talks about. Only two fit through the door." }
   ],
   "talks": [
+    { "pair": ["haruki", "haruka"], "lines": [
+      { "who": "Nobori Haruka", "text": "Somebody called my name and we both stood up. Again." },
+      { "who": "Haruki", "text": "It was not one of the company. He is over by the well. He would like you to know that your horse is kind." },
+      { "who": "Nobori Haruka", "text": "There is nobody by the well." },
+      { "who": "Haruki", "text": "No. He said you would say that, too. Say good evening, it costs nothing." },
+      { "who": "Nobori Haruka", "text": "... Good evening." }
+    ] },
+    { "pair": ["haruki", "gendo"], "lines": [
+      { "who": "Gendo", "text": "You told that widow her husband forgave her. What is your evidence?" },
+      { "who": "Haruki", "text": "He told me." },
+      { "who": "Gendo", "text": "I cannot write that down." },
+      { "who": "Haruki", "text": "He also says your spectacles are in your other sleeve." },
+      { "who": "Gendo", "text": "... I am writing that down." }
+    ] },
     { "pair": ["shizue", "sayo"], "lines": [
       { "who": "Arai Kanae", "text": "Do you ever lose?" },
       { "who": "Shizue", "text": "All the time! I put the board away for a year once, over a game that was not a game. Eleven people came home from it. I had planned for twelve." },
@@ -294,7 +309,8 @@
       { "hero": "natsuko", "text": "Natsuko drew a ring in the dust outside the foundry. Nobody has put her out of it yet. She feeds everyone who tries." },
       { "hero": "rensei", "text": "Rensei was paid at last, by an old woman with an excellent memory. He bought a new coat, and then nothing else came to mind." },
       { "hero": "gendo", "text": "Gendo read the whole registry, all forty shelves, and wrote one line beneath it: Now it is correct. Then he asked who had moved his cushion." },
-      { "hero": "shizue", "text": "Shizue taught the foundry children to play. By spring nobody over the age of nine could beat them, and she had never looked happier to lose." }
+      { "hero": "shizue", "text": "Shizue taught the foundry children to play. By spring nobody over the age of nine could beat them, and she had never looked happier to lose." },
+      { "hero": "haruki", "text": "Haruki stayed a while with the names on the stair, and read them aloud. He says the last of them said thank you, and asked about the weather." }
     ],
     "last": "Five Bells was the old name for the realm. The children, who have only ever counted six, find that very funny."
   }

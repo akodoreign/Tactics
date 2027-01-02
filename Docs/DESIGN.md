@@ -28,7 +28,7 @@ The lead is Arai Kanae. In the data and in saved games her id is still `sayo`, h
 
 **The law of the charm.** Every warrior carries a small brass charm. When it rings, comrades carry them off the field. Striking a retreating warrior is the one law nobody breaks. It is why the war has lasted so long.
 
-**The Travelers** (Natsuko, Rensei, Gendo and Shizue are in the game, the others are planned). Eight wanderers of no house, heroes of the owner's earlier game, now about twelve years older: people in their prime with a hard road behind them, not old ones. They can be found and asked along, one at a time, mostly in optional battles. Nobody needs them to finish the game, none of them leads a chapter, and the story stays with the new heroes. They come with given names only, and with new lives, drawn anew but for the one or two features in the table that make them who they are; nothing of the world they came from comes along.
+**The Travelers** (Natsuko, Rensei, Gendo, Shizue and Haruki are in the game, the others are planned). Eight wanderers of no house, heroes of the owner's earlier game, now about twelve years older: people in their prime with a hard road behind them, not old ones. They can be found and asked along, one at a time, mostly in optional battles. Nobody needs them to finish the game, none of them leads a chapter, and the story stays with the new heroes. They come with given names only, and with new lives, drawn anew but for the one or two features in the table that make them who they are; nothing of the world they came from comes along.
 
 | Name | Age, about | Was | To be known by |
 |---|---|---|---|
@@ -102,6 +102,7 @@ Each hero has one art. It works once in a battle, is not an action, and needs no
 | Haruka | Second Wind | After moving, Haruka may move again. |
 | Rokuta | Hook and Line | A foe within 3 tiles cannot walk in its next phase. |
 | Sumire | Noted Grudge | Sumire's next attack this turn cannot miss and deals 4 more damage. |
+| Haruki | Ask Them to Wait | The next Toll comes 2 rounds later. |
 | Shizue | Once More, From the Left | A hero within 3 tiles who has already acted may move and act again. |
 | Gendo | The Evidence Is Clear | A foe within 4 tiles takes 3 more damage from each blow until its next turn. |
 | Rensei | My Place, I Think | Changes places with an ally within 3 tiles, and takes 4 less damage from each blow until your next turn. |
@@ -143,6 +144,7 @@ Battles that may be fought from camp, or left alone. `sides` in `Campaign.json` 
 | Side road | After | Who | Idea |
 |---|---|---|---|
 | The Fare Box | 2 | Rokuta, Nagi, Haruka, Itsuki | Fetch something from an island before the ford floods |
+| The Quiet Ones | 6 | Haruki, Jinpachi, Gorou, Haruka, Nagi | Light four grave lanterns that grave robbers stand on, and meet Haruki |
 | Tea With the Enemy | 7 | Shizue, Hatsu, Fumi, Rokuta, Suzu | Hold an island teahouse until a board game is over, and meet Shizue |
 | Nobody Leaves | 5 | Gendo, Kanae, Sumire, Gorou, Nagi | Search three places for clues, then catch the thief, and meet Gendo |
 | The Third Night | 6 | Rensei, Itsuki, Jinpachi, Haruka | Guard a palanquin nobody has looked into, and meet Rensei |

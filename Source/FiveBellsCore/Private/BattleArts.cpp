@@ -20,6 +20,8 @@ namespace FiveBells
 		{
 		case EArt::None:
 			return false;
+		case EArt::Hush:
+			return NextToll() != nullptr;
 		case EArt::Swift:
 			return U.bMoved; // there is nothing to give back before the first move
 		case EArt::Mend:
@@ -163,6 +165,12 @@ namespace FiveBells
 			M.Unit = Target;
 			M.Path = ShovePath(U, Units[Target]);
 			Units[Target].Pos = M.Path.Last();
+			break;
+		}
+		case EArt::Hush:
+		{
+			const FTollEvent* Next = NextToll();
+			Tolls[static_cast<int32>(Next - Tolls.GetData())].Round += Art.Amount;
 			break;
 		}
 		case EArt::Encore:
