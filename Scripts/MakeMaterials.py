@@ -217,6 +217,21 @@ def ground():
     finish(m)
 
 
+def figure():
+    """People: one painted sheet for face, hair and clothes."""
+    m = fresh("M_Figure")
+    m.set_editor_property("two_sided", True)
+    sheet = node(m, unreal.MaterialExpressionTextureSampleParameter2D, -900, 0, parameter_name="Sheet", texture=unreal.load_asset("/Engine/EngineResources/DefaultTexture"))
+    shade = number(m, "Shade", 1.0, 300)
+    out = node(m, unreal.MaterialExpressionMultiply, -400, 0)
+    LIB.connect_material_expressions(sheet, "RGB", out, "A")
+    LIB.connect_material_expressions(shade, "", out, "B")
+    wire(out, MP.MP_BASE_COLOR)
+    wire(number(m, "Roughness", 0.78, 400), MP.MP_ROUGHNESS)
+    wire(number(m, "Specular", 0.3, 500), MP.MP_SPECULAR)
+    finish(m)
+
+
 def painted():
     m = fresh("M_Painted")
     c = colour(m)
@@ -263,6 +278,6 @@ def mark():
     finish(m)
 
 
-for make in (ground, painted, water, glow, mark):
+for make in (ground, figure, painted, water, glow, mark):
     make()
 unreal.log("FiveBells materials done")

@@ -14,7 +14,7 @@ bool FPortraitTest::RunTest(const FString&)
 	FString Error;
 	TestTrue(TEXT("The campaign loads"), LoadCampaignData(Data, Error));
 	TSet<FString> Names = { TEXT("Chancellor Uzen") };
-	TSet<FString> Kinds;
+	TSet<FString> Kinds, Bodies;
 	for (const FString& Name : Data.Road())
 	{
 		FChapter Ch;
@@ -24,6 +24,10 @@ bool FPortraitTest::RunTest(const FString&)
 		{
 			for (const FUnit& U : *Units)
 			{
+				if (U.Move > 0 && U.Role != TEXT("Boat") && !U.bAlly)
+				{
+					Bodies.Add(U.Key.ToString().ToLower());
+				}
 				if (U.IsHero())
 				{
 					Names.Add(U.Name);
@@ -42,6 +46,15 @@ bool FPortraitTest::RunTest(const FString&)
 		TestTrue(Name, FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / Name.ToLower().Replace(TEXT(" "), TEXT("_")) + TEXT(".png")));
 	}
 	TestTrue(TEXT("There are foes to look for"), Kinds.Num() >= 12);
+	TestTrue(TEXT("and people to stand on the board"), Bodies.Num() >= 28);
+	for (const FString& Body : Bodies)
+	{
+		// Made by Scripts\MakeFigures.ps1.
+		for (const TCHAR* Kind : { TEXT(".fig"), TEXT(".png") })
+		{
+			TestTrue(Body + Kind, FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Figures") / Body + Kind));
+		}
+	}
 	for (const FString& Kind : Kinds)
 	{
 		TestTrue(Kind, FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / Kind + TEXT(".png")));

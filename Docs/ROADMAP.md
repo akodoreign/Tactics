@@ -24,13 +24,13 @@ Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the scr
 - [x] **19. Looks: real ground.** The board is one piece of land with slopes, banks and ragged borders, and water that laps at it. Tile lines are faint until a tile has to be chosen. Fuller trees, undergrowth, and shrines and graves that stay behind whoever stands there when the camera turns.
 - [x] **20. A longer road.** Side roads: battles to take from camp, or leave alone. The first three are The Fare Box, A Very Good Soup and Two Liars. In chapter 8 the lake drains, and the names on its stair have to be kept from the scrapers.
 - [x] **21. The five scrolls.** Earth, Water, Fire, Wind and Void, each found on a side road, handed out at camp and carried into battle. Two more side roads: Carry the Ember and An Empty Room.
+- [x] **23. Looks: real figures.** Everyone on the board is a person with a face, clothes and a weapon, and four of them ride, each made from the same formula as their portrait. A ring on the ground shows their side, and whoever has acted stands in the shade. Boats, lanterns, pots and a few guests are still plain pieces.
 
 ## Next: a finished game, growing as it goes
 The owner will play when the game feels finished, and is busy until then. So do not wait: take these from the top, one at a time, and finish each before the next. This is a marathon. The owner wants everything to expand along the way, the graphics too: start small and work up. After any change to rules, foes or chapters, send the squirrels (`Scripts\Squirrels.ps1`) and compare with [PLAYTEST.md](PLAYTEST.md).
 
 Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is small enough to push by itself. Look at the screenshots before and after, and compare the time a frame takes with the one under Known gaps.
 
-- [ ] **23. Looks: real figures.** People with human proportions, clothes and weapons in place of pawns, and a portrait marker over each hero.
 - [ ] **22. The Travelers.** Optional older recruits: see DESIGN.md. Make one, get them right, then the next.
 - [ ] **24. A company worth knowing.** Camp talks in a sensible order, more of them for the later heroes, and an ending page that depends on the bonds formed.
 - [ ] **25. Looks: movement.** Hair that moves, blinking, walking and striking, effects, light, and a small map in the corner.
@@ -57,6 +57,7 @@ Other ideas are parked in [IDEAS.md](IDEAS.md).
 - Those folders are read-only. Copy the code that is needed into this repository, with its notice, where it came from, and that it was changed.
 - Traveler is a fan project set in somebody else's world. Use its methods. Take no portraits, models, costumes, clans, crests or dialogue from it.
 - No Hunyuan or SDXL: nobody has checked their licences for a game that might be released. Keep the MIT and Apache-2.0 notices of anything from Photohuman or GNM.
+- A new person on the board: a line in `Scripts/MakeFigures.ps1` under their key in `Units.json`. Without a figure they are a plain wooden piece.
 - Pictures and models go through Git LFS, at sensible sizes.
 - Nothing is installed, bought or downloaded without the owner's word.
 

@@ -57,6 +57,7 @@ ABattleStage::ABattleStage()
 	// Our own materials, built by Scripts\MakeMaterials.py.
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> PaintedAsset(TEXT("/Game/Art/M_Painted.M_Painted"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> GroundAsset(TEXT("/Game/Art/M_Ground.M_Ground"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> FigureAsset(TEXT("/Game/Art/M_Figure.M_Figure"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> WaterAsset(TEXT("/Game/Art/M_Water.M_Water"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> GlowAsset(TEXT("/Game/Art/M_Glow.M_Glow"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> MarkAsset(TEXT("/Game/Art/M_Mark.M_Mark"));
@@ -67,6 +68,7 @@ ABattleStage::ABattleStage()
 	Plane = PlaneAsset.Object;
 	PaintedMaterial = PaintedAsset.Object;
 	GroundMaterial = GroundAsset.Object;
+	FigureMaterial = FigureAsset.Object;
 	WaterMaterial = WaterAsset.Object;
 	GlowMaterial = GlowAsset.Object;
 	MarkMaterial = MarkAsset.Object;
@@ -253,8 +255,8 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 	Figure.MaxHP = Unit.Stats.MaxHP;
 	Figure.Stance = Unit.Stance;
 	Figure.Root->SetRelativeLocation(Figure.Home);
-	// Heroes face east, everyone else faces west. Figures are modelled looking along +X.
-	Figure.Root->SetRelativeRotation(FRotator(0.f, Unit.Team == ETeam::Player ? 60.f : -120.f, 0.f));
+	// Heroes face east, everyone else faces west, and all a little towards the camera. Figures are modelled looking along +X.
+	Figure.Root->SetRelativeRotation(FRotator(0.f, Unit.Team == ETeam::Player ? 128.f : -128.f, 0.f));
 
 	USceneComponent* R = Figure.Root;
 	const FColor House = HouseColor(Unit.House);
@@ -265,6 +267,13 @@ void ABattleStage::AddFigure(const FUnit& Unit)
 	const FColor Team = Unit.bAlly ? FColor(60, 180, 160) : Unit.Team == ETeam::Player ? FColor(70, 120, 210) : Unit.Team == ETeam::Enemy ? FColor(190, 50, 44) : FColor(130, 80, 180);
 	const FColor Skin = Unit.Team == ETeam::Unrested ? FColor(190, 210, 200) : Wood;
 
+	if (AddPerson(Figure, Unit))
+	{
+		// A ring on the ground says whose side they are on.
+		Part(R, Cylinder, Team, FVector(0, 0, 1.2f), FVector(60, 60, 3));
+		Part(R, Cylinder, FColor(58, 50, 38), FVector(0, 0, 1.5f), FVector(50, 50, 3));
+		return;
+	}
 	Part(R, Cylinder, FColor(40, 28, 24), FVector(0, 0, 2), FVector(72, 72, 4)); // a turned base
 	Part(R, Cylinder, Team, FVector(0, 0, 5), FVector(66, 66, 6));
 	if (Unit.Role == TEXT("Soup pot"))
@@ -582,7 +591,12 @@ void ABattleStage::Sync(const FBattle& Battle)
 
 void ABattleStage::SetSpent(int32 Unit, bool bSpent)
 {
-	// A figure that has acted sits lower, like a piece pressed into its slot.
+	// Someone who has acted stands in the shade. A plain piece sits lower, as if pressed into its slot.
+	if (Figures[Unit].Skin)
+	{
+		Figures[Unit].Skin->SetScalarParameterValue(TEXT("Shade"), bSpent ? 0.5f : 1.35f);
+		return;
+	}
 	Figures[Unit].Root->SetRelativeScale3D(bSpent ? FVector(1.f, 1.f, 0.82f) : FVector::OneVector);
 }
 

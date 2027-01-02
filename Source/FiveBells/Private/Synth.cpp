@@ -10,7 +10,7 @@ namespace SynthParts
 	constexpr float PerSecond = FClip::Rate;
 
 	int32 FramesIn(float Seconds) { return FMath::RoundToInt32(Seconds * PerSecond); }
-	float Midi(int32 Note) { return 440.f * FMath::Pow(2.f, (Note - 69) / 12.f); }
+	float Midi(int32 Pitch) { return 440.f * FMath::Pow(2.f, (Pitch - 69) / 12.f); }
 
 	/** One partial of a struck thing: how high, how loud, how many seconds until it has faded by 60 dB. */
 	struct FPartial { float Ratio, Gain, Fade; };

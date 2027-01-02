@@ -24,6 +24,8 @@ struct FFigure
 
 	UPROPERTY()
 	TObjectPtr<USceneComponent> Root;
+	UPROPERTY()
+	TObjectPtr<UMaterialInstanceDynamic> Skin; // of a modelled person; none for a plain piece
 
 	FVector Home = FVector::ZeroVector;
 	int32 HP = 0;
@@ -145,6 +147,8 @@ private:
 	UPROPERTY()
 	TObjectPtr<UMaterialInstanceDynamic> LandSkin;
 	UPROPERTY()
+	TObjectPtr<UMaterialInterface> FigureMaterial;
+	UPROPERTY()
 	TObjectPtr<UMaterialInterface> WaterMaterial;
 	UPROPERTY()
 	TObjectPtr<UMaterialInterface> GlowMaterial;
@@ -186,6 +190,8 @@ private:
 	FLinearColor Tint = FLinearColor(1.f, 0.88f, 0.72f);
 	FLinearColor MoodTint = Tint;
 
+	/** A modelled person, if there is one: in BattleStageFigures.cpp. False leaves it to the plain wooden piece. */
+	bool AddPerson(FFigure& Figure, const FiveBells::FUnit& Unit);
 	void BuildTollBell();
 	void PlantTollFlags(const TArray<FIntPoint>& Tiles);
 	void SetMood(const FiveBells::FBattle& Battle);
