@@ -86,7 +86,7 @@ bool FStageSearchTest::RunTest(const FString&)
 		return false;
 	}
 	TArray<FBattleEvent> Out;
-	TestEqual(TEXT("Two clues"), B.GoalProgress(), FString(TEXT("Clues found: 0 of 2")));
+	TestEqual(TEXT("Two clues"), B.GoalProgress(), FString(TEXT("Found: 0 of 2")));
 	TestTrue(TEXT("Walk to one"), B.MoveUnit(0, FIntPoint(4, 1), Out));
 	const FBattleEvent* Found = Out.FindByPredicate([](const FBattleEvent& E) { return E.Type == EEvent::Gate; });
 	TestTrue(TEXT("It says what was found"), Found && Found->Text == TEXT("Found: a boot"));

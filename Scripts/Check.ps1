@@ -16,6 +16,6 @@ $Log = Get-ChildItem "$Root\Saved\Logs\FiveBells*.log" | Where-Object { Select-S
 $Lines = @(Select-String -Path $Log.FullName -Pattern 'LogFiveBells|Fatal error|Ensure condition' | ForEach-Object { $_.Line -replace '^\[[^\]]*\]\[[^\]]*\]', '' })
 $Lines
 $Taken = (Get-ChildItem "$Shots\*.png").Count
-Write-Output "tests exit $TestExit, play-through exit $TourExit, $Taken of 66 screenshots"
-if ($TestExit -ne 0 -or $TourExit -ne 0 -or $Taken -ne 66 -or ($Lines -match 'FAILED|Error|Fatal|Ensure')) { exit 1 }
+Write-Output "tests exit $TestExit, play-through exit $TourExit, $Taken of 68 screenshots"
+if ($TestExit -ne 0 -or $TourExit -ne 0 -or $Taken -ne 68 -or ($Lines -match 'FAILED|Error|Fatal|Ensure')) { exit 1 }
 exit 0

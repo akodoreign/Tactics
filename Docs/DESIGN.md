@@ -28,7 +28,7 @@ The lead is Arai Kanae. In the data and in saved games her id is still `sayo`, h
 
 **The law of the charm.** Every warrior carries a small brass charm. When it rings, comrades carry them off the field. Striking a retreating warrior is the one law nobody breaks. It is why the war has lasted so long.
 
-**The Travelers** (all but Sayo are in the game). Eight wanderers of no house, heroes of the owner's earlier game, now about twelve years older: people in their prime with a hard road behind them, not old ones. They can be found and asked along, one at a time, mostly in optional battles. Nobody needs them to finish the game, none of them leads a chapter, and the story stays with the new heroes. They come with given names only, and with new lives, drawn anew but for the one or two features in the table that make them who they are; nothing of the world they came from comes along.
+**The Travelers** (all eight are in the game). Eight wanderers of no house, heroes of the owner's earlier game, now about twelve years older: people in their prime with a hard road behind them, not old ones. They can be found and asked along, one at a time, mostly in optional battles. Nobody needs them to finish the game, none of them leads a chapter, and the story stays with the new heroes. They come with given names only, and with new lives, drawn anew but for the one or two features in the table that make them who they are; nothing of the world they came from comes along.
 
 | Name | Age, about | Was | To be known by |
 |---|---|---|---|
@@ -102,6 +102,7 @@ Each hero has one art. It works once in a battle, is not an action, and needs no
 | Haruka | Second Wind | After moving, Haruka may move again. |
 | Rokuta | Hook and Line | A foe within 3 tiles cannot walk in its next phase. |
 | Sumire | Noted Grudge | Sumire's next attack this turn cannot miss and deals 4 more damage. |
+| Sayo | Drink It All | An ally within 3 tiles, or Sayo, gets all their HP back and can walk again. |
 | Tamotsu | Let Us Be Reasonable | A foe within 3 tiles with half its HP or less, and who is not a captain, goes home. |
 | Mitsue | This Way, Please | A foe within 4 tiles walks over to stand beside Mitsue. |
 | Haruki | Ask Them to Wait | The next Toll comes 2 rounds later. |
@@ -151,6 +152,7 @@ Battles that may be fought from camp, or left alone. `sides` in `Campaign.json` 
 | Nobody Leaves | 5 | Gendo, Kanae, Sumire, Gorou, Nagi | Search three places for clues, then catch the thief, and meet Gendo |
 | The Third Night | 6 | Rensei, Itsuki, Jinpachi, Haruka | Guard a palanquin nobody has looked into, and meet Rensei |
 | A Bowl of Noodles | 3 | Natsuko, Sumire, Nagi | Fight in a wrestling ring with a moat, and meet Natsuko |
+| What the River Took | 2 | Sayo, Nagi, Rokuta, Gorou, Itsuki | Find three medicine chests in a marsh, and meet Sayo |
 | The Wedding Gifts | 3 | Tamotsu, Kanae, Nagi, Haruka, Sumire | Bring two of three carts to a wedding, and meet Tamotsu |
 | A Full House | 4 | Mitsue, Sumire, Itsuki, Rokuta, Hatsu | Take a book out of a theatre whose whole audience is armed, and meet Mitsue |
 | A Very Good Soup | 4 | Hatsu, Gorou, Fumi, Rokuta, Itsuki | Guard three pots from every side at once, the hungry dead included |

@@ -2,6 +2,7 @@
   "chapters": ["Chapter01", "Chapter02", "Chapter03", "Chapter04", "Chapter05", "Chapter06", "Chapter07", "Chapter08", "Chapter09", "Chapter10"],
   "sides": [
     { "chapter": "Side01", "after": "Chapter02", "text": "Rokuta would like to mention a small matter of a stolen fare box. Four go." },
+    { "chapter": "Side13", "after": "Chapter02", "text": "A barge has gone down with medicine for a sick village aboard. The woman who was sailing it is already swimming. Five go." },
     { "chapter": "Side06", "after": "Chapter03", "text": "A woman at the crossroads will wrestle anyone for a bowl of noodles. Somebody has bet a great deal that she loses. Three go." },
     { "chapter": "Side12", "after": "Chapter03", "text": "Two villages that hate each other are having a wedding. The gifts are late, and so is the man who talked them into it. Five go." },
     { "chapter": "Side02", "after": "Chapter04", "text": "Hatsu is feeding the miners tonight, and the whole valley can smell it. Five go." },
@@ -15,6 +16,19 @@
     { "chapter": "Side05", "after": "Chapter08", "text": "Orie knows a room in the tower that nobody talks about. Only two fit through the door." }
   ],
   "talks": [
+    { "pair": ["barge_sayo", "fumi"], "lines": [
+      { "who": "Tomoshibi Fumi", "text": "What is in this one?" },
+      { "who": "Sayo", "text": "Willow, ginger, and a root my mother called the apology, because of how it tastes." },
+      { "who": "Tomoshibi Fumi", "text": "I tell mine it will not hurt." },
+      { "who": "Sayo", "text": "I tell mine it will be horrid, and then it is only bad, and they are so pleased. Would you like to swap patients? Yours are too trusting, and mine bite." }
+    ] },
+    { "pair": ["barge_sayo", "rensei"], "lines": [
+      { "who": "Sayo", "text": "Arm." },
+      { "who": "Rensei", "text": "It is nothing." },
+      { "who": "Sayo", "text": "You have said that since you were seventeen. It was not nothing then, either. Arm." },
+      { "who": "Rensei", "text": "... You have got better at the knots." },
+      { "who": "Sayo", "text": "You have given me twelve years of practice. Hold still, or I shall make it a pretty one." }
+    ] },
     { "pair": ["tamotsu", "rokuta"], "lines": [
       { "who": "Shiomi Rokuta", "text": "Forty for the pair, and I carry them to the river." },
       { "who": "Tamotsu", "text": "Forty! For those? My friend. Thirty, and you tell me how your mother is." },
@@ -340,7 +354,8 @@
       { "hero": "shizue", "text": "Shizue taught the foundry children to play. By spring nobody over the age of nine could beat them, and she had never looked happier to lose." },
       { "hero": "haruki", "text": "Haruki stayed a while with the names on the stair, and read them aloud. He says the last of them said thank you, and asked about the weather." },
       { "hero": "mitsue", "text": "Mitsue opened a new play that autumn, about a foundry. She played the chancellor herself, and was so sorry for him that people wept." },
-      { "hero": "tamotsu", "text": "Tamotsu got all six houses to sign one sheet of paper. It was a soup recipe. It was, he says, a start." }
+      { "hero": "tamotsu", "text": "Tamotsu got all six houses to sign one sheet of paper. It was a soup recipe. It was, he says, a start." },
+      { "hero": "barge_sayo", "text": "Sayo built a new barge. It carries rice down, and medicine up, and anyone at all who looks as if they have not been sleeping." }
     ],
     "last": "Five Bells was the old name for the realm. The children, who have only ever counted six, find that very funny."
   }

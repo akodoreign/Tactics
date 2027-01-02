@@ -56,6 +56,9 @@
   "tamotsu":  { "name": "Tamotsu", "role": "Trader", "house": "Travelers", "traveler": true, "stats": [27,8,7,5,7,5,5], "growth": [95,50,40,30,45,40], "weapon": { "name": "Walking staff", "might": 6, "hit": 85, "crit": 0, "range": [1,2] },
                 "art": { "name": "Let Us Be Reasonable", "kind": "parley", "range": 3, "text": "A foe within 3 tiles with half its HP or less, and who is not a captain, goes home." } },
 
+  "barge_sayo": { "name": "Sayo", "role": "Herbalist", "house": "Travelers", "traveler": true, "stats": [20,6,7,7,3,7,5], "growth": [70,45,45,45,25,55], "wader": true, "weapon": { "name": "Barge pole", "might": 4, "hit": 90, "crit": 0, "range": [1,2], "heals": true },
+                "art": { "name": "Drink It All", "kind": "cure", "range": 3, "text": "An ally within 3 tiles, or Sayo, gets all their HP back and can walk again." } },
+
   "levy":     { "name": "Levy", "temper": "steadfast",     "role": "Spear",  "house": "Raiders", "stats": [20,6,4,5,4,1,5], "growth": [70,40,30,30,30,15], "weapon": { "name": "Levy spear", "might": 7, "hit": 80, "crit": 0 } },
   "archer":   { "name": "Archer", "temper": "wary",   "role": "Bow",    "house": "Raiders", "stats": [17,5,6,6,3,2,5], "growth": [60,40,45,40,20,20], "weapon": { "name": "Short bow", "might": 7, "hit": 80, "crit": 0, "range": [2,2] } },
   "warden":   { "name": "Warden", "temper": "steadfast",   "role": "Maul",   "house": "Raiders", "stats": [24,7,4,3,6,0,4], "growth": [100,50,25,15,45,10], "weapon": { "name": "Maul", "might": 8, "hit": 70, "crit": 0 },

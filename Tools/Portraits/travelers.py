@@ -388,3 +388,61 @@ class Tamotsu(Person):
             t = np.linspace(0, 2 * np.pi, 25)
             body.sheet(np.stack((np.stack((at[0] + 0 * t, at[1] + .62 * np.cos(t), at[2] + .62 * np.sin(t)), 1), np.stack((at[0] + .12 + 0 * t, at[1] + .17 * np.cos(t), at[2] + .17 * np.sin(t)), 1))), (226, 184, 92) if i % 2 else (196, 142, 92), at - (3, 0, 0))
         self.charm(body, 90.2)
+
+
+class Sayo(Person):
+    """A herbalist of thirty, born on a rice barge: long brown hair with a full fringe, freckles, and the look of somebody who has already noticed your cough. (Kanae's id in the game is `sayo`. This one's is `barge_sayo`.)"""
+    SKIN, SHADE = np.array((240., 200., 168.)), np.array((194., 130., 104.))
+    SKULL = jaw(.02, .02, .05)
+    FORM = nose(.02, -.04, .0)
+    SCALP, INK = (66, 44, 34), (40, 26, 24)
+    HAIR = tones((124, 86, 62), (100, 68, 50), (83, 55, 41), (60, 39, 30), (45, 29, 23))
+    HAIR_INK, SHINE = (30, 18, 15), {"light": ((220, 176, 138), .55)}
+    HAIRLINE = PLAIN_LINE
+    EYES = (34, 62, 66), (84, 142, 142), (48, 88, 92), (176, 222, 214)
+    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = 1.14, .90, -.06, .92, .58
+    BROW, BROW_WIDE, BROW_COLOR, UNEVEN = ((1.05, 109.15), (2.2, 109.85), (3.6, 110.05), (4.85, 109.4)), (.10, .26, .26, .16, .02), (78, 52, 40), .25
+    BLUSH, FRINGE = ((238, 142, 118), .38), 110.3
+    MOUTH = ((1.15, 103.82), (.50, 103.44), (-.50, 103.42), (-1.15, 103.72))
+
+    def marks(self, c):
+        dice = np.random.default_rng(21)
+        for _ in range(64):
+            z, y = dice.normal(0, 2.2), 105.55 + dice.normal(0, .36)
+            if .45 < abs(z) < 4.5:
+                c.fill(oval(z, y, *dice.uniform(.05, .09, 2), 14), (190, 122, 88), .008, .75)
+
+    def make_hair(self):
+        on, hair = self.lie.on, self.start_hair(251)
+        for i, turn in enumerate(np.arange(62, 300, 13)):       # down her back, loose
+            hair.fall(on(turn, 99.5, 1.0), .78, 2.0, .60, off=.46 + .12 * (i % 2), tone="light" if i % 2 else "plain", strands=0, root=.6, taper=.8, waist=.95)
+        for s in (1, -1):
+            for turn, low, x in ((58, 92.5, 3.6), (70, 91.0, 2.0), (84, 90.5, .2), (102, 90.0, -2.2)):
+                hair.sweep(((s * 10, 117.2, .1), (s * turn * .7, 115.4, .46), (s * turn, 111.0, .62), (s * turn, 105.0, .70), (s * turn, 99.5, .9)), 1.7, .5, "light" if turn % 4 else "plain", rows=46, root=.35, taper=.9, waist=.9, end=(x, low, s * 7.4))
+        for s in (1, -1):                                       # and forward over both shoulders, tied loosely near the ends
+            self.tail(hair, np.array((.6, 103.5, s * 6.6)), ((0, 0, 0), (3.4, -4.6, s * .7), (6.4, -9.0, s * .1), (7.6, -14.0, -s * .7), (7.2, -19.5, -s * 1.2)), .95, 12, 1.25, 31 + s)
+        part = on(-3, 116.6, .2)
+        self.fringe(hair, part, tuple((turn, 109.3 + .35 * (i % 3) - .012 * abs(turn), 1.3, .34 + .13 * (i % 2), .03 * (-1) ** i) for i, turn in enumerate(range(-44, 50, 11))), .5)
+        return hair
+
+    def dress(self, body):
+        robe, apron = (212, 194, 152), (70, 94, 128)
+        self.robe(body, robe)
+        self.collar(body, (250, 246, 236), apron, robe)
+        z, y = np.linspace(-5.0, 5.0, 31), np.linspace(91.6, 78.6, 24)
+        body.sheet(np.array([[self.on_trunk(u, h, 1.2) for u in z] for h in y]), apron, (0, 86, 0))
+        for s in (1, -1):
+            self.band(body, ((s * 3.6, 96.8, 1.1), (s * 4.4, 94.0, 1.2), (s * 4.7, 91.2, 1.25)), .9, .2, apron)
+        top = [self.on_trunk(u, 91.6, 1.3) for u in z]
+        body.rod(top, .2, (238, 228, 206), 8)
+        dice = np.random.default_rng(12)
+        for i in range(15):                                     # cuttings in the top of her apron
+            a = self.on_trunk(-3.9 + .15 * i, 90.8, 1.5)
+            b = a + np.array((.25, dice.uniform(2.0, 3.4), dice.uniform(-.7, .7)))
+            green = ((96, 142, 74), (124, 164, 84), (74, 120, 78))[i % 3]
+            body.rod([a, (a + b) / 2 + (.15, 0, 0), b], .10, green, 6)
+            if i % 2:
+                body.rod([b - (0, .55, 0), b + (.05, .35, 0)], .30, ((214, 196, 236), (250, 236, 180))[i % 4 // 2], 8)
+            else:
+                body.rod([(a + b) / 2, (a + b) / 2 + (.1, .7, .6 * (-1) ** (i // 2))], .22, green, 7)
+        self.charm(body, 93.4)

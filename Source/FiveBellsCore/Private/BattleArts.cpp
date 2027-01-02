@@ -6,7 +6,7 @@ namespace FiveBells
 {
 	bool FArt::NeedsTarget() const
 	{
-		return Kind == EArt::Pin || Kind == EArt::Shove || Kind == EArt::Swap || Kind == EArt::Expose || Kind == EArt::Encore || Kind == EArt::Lure || Kind == EArt::Parley;
+		return Kind == EArt::Pin || Kind == EArt::Shove || Kind == EArt::Swap || Kind == EArt::Expose || Kind == EArt::Encore || Kind == EArt::Lure || Kind == EArt::Parley || Kind == EArt::Cure;
 	}
 
 	bool FBattle::CanUseArt(int32 Id) const
@@ -33,6 +33,7 @@ namespace FiveBells
 		case EArt::Encore:
 		case EArt::Lure:
 		case EArt::Parley:
+		case EArt::Cure:
 			return ArtTargets(Id).Num() > 0;
 		default:
 			return true;
@@ -54,6 +55,17 @@ namespace FiveBells
 			for (const FUnit& X : Units)
 			{
 				if (X.Id != Id && X.IsActive() && X.Team == U.Team && X.Move > 0 && Distance(X.Pos, U.Pos) <= U.Art.Range && Fits(X, U.Pos) && Fits(U, X.Pos))
+				{
+					Out.Add(X.Id);
+				}
+			}
+			return Out;
+		}
+		if (U.Art.Kind == EArt::Cure)
+		{
+			for (const FUnit& X : Units)
+			{
+				if (X.IsActive() && X.Team == U.Team && X.Move > 0 && X.HP < X.Stats.MaxHP && Distance(X.Pos, U.Pos) <= U.Art.Range)
 				{
 					Out.Add(X.Id);
 				}
@@ -193,6 +205,18 @@ namespace FiveBells
 			M.Unit = Target;
 			M.Path = ShovePath(U, Units[Target]);
 			Units[Target].Pos = M.Path.Last();
+			break;
+		}
+		case EArt::Cure:
+		{
+			FUnit& X = Units[Target];
+			FBattleEvent& H = Out.AddDefaulted_GetRef();
+			H.Type = EEvent::Heal;
+			H.Unit = Id;
+			H.Target = Target;
+			H.Amount = X.Stats.MaxHP - X.HP;
+			X.HP = X.Stats.MaxHP;
+			X.bPinned = false;
 			break;
 		}
 		case EArt::Parley:

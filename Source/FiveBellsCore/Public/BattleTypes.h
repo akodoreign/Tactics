@@ -72,7 +72,8 @@ namespace FiveBells
 		Encore, // a friend who has acted may move and act again
 		Hush, // the next Toll comes later
 		Lure, // a foe comes to stand beside this hero
-		Parley // a tired foe, but no captain, goes home
+		Parley, // a tired foe, but no captain, goes home
+		Cure // a friend is made whole
 	};
 
 	/** A scroll that teaches a way of fighting. Whoever carries it fights that way. */

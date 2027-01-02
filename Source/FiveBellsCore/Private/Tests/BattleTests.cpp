@@ -667,6 +667,14 @@ bool FArtsTest::RunTest(const FString&)
 	B.Grid.Tiles[B.Grid.Index(Mine)] = ETerrain::Wall;
 	TestFalse(TEXT("Nobody is put where they cannot stand"), B.CanUseArt(0));
 
+	B = With(EArt::Cure, 0, 3);
+	TestFalse(TEXT("Nobody is ill"), B.CanUseArt(0));
+	AddAlly(B, FIntPoint(0, 2)).HP = 1;
+	B.Units[2].bPinned = true;
+	TestFalse(TEXT("Cure is not for foes"), B.UseArt(0, 1, Out));
+	TestTrue(TEXT("Cure"), B.UseArt(0, 2, Out));
+	TestTrue(TEXT("makes a friend whole"), B.Units[2].HP == B.Units[2].Stats.MaxHP && !B.Units[2].bPinned);
+
 	B = With(EArt::Parley, 0, 3);
 	B.Units[1].bLeader = false;
 	B.Units[1].HP = B.Units[1].Stats.MaxHP / 2 + 1;

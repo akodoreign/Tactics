@@ -1303,7 +1303,7 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 					Stage->SetSpent(Event.Target, false);
 				}
 				Stage->Burst(EMote::Dust, Stage->Figures[Event.Target].Home + FVector(0, 0, 8), 14);
-				Float(Event.Target, U.Art.Kind == EArt::Pin ? TEXT("Pinned") : U.Art.Kind == EArt::Parley ? TEXT("Persuaded") : U.Art.Kind == EArt::Lure ? TEXT("Lured") : U.Art.Kind == EArt::Encore ? TEXT("Acts again") : U.Art.Kind == EArt::Expose ? TEXT("Exposed") : U.Art.Kind == EArt::Swap ? TEXT("Changes places") : TEXT("Pushed"), Note);
+				Float(Event.Target, U.Art.Kind == EArt::Pin ? TEXT("Pinned") : U.Art.Kind == EArt::Cure ? TEXT("Made whole") : U.Art.Kind == EArt::Parley ? TEXT("Persuaded") : U.Art.Kind == EArt::Lure ? TEXT("Lured") : U.Art.Kind == EArt::Encore ? TEXT("Acts again") : U.Art.Kind == EArt::Expose ? TEXT("Exposed") : U.Art.Kind == EArt::Swap ? TEXT("Changes places") : TEXT("Pushed"), Note);
 			}
 		}
 		return EventTime > 0.9f;
@@ -1980,7 +1980,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		{
 			if (!Campaign.OpenSides(Data).Contains(TouredSides))
 			{
-				Check(TEXT("the side roads were open"), TouredSides == 11);
+				Check(TEXT("the side roads were open"), TouredSides == 12);
 				ShotStep = 30;
 				ShotClock = 0.f;
 				break;
@@ -2000,7 +2000,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 	case 92: // the first place to search, as it looks once somebody has
 		if (ShotClock > 2.5f)
 		{
-			Shot(TEXT("14f_clue"));
+			Shot(*FString::Printf(TEXT("14f_%s"), *ChapterName));
 			ShotStep = 91;
 			ShotClock = 3.f;
 		}

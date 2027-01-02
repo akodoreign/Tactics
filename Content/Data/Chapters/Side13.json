@@ -1,0 +1,62 @@
+{
+  "title": "Side Road: What the River Took",
+  "harsh_levels": 3,
+  "merciless_levels": 8,
+  "objective": "Find the three medicine chests in the marsh",
+  "goal": { "type": "seize", "tiles": [[4,4],[10,1],[12,5]],
+    "clues": ["willow bark, and it is dry", "ginger, enough for forty", "the apology root, smelling as it should"] },
+  "reward_rounds": 6,
+  "map": [
+    "F..H.....~~...F",
+    "......~~~~~~...",
+    "..F..~~WW~~~...",
+    ".....~WWWW~~.F.",
+    "...~~~WWWW~~...",
+    "..~~~~~WW~~~~..",
+    "F..~~~~~~~~~...",
+    ".....~~..~~....",
+    "..F....==....F.",
+    "......F==F.....",
+    "FFF....==...FFF"
+  ],
+  "heroes": [
+    { "unit": "barge_sayo", "at": [7,8], "level": 3, "stance": "tide" },
+    { "unit": "nagi",   "at": [6,8], "level": 3, "stance": "tide" },
+    { "unit": "rokuta", "at": [9,8], "level": 3, "stance": "tide" },
+    { "unit": "gorou",  "at": [7,9], "level": 3 },
+    { "unit": "itsuki", "at": [8,9], "level": 3, "stance": "wind" }
+  ],
+  "foes": [
+    { "unit": "wrecker",  "at": [4,4],  "level": 3, "mode": "hold", "name": "River Picker" },
+    { "unit": "archer",   "at": [3,2],  "level": 2, "stance": "wind", "mode": "guard", "radius": 3 },
+    { "unit": "wrecker",  "at": [12,5], "level": 3, "stance": "wind", "mode": "hold", "name": "River Picker" },
+    { "unit": "levy",     "at": [13,4], "level": 2, "mode": "guard", "radius": 3 },
+    { "unit": "wrecker",  "at": [10,1], "level": 4, "stance": "tide", "mode": "hold", "name": "River Picker" },
+    { "unit": "archer",   "at": [12,1], "level": 2, "mode": "guard", "radius": 3 },
+    { "unit": "levy",     "at": [5,6],  "level": 2, "stance": "tide", "mode": "charge", "name": "River Picker" },
+    { "unit": "levy",     "at": [14,8], "level": 2, "stance": "wind", "mode": "hold", "charge_round": 2 }
+  ],
+  "unrested_level": 2,
+  "tolls": [
+    { "round": 3, "effect": "rising_tide", "tiles": [[5,7],[6,7],[9,7],[10,7]] },
+    { "round": 6, "effect": "turning" },
+    { "round": 9, "effect": "deep_ring" }
+  ],
+  "intro": [
+    { "who": "Sayo", "text": "Three chests, lacquered, about so wide. Hello! I am Sayo. Forty people upriver have the shaking fever, and my boat is underneath that duck." },
+    { "who": "Shiomi Rokuta", "text": "You ran a loaded rice barge through this marsh at low water?" },
+    { "who": "Sayo", "text": "I was born on one, in this marsh, at low water. It was going beautifully until somebody put a chain across it." },
+    { "who": "Shiomi Nagi", "text": "They are standing on your chests." },
+    { "who": "Sayo", "text": "Then they have wet feet, and they will be ill by Thursday. I have said so. They threw a hook at me. Shall we?" }
+  ],
+  "victory": [
+    { "who": "Sayo", "text": "Dry as toast. Good lacquer. My father always said never to be mean with the lacquer." },
+    { "who": "Ishigane Gorou", "text": "One of those gentlemen is sneezing, miss." },
+    { "who": "Sayo", "text": "I heard. Here, one spoon, mornings. Tell him it is horrid. And you, with the bandage you did yourself. Who taught you that knot?" },
+    { "who": "Kurehana Itsuki", "text": "It is perfectly adequate." },
+    { "who": "Sayo", "text": "It is a bow. You have tied your arm up like a parcel. No, I had better come along. I will catch you up when the village is well. I am very fast on a river." }
+  ],
+  "defeat": [
+    { "who": "Sayo", "text": "Out, out of the water, everybody, blankets. The chests float. So do we, mostly. Drink this, and then we will go and ask them again." }
+  ]
+}

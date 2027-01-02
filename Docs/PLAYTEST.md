@@ -153,4 +153,8 @@ Beginners ran into a wall on the first side road they met, so The Fare Box and T
 
 600 campaigns with Tamotsu's side road, The Wedding Gifts. Won at the first try: Steady 100%, Harsh 60 to 100%, Merciless 60 to 100%. Hoarder, who waits behind the line, does worst on Harsh: the carts do not wait.
 
+## 1 January 2027: Sayo
+
+600 campaigns with Sayo's side road, What the River Took. Won at the first try: Steady 97 to 100%, Harsh 57 to 100%, Merciless 3 to 70%. She is a second healer from Chapter 3 on, and Natsuko's side road became easier for it: Acorn now wins that 83% on Steady, up from 60%.
+
 These are simulations. They say who wins, not whether it is fun.

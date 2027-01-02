@@ -257,6 +257,13 @@ namespace FiveBells
 							Target = X.Id;
 						}
 						break;
+					case EArt::Cure: // whoever has lost the most
+						if (Foes.Contains(X.Id) && 0.5f * (X.Stats.MaxHP - X.HP) > Worth)
+						{
+							Worth = 0.5f * (X.Stats.MaxHP - X.HP);
+							Target = X.Id;
+						}
+						break;
 					case EArt::Parley: // whoever would still take the most blows
 						if (Foes.Contains(X.Id) && X.HP >= 6 && 4.f + X.HP * 0.4f > Worth)
 						{

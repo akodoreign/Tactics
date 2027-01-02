@@ -12,7 +12,7 @@ $People = [ordered]@{
     levy = 'foes Levy spear'; archer = 'foes Archer bow'; warden = 'foes Warden maul'; outrider = 'foes Outrider lance --mounted'; wrecker = 'foes Wrecker hook'; smoke = 'foes Smoke censer'
     skirmisher = 'foes Skirmisher bow --mounted'; reeve = 'foes Reeve halberd'; sealbow = 'foes Sealbow bow'; ridge_guard = 'foes RidgeGuard maul'; ridge_captain = 'foes RidgeCaptain halberd'
     tide_spear = 'foes TideSpear spear'; tide_captain = 'foes TideCaptain spear'; silk_bow = 'foes SilkBow bow'; silk_captain = 'foes SilkCaptain sword'; unrested = 'foes Unrested none'
-    natsuko = 'travelers Natsuko fists'; rensei = 'travelers Rensei long'; gendo = 'travelers Gendo notes'; shizue = 'travelers Shizue fan'; haruki = 'travelers Haruki silent'; mitsue = 'travelers Mitsue parasol'; tamotsu = 'travelers Tamotsu pack'
+    natsuko = 'travelers Natsuko fists'; rensei = 'travelers Rensei long'; gendo = 'travelers Gendo notes'; shizue = 'travelers Shizue fan'; haruki = 'travelers Haruki silent'; mitsue = 'travelers Mitsue parasol'; tamotsu = 'travelers Tamotsu pack'; barge_sayo = 'travelers Sayo herbs'
 }
 $Python = if ($env:PORTRAIT_PYTHON) { $env:PORTRAIT_PYTHON } else { (Get-Command python).Source }
 $Blender = if ($env:BLENDER) { $env:BLENDER } else { Get-ChildItem "$env:LOCALAPPDATA\Programs\Blender\*\blender.exe", "$env:ProgramFiles\Blender Foundation\*\blender.exe" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName }

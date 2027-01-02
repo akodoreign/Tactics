@@ -25,7 +25,7 @@ ROBES = "parasol", "silent", "fan", "lantern", "slips", "brush", "censer", "none
 HANDS = {                                                   # where the hands are: right (-z), left (+z)
     "bow": ((3.5, 84, -7.5), (17, 84, 8.5)), "spear": ((12, 79, -12.5), (7, 72, 11.5)), "harpoon": ((12, 79, -12.5), (7, 72, 11.5)), "hook": ((12, 79, -12.5), (7, 72, 11.5)),
     "halberd": ((12, 76, -12.5), (8, 72, 11.5)), "club": ((12, 74, -12.5), (6, 72, 12)), "maul": ((12, 74, -12.5), (6, 72, 12.5)), "sword": ((13, 74, -12.5), (6, 73, 12)),
-    "pack": ((12, 77, -12.5), (9, 73, 9.5)), "parasol": ((13, 78, -12.5), (8, 73, 9.5)), "silent": ((12, 76, -12), (9, 74, 9)), "fan": ((13, 82, -11.5), (9, 74, 9.5)), "notes": ((12.5, 75, -12), (13.5, 80, 6.5)), "long": ((14, 75, -2.2), (12.5, 71, 2.0)), "chime": ((13, 75, -12.5), (9, 78, 10)), "knives": ((12, 77, -13), (12, 77, 13)), "fists": ((13, 82, -9), (15, 78, 9)), "shield": ((8, 73, -11.5), (13, 70, 5)),
+    "herbs": ((12, 78, -12.5), (12, 72, 9.5)), "pack": ((12, 77, -12.5), (9, 73, 9.5)), "parasol": ((13, 78, -12.5), (8, 73, 9.5)), "silent": ((12, 76, -12), (9, 74, 9)), "fan": ((13, 82, -11.5), (9, 74, 9.5)), "notes": ((12.5, 75, -12), (13.5, 80, 6.5)), "long": ((14, 75, -2.2), (12.5, 71, 2.0)), "chime": ((13, 75, -12.5), (9, 78, 10)), "knives": ((12, 77, -13), (12, 77, 13)), "fists": ((13, 82, -9), (15, 78, 9)), "shield": ((8, 73, -11.5), (13, 70, 5)),
     "lantern": ((11, 75, -11.5), (9, 73, 8)), "slips": ((13, 80, -11), (8, 74, 10)), "brush": ((11, 75, -11.5), (8, 74, 8)), "censer": ((13, 77, -11), (7, 73, 10)),
     "lance": ((11, 74, -12), (11, 72, 6)), "none": ((6, 68, -11), (6, 68, 11))}
 HEAD = 1.16                                                 # from above, faces need to be a little larger than life
@@ -98,6 +98,23 @@ def arm(body, h, free, kind):
         body.rod([h + (-1.2, -2.6, 0), h + (1.0, 2.2, 0)], .7, (60, 42, 50), 9)
         body.rod([h + (.95, 2.1, 0), h + (1.25, 2.75, 0)], 1.5, BRASS, 12)
         blade(body, h + (1.2, 2.7, 0), (.42, .9, 0), (.9, -.42, 0), 27, 1.5, STEEL)
+    elif kind == "herbs":                                   # a barge pole, and a basket of green things on the other arm
+        end, _ = pole(-44, 40, (.04, 1, -.03), .62, (176, 156, 96))
+        for k in (-20, 2, 24):
+            body.rod([h + (.04 * k, k, -.03 * k), h + (.04 * k, k + .9, -.03 * k)], .8, (140, 120, 70), 9)
+        t, k = np.linspace(0, 2 * np.pi, 31), np.linspace(0, 1, 7)[:, None]
+        at = free + (1.5, -7.5, 1.)
+        r = 4.2 + 1.9 * k ** .7
+        body.sheet(np.stack(np.broadcast_arrays(at[0] + r * np.cos(t), at[1] + 5.4 * k, at[2] + r * np.sin(t)), -1), (190, 148, 92), at + (0, 3, 0))
+        body.rod(np.stack((at[0] + 6.1 * np.cos(t), at[1] + 5.4 + 0 * t, at[2] + 6.1 * np.sin(t)), 1), .5, (150, 110, 66), 8)
+        u = np.linspace(0, np.pi, 15)
+        body.rod(np.stack((at[0] + 0 * u, at[1] + 5.4 + 6.0 * np.sin(u), at[2] + 6.0 * np.cos(u)), 1), .45, (150, 110, 66), 8)
+        dice = np.random.default_rng(6)
+        for i in range(26):
+            a, far = dice.uniform(0, 2 * np.pi), 4.8 * np.sqrt(dice.uniform())
+            low = at + (far * np.cos(a), 3.6, far * np.sin(a))
+            out = np.array((np.cos(a), 0, np.sin(a)))
+            blade(body, low, out * far * .12 + (0, 1, 0), np.cross(out, (0, 1, 0)), dice.uniform(3.6, 6.2), .75, ((96, 142, 74), (124, 164, 84), (74, 120, 78), (206, 190, 226))[i % 7 % 4], .18)
     elif kind == "pack":                                    # a tall staff, and a shop on his back
         end, _ = pole(-44, 27, (.03, 1, 0), .8)
         body.rod([end, end + (0, 1.6, 0)], 1.2, BRASS, 10)

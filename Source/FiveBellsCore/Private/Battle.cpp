@@ -256,7 +256,7 @@ namespace FiveBells
 		case EGoal::TakeAndEscape:
 			return Holder == INDEX_NONE ? Goal.ItemName + TEXT(": end a move on it to take it")
 				: Units[Holder].Name + (Outcome == EOutcome::Victory ? TEXT(" got away with ") : TEXT(" must reach an exit with ")) + Goal.ItemName;
-		case EGoal::Seize:   return FString::Printf(TEXT("%s: %d of %d"), Goal.Clues.Num() > 0 ? TEXT("Clues found") : TEXT("Gates open"), Lit.Num(), GoalNeed());
+		case EGoal::Seize:   return FString::Printf(TEXT("%s: %d of %d"), Goal.Clues.Num() > 0 ? TEXT("Found") : TEXT("Gates open"), Lit.Num(), GoalNeed());
 		case EGoal::DefeatTogether:
 			return FString::Printf(TEXT("Captains out: %d of %d"), LeadersOut, GoalNeed())
 				+ (FirstOut > 0 && Outcome == EOutcome::Ongoing ? FString::Printf(TEXT("     Rounds left before they come back: %d"), FirstOut + Goal.Within - Round) : FString());
