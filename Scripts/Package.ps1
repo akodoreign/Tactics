@@ -31,13 +31,20 @@ if (Test-Path $User) { Remove-Item -Recurse -Force $User -Confirm:$false }
 New-Item -ItemType Directory -Force "$User\Saved" | Out-Null
 [IO.File]::WriteAllText("$User\Saved\Settings.json", '{"master_volume": 1, "music_volume": 10, "effects_volume": 10}')
 $Failed = $false
-foreach ($Run in 'first', 'second') {
+foreach ($Run in 'first', 'second', 'every') {
     $Result = "$User\$Run.txt"
     $Arguments = @("`"-UserDir=$User`"", "`"-ReleaseCheck=$Result`"", '-RenderOffScreen', '-windowed', '-ResX=1600', '-ResY=900', '-unattended')
+    $Most = 5
+    if ($Run -eq 'every') {
+        # Every chapter and side road, played by itself. In a folder of its own, for a game without a save.
+        New-Item -ItemType Directory -Force "$User\Every\Saved" | Out-Null
+        $Arguments = @("`"-UserDir=$User\Every`"", '-EveryBattle') + $Arguments[1..($Arguments.Count - 1)]
+        $Most = 25
+    }
     $Game = Start-Process $Exe $Arguments -PassThru
-    if (-not $Game.WaitForExit(300000)) {
+    if (-not $Game.WaitForExit($Most * 60000)) {
         taskkill /PID $Game.Id /T /F | Out-Null
-        Write-Output "The $Run run did not finish in 5 minutes and was stopped."
+        Write-Output "The $Run run did not finish in $Most minutes and was stopped."
         $Failed = $true
     }
     Write-Output "--- $Run run, exit $($Game.ExitCode)"

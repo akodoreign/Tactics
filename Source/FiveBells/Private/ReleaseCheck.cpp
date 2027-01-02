@@ -137,9 +137,46 @@ void UReleaseCheck::Tick(float DeltaTime)
 		Shot(TEXT("title.png"));
 		Next();
 		break;
+	case 20: // every battle there is, one after the other, until somebody has won it
+		if (Game->Screen == EScreen::Story)
+		{
+			Game->NextLine();
+		}
+		else if (Game->Screen == EScreen::Choosing && !Game->IsAuto())
+		{
+			Game->ToggleAuto();
+		}
+		else if (Game->Screen == EScreen::Finished || Waited > 150.0 || !bBattleSeen)
+		{
+			if (bBattleSeen)
+			{
+				const bool bEnded = Game->Screen == EScreen::Finished;
+				Check(FString::Printf(TEXT("%s plays to an end: %s in round %d, %.0f s"), *Ways[Way], !bEnded ? TEXT("none") : Game->Battle().Outcome == EOutcome::Victory ? TEXT("won") : TEXT("lost"), Game->Battle().Round, Waited), bEnded);
+				++Way;
+			}
+			bBattleSeen = true;
+			if (!Ways.IsValidIndex(Way))
+			{
+				Check(FString::Printf(TEXT("%d battles played"), Ways.Num()), Ways.Num() >= 24);
+				UGameplayStatics::SetGlobalTimeDilation(&World, 1.f);
+				Step = 5;
+				Since = FPlatformTime::Seconds();
+				break;
+			}
+			Check(Ways[Way] + TEXT(" opens"), Game->StartChapter(Ways[Way]));
+			Since = FPlatformTime::Seconds();
+		}
+		break;
 	case 2:
 		if (Waited < 1.0)
 		{
+			break;
+		}
+		if (FParse::Param(FCommandLine::Get(), TEXT("EveryBattle")))
+		{
+			Ways = Game->Data.Road();
+			UGameplayStatics::SetGlobalTimeDilation(&World, 20.f);
+			Step = 20;
 			break;
 		}
 		Game->NewGame();

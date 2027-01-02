@@ -65,6 +65,12 @@ namespace FiveBells
 			Hard.Entries.Add({ Info.Name, FString::Printf(TEXT("%s Rewinds in each battle: %d."), Info.Text, Info.Rewinds) });
 		}
 		Out.Add(Hard);
+		Out.Add({ TEXT("Credits"), {
+			{ FString::Printf(TEXT("Five Rings: War of the Bells, version %s"), GameVersion), TEXT("A game by akodoreign. Written, drawn and composed with Claude, by formulas: no picture, model or sound in it was recorded or bought.") },
+			{ TEXT("Hair"), TEXT("The hair in the close-ups moves by akodoreign's own formula.") },
+			{ TEXT("Faces"), TEXT("Made with formulas from akodoreign's Traveler tools, under the Apache License 2.0.") },
+			{ TEXT("First players"), TEXT("Five squirrels, called Acorn, Scamper, Forager, Hoarder and Old Grey, who have played it many thousands of times and never once complained.") },
+			{ TEXT("Engine and type"), TEXT("Made with Unreal Engine by Epic Games. The letters are Roboto, under the Apache License 2.0.") } } });
 		return Out;
 	}
 }

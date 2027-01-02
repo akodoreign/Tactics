@@ -4,6 +4,9 @@
 
 namespace FiveBells
 {
+	/** What the title screen calls this version. 1.0 is for when its owner has played it and is content. */
+	inline constexpr const TCHAR* GameVersion = TEXT("0.9");
+
 	/** One thing worth knowing: what it is, and how it works in a sentence or two. */
 	struct FGuideEntry
 	{

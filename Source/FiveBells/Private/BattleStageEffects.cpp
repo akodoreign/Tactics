@@ -31,7 +31,7 @@ namespace
 		{ TEXT("dawn"), FRotator(-27.f, 66.f, 0.f), 3.3f, FLinearColor(1.f, 0.80f, 0.70f), 2.7f, FLinearColor(0.36f, 0.24f, 0.24f), false },
 		{ TEXT("noon"), FRotator(-62.f, 38.f, 0.f), 3.9f, FLinearColor(1.f, 0.96f, 0.88f), 2.9f, FLinearColor(0.26f, 0.26f, 0.24f), false },
 		{ TEXT("dusk"), FRotator(-30.f, 40.f, 0.f), 3.9f, FLinearColor(1.f, 0.66f, 0.44f), 3.1f, FLinearColor(0.34f, 0.14f, 0.10f), true },
-		{ TEXT("night"), FRotator(-50.f, 52.f, 0.f), 1.9f, FLinearColor(0.54f, 0.69f, 1.f), 1.8f, FLinearColor(0.05f, 0.08f, 0.16f), true },
+		{ TEXT("night"), FRotator(-50.f, 52.f, 0.f), 2.3f, FLinearColor(0.56f, 0.70f, 1.f), 2.3f, FLinearColor(0.05f, 0.08f, 0.16f), true },
 	};
 }
 

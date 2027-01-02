@@ -45,6 +45,7 @@ UCLASS()
 class ABattleController : public APlayerController
 {
 	GENERATED_BODY()
+	friend class UReleaseCheck; // opens every battle in turn
 
 public:
 	ABattleController();

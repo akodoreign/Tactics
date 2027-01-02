@@ -24,6 +24,7 @@ bool FGuideTest::RunTest(const FString&)
 	{
 		TestTrue(FString(TollName(T)) + TEXT(" is there"), All.Contains(TollName(T)));
 	}
+	TestTrue(TEXT("The version is named in the credits"), All.Contains(GameVersion));
 	// Words that the screens use must be explained somewhere.
 	for (const TCHAR* Word : { TEXT("Stone"), TEXT("Wind"), TEXT("Tide"), TEXT("bruised"), TEXT("Rewind"), TEXT("Pinned"), TEXT("braced"), TEXT("exposed"), TEXT("Resolve"), TEXT("critical"), TEXT("temper"), TEXT("Side roads"), TEXT("Travelers"), TEXT("Bonds"), TEXT("Arts") })
 	{

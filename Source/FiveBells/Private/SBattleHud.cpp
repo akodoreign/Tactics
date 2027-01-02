@@ -691,6 +691,7 @@ void SBattleHud::Construct(const FArguments& Args)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[SNew(SBox).WidthOverride(320.f).Visibility(ShowIf(TitleMenu))[Button(TEXT("How to play (H)"), Always, &ABattleController::OpenGuide)]]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[SNew(SBox).WidthOverride(320.f).Visibility(ShowIf(TitleMenu))[Button(TEXT("Settings (O)"), Always, &ABattleController::OpenSettings)]]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[SNew(SBox).WidthOverride(320.f).Visibility(ShowIf(TitleMenu))[Button(TEXT("Quit"), Always, &ABattleController::QuitGame)]]
+			+ SVerticalBox::Slot().AutoHeight().Padding(6, 6, 0, 0)[Label(11, Dim, [TitleMenu](C X) { return TitleMenu(X) ? FString(TEXT("Version ")) + GameVersion : FString(); })]
 			+ SVerticalBox::Slot().AutoHeight().Padding(4, 12)[Label(13, Paper, [](C X) { return X.bAskNewGame ? FString() : X.TitleNote; }, false, 540.f)]
 			+ SVerticalBox::Slot().AutoHeight()[DifficultyPanel()]
 		];
