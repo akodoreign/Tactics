@@ -1,7 +1,7 @@
 {
   "title": "Chapter 6: Beacons on the Plain",
   "harsh_levels": 3,
-  "merciless_levels": 6,
+  "merciless_levels": 5,
   "objective": "Light all three beacons by the end of round 8",
   "goal": { "type": "beacons", "tiles": [[9,2],[18,2],[16,9]], "need": 3, "rounds": 8 },
   "reward_rounds": 7,

@@ -17,6 +17,7 @@ namespace FiveBells
 		float Forgets = 0.f;   // the chance to overlook a hero, each turn
 		bool bStances = true;  // picks the best stance, or never changes it
 		EArts Arts = EArts::Never;
+		bool bPresses = false; // forgets most of its fear once the company far outnumbers what is left
 	};
 
 	/**
@@ -289,6 +290,14 @@ namespace FiveBells
 				bActed = true;
 				return true;
 			}
+			int32 Ours = 0;
+			int32 Theirs = 0;
+			for (const FUnit& U : B.Units)
+			{
+				Ours += U.IsHero() && U.IsActive() ? 1 : 0;
+				Theirs += U.Team != ETeam::Player && U.IsActive() ? 1 : 0;
+			}
+			const float Fear = Skill.Fear * (Skill.bPresses && Ours >= 3 * Theirs ? 0.25f : 1.f);
 			int32 Who = INDEX_NONE;
 			int32 Target = INDEX_NONE;
 			bool bHeal = false;
@@ -305,7 +314,7 @@ namespace FiveBells
 				const auto Stand = [&](FIntPoint P, int32 Gone)
 				{
 					const float D = Danger(Hero, P, Gone);
-					return Place(Hero, P) - Skill.Fear * (0.4f * D + (D >= Hero.HP ? 15.f + (Hero.bInGoal ? 15.f : 0.f) : 0.f)) + TerrainInfo(B.Grid.At(P)).Heal * (Hero.HP < Hero.Stats.MaxHP ? 1.f : 0.f);
+					return Place(Hero, P) - Fear * (0.4f * D + (D >= Hero.HP ? 15.f + (Hero.bInGoal ? 15.f : 0.f) : 0.f)) + TerrainInfo(B.Grid.At(P)).Heal * (Hero.HP < Hero.Stats.MaxHP ? 1.f : 0.f);
 				};
 				const float Now = Stand(Hero.Pos, INDEX_NONE);
 				const auto Consider = [&](float Score, FIntPoint P, int32 At, bool bHealing, EStance S)
@@ -364,7 +373,7 @@ namespace FiveBells
 							const bool bOut = Full >= Other.HP;
 							const float Sure = F.Attacker.Hit / 100.f;
 							const float Taken = F.Defender.bCanStrike ? F.Defender.Hit * F.Defender.Damage * F.Defender.Strikes / 100.f * (bOut ? 1.f - Sure : 1.f) : 0.f;
-							const float Score = Sure * FMath::Min(Full, Other.HP) + (bOut ? 14.f * Sure : 0.f) + (Stalks(Other) ? 5.f * Sure : 0.f) - FMath::Min(1.f, Skill.Fear + 0.2f) * Taken - (Skill.Fear > 0.5f && Taken > 0.f && F.Defender.Damage >= Hero.HP ? 10.f : 0.f) - (bOut && TooSoon(Other) ? 40.f : 0.f);
+							const float Score = Sure * FMath::Min(Full, Other.HP) + (bOut ? 14.f * Sure : 0.f) + (Stalks(Other) ? 5.f * Sure : 0.f) - FMath::Min(1.f, Fear + 0.2f) * Taken - (Fear > 0.5f && Taken > 0.f && F.Defender.Damage >= Hero.HP ? 10.f : 0.f) - (bOut && TooSoon(Other) ? 40.f : 0.f);
 							Consider(Gain + Score + Stand(P, bOut && Sure > 0.7f ? Other.Id : INDEX_NONE), P, Other.Id, false, static_cast<EStance>(S));
 						}
 					}

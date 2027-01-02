@@ -1,7 +1,7 @@
 {
   "title": "Chapter 3: The Maple Pass",
   "harsh_levels": 3,
-  "merciless_levels": 7,
+  "merciless_levels": 6,
   "objective": "Take Sayo and the envoy's letter to the north gate",
   "goal": { "type": "reach", "tiles": [[13,0],[14,0]], "unit": "sayo" },
   "reward_rounds": 9,

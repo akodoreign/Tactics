@@ -30,9 +30,9 @@ namespace
 		{
 		case 1:  return { TEXT("1-Acorn"),    { 14.f, 0.f,  0.15f, false, EArts::Whim },  0.f,  1, false };  // has just picked up the pad
 		case 2:  return { TEXT("2-Scamper"),  { 6.f,  0.3f, 0.04f, true,  EArts::Whim },  0.25f, 1, false }; // quick, and sorry afterwards
-		case 3:  return { TEXT("3-Forager"),  { 3.f,  0.8f, 0.01f, true,  EArts::Judged }, 0.6f, 1, true };  // knows the rules, slips now and then
-		case 4:  return { TEXT("4-Hoarder"),  { 0.f,  1.f,  0.f,   true,  EArts::Judged }, 1.f,  1, true };  // careful, and wastes nothing
-		default: return { TEXT("5-OldGrey"),  { 0.f,  1.f,  0.f,   true,  EArts::Judged }, 1.f,  6, true };  // thinks the enemy's turn through as well
+		case 3:  return { TEXT("3-Forager"),  { 3.f,  0.8f, 0.01f, true,  EArts::Judged, true }, 0.6f, 1, true };  // knows the rules, slips now and then
+		case 4:  return { TEXT("4-Hoarder"),  { 0.f,  1.f,  0.f,   true,  EArts::Judged, true }, 1.f,  1, true };  // careful, and wastes nothing
+		default: return { TEXT("5-OldGrey"),  { 0.f,  1.f,  0.f,   true,  EArts::Judged, true }, 1.f,  6, true };  // thinks the enemy's turn through as well
 		}
 	}
 

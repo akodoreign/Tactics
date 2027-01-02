@@ -16,25 +16,11 @@ Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the scr
 - [x] **11. Looks and comfort.** Own materials, richer scenery and figures, light and small effects. A camera that turns, a danger view, lessons, a warning before ending a turn early, and a way out of a battle.
 - [x] **12. Arts and close-ups.** One signature art for each hero. Close-ups of whoever speaks, figures that stir, finer panels and buttons.
 - [x] **13. Squirrels.** Five simulated players of rising skill, who log every blow and every foe's turn. From their data: foes with tempers, no more standoffs, Harsh set anew and a fourth difficulty, Merciless. See [PLAYTEST.md](PLAYTEST.md).
+- [x] **14. Even battles.** The peaks of Merciless smoothed, no rest on shrines for foes who have lost patience, and squirrels who press a beaten enemy. No battle played by an average or better squirrel lasts beyond 28 rounds.
 
 ## Next: a finished game
 The owner will play when the game feels finished, and is busy until then. So do not wait: take these from the top, one at a time, and finish each before the next. This is a marathon. After any change to rules, foes or chapters, send the squirrels (`Scripts\Squirrels.ps1`) and compare with [PLAYTEST.md](PLAYTEST.md).
 
-### Where things stand, 30 December 2026
-Delete this section when milestone 14 is done.
-
-- The last commit that changed the game is `fa89ec0`. It passed the full check (76 tests, 50 screenshots), and the packaged game was rebuilt from it and passed its own check.
-- Milestone 14 has begun on the branch `wip/even-battles`: once foes lose patience in round 15, shrines and other resting places no longer heal them, with a test. **It has not been built or tested yet.**
-- Why: chapter 10 drags on Merciless because Uzen sits on a shrine and heals back what the last few heroes do to him.
-- Next steps:
-  1. Merge `wip/even-battles` into `main` in the working folder without committing, build, and run the tests.
-  2. Smooth the peaks on Merciless with `merciless_levels`: chapters 3, 4 and 5 from 7 to 6, chapter 6 from 6 to 5. These are guesses to be tried. Careful players won only 28% of first tries in chapter 3 and 42% in chapter 6.
-  3. Run `Scripts\Squirrels.ps1 -Runs 50`, compare with [PLAYTEST.md](PLAYTEST.md) and update it.
-  4. Run the full check, commit, push, and delete the branch.
-- A run of 100 campaigns each was stopped after Acorn. `Saved\Squirrels` therefore mixes two runs: ignore it and run them again. The numbers in PLAYTEST.md are from the complete run before it.
-
-### Milestones
-- [ ] **14. Even battles.** No chapter drags or spikes on any difficulty.
 - [ ] **15. Save anywhere.** Leave in the middle of a battle and come back to the same turn, with the same luck and rewinds.
 - [ ] **16. Captains with arts.** Each house's captain and Uzen get one art, announced before it can hurt, and shown on their card. Set the levels again from the squirrels.
 - [ ] **17. A longer road.** Chapter 8 gets a second half. Two or three optional battles between chapters, each with its own idea, a small story and a reason to go.
@@ -57,7 +43,6 @@ When all are done, say so and stop. Other ideas are parked in [IDEAS.md](IDEAS.m
 - Progress is saved at camp, not in the middle of a battle.
 - Shrines and graves stand at the north side of their tile, so with the camera turned they can stand in front of a figure.
 - Average players and better almost never lose on Steady, and seldom on Harsh. That may be right, since heroes are still forced out, but only people can say whether it feels too safe.
-- Chapter 10 on Merciless can drag on past 30 rounds when heroes keep away. One battle in 5,618 on Merciless did not end by round 60.
 - With 14 heroes the camp talks are far down the list.
 - Chapter 8 is short for a careful player, about 4 rounds.
 - A captain coming back in chapter 9, and a full set of metals ending the Toll in chapter 10, are tested but have not been seen on screen.

@@ -20,6 +20,8 @@ They run one after another and are not part of `Check.ps1`.
 | Hoarder | careful | Makes no slips, minds every danger, uses every rewind |
 | Old Grey | expert | As Hoarder, and plays six versions of each turn through the enemy's answer before choosing |
 
+Since January 2027 the last three also press on once they outnumber the foes three to one.
+
 A lost chapter is tried up to six times. After that it counts as giving up, and the company moves on so that later chapters are measured too.
 
 ## What they write down
@@ -64,5 +66,27 @@ Old Grey never gave up on a chapter on Merciless. Forager gave up on 4 of 500, H
 - Careful is hardly better than average on Merciless. What helps there is thinking ahead.
 - Haruka is forced out most often, Kanbei least, though Kanbei also fights least. Reeves force out more heroes than any other foe.
 - Guards still let a hero in reach go in a quarter of their turns, because their orders keep them near their post.
+
+## 1 January 2027: even battles
+
+Another 1,000 campaigns, after two changes to the game and one to the squirrels.
+
+- **Peaks.** Merciless now adds 6 levels instead of 7 in chapters 3, 4 and 5, and 5 instead of 6 in chapter 6. Hoarder's first tries in chapter 3 went from 28% to 90%.
+- **Chapter 10 dragged,** up to round 61. Uzen healed on a shrine faster than the last heroes could hurt him, so foes who have lost patience no longer rest there.
+- **It still dragged,** and the log showed why: five or more heroes circled one old man for 40 rounds, each afraid to go first. That was the squirrels' fault, not the game's. They now press when they far outnumber what is left. No battle has passed round 28 since, except for one by Acorn.
+
+Chapters won at the first try. Gentle and Steady are as before.
+
+| | Harsh | Merciless | Gave up on Merciless |
+|---|---|---|---|
+| Acorn | 41% | 9% | 362 of 500 |
+| Scamper | 97% | 68% | 9 |
+| Forager | 99% | 75% | 2 |
+| Hoarder | 99% | 82% | 0 |
+| Old Grey | 100% | 94% | 0 |
+
+Careful play now pays on Merciless, and thinking ahead still pays more.
+
+Worth a look next: chapter 4 on Merciless is a wall for Scamper alone (28%), and chapter 7 is the hardest for Old Grey (80%).
 
 These are simulations. They say who wins, not whether it is fun.

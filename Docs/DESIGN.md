@@ -156,7 +156,7 @@ The optional `goal` object in a chapter file says how it is won. Without one, ev
 
 ## Enemy behaviour (no randomness)
 - **Charge** always advances. **Zone** waits until a hero comes within MOV + range of its group, or one of them is hurt, then charges for good. **Guard(r)** fights within r tiles of its post. **Hold** stays where it is.
-- A wound turns Hold into Charge, and Guard too unless the foe is Steadfast. From round 15 (`PatienceRound`) every foe charges, so no battle can end in a standoff. The banner says so.
+- A wound turns Hold into Charge, and Guard too unless the foe is Steadfast. From round 15 (`PatienceRound`) every foe charges, so no battle can end in a standoff. The banner says so. From then on shrines no longer heal them.
 - Order: units that can force a retreat, then ranged, then the rest, then by id.
 - Each unit scores every tile, target and stance: E - C/2 + T - W*X + L, where E is expected damage dealt x100, C expected damage taken x100, T = 100*terrain defence + 5*avoid, X is how many other heroes threaten that tile, and W and L come from its temper. +40*hit if the attack can force a retreat, +200 against a unit the goal names.
 - **Tempers** (`temper` in `Units.json`) are shown when you look at a foe, so they can be used against it. Only the Cunning and the Drilled choose a stance. The others keep the one they stand in.
