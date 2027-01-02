@@ -133,6 +133,17 @@ void ABattleStage::AddRing(USceneComponent* Figure, FColor Color)
 	Ring->SetMaterial(1, Paint(FColor(34, 28, 26), ESkin::Satin));
 }
 
+void ABattleStage::SetStride(int32 Unit, float Tiles, float Amount)
+{
+	if (UMaterialInstanceDynamic* Skin = Figures[Unit].Skin)
+	{
+		// Both feet once in this many tiles, which is about as far as they reach when running.
+		const float Round = Figures[Unit].bMounted ? 1.9f : 1.5f;
+		Skin->SetScalarParameterValue(TEXT("Walk"), Amount);
+		Skin->SetScalarParameterValue(TEXT("Phase"), FMath::Fmod(Tiles / Round, 1.f) * UE_TWO_PI);
+	}
+}
+
 bool ABattleStage::AddPerson(FFigure& Figure, const FUnit& Unit)
 {
 	const FPerson& Person = PersonOf(Unit.Key.ToString().ToLower());
@@ -144,6 +155,8 @@ bool ABattleStage::AddPerson(FFigure& Figure, const FUnit& Unit)
 	Skin->SetTextureParameterValue(TEXT("Sheet"), Person.Sheet.Get());
 	Figure.Skin = Skin;
 	Skin->SetScalarParameterValue(TEXT("Shade"), 1.35f);
+	Skin->SetScalarParameterValue(TEXT("Rides"), Unit.bMounted ? 1.f : 0.f);
+	Figure.bMounted = Unit.bMounted;
 	UStaticMeshComponent* Component = NewObject<UStaticMeshComponent>(this);
 	Component->SetStaticMesh(Person.Mesh.Get());
 	Component->SetMaterial(0, Skin);

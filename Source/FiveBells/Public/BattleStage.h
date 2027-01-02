@@ -32,6 +32,7 @@ struct FFigure
 	int32 MaxHP = 1;
 	FiveBells::EStance Stance = FiveBells::EStance::Stone;
 	bool bVisible = true;
+	bool bMounted = false;
 };
 
 enum class EMark : uint8 { Move, Attack, Heal, Goal, Danger, Toll, Cursor, Num };
@@ -94,6 +95,8 @@ public:
 	/** A little closer while blows are struck. */
 	/** Further out at once, to fit more people in. */
 	void StepBack(float Times) { Zoom = ZoomGoal *= Times; }
+	/** Someone on the way, this many tiles along. Amount goes from 0, standing, to 1, in full stride. */
+	void SetStride(int32 Unit, float Tiles, float Amount);
 	void Lean(bool bIn) { Closer = bIn ? 0.8f : 1.f; }
 	/** Which way on the board a direction on the screen is, as the camera now stands. */
 	FIntPoint OnBoard(FIntPoint Direction) const;

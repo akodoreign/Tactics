@@ -149,6 +149,31 @@ def fresh(name):
     return made
 
 
+FIGURE_MOVES = """
+float3 Out = 0;
+float S = sin(Phase), C = cos(Phase);
+if (Rides > 0.5)
+{
+    // The horse trots: legs across from each other swing together, and the tail is no leg.
+    float W = saturate((37 - P.z) / 32) * smoothstep(-31, -28, P.x);
+    float Side = clamp(P.y / 2, -1, 1) * (P.x > -3 ? 1 : -1);
+    Out.x = W * Side * S * 19;
+    Out.z = W * max(0, Side * C) * 8 + (1 - W) * 2.2 * cos(2 * Phase);
+}
+else
+{
+    // Left and right by turns. What is held in front of the right leg does not belong to it.
+    float Held = smoothstep(5, 8, P.x) * smoothstep(8, 10, -P.y);
+    float W = saturate((46 - P.z) / 38) * (1 - Held);
+    float Side = clamp(P.y / 4, -1, 1);
+    Out.x = W * (Side * (S * 21 - 6.5) - 1) + max(0, P.z - 46) * 0.07;
+    Out.z = W * max(0, Side * C) * 9 - (1 - W) * 2.4 * S * S;
+    Out.y = (1 - W) * 0.9 * S;
+}
+return Out * Walk;
+"""
+
+
 def node(material, kind, x, y, **values):
     made = LIB.create_material_expression(material, kind, x, y)
     for key, value in values.items():
@@ -220,6 +245,12 @@ def ground():
 def figure():
     """People: one painted sheet for face, hair and clothes."""
     m = fresh("M_Figure")
+    # Legs are bent here and not by bones. Units are those of the .fig files: soles at 0, hips at 46, a horse's belly at 37.
+    here = node(m, unreal.MaterialExpressionLocalPosition, -900, 900)
+    moved = custom(m, FIGURE_MOVES, FLOAT3, 900, P=(here, ""), Walk=(number(m, "Walk", 0.0, 1000), ""), Phase=(number(m, "Phase", 0.0, 1100), ""), Rides=(number(m, "Rides", 0.0, 1200), ""))
+    turn = node(m, unreal.MaterialExpressionTransform, -150, 900, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
+    LIB.connect_material_expressions(moved, "", turn, "")
+    wire(turn, MP.MP_WORLD_POSITION_OFFSET)
     m.set_editor_property("two_sided", True)
     sheet = node(m, unreal.MaterialExpressionTextureSampleParameter2D, -900, 0, parameter_name="Sheet", texture=unreal.load_asset("/Engine/EngineResources/DefaultTexture"))
     shade = number(m, "Shade", 1.0, 300)

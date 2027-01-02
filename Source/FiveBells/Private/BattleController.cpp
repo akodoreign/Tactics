@@ -22,7 +22,9 @@ namespace
 	const FLinearColor Harm(1.f, 0.36f, 0.26f);
 	const FLinearColor Mend(0.5f, 1.f, 0.55f);
 	const FLinearColor Note(1.f, 0.9f, 0.6f);
-	constexpr float StepTime = 0.11f;   // seconds per tile walked
+	constexpr float WalkTime = 0.23f;   // seconds per tile, at a run
+	constexpr float RideTime = 0.17f;   // and at a trot
+	constexpr float HopTime = 0.11f;    // and for a plain piece, moved as if by hand
 	constexpr float StrikeTime = 0.55f;
 	constexpr float ArriveTime = 0.9f;
 }
@@ -1107,12 +1109,14 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		{
 			Stage->FocusOn(Event.Path.Last());
 		}
+		const float StepTime = !Figure->Skin ? HopTime : Figure->bMounted ? RideTime : WalkTime;
 		const float Along = EventTime / StepTime;
 		const int32 Leg = FMath::FloorToInt32(Along);
 		if (Leg >= Event.Path.Num())
 		{
 			Figure->Home = Stage->TileTop(Event.Path.Last());
 			Figure->Root->SetRelativeLocation(Figure->Home);
+			Stage->SetStride(Event.Unit, 0.f, 0.f);
 			return true;
 		}
 		if (bFirst || FMath::FloorToInt32((EventTime - EventStep) / StepTime) != Leg)
@@ -1126,9 +1130,11 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		{
 			Stage->Burst(EMote::Dust, From + FVector(0, 0, 4), 2);
 		}
-		// Each step is a small hop, as if a hand were moving the piece.
-		Figure->Root->SetRelativeLocation(FMath::Lerp(From, To, T) + FVector(0, 0, FMath::Sin(T * PI) * 14.f));
-		Figure->Root->SetRelativeRotation(FRotator(0.f, (To - From).Rotation().Yaw, 0.f));
+		// A plain piece hops, as if a hand were moving it. People use their legs, and turn into the way they go.
+		Figure->Root->SetRelativeLocation(FMath::Lerp(From, To, T) + FVector(0, 0, Figure->Skin ? 0.f : FMath::Sin(T * PI) * 14.f));
+		const FRotator Ahead(0.f, (To - From).Rotation().Yaw, 0.f);
+		Figure->Root->SetRelativeRotation(Figure->Skin ? FMath::RInterpTo(Figure->Root->GetRelativeRotation(), Ahead, EventStep, 16.f) : Ahead);
+		Stage->SetStride(Event.Unit, Along, FMath::Min3(1.f, Along * 2.5f, (Event.Path.Num() - Along) * 2.5f));
 		return false;
 	}
 
@@ -1998,7 +2004,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		}
 		break;
 	case 93: // every page of the camp, the last time with everyone who could ever sit there
-		if (ShotClock > 0.6f && TouredSides < 5)
+		if (ShotClock > 0.6f && TouredSides < 6)
 		{
 			if (TouredSides == 4)
 			{
@@ -2008,6 +2014,10 @@ void ABattleController::TakeShots(float DeltaSeconds)
 				Check(TEXT("a seat for everyone"), Roster.Num() == 23 && Stage->Figures.Num() == Roster.Num());
 			}
 			ShowCampTab(TouredSides % 4);
+			for (int32 I = 0; TouredSides == 5 && I < Stage->Figures.Num(); ++I)
+			{
+				Stage->SetStride(I, I * 0.19f, 1.f); // each of them caught at another moment of a run
+			}
 			ShotStep = 94;
 			ShotClock = 0.f;
 		}
