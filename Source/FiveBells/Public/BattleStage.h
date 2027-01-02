@@ -33,6 +33,7 @@ struct FFigure
 	FiveBells::EStance Stance = FiveBells::EStance::Stone;
 	bool bVisible = true;
 	bool bMounted = false;
+	int32 Blow = 1; // how they strike, see figure.py
 };
 
 enum class EMark : uint8 { Move, Attack, Heal, Goal, Danger, Toll, Cursor, Num };
@@ -100,6 +101,15 @@ public:
 	/** Someone in the middle of a blow, from 0 to 1 and landing at BlowLands, or bent back by one. */
 	void SetBlow(int32 Unit, float Part, float Hit = 0.f);
 	static constexpr float BlowLands = 0.4f;
+	/** What flies from one to the other during a blow, T being a part of it as in SetBlow. */
+	void ShowBlow(int32 From, int32 To, float T, bool bCrit);
+	/** What is seen as it lands: the arc of the blade, and a flash if it hit. */
+	void LandEffect(int32 From, int32 To, bool bHit, bool bCrit);
+	/** A flash of light that fades at once. */
+	void Shine(const FVector& At, FLinearColor Color, float Strength);
+	bool bHoldEffects = false; // for a picture
+	/** "dawn", "noon", "dusk", "night", or nothing for a late afternoon. Before Build. */
+	void SetHour(const FString& Name);
 	void Lean(bool bIn) { Closer = bIn ? 0.8f : 1.f; }
 	/** Which way on the board a direction on the screen is, as the camera now stands. */
 	FIntPoint OnBoard(FIntPoint Direction) const;
@@ -203,6 +213,31 @@ private:
 	/** A modelled person, if there is one: in BattleStageFigures.cpp. False leaves it to the plain wooden piece. */
 	bool AddPerson(FFigure& Figure, const FiveBells::FUnit& Unit);
 	void AddRing(USceneComponent* Figure, FColor Color);
+
+	/** In BattleStageEffects.cpp. */
+	void BuildEffects();
+	void TickEffects(float DeltaSeconds);
+	void LightLamps(const FiveBells::FBattle& Battle);
+	UPROPERTY()
+	TObjectPtr<UProceduralMeshComponent> Sweep;
+	UPROPERTY()
+	TObjectPtr<USceneComponent> Arrow;
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Spell;
+	UPROPERTY()
+	TObjectPtr<UPointLightComponent> Flash;
+	UPROPERTY()
+	TObjectPtr<class USkyLightComponent> Sky;
+	UPROPERTY()
+	TObjectPtr<class UExponentialHeightFogComponent> Haze;
+	FVector SweepAt = FVector::ZeroVector;
+	FRotator SweepTurn = FRotator::ZeroRotator;
+	FVector SweepSize = FVector::OneVector;
+	float SweepAge = 9.f;
+	float FlashNow = 0.f;
+	float HourBright = 3.6f;
+	FLinearColor HourTint = FLinearColor(1.f, 0.88f, 0.72f);
+	bool bLamps = false;
 	void BuildTollBell();
 	void PlantTollFlags(const TArray<FIntPoint>& Tiles);
 	void SetMood(const FiveBells::FBattle& Battle);

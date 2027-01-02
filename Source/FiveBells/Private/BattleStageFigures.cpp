@@ -171,6 +171,7 @@ bool ABattleStage::AddPerson(FFigure& Figure, const FUnit& Unit)
 	Skin->SetScalarParameterValue(TEXT("Rides"), Unit.bMounted ? 1.f : 0.f);
 	Skin->SetVectorParameterValue(TEXT("Hand"), Person.Hand);
 	Figure.bMounted = Unit.bMounted;
+	Figure.Blow = FMath::RoundToInt32(Person.Hand.A);
 	UStaticMeshComponent* Component = NewObject<UStaticMeshComponent>(this);
 	Component->SetStaticMesh(Person.Mesh.Get());
 	Component->SetMaterial(0, Skin);

@@ -103,12 +103,14 @@ void ABattleController::ShowStage()
 	Lively = INDEX_NONE;
 	Spoken.Reset();
 	Stage = GetWorld()->SpawnActor<ABattleStage>();
+	Stage->SetHour(Chapter.Hour);
 	Stage->Build(Chapter.Battle);
 	SetViewTarget(Stage);
 }
 
 void ABattleController::ShowScene(const TArray<FString>& Map, const TArray<FUnit>& Units)
 {
+	Chapter.Hour.Reset();
 	Chapter = FChapter();
 	FBattle& B = Chapter.Battle;
 	B.Grid.Width = Map[0].Len();
@@ -1179,11 +1181,13 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		constexpr float Lands = ABattleStage::BlowLands;
 		const float Lunge = (FMath::SmoothStep(Lands * 0.4f, Lands, T) - FMath::SmoothStep(0.55f, 1.f, T)) * (IsShot(Event) ? -9.f : 34.f);
 		Stage->SetBlow(Event.Unit, T < 1.f ? T : 0.f);
+		Stage->ShowBlow(Event.Unit, Event.Target, T, Event.bCrit);
 		Figure->Root->SetRelativeLocation(Figure->Home + Way * Lunge);
 		const bool bLanded = EventTime >= StrikeTime * Lands;
 		if (bLanded && EventTime - EventStep < StrikeTime * Lands)
 		{
 			LandBlow(Event);
+			Stage->LandEffect(Event.Unit, Event.Target, Event.Type == EEvent::Strike, Event.bCrit);
 			if (Event.Type == EEvent::Strike)
 			{
 				Foe.HP -= Event.Amount;
@@ -1300,6 +1304,7 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		{
 			Stage->Figures[Event.Target].HP += Event.Amount;
 			Stage->Burst(EMote::Mend, Stage->Figures[Event.Target].Home + FVector(0, 0, 16), 16);
+			Stage->Shine(Stage->Figures[Event.Target].Home + FVector(-30, 0, 80), FLinearColor(0.55f, 1.f, 0.55f), 5000.f);
 			Float(Event.Target, FString::Printf(TEXT("+%d"), Event.Amount), Mend);
 		}
 		if (Battle().Units.IsValidIndex(Event.Unit) && Battle().Units[Event.Unit].Weapon.bRitual)
@@ -2057,6 +2062,13 @@ void ABattleController::TakeShots(float DeltaSeconds)
 			{
 				Stage->SetStride(I, 0.f, 0.f);
 				Stage->SetBlow(I, I == 20 ? 0.f : TouredSides == 6 ? 0.29f : 0.43f, I == 20 ? 1.f : 0.f); // drawing back, then the blow
+			}
+			if (TouredSides > 5)
+			{
+				// What they leave in the air, held still: a sword and a flash, then an arrow.
+				Stage->bHoldEffects = true;
+				TouredSides == 6 ? Stage->ShowBlow(3, 1, 0.35f, false) : Stage->LandEffect(0, 1, true, false);
+				TouredSides == 7 ? Stage->ShowBlow(4, 5, 0.35f, false) : (void)0;
 			}
 			ShotStep = 94;
 			ShotClock = 0.f;

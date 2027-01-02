@@ -559,6 +559,14 @@ namespace FiveBells
 				Toll.Tiles.Add(ReadTile(Tile->AsArray(), TEXT("Toll tile")));
 			}
 		}
+		if (Obj->HasField(TEXT("hour")))
+		{
+			Out.Hour = R.Str(Obj, TEXT("hour"));
+			if (!TArray<FString>{ TEXT("dawn"), TEXT("noon"), TEXT("dusk"), TEXT("night") }.Contains(Out.Hour))
+			{
+				R.Fail(TEXT("The hour must be dawn, noon, dusk or night, or left out"));
+			}
+		}
 		B.HarshLevels = R.Int(Obj, TEXT("harsh_levels"), B.HarshLevels);
 		if (B.HarshLevels < 0 || B.HarshLevels > 9)
 		{

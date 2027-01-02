@@ -115,8 +115,8 @@ void ABattleStage::Kick(float Strength)
 void ABattleStage::SetMood(const FBattle& Battle)
 {
 	bMood = true;
-	MoodBright = Battle.IsFoggy() ? 2.1f : Battle.IsDeepRing() ? 2.5f : 3.6f;
-	MoodTint = Battle.IsFoggy() ? FLinearColor(0.72f, 0.9f, 0.86f) : Battle.IsDeepRing() ? FLinearColor(0.86f, 0.72f, 1.f) : FLinearColor(1.f, 0.88f, 0.72f);
+	MoodBright = HourBright * (Battle.IsFoggy() ? 0.6f : Battle.IsDeepRing() ? 0.7f : 1.f);
+	MoodTint = Battle.IsFoggy() ? FLinearColor(0.72f, 0.9f, 0.86f) : Battle.IsDeepRing() ? FLinearColor(0.86f, 0.72f, 1.f) : HourTint;
 	const FTollEvent* Next = Battle.NextToll();
 	TollRounds = Next ? Next->Round - Battle.Round : 0;
 }
@@ -177,6 +177,7 @@ FIntPoint ABattleStage::LookAtNextGoalPlace(const FBattle& Battle)
 FVector ABattleStage::TickFeel(float DeltaSeconds)
 {
 	FeelClock += DeltaSeconds;
+	TickEffects(DeltaSeconds);
 	if (bMood)
 	{
 		Bright = FMath::FInterpTo(Bright, MoodBright, DeltaSeconds, 1.5f);

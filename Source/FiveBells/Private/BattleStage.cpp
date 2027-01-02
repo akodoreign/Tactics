@@ -108,7 +108,7 @@ ABattleStage::ABattleStage()
 	Sun->SetIntensity(3.6f);
 	Sun->SetLightColor(FLinearColor(1.f, 0.88f, 0.72f));
 
-	USkyLightComponent* Sky = CreateDefaultSubobject<USkyLightComponent>(TEXT("Sky"));
+	Sky = CreateDefaultSubobject<USkyLightComponent>(TEXT("Sky"));
 	Sky->SetupAttachment(RootComponent);
 	Sky->SetMobility(EComponentMobility::Movable);
 	Sky->bRealTimeCapture = true;
@@ -117,7 +117,7 @@ ABattleStage::ABattleStage()
 	USkyAtmosphereComponent* Air = CreateDefaultSubobject<USkyAtmosphereComponent>(TEXT("Air"));
 	Air->SetupAttachment(RootComponent);
 
-	UExponentialHeightFogComponent* Haze = CreateDefaultSubobject<UExponentialHeightFogComponent>(TEXT("Haze"));
+	Haze = CreateDefaultSubobject<UExponentialHeightFogComponent>(TEXT("Haze"));
 	Haze->SetupAttachment(RootComponent);
 	Haze->SetFogDensity(0.012f);
 	Haze->SetStartDistance(2200.f);
@@ -237,6 +237,7 @@ void ABattleStage::Build(const FBattle& Battle)
 		}
 	}
 	ShowGoal(Battle);
+	LightLamps(Battle);
 	const FUnit* Lead = Battle.Units.FindByPredicate([](const FUnit& U) { return U.Team == ETeam::Player && U.bLeader; });
 	Lead = Lead || Battle.Units.IsEmpty() ? Lead : &Battle.Units[0]; // somebody else leads on some side roads
 	if (Lead)

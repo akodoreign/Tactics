@@ -14,6 +14,7 @@ namespace FiveBells
 	{
 		FString Title;
 		FString Objective;
+		FString Hour; // of the day, for the light: dawn, noon, dusk, night, or nothing for a late afternoon
 		FBattle Battle;
 		TArray<FLine> Intro;
 		TArray<FLine> Victory;
