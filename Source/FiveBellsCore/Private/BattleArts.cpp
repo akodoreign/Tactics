@@ -6,7 +6,7 @@ namespace FiveBells
 {
 	bool FArt::NeedsTarget() const
 	{
-		return Kind == EArt::Pin || Kind == EArt::Shove || Kind == EArt::Swap || Kind == EArt::Expose || Kind == EArt::Encore;
+		return Kind == EArt::Pin || Kind == EArt::Shove || Kind == EArt::Swap || Kind == EArt::Expose || Kind == EArt::Encore || Kind == EArt::Lure;
 	}
 
 	bool FBattle::CanUseArt(int32 Id) const
@@ -31,6 +31,7 @@ namespace FiveBells
 		case EArt::Swap:
 		case EArt::Expose:
 		case EArt::Encore:
+		case EArt::Lure:
 			return ArtTargets(Id).Num() > 0;
 		default:
 			return true;
@@ -75,12 +76,37 @@ namespace FiveBells
 			{
 				continue;
 			}
-			if ((U.Art.Kind == EArt::Pin && !Foe.bPinned) || U.Art.Kind == EArt::Expose || (U.Art.Kind == EArt::Shove && ShovePath(U, Foe).Num() > 0))
+			if ((U.Art.Kind == EArt::Pin && !Foe.bPinned) || U.Art.Kind == EArt::Expose || (U.Art.Kind == EArt::Lure && LureTile(U, Foe) != Foe.Pos) || (U.Art.Kind == EArt::Shove && ShovePath(U, Foe).Num() > 0))
 			{
 				Out.Add(Foe.Id);
 			}
 		}
 		return Out;
+	}
+
+	FIntPoint FBattle::LureTile(const FUnit& From, const FUnit& Foe) const
+	{
+		FIntPoint Best = Foe.Pos;
+		if (Foe.Move == 0 || Distance(From.Pos, Foe.Pos) <= 1)
+		{
+			return Best;
+		}
+		int32 Least = MAX_int32;
+		for (const FIntPoint& Way : { FIntPoint(0, -1), FIntPoint(1, 0), FIntPoint(0, 1), FIntPoint(-1, 0) })
+		{
+			const FIntPoint P = From.Pos + Way;
+			if (!Grid.Contains(P) || UnitAt(P))
+			{
+				continue;
+			}
+			const FTerrainInfo& Ground = TerrainInfo(Grid.At(P));
+			if ((Foe.bMounted ? Ground.MountedCost : Ground.FootCost) > 0 && Distance(P, Foe.Pos) < Least)
+			{
+				Least = Distance(P, Foe.Pos);
+				Best = P;
+			}
+		}
+		return Best;
 	}
 
 	TArray<FIntPoint> FBattle::ShovePath(const FUnit& From, const FUnit& Foe) const
@@ -164,6 +190,15 @@ namespace FiveBells
 			M.Type = EEvent::Move;
 			M.Unit = Target;
 			M.Path = ShovePath(U, Units[Target]);
+			Units[Target].Pos = M.Path.Last();
+			break;
+		}
+		case EArt::Lure:
+		{
+			FBattleEvent& M = Out.AddDefaulted_GetRef();
+			M.Type = EEvent::Move;
+			M.Unit = Target;
+			M.Path = { LureTile(U, Units[Target]) };
 			Units[Target].Pos = M.Path.Last();
 			break;
 		}

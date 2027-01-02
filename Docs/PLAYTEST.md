@@ -145,4 +145,8 @@ Beginners ran into a wall on the first side road they met, so The Fare Box and T
 
 600 campaigns with Haruki's side road, The Quiet Ones. The first version, on a smaller map, was won in two rounds by running to the lanterns. Now diggers stand on them. Won at the first try: Steady 100%, Harsh 80 to 100%, Merciless 60% for Acorn and 100% for everyone else. Without a campaign behind them, careful play won 13 of 20 on Harsh and 2 of 20 on Merciless.
 
+## 1 January 2027: Mitsue
+
+600 campaigns with Mitsue's side road, A Full House. Won at the first try: Steady and Harsh 100%, Merciless 57% for Acorn and 90 to 100% for everyone else. Nobody gets away clean: careful play sees about three heroes carried off on Steady.
+
 These are simulations. They say who wins, not whether it is fun.

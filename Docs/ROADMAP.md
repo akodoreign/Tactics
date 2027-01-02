@@ -31,7 +31,7 @@ The owner will play when the game feels finished, and is busy until then. So do 
 
 Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is small enough to push by itself. Look at the screenshots before and after, and compare the time a frame takes with the one under Known gaps.
 
-- [ ] **22. The Travelers.** Optional older recruits: see DESIGN.md. Make one, get them right, then the next. Done: Natsuko, Rensei, Gendo, Shizue, Haruki, and the way one of them comes along. Left: Mitsue, Tamotsu, Sayo (her id must not be `sayo`), and Yosai.
+- [ ] **22. The Travelers.** Optional older recruits: see DESIGN.md. Make one, get them right, then the next. Done: Natsuko, Rensei, Gendo, Shizue, Haruki, Mitsue, and the way one of them comes along. Left: Tamotsu, Sayo (her id must not be `sayo`), and Yosai.
 - [ ] **24. A company worth knowing.** Camp talks in a sensible order, more of them for the later heroes, and an ending page that depends on the bonds formed.
 - [ ] **25. Looks: movement.** Hair that moves, blinking, walking and striking, effects, light, and a small map in the corner.
 - [ ] **26. Sound.** Levels that suit each other as measured, a theme for each house, and more variety in long battles.
@@ -40,7 +40,7 @@ Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is
 - [ ] **29. Last pass.** Every screen looked at, every text read, every chapter played in the packaged game, a version number and a list of credits. Then tell the owner it is ready to play.
 
 ### Round after round
-**Maps: 20 of about 100.** The owner's standing order: whenever this list is done, start another round that expands everything, until the game has about 100 maps. There is no need to ask before each round.
+**Maps: 21 of about 100.** The owner's standing order: whenever this list is done, start another round that expands everything, until the game has about 100 maps. There is no need to ask before each round.
 - Write the next round's milestones, then build them in order. Each round grows every side: story, heroes, foes, goals, terrain, camp, looks, sound and how well it plays.
 - A map counts when it has its own layout and its own idea and has passed the check. A mirrored or recoloured copy does not.
 - About five maps at a time, each batch finished and pushed. Mix main chapters with optional battles, so the story does not become a hundred battles long. Plan the larger story before writing a batch, and keep what DESIGN.md promises.

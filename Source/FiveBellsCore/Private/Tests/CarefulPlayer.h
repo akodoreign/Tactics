@@ -257,6 +257,22 @@ namespace FiveBells
 							Target = X.Id;
 						}
 						break;
+					case EArt::Lure: // a captain, or someone dangerous, into the middle of friends who can still strike
+						if (Foes.Contains(X.Id))
+						{
+							int32 Ready = 0;
+							for (const FUnit& F : B.Units)
+							{
+								Ready += F.IsHero() && B.CanAct(F.Id) && Distance(F.Pos, Hero.Pos) <= B.MoveOf(F) + F.Weapon.MaxRange ? 1 : 0;
+							}
+							const float Weight = Ready >= 3 ? Ready + (X.bLeader ? 6.f : 0.f) + (X.Weapon.MaxRange > 1 ? 2.f : 0.f) : 0.f;
+							if (Weight > Worth)
+							{
+								Worth = Weight;
+								Target = X.Id;
+							}
+						}
+						break;
 					case EArt::Hush: // at the last moment, when its tiles are known to matter
 						Worth = B.NextToll()->Round == B.Round + 1 ? 7.f : 0.f;
 						break;

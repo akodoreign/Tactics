@@ -137,6 +137,8 @@ namespace FiveBells
 		void StepAllies(TArray<FBattleEvent>& Out);
 
 		/** Where a shove would send a foe, tile by tile. Empty if something is right behind it. */
+		/** Where a lured foe would stand: the free tile beside From that is nearest to it. Its own tile if there is none. */
+		FIntPoint LureTile(const FUnit& From, const FUnit& Foe) const;
 		TArray<FIntPoint> ShovePath(const FUnit& From, const FUnit& Foe) const;
 
 		// In BattleGoals.cpp

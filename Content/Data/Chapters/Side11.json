@@ -1,0 +1,60 @@
+{
+  "title": "Side Road: A Full House",
+  "harsh_levels": 2,
+  "merciless_levels": 5,
+  "objective": "Take the prompt book from the prompter's box, and carry it out at the stage door",
+  "goal": { "type": "take_and_escape", "item": [7,2], "name": "The prompt book", "tiles": [[7,10],[8,10]] },
+  "reward_rounds": 7,
+  "map": [
+    "FFFF..====..FFFF",
+    "F....======....F",
+    "F..............F",
+    "..H..........H..",
+    "..HH........HH..",
+    "...H........H...",
+    "................",
+    "F.....====.....F",
+    "F..##.====.##..F",
+    "FF.##.====.##.FF",
+    "FFFF..====..FFFF"
+  ],
+  "heroes": [
+    { "unit": "mitsue", "at": [7,7], "level": 5, "stance": "wind" },
+    { "unit": "sumire", "at": [8,7], "level": 5, "stance": "wind" },
+    { "unit": "itsuki", "at": [7,8], "level": 5, "stance": "wind" },
+    { "unit": "rokuta", "at": [6,7], "level": 5, "stance": "tide" },
+    { "unit": "hatsu",  "at": [9,7], "level": 5 }
+  ],
+  "foes": [
+    { "unit": "levy",       "at": [5,4],  "level": 5, "mode": "hold", "name": "Man in the Second Row" },
+    { "unit": "levy",       "at": [10,4], "level": 5, "stance": "tide", "mode": "hold", "name": "Man With a Long Coat" },
+    { "unit": "archer",     "at": [4,2],  "level": 4, "mode": "hold", "name": "Man Who Brought His Own Seat" },
+    { "unit": "archer",     "at": [11,2], "level": 4, "stance": "wind", "mode": "hold", "name": "Man Behind the Tall Man" },
+    { "unit": "warden",     "at": [8,1],  "level": 5, "stance": "wind", "mode": "hold", "name": "The Tall Man" },
+    { "unit": "levy",       "at": [6,1],  "level": 5, "stance": "wind", "mode": "hold", "name": "Man Who Claps Too Early" },
+    { "unit": "outrider",   "at": [1,6],  "level": 5, "stance": "tide", "mode": "hold", "name": "Latecomer" },
+    { "unit": "skirmisher", "at": [14,6], "level": 5, "stance": "wind", "mode": "hold", "name": "Latecomer" }
+  ],
+  "unrested_level": 4,
+  "tolls": [
+    { "round": 3, "effect": "grave_fog" },
+    { "round": 6, "effect": "deep_ring" }
+  ],
+  "intro": [
+    { "who": "Mitsue", "text": "Darlings, you are late. You are the villagers. Stand there, look worried. You are doing it beautifully." },
+    { "who": "Ishigane Hatsu", "text": "Why does everybody in the audience have a sword?" },
+    { "who": "Mitsue", "text": "Because the script in the prompter's box is not a script. It is the name of everyone who ever carried a letter for me. They know it is here. They do not know which of us will fetch it." },
+    { "who": "Kurehana Itsuki", "text": "So while nobody takes it ..." },
+    { "who": "Mitsue", "text": "They must sit still, and be an audience. It is the best house I have had in years. When you do take it, run. And do bow, if there is time." }
+  ],
+  "victory": [
+    { "who": "Mitsue", "text": "Listen to that. Shouting, broken benches. I have had worse notices." },
+    { "who": "Kurehana Sumire", "text": "You wrote their lines for them. All of it, from the first bow." },
+    { "who": "Mitsue", "text": "Only the cues. People write the rest themselves. You have a gift for it. You played someone harmless, and I very nearly believed you." },
+    { "who": "Shiomi Rokuta", "text": "Where does the company go next?" },
+    { "who": "Mitsue", "text": "Mine has gone home, with new names. So I find myself between engagements. Is there a part for a woman who knows too much? I have my own costumes." }
+  ],
+  "defeat": [
+    { "who": "Mitsue", "text": "Curtain! Curtain. No, it is quite all right, that was the rehearsal. From the top. With more feeling, and with fewer bruises." }
+  ]
+}

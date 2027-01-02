@@ -261,3 +261,57 @@ class Haruki(Person):
             r, color = (.86, (176, 62, 48)) if i == 8 else (.66, (122, 78, 52) if i % 2 else (140, 92, 60))
             body.sheet(np.stack(np.broadcast_arrays(at[0] + r * np.sin(h) * np.cos(t), at[1] + r * np.cos(h), at[2] + r * np.sin(h) * np.sin(t)), -1), color, at)
         self.charm(body, 92.4)
+
+
+class Mitsue(Person):
+    """An actress of thirty-five who has been a great many people, some of them on a stage: black hair combed back from a red half mask, and a smile that knows which seat you are in."""
+    SKIN, SHADE = np.array((248., 218., 198.)), np.array((206., 144., 130.))
+    SKULL = jaw(-.10, .30, -.06)
+    FORM = nose(.08, .08, -.08)
+    SCALP, INK = (34, 30, 40), (32, 20, 28)
+    HAIR = tones((66, 62, 78), (52, 48, 62), (42, 38, 50), (29, 26, 36), (20, 18, 26))
+    HAIR_INK, SHINE = (10, 8, 14), {"light": ((178, 180, 214), .62)}
+    HAIRLINE = ((0, 113.3), (22, 113.1), (42, 112.1), (56, 110.7), (68, 108.5), (80, 107.8), (100, 105.6), (122, 103.6), (180, 102.8))
+    EYES = (40, 62, 46), (98, 150, 108), (58, 92, 68), (190, 232, 186)
+    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = 1.06, .80, .16, 1.25, 1.1
+    BROW, BROW_WIDE, BROW_COLOR = ((1.0, 111.3), (2.2, 112.0), (3.6, 112.1), (4.8, 111.4)), (.05, .16, .18, .10, .01), (40, 34, 46)
+    BLUSH, FRINGE = ((240, 146, 140), .24), 112.9
+    MOUTH = ((1.25, 103.92), (.50, 103.46), (-.50, 103.40), (-1.15, 103.62))
+
+    def marks(self, c):
+        red, dark = (192, 36, 44), (112, 18, 30)
+        holes = [c.mask(np.stack((s * (2.70 + 1.80 * np.cos(a := np.linspace(0, 2 * np.pi, 60))), 107.35 + 1.16 * np.sin(a) + .40 * np.cos(a)), 1)) for s in (1, -1)]
+        for s, hole in zip((1, -1), holes):                     # wide as wings at the temples, and no gold anywhere: it is a working mask
+            outline = np.array(((.0, 108.5), (.7, 108.9), (1.7, 109.9), (3.4, 110.5), (5.2, 110.8), (6.6, 111.8), (6.5, 109.2), (5.5, 107.0), (4.3, 105.9), (2.7, 105.5), (1.4, 105.9), (.75, 106.6), (.0, 106.9))) * (s, 1)
+            c.fill(outline, red, .01, 1., 1 - hole)
+            c.stroke(outline[1:-1], (.06, .10, .10, .12, .12, .10, .12, .12, .10, .10, .06), dark)
+            c.stroke(np.array(((1.9, 109.2), (3.4, 109.7), (5.0, 109.9), (6.2, 110.9))) * (s, 1), (.02, .14, .14, .02), (232, 104, 96), .8)
+        lips = np.array(((1.1, 103.84), (.45, 103.92), (0, 103.72), (-.45, 103.92), (-1.05, 103.60), (-.45, 103.02), (0, 102.94), (.45, 103.02)))
+        c.fill(lips, (190, 44, 58), .05, .85)
+        c.fill(oval(2.05, 102.75, .09, .09, 16), (72, 34, 42), .005, .9)
+
+    def make_hair(self):
+        hair = self.start_hair(227)
+        knot = np.array((-5.6, 116.6, 0.))
+        self.comb(hair, knot, (-.7, .9, 0.))
+        self.knot(hair, knot, .95)
+        for s in (1, -1):
+            self.sidelock(hair, s, 101.6 if s > 0 else 102.6, .42, 6.5, 2.4, 70)
+        return hair
+
+    def dress(self, body):
+        robe, gold = (52, 60, 98), (222, 180, 92)
+        self.robe(body, robe)
+        self.collar(body, (250, 242, 232), (192, 44, 50), robe)
+        for z, y, size, turn in ((-5.6, 92.4, 1.5, .3), (-7.0, 87.6, 1.2, -.4), (5.4, 90.6, 1.45, -.2), (-4.6, 83.0, 1.5, .1), (6.6, 85.0, 1.2, .5)):      # little open fans, scattered
+            at = self.on_trunk(z, y, .28)
+            a, r = np.linspace(-1.05, 1.05, 15) + turn, np.linspace(.25, 1, 5)[:, None]
+            zz, yy = np.broadcast_arrays(at[2] + size * r * np.sin(a), at[1] + size * r * np.cos(a))
+            x = np.array([[self.on_trunk(u, v, .28)[0] for u, v in zip(row, high)] for row, high in zip(zz, yy)])
+            body.sheet(np.stack((x, yy, zz), -1), gold if size > 1.3 else (232, 220, 204), at - (4, 0, 0))
+        for i, (up, out) in enumerate(((2.6, 3.2), (1.6, 4.2), (.4, 4.6))):      # pins through the knot, one of which is not a pin
+            for s in (1, -1):
+                at = np.array((-5.6, 118.0, 0.))
+                body.rod([at, at + (.4, up, s * out)], .14, gold, 7)
+                body.rod([at + (.4, up, s * out), at + (.45, up * 1.12, s * out * 1.1)], .36, (206, 60, 58), 9)
+        self.charm(body, 91.2)

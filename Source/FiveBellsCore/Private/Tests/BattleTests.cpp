@@ -667,6 +667,16 @@ bool FArtsTest::RunTest(const FString&)
 	B.Grid.Tiles[B.Grid.Index(Mine)] = ETerrain::Wall;
 	TestFalse(TEXT("Nobody is put where they cannot stand"), B.CanUseArt(0));
 
+	B = With(EArt::Lure, 0, 4);
+	TestFalse(TEXT("Whoever is beside already cannot be lured"), B.CanUseArt(0));
+	B.Units[1].Pos = B.Units[1].Post = FIntPoint(4, 1);
+	TestTrue(TEXT("Lure"), B.UseArt(0, 1, Out));
+	TestTrue(TEXT("brings a foe to the near side"), B.Units[1].Pos == B.Units[0].Pos + FIntPoint(1, 0) && B.UnitAt(B.Units[1].Pos) == &B.Units[1]);
+	B = With(EArt::Lure, 0, 4);
+	B.Units[1].Pos = B.Units[1].Post = FIntPoint(4, 1);
+	B.Units[1].Move = 0;
+	TestFalse(TEXT("but nobody rooted"), B.CanUseArt(0));
+
 	B = With(EArt::Hush, 2, 0);
 	TestFalse(TEXT("No Toll, nothing to hush"), B.CanUseArt(0));
 	B.Tolls.Add({ 2, EToll::GraveFog, {} });

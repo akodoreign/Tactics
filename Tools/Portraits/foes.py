@@ -315,7 +315,7 @@ class SilkBow(Foe):
 
 
 class SilkCaptain(Foe):
-    """A half-mask of red lacquer, a smile under it, and nothing in the smile."""
+    """Half a mask of black lacquer, over one eye, a smile under it, and nothing in the smile."""
     ROBE, TRIM, SEED, LOCK = (132, 30, 54), (228, 184, 92), 43, 98.8
     SKIN, SHADE, SKULL, FORM = np.array((246., 216., 198.)), np.array((204., 146., 132.)), jaw(-.15, .55, -.05), nose(.2, .15, -.06)
     HAIR = tones((56, 30, 44), (46, 24, 36), (37, 19, 29), (26, 13, 20), (19, 9, 14))
@@ -324,8 +324,8 @@ class SilkCaptain(Foe):
     MOUTH = ((.75, 103.40), (.30, 103.38), (-.35, 103.38), (-1.05, 103.86))
 
     def marks(self, c):
-        lacquer, edge = (176, 34, 48), (236, 190, 96)
-        for s in (1, -1):
+        lacquer, edge = (44, 34, 44), (236, 190, 96)
+        for s in (-1,):
             outline = np.array(((.0, 107.9), (.8, 108.9), (2.4, 110.5), (5.0, 110.9), (6.3, 109.4), (5.6, 106.4), (3.9, 105.3), (1.6, 105.5), (.0, 106.5))) * (s, 1)
             c.fill(outline, lacquer, .01, 1., 1 - c.mask(np.stack((s * (2.70 + 1.72 * np.cos(a := np.linspace(0, 2 * np.pi, 60))), 107.35 + 1.12 * np.sin(a) + .34 * np.cos(a)), 1)))
             c.stroke(outline[1:], (.10, .12, .12, .12, .12, .12, .10), edge)

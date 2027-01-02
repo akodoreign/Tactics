@@ -70,7 +70,8 @@ namespace FiveBells
 		Swap,  // changes places with a friend, and is braced
 		Expose, // a foe takes more damage until its next phase
 		Encore, // a friend who has acted may move and act again
-		Hush // the next Toll comes later
+		Hush, // the next Toll comes later
+		Lure // a foe comes to stand beside this hero
 	};
 
 	/** A scroll that teaches a way of fighting. Whoever carries it fights that way. */

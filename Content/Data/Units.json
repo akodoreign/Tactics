@@ -50,6 +50,9 @@
   "haruki":   { "name": "Haruki", "role": "Priest", "house": "Travelers", "traveler": true, "stats": [20,7,7,6,3,8,5], "growth": [70,50,45,40,25,60], "weapon": { "name": "Bell without a tongue", "might": 5, "hit": 90, "crit": 0, "range": [1,2], "ritual": true },
                 "art": { "name": "Ask Them to Wait", "kind": "hush", "amount": 2, "text": "The next Toll comes 2 rounds later." } },
 
+  "mitsue":   { "name": "Mitsue", "role": "Actress", "house": "Travelers", "traveler": true, "stats": [21,7,9,9,4,5,6], "growth": [70,50,60,55,25,35], "weapon": { "name": "Parasol sword", "might": 5, "hit": 90, "crit": 15 },
+                "art": { "name": "This Way, Please", "kind": "lure", "range": 4, "text": "A foe within 4 tiles walks over to stand beside Mitsue." } },
+
   "levy":     { "name": "Levy", "temper": "steadfast",     "role": "Spear",  "house": "Raiders", "stats": [20,6,4,5,4,1,5], "growth": [70,40,30,30,30,15], "weapon": { "name": "Levy spear", "might": 7, "hit": 80, "crit": 0 } },
   "archer":   { "name": "Archer", "temper": "wary",   "role": "Bow",    "house": "Raiders", "stats": [17,5,6,6,3,2,5], "growth": [60,40,45,40,20,20], "weapon": { "name": "Short bow", "might": 7, "hit": 80, "crit": 0, "range": [2,2] } },
   "warden":   { "name": "Warden", "temper": "steadfast",   "role": "Maul",   "house": "Raiders", "stats": [24,7,4,3,6,0,4], "growth": [100,50,25,15,45,10], "weapon": { "name": "Maul", "might": 8, "hit": 70, "crit": 0 },
