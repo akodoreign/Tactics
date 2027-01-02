@@ -48,7 +48,8 @@ class Body:
 
 
 class Bust(Head):
-    NECK = Head.FEMALE_NECK
+    NECK = (.2, 2.75, 2.95, .14, .40)
+    LIFT = 1.7                                              # how far the shoulders are raised toward the chin
     #            height, half the width, front, back: from the throat to below the breast
     SHOULDERS = ((97.9, 3.0, 2.7, -2.6), (97.2, 3.9, 3.1, -3.2), (96.4, 5.6, 3.5, -3.6), (95.6, 7.6, 3.9, -3.9), (94.6, 9.2, 4.3, -4.1), (93.2, 10.1, 4.9, -4.3),
                  (91.0, 10.6, 5.6, -4.3), (88.0, 10.7, 5.7, -4.2), (84.0, 10.4, 5.0, -4.0), (78.0, 10.2, 4.4, -3.8))
@@ -139,6 +140,10 @@ class Bust(Head):
             body.rod([self.on_trunk(s * 2.5, 96.6, .75), self.on_trunk(s * 1.9, 94.6, .85), self.on_trunk(s * .9, 92.4, .95), self.on_trunk(0, y + .2, 1.45)], .11, red)
         body.bell(self.on_trunk(0, y + .15, 1.75), .78, (230, 180, 78))
 
+    def lifted(self, p):
+        """Shoulders and clothes nearer the chin. What is worn on the head stays where it is."""
+        return p + np.stack((0 * p[:, 1], self.LIFT * np.clip((101.6 - p[:, 1]) / 3.2, 0, 1), 0 * p[:, 1]), 1)
+
     def dress(self, body):
         raise NotImplementedError
 
@@ -150,10 +155,10 @@ class Bust(Head):
         body = Body()
         self.dress(body)
         p, f, c = (np.concatenate(v) for v in (body.p, body.f, body.c))
-        np.savez(folder / "body.npz", p=p * (1, 1, -1), f=f[:, ::-1], c=c)
+        np.savez(folder / "body.npz", p=self.lifted(p) * (1, 1, -1), f=f[:, ::-1], c=c)
         if hasattr(body, "chest"):
             p, f = body.chest
-            np.savez(folder / "chest.npz", p=p * (1, 1, -1), f=f[:, ::-1], c=np.broadcast_to(self.SKIN, p.shape))
+            np.savez(folder / "chest.npz", p=self.lifted(p) * (1, 1, -1), f=f[:, ::-1], c=np.broadcast_to(self.SKIN, p.shape))
         for name, sheet in (("skin", self.paint_skin()), ("hair", self.paint_hair())):
             cv2.imwrite(str(folder / f"{name}.png"), sheet[..., ::-1])
 

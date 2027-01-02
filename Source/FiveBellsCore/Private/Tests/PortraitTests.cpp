@@ -6,7 +6,7 @@
 
 using namespace FiveBells;
 
-/** Whoever can be in the company has a face. The pictures are made by Scripts\MakePortraits.ps1. */
+/** Whoever can be in the company has a face, and every foe has at least one of its kind. The pictures are made by Scripts\MakePortraits.ps1. */
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPortraitTest, "FiveBells.Data.EveryHeroHasAFace", EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
 bool FPortraitTest::RunTest(const FString&)
 {
@@ -14,10 +14,12 @@ bool FPortraitTest::RunTest(const FString&)
 	FString Error;
 	TestTrue(TEXT("The campaign loads"), LoadCampaignData(Data, Error));
 	TSet<FString> Names = { TEXT("Chancellor Uzen") };
+	TSet<FString> Kinds;
 	for (const FString& Name : Data.Chapters)
 	{
 		FChapter Ch;
 		TestTrue(Name, LoadChapterFile(Name, 1, Ch, Error));
+		Kinds.Add(Ch.Battle.UnrestedTemplate.Key.ToString().ToLower());
 		for (const TArray<FUnit>* Units : { &Ch.Battle.Units, &Ch.Joins })
 		{
 			for (const FUnit& U : *Units)
@@ -25,6 +27,10 @@ bool FPortraitTest::RunTest(const FString&)
 				if (U.IsHero())
 				{
 					Names.Add(U.Name);
+				}
+				else if (U.Team == ETeam::Enemy && !Names.Contains(U.Name))
+				{
+					Kinds.Add(U.Key.ToString().ToLower());
 				}
 			}
 		}
@@ -34,6 +40,11 @@ bool FPortraitTest::RunTest(const FString&)
 	{
 		// The same file name as PortraitOf uses.
 		TestTrue(Name, FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / Name.ToLower().Replace(TEXT(" "), TEXT("_")) + TEXT(".png")));
+	}
+	TestTrue(TEXT("There are foes to look for"), Kinds.Num() >= 12);
+	for (const FString& Kind : Kinds)
+	{
+		TestTrue(Kind, FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/Portraits") / Kind + TEXT(".png")));
 	}
 	return true;
 }

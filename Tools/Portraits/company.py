@@ -2,7 +2,7 @@
 import numpy as np
 
 from head_model import bezier, oval
-from person import Person, jaw
+from person import Person, jaw, nose
 
 BRASS = (226, 176, 74)
 
@@ -30,14 +30,14 @@ class Gorou(Person):
         grey = (134, 132, 138)
         for s in (1, -1):                                       # moustache and a beard along the jaw
             c.stroke(np.array(((.10, 104.28), (.9, 104.22), (1.6, 103.72), (2.0, 102.95))) * (s, 1), (.16, .46, .44, .05), grey)
-            c.fill(np.array(((.0, 102.75), (.75, 102.72), (1.35, 102.1), (2.6, 102.0), (4.0, 103.2), (5.2, 104.9), (5.75, 106.9), (6.1, 106.9), (5.9, 104.6), (4.8, 102.4), (3.0, 100.8), (.0, 100.3))) * (s, 1), grey, .09, .88)
-            for k in np.linspace(.2, 4.4, 15):
+            c.fill(np.array(((.0, 102.75), (.75, 102.72), (1.35, 102.1), (2.6, 102.0), (4.0, 103.2), (5.2, 104.9), (5.75, 106.9), (6.1, 106.9), (5.9, 104.6), (4.8, 102.4), (3.0, 100.8), (.0, 100.3))) * (s, 1), grey, .20, .62)
+            for k in np.linspace(.2, 5.1, 22):
                 c.stroke(np.array(((k, 102.3 + max(0, k - 1.5) * .62), (k * .97, 101.6 + max(0, k - 1.5) * .6), (k * .92, 100.9 + max(0, k - 1.5) * .55))) * (s, 1), (.02, .07, .01), (92, 90, 98), .8)
 
     def make_hair(self):
         hair = self.start_hair(11)
         knot = np.array((-4.6, 117.2, 0.))
-        hair.comb(self.hairline, knot, (-.4, 1., 0.))
+        self.comb(hair, knot, (-.4, 1., 0.))
         self.knot(hair, knot, .62)
         self.tail(hair, knot + (-.4, 1.4, 0), ((0, 0, 0), (-1.0, .9, 0), (-2.4, .8, 0), (-3.2, -.5, 0)), .5, 7, .8)
         return hair
@@ -58,16 +58,18 @@ class Gorou(Person):
 class Nagi(Person):
     """A boat spear: sun-browned, sea-blue short hair, half-closed eyes that have already counted your money, shells on a cord."""
     SKIN, SHADE = np.array((206., 150., 112.)), np.array((150., 90., 64.))
-    SKULL = jaw(.04)
+    SKULL = jaw(.10, .55, -.05)
+    FORM = nose(.28, .28, .02)
+    UNEVEN = .45
     SCALP, INK = (24, 38, 52), (22, 24, 32)
     HAIR = {"light": (48, 84, 110), "plain": (40, 70, 94), "mid": (32, 56, 78), "dark": (22, 38, 54), "under": (16, 28, 40)}
     HAIR_INK, SHINE = (10, 20, 30), {"light": ((132, 196, 210), .62)}
     HAIRLINE = ((0, 112.9), (25, 112.8), (48, 111.9), (62, 110.2), (74, 108.3), (88, 107.9), (104, 105.6), (122, 103.6), (180, 102.8))
     EYES = (14, 58, 72), (46, 142, 158), (20, 78, 96), (148, 226, 222)
-    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH = 1.06, .74, .10, 1.0
+    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH = 1.0, .60, .04, .95
     BROW, BROW_COLOR = ((1.0, 109.15), (2.1, 109.35), (3.6, 109.65), (4.9, 109.45)), (28, 44, 58)
     BLUSH = (204, 118, 84), .30
-    MOUTH = ((1.05, 103.78), (.45, 103.50), (-.45, 103.46), (-1.05, 103.52))
+    MOUTH = ((1.15, 103.40), (.45, 103.34), (-.45, 103.30), (-1.15, 103.30))
 
     def make_hair(self):
         on, hair = self.lie.on, self.start_hair(23)
@@ -97,16 +99,17 @@ class Nagi(Person):
 class Itsuki(Person):
     """An archer of a house of dyers: fine-boned, long wine-dark hair tied at the nape with a red thread, and a look that finds your collar crooked."""
     SKIN, SHADE = np.array((246., 216., 196.)), np.array((204., 144., 128.))
-    SKULL = jaw(-.07, .20)
+    SKULL = jaw(-.16, .60, -.07)
+    FORM = nose(.22, .20, -.08)
     SCALP, INK = (54, 20, 32), (38, 16, 24)
     HAIR = {"light": (112, 42, 62), "plain": (94, 34, 52), "mid": (76, 27, 42), "dark": (52, 18, 30), "under": (38, 13, 22)}
     HAIR_INK, SHINE = (30, 8, 16), {"light": ((232, 150, 150), .62)}
     HAIRLINE = ((0, 112.9), (25, 112.8), (48, 111.9), (62, 110.2), (74, 108.3), (88, 107.9), (104, 105.6), (122, 103.6), (180, 102.8))
     EYES = (84, 20, 42), (176, 62, 88), (104, 28, 52), (246, 168, 170)
-    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = 1.04, .80, .20, 1.05, .95
+    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = 1.0, .68, .34, 1.05, 1.05
     BROW, BROW_WIDE, BROW_COLOR = ((1.05, 109.0), (2.2, 109.75), (3.6, 110.35), (4.9, 110.1)), (.08, .22, .24, .16, .01), (76, 28, 42)
     BLUSH = (240, 160, 150), .28
-    MOUTH = ((.85, 103.50), (.35, 103.42), (-.35, 103.44), (-.90, 103.62))
+    MOUTH = ((.72, 103.30), (.30, 103.34), (-.30, 103.36), (-.80, 103.58))
 
     def make_hair(self):
         on, hair = self.lie.on, self.start_hair(31)
@@ -139,7 +142,8 @@ class Itsuki(Person):
 class Fumi(Person):
     """A healer of sixty who has heard every excuse: white hair in a soft knot, spectacles of brass, a lantern-yellow robe and shawl."""
     SKIN, SHADE = np.array((238., 202., 178.)), np.array((190., 130., 108.))
-    SKULL = jaw(.10)
+    SKULL = jaw(.12, -.10, .07)
+    FORM = nose(.10, .05, .08)
     SCALP, INK = (190, 184, 180), (52, 40, 42)
     HAIR = {"light": (236, 232, 228), "plain": (220, 215, 212), "mid": (198, 192, 190), "dark": (168, 160, 160), "under": (138, 130, 132)}
     HAIR_INK, SHINE, RIM = (124, 112, 116), {"light": ((255, 255, 252), .6)}, .55
@@ -154,7 +158,7 @@ class Fumi(Person):
     def make_hair(self):
         on, hair = self.lie.on, self.start_hair(41)
         knot = np.array((-5.4, 116.6, 0.))
-        hair.comb(self.hairline, knot, (-.45, 1., 0.), layers=((14, 0.), (20, 2.4)))
+        self.comb(hair, knot, (-.45, 1., 0.), layers=((14, 0.), (20, 2.4)))
         self.knot(hair, knot, 1.02)
         part = on(0, 116.4, .2)
         self.fringe(hair, part, ((-16, 111.9, 1.5, .34, .10), (-32, 110.4, 1.6, .46, .14), (-48, 108.2, 1.4, .34, .14)), .5)
@@ -185,13 +189,14 @@ class Fumi(Person):
 class Haruka(Person):
     """A rider off the open plains: freckled, wind-tangled chestnut hair in a high tail, a scarf against the dust, and a grin."""
     SKIN, SHADE = np.array((232., 186., 148.)), np.array((182., 116., 84.))
-    SKULL = jaw(.02)
+    SKULL = jaw(.13, -.38, .08)
+    FORM = nose(-.28, -.18, .04)
     SCALP, INK = (64, 36, 20), (40, 24, 18)
     HAIR = {"light": (152, 88, 46), "plain": (130, 73, 38), "mid": (106, 58, 30), "dark": (72, 38, 20), "under": (52, 27, 15)}
     HAIR_INK, SHINE = (44, 20, 10), {"light": ((246, 190, 116), .62)}
     HAIRLINE = ((0, 112.9), (25, 112.8), (48, 111.9), (62, 110.2), (74, 108.3), (88, 107.9), (104, 105.6), (122, 103.6), (180, 102.8))
     EYES = (36, 66, 20), (104, 158, 52), (54, 92, 28), (206, 236, 128)
-    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH = 1.18, 1.04, .05, .95
+    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH = 1.26, 1.10, -.04, .9
     BROW, BROW_COLOR = ((.95, 109.25), (2.1, 110.0), (3.5, 110.35), (4.9, 109.85)), (92, 50, 26)
     BLUSH = (236, 142, 106), .44
     MOUTH = ((1.35, 103.98), (.60, 103.42), (-.60, 103.42), (-1.35, 103.98))
@@ -212,7 +217,7 @@ class Haruka(Person):
     def make_hair(self):
         on, hair = self.lie.on, self.start_hair(59)
         knot = np.array((-5.6, 117.0, 0.))
-        hair.comb(self.hairline, knot, (-.5, 1., 0.))
+        self.comb(hair, knot, (-.5, 1., 0.))
         self.knot(hair, knot, .5)
         self.tail(hair, knot + (-.3, .9, 0), ((0, 0, 0), (-2.0, 1.8, .6), (-4.6, .8, 1.8), (-6.0, -4.0, 3.2), (-5.4, -10.0, 4.4)), 1.3, 13, 1.5)
         part = on(-4, 116.4, .2)

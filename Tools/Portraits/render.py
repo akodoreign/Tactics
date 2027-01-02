@@ -86,17 +86,17 @@ def model(name, material, ink, width):
     return o
 
 
-model("skin", cel("skin", (.80, .50, .44), (.20, .24), folder / "skin.png"), (.10, .025, .02), .045)
+model("skin", cel("skin", (.82, .55, .49), (.10, .36), folder / "skin.png"), (.10, .025, .02), .045)
 model("hair", cel("hair", (.50, .42, .52), (.16, .30), folder / "hair.png"), (.006, .004, .006), .035)
 if (folder / "chest.npz").exists():
-    model("chest", cel("chest", (.80, .50, .44), (.20, .24)), (.10, .025, .02), .01)
-model("body", cel("body", (.48, .36, .42), (.20, .25)), (.03, .012, .012), .05)
+    model("chest", cel("chest", (.82, .55, .49), (.10, .36)), (.10, .025, .02), .01)
+model("body", cel("body", (.50, .38, .44), (.14, .32)), (.03, .012, .012), .05)
 
 middle = Vector((-.6, 0, 104.6))
 angle = np.radians(turn)
 
 
-def sun(at, strength, color=(1, 1, 1), soft=.05):
+def sun(at, strength, color=(1, 1, 1), soft=.16):
     l = bpy.data.lights.new("sun", "SUN")
     l.energy, l.color, l.angle = strength, color, soft
     o = bpy.data.objects.new("sun", l)

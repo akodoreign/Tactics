@@ -3,7 +3,7 @@ import numpy as np
 
 from company import BRASS
 from head_model import bezier, oval
-from person import Person, jaw
+from person import Person, jaw, nose
 
 PLAIN_LINE = ((0, 112.9), (25, 112.8), (48, 111.9), (62, 110.2), (74, 108.3), (88, 107.9), (104, 105.6), (122, 103.6), (180, 102.8))
 
@@ -15,8 +15,9 @@ def tones(light, plain, mid, dark, under):
 class Rokuta(Person):
     """A harpooner who haggles: sunburnt, a striped cloth tied round the head, a gold tooth's worth of smile and one raised brow."""
     SKIN, SHADE = np.array((204., 144., 102.)), np.array((148., 86., 58.))
-    SKULL = jaw(.20, .10)
-    FORM = {**Person.FORM, "bridge": .54, "tip": .68, "nose wide": .62, "wings": .10}
+    SKULL = jaw(.22, .35, -.03)
+    FORM = nose(.15, .22, .12)
+    UNEVEN = .55
     SCALP, INK = (36, 28, 24), (28, 22, 22)
     HAIR = tones((66, 52, 44), (54, 42, 36), (44, 34, 30), (30, 23, 20), (22, 17, 15))
     HAIR_INK, SHINE = (14, 10, 8), {"light": ((186, 150, 116), .5)}
@@ -60,7 +61,8 @@ class Rokuta(Person):
 class Sumire(Person):
     """A courteous twin-blade who forgets nothing: violet-black hair cut straight at the jaw, a painted lip, a small closed smile."""
     SKIN, SHADE = np.array((248., 220., 204.)), np.array((208., 148., 138.))
-    SKULL = jaw(-.09, .05)
+    SKULL = jaw(-.18, .10, .05)
+    FORM = nose(.0, -.10, -.08)
     SCALP, INK = (36, 22, 44), (34, 18, 34)
     HAIR = tones((78, 52, 96), (64, 42, 80), (52, 34, 66), (36, 22, 46), (26, 16, 34))
     HAIR_INK, SHINE = (18, 8, 26), {"light": ((206, 170, 226), .62)}
@@ -98,7 +100,7 @@ class Sumire(Person):
             body.rod([a + (-.55, 3.7, s * 1.85), a + (-.66, 4.4, s * 2.2)], .46, BRASS)
         pin = self.lie.on(-58, 112.6, 1.0)
         for a in np.arange(0, 2 * np.pi, 2 * np.pi / 5):        # a violet over one ear
-            body.rod([pin + (.15, 0, -.1), pin + (.35, .62 * np.cos(a), .62 * np.sin(a))], np.linspace(.10, .34, 12) if False else .28, (176, 128, 214), 9)
+            body.rod([pin + (.15, 0, -.1), pin + (.35, .62 * np.cos(a), .62 * np.sin(a))], .28, (176, 128, 214), 9)
         body.rod([pin + (.2, 0, -.1), pin + (.55, 0, -.1)], .2, (250, 220, 120), 9)
         self.charm(body, 91.8)
 
@@ -106,8 +108,8 @@ class Sumire(Person):
 class Hatsu(Person):
     """A shieldbearer out of the mines who feeds people whether they like it or not: broad, warm, hair under a kerchief, sleeves tied back."""
     SKIN, SHADE = np.array((226., 176., 142.)), np.array((174., 108., 82.))
-    SKULL = jaw(.24)
-    FORM = {**Person.FORM, "nose wide": .60, "tip": .62, "cheek": .24}
+    SKULL = jaw(.32, -.05, .10)
+    FORM = nose(.0, .10, .12)
     SHOULDERS = tuple((y, side * (1.0 + .15 * min(1, (98 - y) / 3)), front * 1.14, back * 1.1) for y, side, front, back in Person.SHOULDERS)
     SCALP, INK = (54, 34, 26), (38, 24, 22)
     HAIR = tones((112, 72, 50), (96, 60, 42), (78, 49, 35), (54, 33, 24), (40, 24, 18))
@@ -123,7 +125,7 @@ class Hatsu(Person):
     def make_hair(self):
         on, hair = self.lie.on, self.start_hair(83)
         knot = np.array((-7.2, 110.4, 0.))
-        hair.comb(self.hairline, knot, (-1., .2, 0.))
+        self.comb(hair, knot, (-1., .2, 0.))
         self.knot(hair, knot, 1.0)
         part = on(10, 115.0, .2)
         self.fringe(hair, part, ((-14, 111.2, 1.3, .34, .08), (-28, 109.9, 1.3, .46, .10), (-42, 108.0, 1.2, .34, .10), (26, 110.9, 1.2, .34, -.07), (40, 108.6, 1.2, .44, -.08)))
@@ -146,7 +148,9 @@ class Hatsu(Person):
 class Jinpachi(Person):
     """A ward-caster sure that all will end badly, and delighted about it: ash-blond tufts in all directions, paper charms, tired eyes, a crooked smile."""
     SKIN, SHADE = np.array((240., 206., 180.)), np.array((194., 134., 112.))
-    SKULL = jaw(-.04, .25)
+    SKULL = jaw(-.06, .70, -.09)
+    FORM = nose(.30, .18, .0)
+    UNEVEN = .30
     SCALP, INK = (128, 104, 72), (48, 36, 34)
     HAIR = tones((206, 176, 124), (186, 156, 106), (160, 132, 90), (122, 98, 66), (94, 74, 50))
     HAIR_INK, SHINE, RIM = (84, 60, 36), {"light": ((255, 240, 196), .6)}, .65
@@ -194,13 +198,14 @@ class Jinpachi(Person):
 class Suzu(Person):
     """A horse archer who means every word and aims at none of it: two short tails, sunny eyes, a grass stem's worth of green."""
     SKIN, SHADE = np.array((240., 198., 164.)), np.array((192., 126., 98.))
-    SKULL = jaw(-.02, -.08)
+    SKULL = jaw(.06, -.50, .10)
+    FORM = nose(-.34, -.24, .0)
     SCALP, INK = (40, 32, 24), (38, 26, 22)
     HAIR = tones((86, 70, 52), (72, 58, 43), (58, 47, 35), (40, 31, 23), (29, 22, 17))
     HAIR_INK, SHINE = (20, 14, 8), {"light": ((220, 196, 142), .6)}
     HAIRLINE = PLAIN_LINE
     EYES = (98, 60, 14), (222, 160, 46), (128, 80, 22), (255, 232, 134)
-    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH = 1.24, 1.08, .0, .95
+    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH = 1.34, 1.10, .02, .95
     BROW, BROW_COLOR = ((1.0, 109.75), (2.1, 110.4), (3.4, 110.55), (4.7, 110.0)), (62, 48, 34)
     BLUSH = (244, 142, 116), .48
     MOUTH = ((1.15, 103.90), (.50, 103.40), (-.50, 103.40), (-1.15, 103.90))
@@ -249,13 +254,14 @@ class Suzu(Person):
 class Tsuzura(Person):
     """A scout of no house who trusts paper over people: hooded, short uneven hair, watchful grey eyes, ink on the fingers and the cheek."""
     SKIN, SHADE = np.array((222., 182., 156.)), np.array((168., 116., 98.))
-    SKULL = jaw(-.05, .10)
+    SKULL = jaw(-.14, .25, -.06)
+    FORM = nose(.12, .05, -.05)
     SCALP, INK = (44, 46, 50), (30, 30, 36)
     HAIR = tones((98, 102, 108), (82, 86, 92), (66, 70, 76), (46, 48, 54), (34, 36, 40))
     HAIR_INK, SHINE = (22, 24, 30), {"light": ((206, 214, 220), .5)}
     HAIRLINE = PLAIN_LINE
     EYES = (44, 52, 66), (112, 128, 148), (60, 70, 86), (200, 214, 228)
-    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = 1.06, .78, .14, .95, .70
+    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = 1.02, .70, .22, .95, .70
     BROW, BROW_WIDE, BROW_COLOR = ((.95, 108.95), (2.1, 109.30), (3.6, 109.75), (4.9, 109.65)), (.12, .30, .30, .18, .02), (56, 58, 64)
     BLUSH = (206, 130, 112), .22
     MOUTH = ((.95, 103.46), (.35, 103.46), (-.35, 103.48), (-.95, 103.42))
@@ -301,13 +307,14 @@ class Tsuzura(Person):
 class Orie(Person):
     """The last who remembers Naruko: long silver-lilac hair, chimes at both ears, pale violet eyes that count names, a violet robe."""
     SKIN, SHADE = np.array((240., 212., 200.)), np.array((188., 140., 142.))
-    SKULL = jaw(-.08, .12)
+    SKULL = jaw(-.12, .30, .0)
+    FORM = nose(.10, -.05, -.06)
     SCALP, INK = (120, 108, 134), (44, 34, 56)
     HAIR = tones((204, 194, 220), (184, 173, 203), (158, 147, 180), (118, 107, 140), (90, 80, 110))
     HAIR_INK, SHINE, RIM = (78, 64, 100), {"light": ((250, 244, 255), .62)}, .65
     HAIRLINE = PLAIN_LINE
     EYES = (74, 62, 118), (150, 136, 202), (94, 80, 142), (230, 222, 252)
-    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = 1.10, .88, .02, 1.05, .72
+    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = 1.14, .82, -.16, 1.05, .50
     BROW, BROW_WIDE, BROW_COLOR = ((1.0, 109.75), (2.1, 110.15), (3.5, 110.1), (4.8, 109.5)), (.06, .18, .20, .12, .01), (140, 126, 160)
     BLUSH = (226, 150, 166), .28
     MOUTH = ((.90, 103.50), (.38, 103.42), (-.38, 103.42), (-.90, 103.50))
@@ -368,7 +375,7 @@ class Kanbei(Person):
     def make_hair(self):
         hair = self.start_hair(131)
         knot = np.array((-4.4, 117.3, 0.))
-        hair.comb(self.hairline, knot, (-.4, 1., 0.))
+        self.comb(hair, knot, (-.4, 1., 0.))
         self.knot(hair, knot, .6)
         self.tail(hair, knot + (-.4, 1.4, 0), ((0, 0, 0), (-1.4, 1.6, 0), (-3.4, 1.2, 0), (-4.8, -1.6, 0)), .6, 9, 1.0)
         for s in (1, -1):
@@ -395,7 +402,7 @@ class Kanbei(Person):
 class Uzen(Person):
     """Chancellor Uzen, who found a scraped line at twenty and has been careful ever since: thin, immaculate, white at the temples, a tall black cap."""
     SKIN, SHADE = np.array((230., 206., 186.)), np.array((172., 132., 122.))
-    SKULL = jaw(-.10, .45)
+    SKULL = jaw(-.14, .75, -.10)
     FORM = {**Person.FORM, "bridge": .60, "tip": .62, "nose wide": .46, "cheek": .24, "chin": .16}
     SCALP, INK = (70, 68, 76), (36, 32, 40)
     HAIR = tones((128, 126, 136), (108, 106, 116), (84, 82, 92), (58, 56, 64), (42, 40, 48))
@@ -417,7 +424,7 @@ class Uzen(Person):
     def make_hair(self):
         hair = self.start_hair(139)
         knot = np.array((-3.6, 117.4, 0.))
-        hair.comb(self.hairline, knot, (-.3, 1., 0.))
+        self.comb(hair, knot, (-.3, 1., 0.))
         self.tail(hair, np.array((7.2, 101.5, 0.)), ((0, 0, 0), (.5, -1.4, 0), (.2, -3.4, 0), (-.5, -5.6, 0)), .30, 8, .55)
         return hair
 

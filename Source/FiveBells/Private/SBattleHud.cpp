@@ -377,17 +377,84 @@ void SBattleHud::Construct(const FArguments& Args)
 			return S;
 		}), [InBattle](C X) { return InBattle(X) && X.Battle().Grid.Contains(X.Hovered); });
 
+	// The forecast: whoever strikes on the left, whoever is struck on the right, and what it costs each if every blow lands.
+	const auto Fighter = [](C X, bool bRight) { return &X.Battle().Units[bRight ? X.Target : X.Selected]; };
+	const auto Blows = [](C X, bool bRight) { return bRight ? AimForecast(X).Defender : AimForecast(X).Attacker; };
+	const auto Left = [Fighter, Blows](C X, bool bRight)
+	{
+		const FStrikeLine By = Blows(X, !bRight);
+		return By.bCanStrike ? FMath::Max(0, Fighter(X, bRight)->HP - By.Damage * By.Strikes) : Fighter(X, bRight)->HP;
+	};
+	const auto Side = [&](bool bRight)
+	{
+		const EHorizontalAlignment To = bRight ? HAlign_Right : HAlign_Left;
+		constexpr float Long = 236.f;
+		const auto Bar = [&](FLinearColor Color, TFunction<int32(C)> HP)
+		{
+			return SNew(SBox).HeightOverride(12.f).HAlign(To)
+				[
+					SNew(SBox).WidthOverride_Lambda([Owner = Owner, Fighter, bRight, HP]()
+					{
+						const ABattleController* X = Owner.Get();
+						const bool bAiming = X && X->Screen == EScreen::Aiming && X->Battle().Units.IsValidIndex(X->Selected) && X->Battle().Units.IsValidIndex(X->Target);
+						return FOptionalSize(bAiming ? Long * HP(*X) / FMath::Max(1, Fighter(*X, bRight)->Stats.MaxHP) : 0.f);
+					})
+					[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(Color)]
+				];
+		};
+		return SNew(SBox).WidthOverride(Long)
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(To)[Label(17, Gold, [Fighter, bRight](C X) { return Fighter(X, bRight)->Name; }, true)]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(To)[Label(11, Dim, [Fighter, bRight](C X) { return Fighter(X, bRight)->Role + TEXT(", ") + Fighter(X, bRight)->Weapon.Name; })]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(To).Padding(0, 5, 0, 1)[Label(19, Paper, [Fighter, Left, bRight](C X)
+			{
+				const int32 Now = Fighter(X, bRight)->HP;
+				const int32 Then = Left(X, bRight);
+				return Then == Now ? FString::Printf(TEXT("HP %d"), Now) : FString::Printf(TEXT("HP %d  >  %d"), Now, Then);
+			}, true)]
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SNew(SOverlay)
+				+ SOverlay::Slot()[SNew(SBox).HeightOverride(12.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FLinearColor(0.02f, 0.01f, 0.01f, 0.9f))]]
+				+ SOverlay::Slot()[Bar(FLinearColor(0.75f, 0.16f, 0.07f), [Fighter, bRight](C X) { return Fighter(X, bRight)->HP; })]
+				+ SOverlay::Slot()[Bar(FLinearColor(0.28f, 0.66f, 0.2f), [Left, bRight](C X) { return Left(X, bRight); })]
+			]
+		];
+	};
+	const TSharedRef<SVerticalBox> Numbers = SNew(SVerticalBox);
+	const auto Number = [&](const TCHAR* What, TFunction<FString(const FStrikeLine&)> Value)
+	{
+		const auto Cell = [&](bool bRight)
+		{
+			return SNew(SBox).WidthOverride(150.f).HAlign(HAlign_Center)[Label(16, Paper, [Blows, Value, bRight](C X)
+			{
+				const FStrikeLine L = Blows(X, bRight);
+				return L.bCanStrike ? Value(L) : FString(TEXT("-"));
+			}, true)];
+		};
+		Numbers->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0, 1)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth()[Cell(false)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(80.f).HAlign(HAlign_Center)[Label(12, Dim, [What](C) { return FString(What); })]]
+			+ SHorizontalBox::Slot().AutoWidth()[Cell(true)]
+		];
+	};
+	Number(TEXT("Damage"), [](const FStrikeLine& L) { return L.Strikes > 1 ? FString::Printf(TEXT("%d x %d"), L.Damage, L.Strikes) : FString::FromInt(L.Damage); });
+	Number(TEXT("Hit"), [](const FStrikeLine& L) { return FString::Printf(TEXT("%d%%"), L.Hit); });
+	Number(TEXT("Crit"), [](const FStrikeLine& L) { return FString::Printf(TEXT("%d%%"), L.Crit); });
+
 	const TSharedRef<SWidget> Forecast = Panel(
 		SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(16, Gold, [](C X)
-		{
-			return FString::Printf(TEXT("%s  against  %s"), *X.Battle().Units[X.Selected].Name, *X.Battle().Units[X.Target].Name);
-		}, true)]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 6, 0, 0)[Label(15, Paper, [](C X) { return StrikeText(AimForecast(X).Attacker); }, true)]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 3)[Label(13, FLinearColor(1.f, 0.55f, 0.45f), [](C X)
-		{
-			return TEXT("In return: ") + StrikeText(AimForecast(X).Defender);
-		})]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth()[Side(false)]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(18, 0)[SNew(SBox).WidthOverride(4.f)]
+			+ SHorizontalBox::Slot().AutoWidth()[Side(true)]
+		]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 6, 0, 0)[Numbers]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 6, 0, 0)
 		[
 			SNew(SHorizontalBox)
@@ -525,7 +592,7 @@ void SBattleHud::Construct(const FArguments& Args)
 		const auto Brush = [Owner = Owner, Who]() -> const FSlateBrush*
 		{
 			const ABattleController* X = Owner.Get();
-			return X && X->LoadError.IsEmpty() ? PortraitOf(Who(*X)) : nullptr;
+			return X && X->LoadError.IsEmpty() ? PortraitOf(Who(*X), X->Battle().Units) : nullptr;
 		};
 		return SNew(SBox).WidthOverride(480.f).HeightOverride(576.f)
 			.Visibility_Lambda([Brush]() { return Brush() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
@@ -553,8 +620,8 @@ void SBattleHud::Construct(const FArguments& Args)
 		.Visibility(EVisibility::SelfHitTestInvisible)
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom)[Speaker]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom)[Partner]
-		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(90.f, 0.f)[Striker]
-		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(90.f, 0.f)[Struck]
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(20.f, 0.f)[Striker]
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(20.f, 0.f)[Struck]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(22.f)
 		[
 			SNew(SVerticalBox)

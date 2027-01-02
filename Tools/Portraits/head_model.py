@@ -13,7 +13,7 @@ import numpy as np
 
 AXIS = 1.0                                              # x of the vertical axis through skull and neck
 DRAFT = "--draft" in sys.argv                           # small quick pictures while working on a head
-SIZE = 1024 if DRAFT else 4096
+SIZE = 1024 if DRAFT else 2048                         # of the painted sheets; the picture itself is 800 wide
 
 
 def smooth(a, b, x):
@@ -450,7 +450,7 @@ def oval(z, y, a, b, n=80):
 
 class Canvas:
     """The face seen from the front: z and y in model units, drawn large and scaled down."""
-    SCALE, LEFT, TOP, WIDE, HIGH = 160 if DRAFT else 440, -7.0, 112.6, 14.0, 13.0
+    SCALE, LEFT, TOP, WIDE, HIGH = 160 if DRAFT else 260, -7.0, 112.6, 14.0, 13.0
 
     def __init__(self, skin, top=None):
         if top:

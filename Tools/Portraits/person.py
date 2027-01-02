@@ -10,13 +10,18 @@ OVAL = ((96.7, 1.7, .32, .5, 1.9), (99.7, 2.2, .45, .2, 1.9), (100.4, 4.1, .95, 
         (109.0, 8.98, 6.10, -6.45, 2.15), (110.0, 9.05, 6.10, -6.45, 2.15))
 
 
-def jaw(wide, low=0.):
-    """The same face with a broader (wide > 0) or finer jaw, and a longer chin (low, in units)."""
+def jaw(wide, low=0., cheek=0.):
+    """The same face with a broader (wide > 0) or finer jaw, a longer chin (low, in units) and fuller or hollower cheeks."""
     rows = []
     for y, front, side, back, power in OVAL:
-        k = np.exp(-((y - 102.2) / 1.5) ** 2)
-        rows.append((y - low * np.clip((104 - y) / 3, 0, 1) * (y > 100), front, side * (1 + wide * k), back, power + .35 * max(wide, 0) * k))
+        k, c = np.exp(-((y - 102.2) / 1.5) ** 2), np.exp(-((y - 104.9) / 1.3) ** 2)
+        rows.append((y - low * np.clip((104.5 - y) / 3, 0, 1) * (y > 100), front, side * (1 + wide * k + cheek * c), back, power + .35 * max(wide, 0) * k))
     return tuple(rows)
+
+
+def nose(long=0., strong=0., wide=0.):
+    """A nose that ends lower (long), stands out more (strong) or is broader, than the plain one."""
+    return {"bridge": .42 + strong * .8, "tip": .58 + strong * .4, "tip y": 105.35 - long, "nose wide": .50 + wide, "wings": .05 + wide * .5, "mouth y": 103.5, "cheek": .16, "cheek y": 105.1, "socket": .28}
 
 
 class Person(Bust):
@@ -37,6 +42,7 @@ class Person(Bust):
     BLUSH = (238, 150, 128), .36
     MOUTH = ((1.02, 103.60), (.45, 103.38), (-.50, 103.40), (-1.14, 103.78))
     FRINGE = 110.4                                                          # where the hair's shadow ends on the forehead
+    UNEVEN = 0.                                                             # how much higher one brow is than the other
     CREASES = ()                                                            # lines of age: (points, widths), drawn on both sides
 
     def paint_face(self):
@@ -58,12 +64,13 @@ class Person(Bust):
                 "lashes": ((((1.52, .34 * h + t), (1.84, .32 * h + t), (2.04, .42 * h + t)), (.12 * self.LASH, .07 * self.LASH, .01)),),
                 "lines": ((((1.48, .10 * h + t), (1.14, -.86 * h + t * .6), (.1, -1.16 * h), (-.60, -1.00 * h)), (.04, .08, .07, .01), line),
                           (((-1.05, .84 * h), (-.35, 1.24 * h), (.6, 1.30 * h + t * .5), (1.66, 1.00 * h + t)), (.02, .06, .06, .02), line))})
-            c.stroke(np.array(self.BROW) * (s, 1), self.BROW_WIDE, self.BROW_COLOR)
+            c.stroke((np.array(self.BROW) + (0, self.UNEVEN * (s > 0))) * (s, 1), self.BROW_WIDE, self.BROW_COLOR)
             for points, widths in self.CREASES:
                 c.stroke(np.array(points) * (s, 1), widths, line)
         self.marks(c)
-        c.fill(bezier(((.38, 105.70), (.0, 105.98), (-.42, 105.70), (.0, 105.38), (.38, 105.70)), 40), np.minimum(self.SKIN + 30, 255), .025, .8)
-        c.stroke(np.array(((.05, 105.00), (-.08, 104.86), (-.02, 104.68))), (.02, .10, .02), line)
+        n = self.FORM["tip y"] - 105.35
+        c.fill(bezier(((.38, 105.70), (.0, 105.98), (-.42, 105.70), (.0, 105.38), (.38, 105.70)), 40) + (0, n), np.minimum(self.SKIN + 30, 255), .025, .8)
+        c.stroke(np.array(((.05, 105.00), (-.08, 104.86), (-.02, 104.68))) + (0, n), (.02, .10, .02), line)
         c.stroke(np.array(self.MOUTH), (.03, .10, .11, .10, .03), tuple(np.array(shade) * .55))
         c.stroke(np.array(((.36, 102.80), (0, 102.70), (-.36, 102.80))), (.01, .07, .01), shade)
         return c
@@ -77,6 +84,10 @@ class Person(Bust):
         hair = Hair(self.lie, (-.5, 117.3, 0.), self.TONES, seed=seed)
         hair.cap(self, top, sink=.16)
         return hair
+
+    def comb(self, hair, knot, rise, **more):
+        """Combed up to a knot, from a little below the painted hairline, so that no bare edge shows."""
+        hair.comb(lambda turn: self.hairline(turn) - .42, knot, rise, **{"root": .62, **more})
 
     def fringe(self, hair, part, pieces, thick=.52):
         """Locks that fall from a parting: (turn, height of the tip, how wide, off the head, sideways bend)."""

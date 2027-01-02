@@ -45,7 +45,7 @@ class Kanae(Bust):
         hair = Hair(self.lie, (-.5, 117.3, 0.), self.TONES, seed=77)
         hair.cap(self, 117.2, sink=.16)
         rise = np.array((-.45, 1., 0.))
-        hair.comb(self.hairline, knot, rise)
+        hair.comb(lambda turn: self.hairline(turn) - .42, knot, rise, root=.62)
 
         # The knot: a coil of thick locks wound round, its ends stuck out at the back like a brush.
         for turn in np.arange(0, 360, 30):
