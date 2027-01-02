@@ -1,8 +1,8 @@
 {
   "title": "Side Road: The Fare Box",
   "scroll": "water",
-  "harsh_levels": 1,
-  "merciless_levels": 3,
+  "harsh_levels": 2,
+  "merciless_levels": 4,
   "objective": "Take the fare box off the island and back to the west road",
   "goal": { "type": "take_and_escape", "item": [7,4], "name": "The fare box", "tiles": [[0,4],[0,5]] },
   "reward_rounds": 8,
@@ -25,13 +25,12 @@
     { "unit": "itsuki", "at": [2,2], "level": 3, "stance": "wind" }
   ],
   "foes": [
-    { "unit": "levy",     "at": [6,3],  "level": 3, "stance": "wind", "mode": "guard", "radius": 2 },
-    { "unit": "levy",     "at": [6,6],  "level": 3, "stance": "tide", "mode": "guard", "radius": 2 },
+    { "unit": "levy",     "at": [6,3],  "level": 4, "stance": "wind", "mode": "guard", "radius": 2 },
+    { "unit": "levy",     "at": [6,6],  "level": 2, "stance": "tide", "mode": "guard", "radius": 2 },
     { "unit": "warden",   "at": [7,5],  "level": 3, "mode": "guard", "radius": 1, "name": "Box Sitter" },
-    { "unit": "archer",   "at": [8,3],  "level": 3, "mode": "guard", "radius": 1 },
-    { "unit": "wrecker",  "at": [9,4],  "level": 3, "stance": "wind", "mode": "guard", "radius": 3 },
-    { "unit": "outrider", "at": [13,5], "level": 3, "stance": "tide", "mode": "hold", "charge_round": 3 },
-    { "unit": "wrecker",  "at": [12,2], "level": 3, "mode": "hold", "charge_round": 4 }
+    { "unit": "archer",   "at": [8,3],  "level": 4, "mode": "guard", "radius": 1 },
+    { "unit": "wrecker",  "at": [9,4],  "level": 2, "stance": "wind", "mode": "guard", "radius": 3 },
+    { "unit": "outrider", "at": [13,5], "level": 3, "stance": "tide", "mode": "hold", "charge_round": 2 }
   ],
   "unrested_level": 2,
   "tolls": [

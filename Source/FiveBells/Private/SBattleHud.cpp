@@ -239,7 +239,8 @@ TSharedRef<SWidget> SBattleHud::CampPanel(const ABattleController& C) const
 			Row(
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[Label(12, Paper, Fixed(Way.Value), true)]
-				+ SVerticalBox::Slot().AutoHeight()[Label(11, Dim, Fixed(C.Data.Sides[Index].Text), false, 300.f)],
+				+ SVerticalBox::Slot().AutoHeight()[Label(11, Dim, Fixed(C.Data.Sides[Index].Text), false, 300.f)]
+				+ SVerticalBox::Slot().AutoHeight()[Label(11, FLinearColor(1.f, 0.55f, 0.2f), Fixed(C.SideOdds.FindRef(Index)), false, 300.f)],
 				Button(Fixed(TEXT("Go")), [](X_ X) { return X.Screen == EScreen::Camp; }, [Index](ABattleController& X) { X.TakeSide(Index); }));
 		}
 	}

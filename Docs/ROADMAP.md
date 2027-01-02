@@ -30,8 +30,8 @@ The owner will play when the game feels finished, and is busy until then. So do 
 
 Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is small enough to push by itself. Look at the screenshots before and after, and compare the time a frame takes with the one under Known gaps.
 
-- [ ] **22. The Travelers.** Optional older recruits: see DESIGN.md. Make one, get them right, then the next.
 - [ ] **23. Looks: real figures.** People with human proportions, clothes and weapons in place of pawns, and a portrait marker over each hero.
+- [ ] **22. The Travelers.** Optional older recruits: see DESIGN.md. Make one, get them right, then the next.
 - [ ] **24. A company worth knowing.** Camp talks in a sensible order, more of them for the later heroes, and an ending page that depends on the bonds formed.
 - [ ] **25. Looks: movement.** Hair that moves, blinking, walking and striking, effects, light, and a small map in the corner.
 - [ ] **26. Sound.** Levels that suit each other as measured, a theme for each house, and more variety in long battles.

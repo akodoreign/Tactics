@@ -1,8 +1,8 @@
 {
   "title": "Side Road: Two Liars",
   "scroll": "wind",
-  "harsh_levels": 1,
-  "merciless_levels": 3,
+  "harsh_levels": 3,
+  "merciless_levels": 5,
   "objective": "Force both couriers out within 2 rounds of each other",
   "goal": { "type": "defeat_together", "within": 2 },
   "reward_rounds": 9,
@@ -28,15 +28,15 @@
     { "unit": "hatsu",    "at": [8,8], "level": 8 }
   ],
   "foes": [
-    { "unit": "reeve",      "at": [3,3],  "level": 11, "stance": "wind", "mode": "guard", "radius": 2, "leader": true, "name": "Courier Aki", "charge_round": 9 },
-    { "unit": "reeve",      "at": [12,3], "level": 11, "stance": "tide", "mode": "guard", "radius": 2, "leader": true, "name": "Courier Aki the Other", "charge_round": 9 },
-    { "unit": "warden",     "at": [3,4],  "level": 8, "mode": "guard", "radius": 2 },
-    { "unit": "warden",     "at": [12,4], "level": 8, "stance": "tide", "mode": "guard", "radius": 2 },
-    { "unit": "sealbow",    "at": [5,3],  "level": 8, "mode": "guard", "radius": 2 },
-    { "unit": "sealbow",    "at": [10,3], "level": 8, "stance": "wind", "mode": "guard", "radius": 2 },
-    { "unit": "smoke",      "at": [7,3],  "level": 8, "mode": "guard", "radius": 3 },
-    { "unit": "skirmisher", "at": [0,8],  "level": 8, "stance": "wind", "mode": "hold", "charge_round": 3 },
-    { "unit": "skirmisher", "at": [15,8], "level": 8, "stance": "tide", "mode": "hold", "charge_round": 3 }
+    { "unit": "reeve",      "at": [3,3],  "level": 9, "stance": "wind", "mode": "guard", "radius": 2, "leader": true, "name": "Courier Aki", "charge_round": 9 },
+    { "unit": "reeve",      "at": [12,3], "level": 9, "stance": "tide", "mode": "guard", "radius": 2, "leader": true, "name": "Courier Aki the Other", "charge_round": 9 },
+    { "unit": "warden",     "at": [3,4],  "level": 7, "mode": "guard", "radius": 2 },
+    { "unit": "warden",     "at": [12,4], "level": 7, "stance": "tide", "mode": "guard", "radius": 2 },
+    { "unit": "sealbow",    "at": [5,3],  "level": 7, "mode": "guard", "radius": 2 },
+    { "unit": "sealbow",    "at": [10,3], "level": 7, "stance": "wind", "mode": "guard", "radius": 2 },
+    { "unit": "smoke",      "at": [7,3],  "level": 7, "mode": "guard", "radius": 3 },
+    { "unit": "skirmisher", "at": [0,8],  "level": 7, "stance": "wind", "mode": "hold", "charge_round": 3 },
+    { "unit": "skirmisher", "at": [15,8], "level": 7, "stance": "tide", "mode": "hold", "charge_round": 3 }
   ],
   "unrested_level": 6,
   "tolls": [

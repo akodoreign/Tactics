@@ -121,4 +121,8 @@ Going pays: with the experience and the extra evenings, Hoarder wins 70 to 100% 
 
 600 campaigns down every side road, with the scrolls handed out. They help, and do not take over: on Merciless, Hoarder wins 83 to 100% of chapters 4 to 10 at the first try, Scamper 60 to 100%. Carry the Ember and An Empty Room are won by Forager and better nearly every time below Merciless. A company that takes no side road has neither the scrolls nor the extra evenings, and the chapters are balanced for that one.
 
+## 1 January 2027: kinder side roads
+
+Beginners ran into a wall on the first side road they met, so The Fare Box and Two Liars were eased, and the camp now says how strong the foes on a side road are. Won by Acorn on Steady at the first try: The Fare Box 7% > 57%, Two Liars 10% > 60%. One guard in The Fare Box was made stronger again after that count. Harsh and Merciless add more levels there instead. Chapter 8 with 6 more levels on Merciless has now been played: Forager and better win it 90 to 100% of the time, with the help of the side roads.
+
 These are simulations. They say who wins, not whether it is fun.

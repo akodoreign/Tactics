@@ -372,12 +372,23 @@ void ABattleController::OpenCamp()
 		NextTitle = Next.Title;
 	}
 	SideTitles.Reset();
+	SideOdds.Reset();
 	for (const int32 Index : Campaign.OpenSides(Data))
 	{
 		FChapter Way;
 		if (LoadChapterFile(Data.Sides[Index].Chapter, 0, Way, LoadError))
 		{
 			SideTitles.Add(Index, Way.Title);
+			Campaign.Prepare(Way.Battle);
+			FIntPoint Ours(0, 0), Theirs(0, 0); // levels, and how many
+			for (const FUnit& U : Way.Battle.Units)
+			{
+				FIntPoint& Side = U.IsHero() ? Ours : Theirs;
+				Side += U.IsHero() || U.Team == ETeam::Enemy ? FIntPoint(U.Level, 1) : FIntPoint(0, 0);
+			}
+			const int32 Mine = FMath::RoundToInt32(static_cast<float>(Ours.X) / FMath::Max(1, Ours.Y));
+			const int32 Foes = FMath::RoundToInt32(static_cast<float>(Theirs.X) / FMath::Max(1, Theirs.Y));
+			SideOdds.Add(Index, FString::Printf(TEXT("%d of yours at level %d, %d foes at level %d"), Ours.Y, Mine, Theirs.Y, Foes));
 		}
 	}
 	if (!LoadRoster(Campaign, Roster, LoadError))

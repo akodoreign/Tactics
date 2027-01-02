@@ -66,6 +66,7 @@ public:
 	FiveBells::FCampaign Campaign;
 	TArray<FiveBells::FUnit> Roster; // the company as it stands, for the camp
 	TMap<int32, FString> SideTitles; // of the side roads open from this camp, by their place in Data.Sides
+	TMap<int32, FString> SideOdds;   // how strong the foes there are, beside those who would go
 	FString NextTitle;               // of the chapter after this camp; empty when there is none yet
 	FString TitleNote;
 	bool bAskNewGame = false; // New game was pressed and the difficulty is being chosen
