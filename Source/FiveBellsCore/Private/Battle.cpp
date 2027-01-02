@@ -168,6 +168,8 @@ namespace FiveBells
 		int32 Damage = From.Stats.Power + From.Weapon.Might + Edge * StanceDamage + (MyBond >= 2 ? 1 : 0) - Defence;
 		Damage += (From.ResolvePhases > 0 ? ResolveDamage : 0) + From.Keen;
 		Damage += From.Weapon.bRitual && To.Team == ETeam::Unrested ? RitualVsUnrested : 0;
+		Damage += Units.ContainsByPredicate([&](const FUnit& X) { return X.Trait == ETrait::Drum && X.IsActive() && X.Id != From.Id && X.Team == From.Team && Distance(X.Pos, FromPos) <= DrumRange; }) ? DrumDamage : 0;
+		Damage = To.Trait == ETrait::Shield && Range > 1 ? (Damage + 1) / 2 : Damage;
 		L.Damage = FMath::Max(1, Damage);
 
 		L.Crit = FMath::Clamp(From.Weapon.Crit + From.Stats.Skill - To.Stats.Skill, 0, 30);
@@ -189,6 +191,7 @@ namespace FiveBells
 		}
 		F.Attacker = Line(A, From, D, D.Pos, F.Edge);
 		F.Defender = Line(D, D.Pos, A, From, -F.Edge);
+		F.bDefenderFirst = D.Trait == ETrait::Duel && F.Defender.bCanStrike && Distance(From, D.Pos) == 1;
 		F.Attacker.Damage += A.Scroll == EScroll::Fire && F.Attacker.bCanStrike && D.HP == D.Stats.MaxHP ? FireDamage : 0;
 		return F;
 	}
@@ -218,7 +221,7 @@ namespace FiveBells
 
 	int32 FBattle::GoalNeed() const
 	{
-		if (Goal.TakesTiles())
+		if (Goal.TakesTiles() || Goal.Type == EGoal::HoldGround)
 		{
 			return Goal.Need > 0 ? Goal.Need : Goal.Tiles.Num();
 		}
@@ -244,19 +247,23 @@ namespace FiveBells
 			Name = U.bInGoal ? U.Name : Name;
 		}
 		// The current round only counts once its enemy phase is over, which is when these goals are won.
-		const int32 Held = Outcome == EOutcome::Victory ? Goal.Rounds : Round - 1;
+		const int32 Through = Outcome == EOutcome::Victory ? Goal.Rounds : Round - 1;
 		switch (Goal.Type)
 		{
 		case EGoal::Escort:  return FString::Printf(TEXT("Safe: %d of %d needed     Still on the field: %d"), Safe, GoalNeed(), Standing);
 		case EGoal::Reach:   return Name + (Outcome == EOutcome::Victory ? TEXT(" is there") : TEXT(" must end a move on a goal tile"));
-		case EGoal::Survive: return FString::Printf(TEXT("Rounds held: %d of %d"), Held, Goal.Rounds);
-		case EGoal::Protect: return FString::Printf(TEXT("Rounds held: %d of %d     Standing: %d, at least %d needed"), Held, Goal.Rounds, Standing, GoalNeed());
+		case EGoal::Survive: return FString::Printf(TEXT("Rounds held: %d of %d"), Through, Goal.Rounds);
+		case EGoal::Protect: return FString::Printf(TEXT("Rounds held: %d of %d     Standing: %d, at least %d needed"), Through, Goal.Rounds, Standing, GoalNeed());
 		case EGoal::Beacons:
 			return FString::Printf(TEXT("Beacons lit: %d of %d"), Lit.Num(), GoalNeed()) + (Goal.Rounds > 0 ? FString::Printf(TEXT("     Round %d of %d"), Round, Goal.Rounds) : FString());
 		case EGoal::TakeAndEscape:
 			return Holder == INDEX_NONE ? Goal.ItemName + TEXT(": end a move on it to take it")
 				: Units[Holder].Name + (Outcome == EOutcome::Victory ? TEXT(" got away with ") : TEXT(" must reach an exit with ")) + Goal.ItemName;
 		case EGoal::Seize:   return FString::Printf(TEXT("%s: %d of %d"), Goal.Clues.Num() > 0 ? TEXT("Found") : TEXT("Gates open"), Lit.Num(), GoalNeed());
+		case EGoal::Intercept:
+			return FString::Printf(TEXT("Couriers stopped: %d of %d     Still running: %d"), Stopped(), GoalNeed(), Standing);
+		case EGoal::HoldGround:
+			return FString::Printf(TEXT("Ground held: %d of %d rounds     Standing on: %d, at least %d needed"), Held, Goal.Rounds, TilesHeld(), GoalNeed());
 		case EGoal::DefeatTogether:
 			return FString::Printf(TEXT("Captains out: %d of %d"), LeadersOut, GoalNeed())
 				+ (FirstOut > 0 && Outcome == EOutcome::Ongoing ? FString::Printf(TEXT("     Rounds left before they come back: %d"), FirstOut + Goal.Within - Round) : FString());
@@ -270,7 +277,7 @@ namespace FiveBells
 		for (const FIntPoint& P : Goal.Tiles)
 		{
 			const bool bLit = Lit.Contains(P);
-			Out.Add({ P, Goal.Type == EGoal::Beacons ? (bLit ? TEXT("LIT") : TEXT("BEACON")) : Goal.Clues.Num() > 0 ? (bLit ? TEXT("FOUND") : TEXT("SEARCH")) : Goal.Type == EGoal::Seize ? (bLit ? TEXT("OPEN") : TEXT("GATE")) : Goal.Type == EGoal::TakeAndEscape ? TEXT("EXIT") : TEXT("GOAL"), bLit });
+			Out.Add({ P, Goal.Type == EGoal::Beacons ? (bLit ? TEXT("LIT") : TEXT("BEACON")) : Goal.Clues.Num() > 0 ? (bLit ? TEXT("FOUND") : TEXT("SEARCH")) : Goal.Type == EGoal::Seize ? (bLit ? TEXT("OPEN") : TEXT("GATE")) : Goal.Type == EGoal::TakeAndEscape || Goal.Type == EGoal::Intercept ? TEXT("EXIT") : Goal.Type == EGoal::HoldGround ? TEXT("HOLD") : TEXT("GOAL"), bLit });
 		}
 		if (Goal.Type == EGoal::TakeAndEscape && Holder == INDEX_NONE)
 		{
@@ -281,6 +288,10 @@ namespace FiveBells
 			if (Goal.Type == EGoal::DefeatTogether && U.Team == ETeam::Enemy && U.bLeader && U.IsActive())
 			{
 				Out.Add({ U.Pos, TEXT("CAPTAIN"), false });
+			}
+			if (Goal.Type == EGoal::Intercept && U.bInGoal && U.IsActive())
+			{
+				Out.Insert({ U.Pos, TEXT("COURIER"), false }, 0);
 			}
 		}
 		return Out;
@@ -476,8 +487,16 @@ namespace FiveBells
 			E.Text = StanceName(Stance);
 		}
 
-		Strike(A, D, F.Attacker, Out);
-		Strike(D, A, F.Defender, Out);
+		if (F.bDefenderFirst)
+		{
+			Strike(D, A, F.Defender, Out);
+			Strike(A, D, F.Attacker, Out);
+		}
+		else
+		{
+			Strike(A, D, F.Attacker, Out);
+			Strike(D, A, F.Defender, Out);
+		}
 		if (F.Attacker.Strikes == 2)
 		{
 			Strike(A, D, F.Attacker, Out);
@@ -765,6 +784,22 @@ namespace FiveBells
 			break;
 		case EGoal::Seize:
 			bWon = Lit.Num() >= Need;
+			break;
+		case EGoal::Intercept:
+			bWon = Stopped() >= Need;
+			bFailed = Stopped() + Standing < Need;
+			break;
+		case EGoal::HoldGround:
+			if (bHeld && bHeroesLeft && TilesHeld() >= Need)
+			{
+				++Held;
+				FBattleEvent& E = Out.AddDefaulted_GetRef();
+				E.Type = EEvent::Beacon;
+				E.Unit = Units.IndexOfByPredicate([this](const FUnit& U) { return U.IsHero() && U.IsActive() && Goal.Tiles.Contains(U.Pos); });
+				E.Amount = Held;
+				E.Text = FString::Printf(TEXT("Ground held: %d of %d"), Held, Goal.Rounds);
+			}
+			bWon = Held >= Goal.Rounds;
 			break;
 		case EGoal::DefeatTogether:
 			bWon = LeadersOut >= Need;

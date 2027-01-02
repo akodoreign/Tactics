@@ -32,6 +32,8 @@ namespace FiveBells
 		int32 RewardRounds = 0;
 		int32 RewardRetreats = 0; // heroes who may be forced out without losing the bonus
 		/** From this round on every foe charges, whatever its orders, so no battle can end in a standoff. */
+		static constexpr int32 DrumRange = 2;
+		static constexpr int32 DrumDamage = 2;
 		static constexpr int32 PatienceRound = 15;
 		/** Whether this foe will stay where it stands: it holds, and neither the time nor a wound has moved it. */
 		bool IsRooted(const FUnit& U) const;
@@ -41,6 +43,7 @@ namespace FiveBells
 		int32 MercilessLevels = 5; // and Merciless
 		EOutcome Outcome = EOutcome::Ongoing;
 		int32 Stage = 1;
+		int32 Held = 0;              // HoldGround: rounds held so far
 		int32 FirstOut = 0;          // DefeatTogether: the round the count began, or 0
 		TArray<FIntPoint> Lit;       // beacons lit or gates opened so far; nothing undoes them
 		int32 Holder = INDEX_NONE;   // the hero with the goal's item
@@ -68,6 +71,11 @@ namespace FiveBells
 		bool EarnedReward() const;
 		/** How many of the goal's units are needed, with "all" worked out. */
 		int32 GoalNeed() const;
+		/** Couriers forced out so far. */
+		int32 Stopped() const;
+		/** Places of the goal that a hero stands on now. */
+		int32 TilesHeld() const;
+		bool IsCourier(const FUnit& U) const;
 		/** Where the goal stands, in words for the player. */
 		FString GoalProgress() const;
 		/** What to point out on the board for this goal, as it stands now. */
@@ -143,6 +151,8 @@ namespace FiveBells
 
 		// In BattleGoals.cpp
 		void OpenGate(FIntPoint Gate, TArray<FBattleEvent>& Out);
+		/** A courier's whole turn: on toward the way out, and a blow at whoever they end up beside. */
+		void RunCourier(int32 Id, TArray<FBattleEvent>& Out);
 		/** Captains who were forced out too long before the others come back, hurt. */
 		void BringBack(TArray<FBattleEvent>& Out);
 		/** Swaps in the next stage's goal and lets in the foes who come with it. */

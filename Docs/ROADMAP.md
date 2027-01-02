@@ -42,7 +42,7 @@ Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is
 ### The second round
 - [x] **30. Houses.** The wall tiles of a map are gathered into buildings, each raised as a whole (`BattleStageHouses.cpp`): thatched farms, tiled shops, green temples near a shrine, great houses, and garden walls where a row is long and thin. Doors, porches, lanterns, lit windows, barrels and wood.
 - [x] **31. New ground.** Tall reeds hide from everything but the next tile, whoever is shoved onto ice slides, and bows and rituals reach further from a watchtower. Foes and squirrels know the rules. No map uses them yet: maps 25 to 34 will.
-- [ ] **32. New foes and goals.** At least three foes who need a different answer, and two goals that are not in the game yet.
+- [x] **32. New foes and goals.** The Shieldbearer (go close), the Duellist (use bows) and the War Drummer (silence them first), each with a face and a figure. Goals: stop the couriers before they get away, and hold marked ground. Like the new ground, they wait for maps 25 to 34. The everyday build now merges files as the packaged one does, after two name clashes that only the package saw.
 - [ ] **33. The story goes on.** Plan a second part after the new bell, in DESIGN.md, before any map of it is written.
 - [ ] **34. Maps 25 to 34.** Two batches of five, chapters and side roads mixed.
 - [ ] **35. Merciless grows with the company.** In 100 campaigns each, with every side road taken, all squirrels but Acorn won nearly every battle on Merciless from chapter 5 on at the first try.

@@ -13,7 +13,7 @@ namespace FiveBells
 	namespace
 	{
 		// Raise this whenever a field below is added, removed or changes its meaning. Older files are then left aside.
-		constexpr int32 BattleVersion = 5;
+		constexpr int32 BattleVersion = 6;
 		constexpr uint32 Magic = 0x35524E47;
 		constexpr int32 HeaderSize = 12;
 		constexpr int32 TooMany = 4096; // of anything in one battle
@@ -79,6 +79,7 @@ namespace FiveBells
 			}
 			Plain(Ar, U.Scroll);
 			Plain(Ar, U.Temper);
+			Plain(Ar, U.Trait);
 			Plain(Ar, U.Mode);
 			Plain(Ar, U.Post);
 		}
@@ -127,7 +128,7 @@ namespace FiveBells
 	void FBattle::Serialize(FArchive& Ar)
 	{
 		// A new field in one of these must be added here and in the functions above, and BattleVersion raised.
-		static_assert(sizeof(FBattle) == 672 && sizeof(FUnit) == 344 && sizeof(FGoal) == 120 && sizeof(FBond) == 16 && sizeof(FTollEvent) == 24 && sizeof(FFlood) == 12);
+		static_assert(sizeof(FBattle) == 680 && sizeof(FUnit) == 344 && sizeof(FGoal) == 120 && sizeof(FBond) == 16 && sizeof(FTollEvent) == 24 && sizeof(FFlood) == 12);
 
 		const auto Tile = [&Ar](FIntPoint& P) { Plain(Ar, P); };
 		Ar << Grid.Width << Grid.Height;
@@ -144,7 +145,7 @@ namespace FiveBells
 			Each(Ar, T.Tiles, Tile);
 		});
 		Plain(Ar, Random);
-		Ar << Round << RewardRounds << RewardRetreats << HarshLevels << MercilessLevels << Stage << FirstOut << Holder << FogUntil << DeepRingRound;
+		Ar << Round << RewardRounds << RewardRetreats << HarshLevels << MercilessLevels << Stage << FirstOut << Held << Holder << FogUntil << DeepRingRound;
 		Plain(Ar, Prize);
 		Plain(Ar, Phase);
 		Plain(Ar, Outcome);

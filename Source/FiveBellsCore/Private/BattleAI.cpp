@@ -19,6 +19,21 @@ namespace FiveBells
 		return Texts[static_cast<int32>(Temper)];
 	}
 
+	const TCHAR* TraitName(ETrait Trait)
+	{
+		static const TCHAR* const Names[] = { TEXT(""), TEXT("Tower shield"), TEXT("Quicker hand"), TEXT("War drum") };
+		return Names[static_cast<int32>(Trait)];
+	}
+
+	const TCHAR* TraitText(ETrait Trait)
+	{
+		static const TCHAR* const Texts[] = { TEXT(""),
+			TEXT("takes half the damage from anyone who is not on the next tile"),
+			TEXT("strikes first when attacked from the next tile, but not from further away"),
+			TEXT("their friends within 2 tiles deal 2 more damage for as long as they drum") };
+		return Texts[static_cast<int32>(Trait)];
+	}
+
 	bool FBattle::IsRooted(const FUnit& U) const
 	{
 		return U.Mode == EMode::Hold && Round < PatienceRound && (U.ChargeRound == 0 || Round < U.ChargeRound) && U.HP >= U.Stats.MaxHP;
@@ -163,7 +178,7 @@ namespace FiveBells
 					Threats += H != Target.Id && Threat[H].Num() > 0 && Threat[H][I] ? 1 : 0;
 				}
 
-				int32 Liking = Target.bInGoal ? 200 : 0;
+				int32 Liking = Target.bInGoal || (Goal.Type == EGoal::HoldGround && Goal.Tiles.Contains(Target.Pos)) ? 200 : 0;
 				switch (U.Temper)
 				{
 				case ETemper::Cunning:
@@ -252,7 +267,7 @@ namespace FiveBells
 			return Best;
 		};
 		// Raiders go for whoever the goal names, if there is a way to one.
-		int32 Nearest = U.Team == ETeam::Enemy ? NearestBeside([](const FUnit& Foe) { return Foe.bInGoal; }) : INDEX_NONE;
+		int32 Nearest = U.Team == ETeam::Enemy ? NearestBeside([this](const FUnit& Foe) { return Foe.bInGoal || (Goal.Type == EGoal::HoldGround && Goal.Tiles.Contains(Foe.Pos)); }) : INDEX_NONE;
 		if (Nearest == INDEX_NONE)
 		{
 			Nearest = NearestBeside([](const FUnit&) { return true; });
@@ -303,7 +318,7 @@ namespace FiveBells
 
 	bool FBattle::MustKeepClear(const FUnit& U, FIntPoint P) const
 	{
-		return U.Team == ETeam::Player && !U.bInGoal && !Goal.TakesTiles() && Goal.Tiles.Contains(P);
+		return U.Team == ETeam::Player && !U.bInGoal && !Goal.TakesTiles() && Goal.Type != EGoal::HoldGround && Goal.Type != EGoal::Intercept && Goal.Tiles.Contains(P);
 	}
 
 	void FBattle::StepAllies(TArray<FBattleEvent>& Out)
@@ -405,6 +420,20 @@ namespace FiveBells
 		if (Goal.Type == EGoal::Reach)
 		{
 			return StepToward(Hero, [this](FIntPoint P) { return Goal.Tiles.Contains(P); }, Cost);
+		}
+		if (Goal.Type == EGoal::HoldGround)
+		{
+			return Goal.Tiles.Contains(Hero.Pos) ? Hero.Pos : StepToward(Hero, [this](FIntPoint P) { return Goal.Tiles.Contains(P); }, Cost);
+		}
+		if (Goal.Type == EGoal::Intercept)
+		{
+			// After the nearest courier, or else to the way out.
+			const FUnit* Prey = nullptr;
+			for (const FUnit& U : Units)
+			{
+				Prey = IsCourier(U) && U.IsActive() && (!Prey || Distance(U.Pos, Hero.Pos) < Distance(Prey->Pos, Hero.Pos)) ? &U : Prey;
+			}
+			return Prey ? StepToward(Hero, [&](FIntPoint P) { return Grid.Strikes(Hero.Weapon, P, Prey->Pos); }, Cost) : Hero.Pos;
 		}
 		if (Goal.TakesTiles())
 		{
@@ -513,6 +542,13 @@ namespace FiveBells
 			{
 				Threat[Hero.Id] = ThreatOf(Hero);
 			}
+		}
+
+		// Couriers run before anyone else does a thing, so that their friends cannot be in their way by accident.
+		if (const FUnit* Courier = Units.FindByPredicate([this](const FUnit& U) { return IsCourier(U) && CanAct(U.Id); }))
+		{
+			RunCourier(Courier->Id, Out);
+			return true;
 		}
 
 		// A captain with an announced art goes first, so that it helps the rest. Then units that can force a retreat, then ranged units, then the rest, then by id.
@@ -628,7 +664,7 @@ namespace FiveBells
 				for (int32 S = 0; S < 3; ++S)
 				{
 					const FForecast F = Forecast(Id, P, Foe.Id, static_cast<EStance>(S));
-					const int32 Score = F.Attacker.Hit * F.Attacker.Damage * F.Attacker.Strikes;
+					const int32 Score = F.Attacker.Hit * F.Attacker.Damage * F.Attacker.Strikes * (IsCourier(Foe) ? 3 : 1) * (Goal.Type == EGoal::HoldGround && Goal.Tiles.Contains(P) ? 3 : 1);
 					if (Score > BestScore)
 					{
 						BestScore = Score;

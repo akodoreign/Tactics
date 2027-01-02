@@ -27,11 +27,11 @@ HANDS = {                                                   # where the hands ar
     "halberd": ((12, 76, -12.5), (8, 72, 11.5)), "club": ((12, 74, -12.5), (6, 72, 12)), "maul": ((12, 74, -12.5), (6, 72, 12.5)), "sword": ((13, 74, -12.5), (6, 73, 12)),
     "ladle": ((12.5, 77, -12.5), (9, 75, 10.5)), "herbs": ((12, 78, -12.5), (12, 72, 9.5)), "pack": ((12, 77, -12.5), (9, 73, 9.5)), "parasol": ((13, 78, -12.5), (8, 73, 9.5)), "silent": ((12, 76, -12), (9, 74, 9)), "fan": ((13, 82, -11.5), (9, 74, 9.5)), "notes": ((12.5, 75, -12), (13.5, 80, 6.5)), "long": ((14, 75, -2.2), (12.5, 71, 2.0)), "chime": ((13, 75, -12.5), (9, 78, 10)), "knives": ((12, 77, -13), (12, 77, 13)), "fists": ((13, 82, -9), (15, 78, 9)), "shield": ((8, 73, -11.5), (13, 70, 5)),
     "lantern": ((11, 75, -11.5), (9, 73, 8)), "slips": ((13, 80, -11), (8, 74, 10)), "brush": ((11, 75, -11.5), (8, 74, 8)), "censer": ((13, 77, -11), (7, 73, 10)),
-    "lance": ((11, 74, -12), (11, 72, 6)), "none": ((6, 68, -11), (6, 68, 11))}
+    "tower": ((11, 79, -13), (11, 72, 9)), "drum": ((15.5, 78, -7), (15.5, 81, 7)), "lance": ((11, 74, -12), (11, 72, 6)), "none": ((6, 68, -11), (6, 68, 11))}
 # What a point belongs to, told by where in its patch of colour it looks (see M_Figure), and how each kind of thing is used in a blow.
 BODY, TOOL, RIGHT_ARM, LEFT_ARM, LEFT_TOOL = 16, 4, 9, 23, 28
 CHOP, THRUST, SHOT, RAISE, PUNCH, CHOP_BOTH = range(1, 7)
-BLOWS = {"spear": THRUST, "harpoon": THRUST, "hook": THRUST, "lance": THRUST, "pack": THRUST, "herbs": THRUST, "bow": SHOT, "lantern": RAISE, "slips": RAISE, "brush": RAISE, "censer": RAISE, "silent": RAISE,
+BLOWS = {"spear": THRUST, "harpoon": THRUST, "hook": THRUST, "lance": THRUST, "pack": THRUST, "herbs": THRUST, "bow": SHOT, "lantern": RAISE, "slips": RAISE, "brush": RAISE, "censer": RAISE, "silent": RAISE, "tower": THRUST, "drum": RAISE,
          "fists": PUNCH, "shield": PUNCH, "none": PUNCH, "long": CHOP_BOTH, "knives": CHOP_BOTH}           # everything else chops
 HEAD = 1.16                                                 # from above, faces need to be a little larger than life
 
@@ -236,6 +236,28 @@ def arm(body, h, free, kind):
         body.sheet(np.stack((15.5 - .024 * z ** 2, y, z - 3), -1), (112, 78, 50), (0, 60, -3))
         for k in (48, 63, 78):
             body.sheet(np.stack((16.1 - .024 * z ** 2, k + (y - 63) * .07, z - 3), -1), DARK_IRON, (0, 60, -3))
+    elif kind == "tower":                                   # a door of a shield, and a short spear beside it
+        end, way = pole(-30, 22)
+        limb(body, [end, end + way * 3, end + way * 9], (.9, 1.9, .1), STEEL)
+        z, y = np.meshgrid(np.linspace(-8.5, 8.5, 9), np.linspace(36, 92, 11))
+        body.sheet(np.stack((15.2 - .030 * z ** 2, y, z + 8), -1), (58, 56, 70), (0, 62, 8))
+        for k in (40, 64, 88):
+            body.sheet(np.stack((15.9 - .030 * z ** 2, k + (y - 64) * .07, z + 8), -1), DARK_IRON, (0, 62, 8))
+        a, r = np.meshgrid(np.linspace(0, 2 * np.pi, 25), np.linspace(.01, 1, 5))
+        body.sheet(np.stack((16.3 - .030 * (5 * r * np.cos(a)) ** 2, 76 + 5 * r * np.sin(a), 8 + 5 * r * np.cos(a)), -1), (184, 44, 44), (0, 76, 8))
+    elif kind == "drum":                                    # slung before the belly, with a stick in each hand
+        a, k = np.meshgrid(np.linspace(0, 2 * np.pi, 33), np.linspace(-1, 1, 9))
+        swell = 8.6 - 1.5 * k ** 2
+        body.sheet(np.stack((12.5 + swell * np.cos(a), 68 + 6.4 * k, swell * np.sin(a)), -1), (150, 44, 38), (12.5, 68, 0))
+        r = np.linspace(.01, 7.1, 6)[:, None]
+        body.sheet(np.stack(np.broadcast_arrays(12.5 + r * np.cos(a[0]), 74.5 + 0 * r, r * np.sin(a[0])), -1), (240, 226, 196), (12.5, 60, 0))
+        for high in (62.0, 74.2):
+            t = np.linspace(0, 2 * np.pi, 33)
+            body.rod(np.stack((12.5 + 7.3 * np.cos(t), high + 0 * t, 7.3 * np.sin(t)), 1), .6, BRASS, 8)
+        for side in (1, -1):
+            at = h if side == 1 else np.array(free, float)
+            body.rod([at + (-1.5, 2.0, 0), at + (5, 5.5, -side * 2.2), at + (9, 7.5, -side * 3.4)], .6, (226, 196, 140), 8)
+            ball(body, at + np.array((9.2, 7.6, -side * 3.5)), (1.2, 1.2, 1.2), (196, 60, 48))
     elif kind == "chime":
         end, _ = pole(-3, 3, (.5, .9, 0), .7, (92, 74, 120))
         way = np.array((.5, .9, 0))
@@ -329,8 +351,10 @@ def groups(person, kind, mounted, coat):
     arm(tools, right, left, kind)
 
     def larger(q):
-        if kind in ("knives", "fists", "none", "shield"):
+        if kind in ("knives", "fists", "none", "shield", "drum"):
             return q
+        if kind == "tower":                                 # only the spear grows
+            return np.where(q[:, 2:] > -2, q, right + (q - right) * WEAPON)
         if kind == "pack":                                  # the staff grows, the pack does not
             return np.where(q[:, :1] < -4, q, right + (q - right) * WEAPON * (1, .78, 1))
         k = np.where((q[:, :1] < 0) & (kind == "bow"), 1., WEAPON)                       # the quiver stays where it is slung
@@ -356,7 +380,9 @@ def groups(person, kind, mounted, coat):
 
     def held(q):
         """What is slung on the back stays there. The rest goes with the hand on its side."""
-        side = np.where(q[:, 2] > 2.5, LEFT_TOOL, TOOL) if kind in ("bow", "shield", "notes", "herbs", "knives") else np.full(len(q), TOOL)
+        if kind == "drum":                                  # the drum hangs on the belt, the sticks go with the hands
+            return np.where(q[:, 1] < 75.6, BODY, np.where(q[:, 2] > 0, LEFT_TOOL, TOOL))
+        side = np.where(q[:, 2] > (-2 if kind == "tower" else 2.5), LEFT_TOOL, TOOL) if kind in ("tower", "bow", "shield", "notes", "herbs", "knives") else np.full(len(q), TOOL)
         return np.where((q[:, 0] < -4) & (kind in ("bow", "pack")), BODY, side)
     take(tools, False, change=larger, part=held)
     if mounted:

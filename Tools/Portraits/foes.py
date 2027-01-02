@@ -338,6 +338,57 @@ class SilkCaptain(Foe):
             body.rod([at, at + (-.6, 4.6 * np.cos(a), 4.6 * np.sin(a))], .13, (236, 190, 96), 7)
 
 
+class Bulwark(Foe):
+    """The Registry's paper under a rim of iron. Whoever it is stands where they were put."""
+    SKULL, NECK, SHOULDERS = jaw(.30, .10), (.9, 3.2, 3.3, .22, 0.), BROAD
+    ROBE, TRIM, SEED = (66, 64, 80), (150, 44, 46), 47
+
+    def gear(self, body):
+        self.veil(body)
+        self.breast(body, ((70, 68, 84), (54, 52, 66)), (168, 52, 50))
+        self.plates(body, ((70, 68, 84), (54, 52, 66)), (168, 52, 50))
+        self.helmet(body, (62, 62, 76), 112.4)
+
+
+class Duellist(Foe):
+    """A sword for hire: an old cut, a loose lock of hair, and no hurry at all."""
+    ROBE, TRIM, SEED, LOCK = (62, 78, 92), (186, 158, 104), 51, 98.0
+    SKULL, FORM = jaw(-.05, .45, .05), nose(.15, .2)
+    EYE_HIGH, EYE_TILT, LASH = .60, .22, 1.0
+    MOUTH = ((.95, 103.52), (.40, 103.42), (-.40, 103.40), (-1.0, 103.34))
+
+    def marks(self, c):
+        c.stroke(np.array(((1.5, 106.0), (2.6, 105.2), (3.8, 104.0), (4.6, 102.9))), (.03, .18, .17, .03), (196, 120, 104))
+
+    def gear(self, body):
+        self.strap(body, (70, 48, 40), -1)
+        self.band(body, ((5.6, 95.6, 1.0), (4.6, 92.0, 1.2), (3.6, 88.0, 1.3), (2.8, 84.0, 1.3)), 1.5, .25, (150, 52, 46))
+        at = np.array((-4.2, 116.0, 0.))                        # hair tied high with a red cord
+        body.rod([at + (0, 0, -1.6), at + (0, .3, 1.6)], .55, (176, 48, 44), 8)
+
+
+class Drummer(Foe):
+    """All cheer and no sleep: a knotted band round the brow, red paint on the cheeks, a voice gone hoarse."""
+    SKIN, SEED, ROBE, TRIM = np.array((206., 152., 114.)), 53, (168, 66, 46), (240, 222, 186)
+    SKULL, SHOULDERS = jaw(.20, .0, .05), BROAD
+    EYE_SIZE, EYE_HIGH = 1.06, .88
+    MOUTH = ((1.3, 103.72), (.5, 103.30), (-.5, 103.30), (-1.3, 103.72))
+
+    def marks(self, c):
+        for s in (1, -1):
+            for i in range(2):
+                c.stroke(np.array(((s * 2.6, 105.2 - .8 * i), (s * 3.8, 105.5 - .8 * i), (s * 5.0, 106.1 - .8 * i))), (.05, .22, .04), (186, 50, 42))
+
+    def gear(self, body):
+        t = np.linspace(-180, 180, 80)
+        for i, color in enumerate(((244, 236, 220), (196, 56, 46), (244, 236, 220))):
+            body.rod([self.lie.on(d, 111.9 + .75 * i + .3 * np.cos(np.radians(d)), 1.0) for d in t], .46, color, 10)
+        for s in (1, -1):                                       # the ends of the knot
+            at = self.lie.on(62, 112.6, 1.3)
+            body.rod([at, at + (.6, 1.7 * s, 1.3), at + (.2, 3.0 * s, 2.4)], .42, (244, 236, 220), 8)
+        self.strap(body, (120, 78, 48))
+
+
 class Unrested(Foe):
     """One of the dead whose name was filed away: grave-pale, hollow, lit from within, and not angry. Only lost."""
     SKIN, SHADE = np.array((178., 200., 188.)), np.array((104., 132., 126.))

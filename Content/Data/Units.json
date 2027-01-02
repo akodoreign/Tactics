@@ -88,6 +88,9 @@
                  "art": { "name": "The Last Word", "kind": "keen", "amount": 4, "text": "Their next attack cannot miss and deals 4 more damage." } },
   "silk_bow":      { "name": "Kurehana Bow", "temper": "wary",     "role": "Bow",     "house": "Kurehana", "stats": [17,6,7,7,3,3,5], "growth": [60,40,50,45,20,25], "weapon": { "name": "Lacquered bow", "might": 6, "hit": 85, "crit": 5, "range": [2,2] } },
 
+  "bulwark": { "name": "Shieldbearer", "temper": "steadfast", "trait": "shield", "role": "Shield", "house": "Registry", "stats": [24,6,4,3,6,2,4], "growth": [95,40,25,15,45,20], "weapon": { "name": "Short spear", "might": 6, "hit": 75, "crit": 0 } },
+  "duellist": { "name": "Duellist", "temper": "bold", "trait": "duel", "role": "Sword", "house": "Raiders", "stats": [20,6,7,7,3,3,5], "growth": [70,40,45,45,25,20], "weapon": { "name": "Hired sword", "might": 7, "hit": 80, "crit": 5 } },
+  "drummer": { "name": "War Drummer", "temper": "wary", "trait": "drum", "role": "Drum", "house": "Raiders", "stats": [19,4,5,5,3,4,5], "growth": [65,30,35,35,25,30], "weapon": { "name": "Drumsticks", "might": 4, "hit": 75, "crit": 0 } },
   "unrested": { "name": "Unrested", "temper": "steadfast", "role": "Restless dead", "house": "Unrested", "stats": [22,7,3,4,3,6,4], "growth": [80,45,20,25,20,40], "weapon": { "name": "Claws", "might": 6, "hit": 75, "crit": 0 } },
 
   "palanquin": { "name": "The palanquin", "role": "Palanquin", "house": "Travelers", "stats": [36,0,0,7,5,5,0], "growth": [0,0,0,0,0,0], "weapon": { "name": "Lacquer", "might": 0, "hit": 0, "crit": 0, "range": [0,0] } },

@@ -224,6 +224,8 @@ The optional `goal` object in a chapter file says how it is won. Without one, ev
 | `take_and_escape` | `item`, `name`, `tiles` | the hero with the item ends a move on a tile | |
 | `seize` | `tiles`, `drains` | every gate is open | |
 | `defeat_together` | `within` | every enemy leader is out at once | |
+| `intercept` | `units` (foes), `tiles` (ways out), `need` | enough couriers are forced out | too many get away |
+| `hold_ground` | `tiles`, `rounds`, `need` | a hero stands on `need` of the tiles at the end of that many rounds, not always in a row | |
 | `stages` | `stages` | the last of its goals is met | the current one is lost |
 
     "goal": { "type": "escort", "units": ["porter"], "tiles": [[11,2],[11,1]], "need": 1 }
@@ -236,6 +238,7 @@ The optional `goal` object in a chapter file says how it is won. Without one, ev
 - **Gates:** any hero who ends a move on one opens it for good, and can still act. `drains` is optional: one list of water tiles for each gate, which get one step drier when it opens.
 - **Together:** the first captain out starts a count. If the others are not out by the end of `within` rounds, that one included, those who left come back to their posts with half their HP. It is a setback, not a loss. Forcing a returned captain out again earns no bonus XP.
 - **Stages** are goals met in order, each with an `objective` in words, and from the second on an `intro` to be read as it begins. Only `defeat_leader`, `defeat_together`, `seize` and `survive` can come later. Rounds always count from the start of the battle. A foe with `"stage": 2` is not on the board until that stage begins, and acts from the next enemy phase.
+- **Hard foes** have a `trait` in Units.json. `shield` takes half the damage from afar, `duel` strikes first when attacked from the next tile, and `drum` gives friends within 2 tiles 2 more damage. Each has an answer, and the forecast and the foe's panel show it.
 - **Metals:** a stage may name houses in `metals`. As it begins, each house that gives its metal, by the same rule as in the ending, heals every hero 3 HP. If all of them do, the cracked bell tolls no more.
 - An ally with 0 move, such as a shrine lantern, never moves, carries or is carried.
 - Allies retreat like anyone else. They earn no XP or bonds, never join the company, and do not count for the bonus or as a hero left standing.

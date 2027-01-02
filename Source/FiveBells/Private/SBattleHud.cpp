@@ -439,6 +439,7 @@ void SBattleHud::Construct(const FArguments& Args)
 						: FString(TEXT("\nAlly: holds this place"));
 				}
 				S += U->Team != ETeam::Player ? FString::Printf(TEXT("\n%s: %s"), TemperName(U->Temper), TemperText(U->Temper)) : FString();
+				S += U->Trait != ETrait::None ? FString::Printf(TEXT("\n%s: %s"), TraitName(U->Trait), TraitText(U->Trait)) : FString();
 				S += U->bBruised ? TEXT("\nBruised: less max HP until rested at camp") : TEXT("");
 				S += U->bCarrying ? TEXT("\nCarrying a comrade: -2 move") : TEXT("");
 				S += U->ResolvePhases > 0 ? TEXT("\nResolve: +2 damage") : TEXT("");
@@ -478,8 +479,8 @@ void SBattleHud::Construct(const FArguments& Args)
 			FString S = FString::Printf(TEXT("%s     avoid %+d     guard %+d"), T.Name, T.Avoid, T.Guard);
 			S += T.FootCost == 0 ? TEXT("     impassable") : *FString::Printf(TEXT("     move %d"), T.FootCost);
 			S += T.Heal > 0 ? *FString::Printf(TEXT("     heals %d"), T.Heal) : TEXT("");
-			const FString Note = TerrainNote(B.Grid.At(X.Hovered));
-			S += Note.IsEmpty() ? Note : TEXT("\n") + Note.TrimStart();
+			const FString Extra = TerrainNote(B.Grid.At(X.Hovered));
+			S += Extra.IsEmpty() ? Extra : TEXT("\n") + Extra.TrimStart();
 			return S;
 		}), [InBattle](C X) { return InBattle(X) && X.Battle().Grid.Contains(X.Hovered); });
 
@@ -573,7 +574,7 @@ void SBattleHud::Construct(const FArguments& Args)
 			const int32 Edge = AimForecast(X).Edge;
 			const TCHAR* Foe = StanceName(X.Battle().Units[X.Target].Stance);
 			return FString::Printf(TEXT("%s stands in %s: %s"), *X.Battle().Units[X.Target].Name, Foe,
-				Edge > 0 ? TEXT("you have the edge") : Edge < 0 ? TEXT("they have the edge") : TEXT("evenly matched"));
+				Edge > 0 ? TEXT("you have the edge") : Edge < 0 ? TEXT("they have the edge") : TEXT("evenly matched")) + (AimForecast(X).bDefenderFirst ? TEXT(". They strike first!") : TEXT(""));
 		})]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 6, 0, 0)
 		[

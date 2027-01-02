@@ -133,7 +133,7 @@ namespace FiveBells
 		/** This foe could strike someone the goal names next turn. */
 		bool Stalks(const FUnit& Foe) const
 		{
-			return B.Units.ContainsByPredicate([&](const FUnit& U) { return U.bInGoal && U.IsActive() && !Threat[Foe.Id].IsEmpty() && Threat[Foe.Id][B.Grid.Index(U.Pos)]; });
+			return B.Units.ContainsByPredicate([&](const FUnit& U) { return B.IsCourier(Foe) || (U.Team == ETeam::Player && U.bInGoal && U.IsActive() && !Threat[Foe.Id].IsEmpty() && Threat[Foe.Id][B.Grid.Index(U.Pos)]); });
 		}
 
 		/** Forcing this captain out now would start the count before anyone is near the others. */
@@ -171,6 +171,30 @@ namespace FiveBells
 					Near = U.bInGoal && U.IsActive() ? FMath::Min(Near, Distance(U.Pos, P)) : Near;
 				}
 				return Near == MAX_int32 ? 0.f : -3.f * FMath::Max(0, Near - 2) - (ToGoal.Num() > 0 ? 0.5f * ToGoal[B.Grid.Index(P)] : 0.f);
+			}
+			case EGoal::HoldGround:
+			{
+				const FIntPoint* Taken = nullptr; // one hero for each place
+				float Nearest = MAX_flt;
+				for (const FIntPoint& Tile : B.Goal.Tiles)
+				{
+					const FUnit* Who = B.UnitAt(Tile);
+					if ((!Who || !Who->IsHero() || Who->Id == Hero.Id) && Distance(Tile, P) < Nearest)
+					{
+						Nearest = Distance(Tile, P);
+						Taken = &Tile;
+					}
+				}
+				return Taken ? (Nearest == 0.f ? 12.f : -1.5f * Nearest) : 0.f;
+			}
+			case EGoal::Intercept:
+			{
+				float Near = 30.f;
+				for (const FUnit& U : B.Units)
+				{
+					Near = B.IsCourier(U) && U.IsActive() ? FMath::Min<float>(Near, Distance(U.Pos, P)) : Near;
+				}
+				return -2.f * Near;
 			}
 			case EGoal::Survive:
 				return -1.f * Distance(P, Hero.Post);
@@ -408,7 +432,7 @@ namespace FiveBells
 				for (int32 I = 0; I < B.Grid.Tiles.Num(); ++I)
 				{
 					const FIntPoint P = B.Grid.Point(I);
-					const bool bGoal = !B.Goal.TakesTiles() && B.Goal.Tiles.Contains(P);
+					const bool bGoal = !B.Goal.TakesTiles() && B.Goal.Type != EGoal::HoldGround && B.Goal.Type != EGoal::Intercept && B.Goal.Tiles.Contains(P);
 					// Lighting a beacon or taking the item is worth a blow or two.
 					const float Gain = Unlit(P) ? (B.Lit.Num() + 1 == B.GoalNeed() ? 1000.f : 30.f)
 						: B.Goal.Type == EGoal::TakeAndEscape && B.Holder == INDEX_NONE && P == B.ItemAt ? 30.f : 0.f;
@@ -447,8 +471,8 @@ namespace FiveBells
 							const int32 Full = F.Attacker.Damage * F.Attacker.Strikes;
 							const bool bOut = Full >= Other.HP;
 							const float Sure = F.Attacker.Hit / 100.f;
-							const float Taken = F.Defender.bCanStrike ? F.Defender.Hit * F.Defender.Damage * F.Defender.Strikes / 100.f * (bOut ? 1.f - Sure : 1.f) : 0.f;
-							const float Score = Sure * FMath::Min(Full, Other.HP) + (bOut ? 14.f * Sure : 0.f) + (Stalks(Other) ? 5.f * Sure : 0.f) - FMath::Min(1.f, Fear + 0.2f) * Taken - (Fear > 0.5f && Taken > 0.f && F.Defender.Damage >= Hero.HP ? 10.f : 0.f) - (bOut && TooSoon(Other) ? 40.f : 0.f);
+							const float Taken = F.Defender.bCanStrike ? F.Defender.Hit * F.Defender.Damage * F.Defender.Strikes / 100.f * (bOut && !F.bDefenderFirst ? 1.f - Sure : 1.f) : 0.f;
+							const float Score = Sure * FMath::Min(Full, Other.HP) + (bOut ? 14.f * Sure : 0.f) + (Stalks(Other) ? 5.f * Sure : 0.f) + (Other.Trait == ETrait::Drum ? 4.f * Sure : 0.f) - FMath::Min(1.f, Fear + 0.2f) * Taken - (Fear > 0.5f && Taken > 0.f && F.Defender.Damage >= Hero.HP ? 10.f : 0.f) - (bOut && TooSoon(Other) ? 40.f : 0.f);
 							Consider(Gain + Score + Stand(P, bOut && Sure > 0.7f ? Other.Id : INDEX_NONE), P, Other.Id, false, static_cast<EStance>(S));
 						}
 					}

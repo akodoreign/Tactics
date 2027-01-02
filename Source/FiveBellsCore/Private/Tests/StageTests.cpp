@@ -98,6 +98,66 @@ bool FStageSearchTest::RunTest(const FString&)
 	return true;
 }
 
+FB_STAGE_TEST(FStageInterceptTest, "Intercept")
+bool FStageInterceptTest::RunTest(const FString&)
+{
+	const FString Goal = TEXT("{\"type\":\"intercept\",\"units\":[\"archer\"],\"need\":1,\"tiles\":[[0,2]]}");
+	const FString Foes = TEXT("[{\"unit\":\"archer\",\"at\":[11,0]},{\"unit\":\"archer\",\"at\":[11,1]},{\"unit\":\"levy\",\"at\":[10,0],\"mode\":\"hold\"}]");
+	FBattle B = StageBattle(*this, Goal, Foes);
+	if (B.Units.Num() != 6)
+	{
+		return false;
+	}
+	TestTrue(TEXT("Both archers carry letters, and the levy does not"), B.IsCourier(B.Units[3]) && B.IsCourier(B.Units[4]) && !B.IsCourier(B.Units[5]));
+	TestTrue(TEXT("The couriers and the way out are marked"), B.GoalMarks().Num() == 3 && B.GoalMarks().Last().Text == TEXT("EXIT"));
+	FBattle Free = B;
+	StagePass(B);
+	TestTrue(TEXT("They run for it"), B.Units[3].Pos.X < 11 && B.Units[4].Pos.X < 11);
+	StageFell(B, 3);
+	TestEqual(TEXT("Stopping as many as needed wins"), B.Outcome, EOutcome::Victory);
+
+	for (int32 I = 0; I < 3; ++I)
+	{
+		Free.Units[I].Pos = FIntPoint(8 + I, 2); // out of the way
+		Free.Units[I].Weapon.MinRange = Free.Units[I].Weapon.MaxRange = 0;
+	}
+	for (int32 I = 0; I < 12 && Free.Outcome == EOutcome::Ongoing; ++I)
+	{
+		StagePass(Free);
+	}
+	TestEqual(TEXT("If too many get away, it is lost"), Free.Outcome, EOutcome::Defeat);
+	TestTrue(TEXT("and they have left the field"), Free.Units[3].bArrived && Free.Units[4].bArrived);
+	FChapter Ch;
+	FString Error;
+	TestFalse(TEXT("A courier must be a foe"), StageLoad(TEXT("{\"type\":\"intercept\",\"units\":[\"gorou\"],\"tiles\":[[0,2]]}"), Foes, Ch, Error));
+	return true;
+}
+
+FB_STAGE_TEST(FStageHoldTest, "HoldGround")
+bool FStageHoldTest::RunTest(const FString&)
+{
+	FBattle B = StageBattle(*this, TEXT("{\"type\":\"hold_ground\",\"tiles\":[[2,1],[2,0],[3,0]],\"need\":2,\"rounds\":2}"), TEXT("[{\"unit\":\"levy\",\"at\":[11,0],\"mode\":\"hold\"}]"));
+	if (B.Units.Num() != 4)
+	{
+		return false;
+	}
+	TArray<FBattleEvent> Out;
+	B.MoveUnit(0, FIntPoint(2, 1), Out);
+	StagePass(B);
+	TestEqual(TEXT("One hero on one place is not enough"), B.Held, 0);
+	B.MoveUnit(1, FIntPoint(2, 0), Out);
+	TestEqual(TEXT("Stepping on it does not count yet"), B.Held, 0);
+	StagePass(B);
+	TestEqual(TEXT("Standing there as the round ends does"), B.Held, 1);
+	B.Units[1].Pos = FIntPoint(0, 0);
+	StagePass(B);
+	TestTrue(TEXT("A round without them is no step back"), B.Held == 1 && B.Outcome == EOutcome::Ongoing);
+	B.Units[2].Pos = FIntPoint(3, 0);
+	StagePass(B);
+	TestEqual(TEXT("Anyone may hold it, on any of the places"), B.Outcome, EOutcome::Victory);
+	return true;
+}
+
 FB_STAGE_TEST(FStageSeizeTest, "Seize")
 bool FStageSeizeTest::RunTest(const FString&)
 {

@@ -29,6 +29,7 @@ namespace FiveBells
 		U.bTraveler = R.Bool(Obj, TEXT("traveler"));
 		U.Temper = Pick<ETemper>(R, R.Str(Obj, TEXT("temper")), { { TEXT("cunning"), ETemper::Cunning }, { TEXT("steadfast"), ETemper::Steadfast }, { TEXT("bold"), ETemper::Bold },
 			{ TEXT("wary"), ETemper::Wary }, { TEXT("drilled"), ETemper::Drilled } }, ETemper::Cunning);
+		U.Trait = Pick<ETrait>(R, R.Str(Obj, TEXT("trait")), { { TEXT("shield"), ETrait::Shield }, { TEXT("duel"), ETrait::Duel }, { TEXT("drum"), ETrait::Drum } }, ETrait::None);
 
 		const TArray<int32> Stats = R.Ints(R.Array(Obj, TEXT("stats")), FStats::Num + 1, Key + TEXT(" stats"));
 		const TArray<int32> Growth = R.Ints(R.Array(Obj, TEXT("growth")), FStats::Num, Key + TEXT(" growth"));
@@ -158,7 +159,8 @@ namespace FiveBells
 			Goal.Type = Pick<EGoal>(R, Type, { { TEXT("defeat_leader"), EGoal::DefeatLeader }, { TEXT("escort"), EGoal::Escort }, { TEXT("reach"), EGoal::Reach },
 				{ TEXT("survive"), EGoal::Survive }, { TEXT("protect"), EGoal::Protect },
 				{ TEXT("beacons"), EGoal::Beacons }, { TEXT("take_and_escape"), EGoal::TakeAndEscape },
-				{ TEXT("seize"), EGoal::Seize }, { TEXT("defeat_together"), EGoal::DefeatTogether } }, EGoal::DefeatLeader);
+				{ TEXT("seize"), EGoal::Seize }, { TEXT("defeat_together"), EGoal::DefeatTogether },
+				{ TEXT("intercept"), EGoal::Intercept }, { TEXT("hold_ground"), EGoal::HoldGround } }, EGoal::DefeatLeader);
 			if (Stage > 1 && !Goal.CountsLeaders() && Goal.Type != EGoal::Survive && Goal.Type != EGoal::Seize)
 			{
 				R.Fail(FString::Printf(TEXT("A \"%s\" goal can only be the first stage"), *Type));
@@ -169,6 +171,8 @@ namespace FiveBells
 			const bool bSeize = Goal.Type == EGoal::Seize;
 			const bool bTogether = Goal.Type == EGoal::DefeatTogether;
 			const bool bTake = Goal.Type == EGoal::TakeAndEscape;
+			const bool bIntercept = Goal.Type == EGoal::Intercept;
+			const bool bHold = Goal.Type == EGoal::HoldGround;
 			const bool bAllies = Goal.Type == EGoal::Escort || Goal.Type == EGoal::Protect;
 
 			// A field the goal does not use is a mistake in the data, not something to pass over.
@@ -180,8 +184,8 @@ namespace FiveBells
 					R.Fail(FString::Printf(TEXT("A \"%s\" goal %s \"%s\""), *Type, bUsed ? TEXT("needs") : TEXT("does not use"), Field));
 				}
 			};
-			Uses(TEXT("rounds"), bTimed || bBeacons, bTimed);
-			Uses(TEXT("tiles"), bTiles || bBeacons || bTake || bSeize);
+			Uses(TEXT("rounds"), bTimed || bBeacons || bHold, bTimed || bHold);
+			Uses(TEXT("tiles"), bTiles || bBeacons || bTake || bSeize || bIntercept || bHold);
 			Uses(TEXT("within"), bTogether);
 			Uses(TEXT("drains"), bSeize, false);
 			Uses(TEXT("clues"), bSeize && !Obj->HasField(TEXT("drains")), false);
@@ -190,9 +194,9 @@ namespace FiveBells
 			Uses(TEXT("intro"), Stage > 1, false);
 			Uses(TEXT("item"), bTake);
 			Uses(TEXT("name"), bTake);
-			Uses(TEXT("units"), bAllies);
+			Uses(TEXT("units"), bAllies || bIntercept);
 			Uses(TEXT("unit"), Goal.Type == EGoal::Reach);
-			Uses(TEXT("need"), bAllies || bBeacons || Goal.Type == EGoal::DefeatLeader, false);
+			Uses(TEXT("need"), bAllies || bBeacons || bIntercept || bHold || Goal.Type == EGoal::DefeatLeader, false);
 			Goal.Need = ReadCount(R, Obj, TEXT("need"));
 			Goal.Rounds = ReadCount(R, Obj, TEXT("rounds"));
 			Goal.Within = ReadCount(R, Obj, TEXT("within"));
@@ -275,7 +279,7 @@ namespace FiveBells
 				{
 					for (FUnit& U : B.Units)
 					{
-						if (U.Key == FName(*Key) && (bAllies ? U.bAlly : U.IsHero()))
+						if (U.Key == FName(*Key) && (bAllies ? U.bAlly : bIntercept ? U.Team == ETeam::Enemy && !U.bLeader && !U.bWaiting : U.IsHero()))
 						{
 							U.bInGoal = bFound = true;
 						}
@@ -283,11 +287,11 @@ namespace FiveBells
 				}
 				if (!bFound)
 				{
-					R.Fail(FString::Printf(TEXT("The goal names \"%s\", who is not one of this chapter's %s"), *Key, bAllies ? TEXT("allies") : TEXT("heroes")));
+					R.Fail(FString::Printf(TEXT("The goal names \"%s\", who is not one of this chapter's %s"), *Key, bAllies ? TEXT("allies") : bIntercept ? TEXT("foes") : TEXT("heroes")));
 				}
 			}
 
-			if ((bTiles || bBeacons || bTake || bSeize) && Goal.Tiles.IsEmpty())
+			if ((bTiles || bBeacons || bTake || bSeize || bIntercept || bHold) && Goal.Tiles.IsEmpty())
 			{
 				R.Fail(TEXT("The goal has no tiles"));
 			}
@@ -295,7 +299,7 @@ namespace FiveBells
 			{
 				return; // the checks below need sound data
 			}
-			if (bBeacons || bTake || bSeize)
+			if (bBeacons || bTake || bSeize || bHold)
 			{
 				// Any hero may do these, so ask what the company as a whole can get to.
 				TArray<FIntPoint> Wanted = Goal.Tiles;
@@ -309,7 +313,7 @@ namespace FiveBells
 					bool bOpen = false;
 					for (const FUnit& U : B.Units)
 					{
-						if (U.IsHero() && U.Pos == P)
+						if (U.IsHero() && U.Pos == P && !bHold)
 						{
 							R.Fail(U.Name + TEXT(" already stands on a goal tile"));
 						}
@@ -329,7 +333,11 @@ namespace FiveBells
 				{
 					R.Fail(FString::Printf(TEXT("The goal needs %d but only %d can be reached"), B.GoalNeed(), Open));
 				}
-				if (Goal.Rounds > 0 && B.RewardRounds > Goal.Rounds)
+				if (bHold && B.RewardRounds < Goal.Rounds)
+				{
+					R.Fail(TEXT("The bonus cannot be earned: reward_rounds is less than the rounds to hold"));
+				}
+				if (!bHold && Goal.Rounds > 0 && B.RewardRounds > Goal.Rounds)
 				{
 					R.Fail(TEXT("reward_rounds is later than the goal's last round"));
 				}
@@ -342,7 +350,7 @@ namespace FiveBells
 				{
 					continue;
 				}
-				if (bTiles)
+				if (bTiles || bIntercept)
 				{
 					if (Goal.Tiles.Contains(U.Pos))
 					{

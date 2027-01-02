@@ -50,6 +50,12 @@ namespace FiveBells
 		}
 		Foes.Entries.Add({ TEXT("Waiting foes"), TEXT("Some hold their place until you come near, or until a certain round. Show danger marks every tile that they could strike next.") });
 		Out.Add(Foes);
+		FGuidePage Riddles{ TEXT("Hard foes"), {} };
+		for (const ETrait T : { ETrait::Shield, ETrait::Duel, ETrait::Drum })
+		{
+			Riddles.Entries.Add({ TraitName(T), TraitText(T) });
+		}
+		Out.Add(Riddles);
 		FGuidePage Camp{ TEXT("Camp"), {
 			{ TEXT("Actions"), TEXT("After each battle you have a few. Rest heals all bruises at once, training helps one hero, and a talk brings two closer. Winning quickly and without retreats earns one more.") },
 			{ TEXT("Side roads"), TEXT("Battles you may fight or leave alone. They cost no action, and some lead to a scroll or to a new companion.") },

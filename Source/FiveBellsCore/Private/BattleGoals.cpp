@@ -50,6 +50,57 @@ namespace FiveBells
 		Out.AddDefaulted_GetRef().Type = EEvent::TilesChanged;
 	}
 
+	int32 FBattle::Stopped() const
+	{
+		int32 Count = 0;
+		for (const FUnit& U : Units)
+		{
+			Count += U.bInGoal && U.bRetreated ? 1 : 0;
+		}
+		return Count;
+	}
+
+	int32 FBattle::TilesHeld() const
+	{
+		int32 Count = 0;
+		for (const FUnit& U : Units)
+		{
+			Count += U.IsHero() && U.IsActive() && Goal.Tiles.Contains(U.Pos) ? 1 : 0;
+		}
+		return Count;
+	}
+
+	bool FBattle::IsCourier(const FUnit& U) const
+	{
+		return Goal.Type == EGoal::Intercept && U.bInGoal && U.Team == ETeam::Enemy;
+	}
+
+	void FBattle::RunCourier(int32 Id, TArray<FBattleEvent>& Out)
+	{
+		FUnit& U = Units[Id];
+		int32 Cost = INDEX_NONE;
+		const FIntPoint To = U.Mode == EMode::Charge ? StepToward(U, [this](FIntPoint P) { return Goal.Tiles.Contains(P); }, Cost) : U.Pos;
+		if (To != U.Pos)
+		{
+			Walk(U, ReachOf(Id), To, Out);
+		}
+		if (Goal.Tiles.Contains(U.Pos))
+		{
+			U.bArrived = true;
+			FBattleEvent& E = Out.AddDefaulted_GetRef();
+			E.Type = EEvent::Arrive;
+			E.Unit = Id;
+			CheckOutcome(Out);
+			return;
+		}
+		// Whoever stands next to them gets a blow in passing.
+		const FUnit* Beside = Units.FindByPredicate([&](const FUnit& X) { return X.IsActive() && U.IsHostileTo(X) && Grid.Strikes(U.Weapon, U.Pos, X.Pos); });
+		if (!Beside || !Attack(Id, Beside->Id, U.Stance, Out))
+		{
+			Wait(Id);
+		}
+	}
+
 	bool FBattle::BringAlong(FName Key)
 	{
 		const FUnit* Who = Reserve.FindByPredicate([Key](const FUnit& U) { return U.Key == Key; });

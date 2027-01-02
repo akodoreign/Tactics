@@ -13,7 +13,7 @@ namespace FiveBells
 	enum class EMode : uint8 { Charge, Zone, Guard, Hold };
 	enum class EToll : uint8 { RisingTide, GraveFog, RestlessRising, Turning, DeepRing };
 	enum class EOutcome : uint8 { Ongoing, Victory, Defeat };
-	enum class EGoal : uint8 { DefeatLeader, Escort, Reach, Survive, Protect, Beacons, TakeAndEscape, Seize, DefeatTogether };
+	enum class EGoal : uint8 { DefeatLeader, Escort, Reach, Survive, Protect, Beacons, TakeAndEscape, Seize, DefeatTogether, Intercept, HoldGround };
 
 	struct FStats
 	{
@@ -55,6 +55,17 @@ namespace FiveBells
 	};
 	FIVEBELLSCORE_API const TCHAR* TemperName(ETemper Temper);
 	FIVEBELLSCORE_API const TCHAR* TemperText(ETemper Temper);
+
+	/** What makes some foes a riddle of their own. Each has an answer. */
+	enum class ETrait : uint8
+	{
+		None,
+		Shield, // half damage from afar: go close
+		Duel,   // strikes first at whoever attacks from the next tile: use bows
+		Drum    // friends within 2 tiles hit harder: silence it first
+	};
+	FIVEBELLSCORE_API const TCHAR* TraitName(ETrait Trait);
+	FIVEBELLSCORE_API const TCHAR* TraitText(ETrait Trait);
 
 	/** What a signature art does. */
 	enum class EArt : uint8
@@ -153,6 +164,7 @@ namespace FiveBells
 
 		// Enemy behaviour
 		ETemper Temper = ETemper::Cunning;
+		ETrait Trait = ETrait::None;
 		EMode Mode = EMode::Charge;
 		int32 Group = 0;
 		int32 GuardRadius = 0;
@@ -201,8 +213,9 @@ namespace FiveBells
 	{
 		EGoal Type = EGoal::DefeatLeader;
 		int32 Need = 0;   // how many leaders, allies or beacons; 0 = all of them
+		// Intercept: how many couriers to stop. HoldGround: how many tiles to stand on, and for how many rounds.
 		int32 Rounds = 0; // Survive and Protect: held once this round's enemy phase is over. Beacons: lost by then; 0 = no limit
-		TArray<FIntPoint> Tiles; // Escort and Reach, the beacons, or where to take the item
+		TArray<FIntPoint> Tiles; // Escort and Reach, the ground to hold, the ways out of Intercept, the beacons, or where to take the item
 		FString ItemName; // TakeAndEscape
 		int32 Within = 0; // DefeatTogether: rounds from the first captain out to the last
 		TArray<TArray<FIntPoint>> Drains; // Seize: by tile, what gets one step drier when that gate opens
@@ -255,6 +268,7 @@ namespace FiveBells
 		FStrikeLine Attacker;
 		FStrikeLine Defender;
 		int32 Edge = 0; // stance edge for the attacker: +1, 0 or -1
+		bool bDefenderFirst = false; // a duellist is quicker than whoever steps up to them
 	};
 
 	FIVEBELLSCORE_API const FTerrainInfo& TerrainInfo(ETerrain Terrain);

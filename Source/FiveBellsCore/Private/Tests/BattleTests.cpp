@@ -304,6 +304,41 @@ bool FNewGroundTest::RunTest(const FString&)
 	return true;
 }
 
+FB_TEST(FTraitTest, "Rules.HardFoes")
+bool FTraitTest::RunTest(const FString&)
+{
+	FBattle B = Duel();
+	B.Units[1].Pos = B.Units[1].Post = FIntPoint(8, 1);
+	B.Units[0].Weapon.MaxRange = 2;
+	const auto Blow = [&B](int32 X) { return B.Forecast(0, FIntPoint(X, 1), 1, EStance::Stone); };
+	const int32 Plain = Blow(6).Attacker.Damage;
+	B.Units[1].Trait = ETrait::Shield;
+	TestEqual(TEXT("A tower shield halves what comes from afar"), Blow(6).Attacker.Damage, (Plain + 1) / 2);
+	TestEqual(TEXT("and nothing else"), Blow(7).Attacker.Damage, Plain);
+
+	B.Units[1].Trait = ETrait::Duel;
+	TestTrue(TEXT("A duellist is first on the next tile only"), Blow(7).bDefenderFirst && !Blow(6).bDefenderFirst);
+	B.Units[0].Pos = FIntPoint(7, 1);
+	B.Units[0].HP = 1;
+	B.Units[1].Weapon.Hit = 300;
+	TArray<FBattleEvent> Out;
+	B.Attack(0, 1, EStance::Stone, Out);
+	TestTrue(TEXT("so the careless never get to strike"), B.Units[0].bRetreated && B.Units[1].HP == B.Units[1].Stats.MaxHP);
+
+	B = Duel();
+	const int32 Before = B.Forecast(1, B.Units[1].Pos, 0, EStance::Stone).Attacker.Damage;
+	FUnit Drummer = B.Units[1];
+	Drummer.Id = 2;
+	Drummer.Trait = ETrait::Drum;
+	Drummer.Pos = B.Units[1].Pos + FIntPoint(2, 0);
+	B.Units.Add(Drummer);
+	TestEqual(TEXT("A drum gives its friends heart"), B.Forecast(1, B.Units[1].Pos, 0, EStance::Stone).Attacker.Damage, Before + FBattle::DrumDamage);
+	TestEqual(TEXT("but not its own drummer"), B.Forecast(2, B.Units[1].Pos, 0, EStance::Stone).Attacker.Damage, Before);
+	B.Units[2].bRetreated = true;
+	TestEqual(TEXT("until it falls silent"), B.Forecast(1, B.Units[1].Pos, 0, EStance::Stone).Attacker.Damage, Before);
+	return true;
+}
+
 FB_TEST(FAITest, "Rules.EnemyBehaviour")
 bool FAITest::RunTest(const FString&)
 {
