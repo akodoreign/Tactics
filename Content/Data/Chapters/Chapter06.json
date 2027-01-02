@@ -65,7 +65,7 @@
     { "who": "Nobori Suzu", "text": "You! With the bell! Can any of you ride? Never mind, can any of you run?" },
     { "who": "Nobori Haruka", "text": "Suzu? You are meant to be on beacon watch." },
     { "who": "Nobori Suzu", "text": "I was, until Captain Tobei sent the watch home. The clans ride on the lantern shrine at dawn. A letter told them to." },
-    { "who": "Arai Sayo", "text": "Letters again. What do the beacons do?" },
+    { "who": "Arai Kanae", "text": "Letters again. What do the beacons do?" },
     { "who": "Nobori Haruka", "text": "One fire means war. Three together mean council: every rider sheathes their lance and comes to talk. No one has lit three since before I was born." },
     { "who": "Captain Tobei", "text": "And no one will tonight. The order is sealed. I do not have to like it." },
     { "who": "Nobori Suzu", "text": "I have flint, tinder and a very fast horse. Stand on a beacon and I will show you the rest!" },
@@ -74,7 +74,7 @@
   "victory": [
     { "who": "Captain Tobei", "text": "Three fires. Then I am a rider at a council, not a captain in a war. I am not sorry." },
     { "who": "Nobori Suzu", "text": "Look at them all turning around! I thought I would have to shout much more." },
-    { "who": "Arai Sayo", "text": "The council will hold them a week. By then I want every letter he has written. Where does a chancellor keep his copies?" },
+    { "who": "Arai Kanae", "text": "The council will hold them a week. By then I want every letter he has written. Where does a chancellor keep his copies?" },
     { "who": "Kurehana Itsuki", "text": "In a registry. With guards, and very good locks." }
   ],
   "defeat": [

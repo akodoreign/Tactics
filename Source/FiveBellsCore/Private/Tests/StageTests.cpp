@@ -18,7 +18,7 @@ namespace
 	const TCHAR* const StageCaptains = TEXT("[{\"unit\":\"levy\",\"at\":[9,0],\"mode\":\"hold\",\"leader\":true},{\"unit\":\"levy\",\"at\":[11,1],\"mode\":\"hold\",\"leader\":true}]");
 	const TCHAR* const StageFoes = TEXT("[{\"unit\":\"levy\",\"at\":[11,1],\"mode\":\"hold\"},{\"unit\":\"warden\",\"at\":[10,0],\"mode\":\"hold\",\"leader\":true,\"stage\":2}]");
 
-	/** Sayo, Gorou and Nagi on open ground, twelve wide, with a pool: (5,2) is deep and (6,2) shallow. */
+	/** Kanae, Gorou and Nagi on open ground, twelve wide, with a pool: (5,2) is deep and (6,2) shallow. */
 	bool StageLoad(const FString& Goal, const FString& Foes, FChapter& Out, FString& Error, const FString& Extra = TEXT(",\"reward_rounds\":9"))
 	{
 		FString Units;
@@ -46,7 +46,7 @@ namespace
 		return Out;
 	}
 
-	/** One blow from Sayo that cannot miss and always forces its target out. */
+	/** One blow from Kanae that cannot miss and always forces its target out. */
 	void StageFell(FBattle& B, int32 Whom)
 	{
 		B.Units[0].Weapon.Hit = 300;
@@ -218,7 +218,7 @@ bool FStageStagesTest::RunTest(const FString&)
 	TestTrue(TEXT("The late foe comes to the nearest free tile"), B.Units[4].IsActive() && Distance(B.Units[4].Pos, FIntPoint(10, 0)) == 1);
 	TestTrue(TEXT("at full strength"), B.Units[4].HP == B.Units[4].Stats.MaxHP);
 	TestTrue(TEXT("It is the player's turn first"), B.Phase == ETeam::Player && B.Round == 3);
-	TestEqual(TEXT("Only Sayo's own metal: 3 HP"), B.Units[0].HP, 13);
+	TestEqual(TEXT("Only Kanae's own metal: 3 HP"), B.Units[0].HP, 13);
 	TestTrue(TEXT("The bell still tolls"), B.NextToll() && B.NextToll()->Round == 6);
 	const FString Once = StageState(B);
 	B = Before;
@@ -229,7 +229,7 @@ bool FStageStagesTest::RunTest(const FString&)
 	TestEqual(TEXT("The last stage wins"), B.Outcome, EOutcome::Victory);
 	TestTrue(TEXT("and can earn the bonus"), B.EarnedReward());
 
-	// Gorou and Nagi close, Sayo's bronze certain: all three metals.
+	// Gorou and Nagi close, Kanae's bronze certain: all three metals.
 	B = Before;
 	B.Bonds.Add({ 1, 2, 25, 0 });
 	StagePass(B);
@@ -302,7 +302,7 @@ bool FStageAutoTest::RunTest(const FString&)
 FB_STAGE_TEST(FStageRoomTest, "AutoBattleLeavesRoom")
 bool FStageRoomTest::RunTest(const FString&)
 {
-	// The company has run ahead of Sayo to the maple gate, and every tile Sayo could stop on is taken.
+	// The company has run ahead of Kanae to the maple gate, and every tile Kanae could stop on is taken.
 	FChapter Ch;
 	FString Error;
 	if (!LoadChapterFile(TEXT("Chapter03"), 6, Ch, Error))
@@ -336,7 +336,7 @@ bool FStageRoomTest::RunTest(const FString&)
 		B.EndPlayerPhase(Out);
 		while (B.StepEnemyPhase(Out)) {}
 	}
-	TestEqual(TEXT("They make way and Sayo gets through"), B.Outcome, EOutcome::Victory);
+	TestEqual(TEXT("They make way and Kanae gets through"), B.Outcome, EOutcome::Victory);
 	TestTrue(TEXT("without much delay"), B.Round <= 5);
 	return true;
 }

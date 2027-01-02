@@ -11,7 +11,7 @@ namespace FiveBells
 	const TCHAR* TemperText(ETemper Temper)
 	{
 		static const TCHAR* const Texts[] = {
-			TEXT("reads your stance, and looks for healers and Sayo"),
+			TEXT("reads your stance, and looks for healers and Kanae"),
 			TEXT("goes for whoever is nearest, and never changes stance"),
 			TEXT("goes for whoever stands alone, and never changes stance"),
 			TEXT("strikes whoever cannot strike back, and never changes stance"),

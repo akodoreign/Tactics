@@ -463,7 +463,7 @@ bool FCampaignRunTest::RunTest(const FString&)
 				Sum.Out += Stop.bWon ? Stop.Out : 0;
 				Rewards += Stop.bReward ? 1 : 0;
 			}
-			AddInfo(FString::Printf(TEXT("Balance: in order, %s, %s: Sayo arrives at level %.1f, %d losses, %.1f hero retreats, bonus in %d of %d"), *Who, *Data.Chapters[N],
+			AddInfo(FString::Printf(TEXT("Balance: in order, %s, %s: Kanae arrives at level %.1f, %d losses, %.1f hero retreats, bonus in %d of %d"), *Who, *Data.Chapters[N],
 				static_cast<float>(Sum.Level) / Runs, Sum.Losses, static_cast<float>(Sum.Out) / Runs, Rewards, Runs));
 		}
 	}

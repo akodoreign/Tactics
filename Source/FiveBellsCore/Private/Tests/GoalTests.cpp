@@ -18,7 +18,7 @@ namespace
 	const TCHAR* const TakeGoal = TEXT("{\"type\":\"take_and_escape\",\"item\":[4,1],\"name\":\"the ledger\",\"tiles\":[[1,2]]}");
 	const TCHAR* const ReachGoal = TEXT("{\"type\":\"reach\",\"tiles\":[[5,1],[5,2]],\"unit\":\"sayo\"}");
 
-	/** Sayo and Gorou on three rows of open ground, twelve wide. Goal is JSON, or empty for a chapter that has none. */
+	/** Kanae and Gorou on three rows of open ground, twelve wide. Goal is JSON, or empty for a chapter that has none. */
 	bool LoadGoal(const FString& Goal, FChapter& Out, FString& Error, const FString& Allies = TEXT("[]"), const FString& Foes = FarLevy, const FString& Extra = FString())
 	{
 		FString Units;

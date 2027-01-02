@@ -2,7 +2,7 @@
 
 A turn-based tactics RPG in Unreal Engine 5.9, written in C++.
 
-Five great bells kept the dead of the island realm asleep. One has cracked, and the five houses blame each other. Arai Sayo, a bell-founder's daughter, sets out to learn who is lying.
+Five great bells kept the dead of the island realm asleep. One has cracked, and the five houses blame each other. Arai Kanae, a bell-founder's daughter, sets out to learn who is lying.
 
 - **No one is lost for good.** A defeated hero retreats, bruised, and is back for the next chapter.
 - **Stances.** Stone beats Wind, Wind beats Tide, Tide beats Stone. You choose yours when you attack and keep it while defending.

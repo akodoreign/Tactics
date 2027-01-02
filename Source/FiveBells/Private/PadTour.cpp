@@ -91,7 +91,7 @@ bool ABattleController::TourTitle()
 	});
 }
 
-/** Starts and ends with Sayo selected on their first tile. */
+/** Starts and ends with Kanae selected on their first tile. */
 bool ABattleController::TourBattle()
 {
 	const FIntPoint Home(2, 5);

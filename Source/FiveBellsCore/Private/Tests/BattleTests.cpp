@@ -145,7 +145,7 @@ bool FCombatTest::RunTest(const FString&)
 FB_TEST(FDesignExampleTest, "Rules.DesignExample")
 bool FDesignExampleTest::RunTest(const FString&)
 {
-	// The worked example from the design: Sayo with the stance edge fells a Levy in one doubled attack.
+	// The worked example from the design: Kanae with the stance edge fells a Levy in one doubled attack.
 	FChapter Ch;
 	FString Error;
 	if (!TestTrue(TEXT("Chapter loads"), LoadChapterFile(TEXT("Chapter01"), 1, Ch, Error)))
@@ -154,10 +154,10 @@ bool FDesignExampleTest::RunTest(const FString&)
 		return false;
 	}
 	FBattle& B = Ch.Battle;
-	const int32 Sayo = B.Units.IndexOfByPredicate([](const FUnit& U) { return U.Key == FName(TEXT("sayo")); });
+	const int32 Kanae = B.Units.IndexOfByPredicate([](const FUnit& U) { return U.Key == FName(TEXT("sayo")); });
 	const int32 Levy = B.Units.IndexOfByPredicate([](const FUnit& U) { return U.Key == FName(TEXT("levy")) && U.Stance == EStance::Stone; });
 	B.Units[Levy].Pos = FIntPoint(5, 5);
-	const FForecast F = B.Forecast(Sayo, FIntPoint(4, 5), Levy, EStance::Tide);
+	const FForecast F = B.Forecast(Kanae, FIntPoint(4, 5), Levy, EStance::Tide);
 	TestEqual(TEXT("Hit"), F.Attacker.Hit, 100);
 	TestEqual(TEXT("Damage"), F.Attacker.Damage, 10);
 	TestEqual(TEXT("Strikes"), F.Attacker.Strikes, 2);
@@ -334,7 +334,7 @@ bool FTemperTest::RunTest(const FString&)
 	TestEqual(TEXT("in its own stance"), B.Units[1].Stance, EStance::Wind);
 	B = Scene(ETemper::Cunning);
 	B.Units[3].bLeader = true;
-	TestEqual(TEXT("Cunning: Sayo"), Struck(B), 3);
+	TestEqual(TEXT("Cunning: Kanae"), Struck(B), 3);
 	TestEqual(TEXT("in the stance that beats hers"), B.Units[1].Stance, EStance::Tide);
 	B = Scene(ETemper::Drilled);
 	B.Units[2].HP = 25;

@@ -47,7 +47,7 @@ namespace FiveBells
 	/** How a foe makes up its mind. Players are told, so that they can use it. */
 	enum class ETemper : uint8
 	{
-		Cunning,   // reads stances, goes for healers and Sayo, minds its own safety
+		Cunning,   // reads stances, goes for healers and Kanae, minds its own safety
 		Steadfast, // the nearest hero, always in its own stance; keeps its post even when hurt
 		Bold,      // whoever stands alone, whatever the danger; always in its own stance
 		Wary,      // whoever cannot strike back, from where few can reach it; always in its own stance

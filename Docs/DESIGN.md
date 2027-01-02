@@ -22,7 +22,9 @@ Five bells hold the dead by the names rung into them. Each house keeps one. The 
 | Tomoshibi | lantern-keepers | healers, ritualists |
 | Nobori | open plains | riders |
 
-A sixth, founding house, Naruko, had its names filed off the bells. Sayo's late father cracked a bell to force the realm to remember them. Chancellor Uzen, keeper of the registry, hides this and feeds the houses forged accusations.
+A sixth, founding house, Naruko, had its names filed off the bells. Kanae's late father cracked a bell to force the realm to remember them. Chancellor Uzen, keeper of the registry, hides this and feeds the houses forged accusations.
+
+The lead is Arai Kanae. In the data and in saved games her id is still `sayo`, her first name, so the Traveler called Sayo needs another.
 
 **The law of the charm.** Every warrior carries a small brass charm. When it rings, comrades carry them off the field. Striking a retreating warrior is the one law nobody breaks. It is why the war has lasted so long.
 
@@ -88,7 +90,7 @@ Each hero has one art. It works once in a battle, is not an action, and needs no
 
 | Hero | Art | What it does |
 |---|---|---|
-| Sayo | Founder's Call | Sayo and heroes within 2 tiles deal 2 more damage this turn. |
+| Kanae | Founder's Call | Kanae and heroes within 2 tiles deal 2 more damage this turn. |
 | Gorou | Kindly Stand Behind Me | Gorou and allies beside them take 4 less damage from each blow until your next turn. |
 | Nagi | Undertow | Pushes a foe beside Nagi 2 tiles straight back. |
 | Itsuki | Held Breath | Itsuki's next attack this turn cannot miss and deals 3 more damage. |
@@ -130,7 +132,7 @@ Harsh uses levels because flat health and hit were uneven: they hurt most in cha
 
 ## Ending
 The `ending` in `Campaign.json` plays when the chapter named in `after` is won, and again whenever that finished save is continued. It changes nothing in the save. The new bell sounds once, after the first line of the closing scene.
-- **Metals:** a house gives its metal if one of its heroes has a bond of rank 2 or more with a hero of another house. Sayo's bronze is always there. It is worked out from the saved bonds.
+- **Metals:** a house gives its metal if one of its heroes has a bond of rank 2 or more with a hero of another house. Kanae's bronze is always there. It is worked out from the saved bonds.
 - **Epilogues:** one line for each hero in the company.
 
 ## The Toll
@@ -184,7 +186,7 @@ The optional `goal` object in a chapter file says how it is won. Without one, ev
 
 | Temper | Who | Danger W | Liking L |
 |---|---|---|---|
-| Cunning | every enemy leader, all captains, Uzen | 150 | +200 for healers and Sayo |
+| Cunning | every enemy leader, all captains, Uzen | 150 | +200 for healers and Kanae |
 | Steadfast | levies, wardens, Ishigane guards, the Unrested | 80 | -90 for each step to the target: the nearest |
 | Bold | outriders, wreckers, skirmishers | 0 | +350 for whoever has no friend within 2 tiles |
 | Wary | archers, all other bows, smoke-bearers | 220 | +300 for whoever cannot strike back |
@@ -195,7 +197,7 @@ The optional `goal` object in a chapter file says how it is won. Without one, ev
 ## Campaign
 | Ch | Story | Objective | Joins |
 |---|---|---|---|
-| 1 | Raiders blame Sayo at the foundry road | Defeat the captain | the first six |
+| 1 | Raiders blame Kanae at the foundry road | Defeat the captain | the first six |
 | 2 | A ferry under attack | Escort boats | Rokuta, Shiomi harpooner: haggles over everything |
 | 3 | An envoy ambushed | Reach the exit | Sumire, Kurehana twin-blade: polite, keeps grudges |
 | 4 | The dead rise at the mine | Survive 9 rounds | Hatsu, Ishigane shieldbearer: blunt, motherly |

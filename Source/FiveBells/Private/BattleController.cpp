@@ -171,17 +171,17 @@ void ABattleController::GoToTitle()
 
 	FCampaign Alone;
 	Alone.Heroes.AddDefaulted_GetRef().Key = TEXT("sayo");
-	TArray<FUnit> Sayo;
-	if (!LoadRoster(Alone, Sayo, LoadError))
+	TArray<FUnit> Kanae;
+	if (!LoadRoster(Alone, Kanae, LoadError))
 	{
 		UE_LOG(LogFiveBells, Error, TEXT("Title: %s"), *LoadError);
 		return;
 	}
-	for (FUnit& U : Sayo)
+	for (FUnit& U : Kanae)
 	{
 		U.Pos = FIntPoint(4, 5);
 	}
-	ShowScene({ TEXT("FFFFFFFFFFF"), TEXT("FHFFFFFFFHF"), TEXT("FF.......FF"), TEXT("F...===...F"), TEXT("....===...."), TEXT("....===...."), TEXT("F...===...F"), TEXT("....===....") }, Sayo);
+	ShowScene({ TEXT("FFFFFFFFFFF"), TEXT("FHFFFFFFFHF"), TEXT("FF.......FF"), TEXT("F...===...F"), TEXT("....===...."), TEXT("....===...."), TEXT("F...===...F"), TEXT("....===....") }, Kanae);
 	Stage->DressTitle(FIntPoint(5, 4));
 	Screen = EScreen::Title;
 	RefreshMarks();
@@ -1472,7 +1472,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 	case 2:
 		if (ShotClock > 1.f) { Shot(TEXT("2_selected")); Next(); }
 		break;
-	case 3: // turn and look about, the same with a pad, then walk Sayo up the road, then check that undo puts the hero back
+	case 3: // turn and look about, the same with a pad, then walk Kanae up the road, then check that undo puts the hero back
 		if (!bTouredLook) { bTouredLook = TourLook(); }
 		else if (!bTouredArt) { bTouredArt = TourArt(); }
 		else if (!bTouredToll) { bTouredToll = TourToll(); }

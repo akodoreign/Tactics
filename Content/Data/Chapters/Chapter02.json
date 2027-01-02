@@ -57,7 +57,7 @@
   ],
   "intro": [
     { "who": "Shiomi Rokuta", "text": "Low tide, three ferries, and no water to float them. My crews are hauling by hand. You want passage? Then you want to help push." },
-    { "who": "Arai Sayo", "text": "Who are the people on the bank with hooks?" },
+    { "who": "Arai Kanae", "text": "Who are the people on the bank with hooks?" },
     { "who": "Shiomi Rokuta", "text": "Toll collectors, they say. The toll went up this morning. Now it is the boats." },
     { "who": "Toll-captain Isago", "text": "By sealed order, nothing crosses to the south. Hand over the ferries and keep your charms quiet." },
     { "who": "Shiomi Nagi", "text": "Cousin, whatever you were going to charge us, halve it." },
@@ -68,7 +68,7 @@
     { "who": "Toll-captain Isago", "text": "Enough. I was paid to stop boats, not to sink with them. The wax on my order is on your deck, if you want it." },
     { "who": "Kurehana Itsuki", "text": "The same seal as Dogen's. A chancellor who fears ferries." },
     { "who": "Shiomi Rokuta", "text": "I carried an envoy under that seal two days ago. She went up the maple pass and tipped badly. I am coming with you. We can settle my rate on the way." },
-    { "who": "Arai Sayo", "text": "Then we follow her, before somebody closes the pass as well." }
+    { "who": "Arai Kanae", "text": "Then we follow her, before somebody closes the pass as well." }
   ],
   "defeat": [
     { "who": "Shiomi Rokuta", "text": "Boats can be patched, and so can we. The tide goes out again tomorrow. I will only charge you once." }

@@ -2,7 +2,7 @@
   "title": "Chapter 3: The Maple Pass",
   "harsh_levels": 3,
   "merciless_levels": 6,
-  "objective": "Take Sayo and the envoy's letter to the north gate",
+  "objective": "Take Kanae and the envoy's letter to the north gate",
   "goal": { "type": "reach", "tiles": [[13,0],[14,0]], "unit": "sayo" },
   "reward_rounds": 9,
   "map": [
@@ -58,15 +58,15 @@
     { "who": "Kurehana Itsuki", "text": "Sumire. You are bleeding on your good sleeves." },
     { "who": "Kurehana Sumire", "text": "I have noted who did it. There are nine of them. It is a short list." },
     { "who": "Captain Murasa", "text": "The letter stays in the pass. Lay it on the road and walk home." },
-    { "who": "Arai Sayo", "text": "If so many people want it burned, I want it read. I will carry it to the north gate." },
+    { "who": "Arai Kanae", "text": "If so many people want it burned, I want it read. I will carry it to the north gate." },
     { "who": "Ishigane Gorou", "text": "You run, miss. We shall be in everyone's way." },
     { "who": "Tomoshibi Fumi", "text": "Fog on the third round. Archers will hate it. Go then, if you can." }
   ],
   "victory": [
-    { "who": "Arai Sayo", "text": "It says Ishigane miners cracked the bell, and it bears a witness's name. My father's. He was already dead on the day it was signed." },
+    { "who": "Arai Kanae", "text": "It says Ishigane miners cracked the bell, and it bears a witness's name. My father's. He was already dead on the day it was signed." },
     { "who": "Kurehana Sumire", "text": "Then my house was asked to carry a lie, politely, in our own best ink. I should like to meet the person who dictated it." },
     { "who": "Ishigane Gorou", "text": "The mine it names is my family's. No word has come out of it for ten days." },
-    { "who": "Arai Sayo", "text": "Then that is where we go." }
+    { "who": "Arai Kanae", "text": "Then that is where we go." }
   ],
   "defeat": [
     { "who": "Kurehana Sumire", "text": "They have the road, not the letter. I sewed it into a hem. Do sit down, all of you. We will try again when you can stand." }

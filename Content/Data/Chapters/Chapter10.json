@@ -8,7 +8,7 @@
     { "type": "defeat_leader", "objective": "Force Chancellor Uzen to retreat",
       "metals": ["Arai", "Ishigane", "Shiomi", "Kurehana", "Tomoshibi", "Nobori", "Naruko"],
       "intro": [
-        { "who": "Arai Sayo", "text": "Pour!" },
+        { "who": "Arai Kanae", "text": "Pour!" },
         { "who": "Chancellor Uzen", "text": "Stop. You do not know what you are waking. A registry with a hole in it held this realm together for ninety years." },
         { "who": "Naruko Orie", "text": "It was not a hole. It was us." },
         { "who": "Chancellor Uzen", "text": "I found the scraped line when I was a clerk of twenty. I could mend it and be blamed, or keep it and be careful. I have been so very careful." }
@@ -81,19 +81,19 @@
     { "round": 15, "effect": "grave_fog" }
   ],
   "intro": [
-    { "who": "Arai Sayo", "text": "Six rounds of heat, then we pour. If the fire drops before that, we get a very expensive lump." },
+    { "who": "Arai Kanae", "text": "Six rounds of heat, then we pour. If the fire drops before that, we get a very expensive lump." },
     { "who": "Naruko Orie", "text": "I will say the names into the mould while it is still soft. All of them. Please do not hurry me." },
     { "who": "Kanbei Roku", "text": "Two side doors and a broad front. I will take the front. I owe somebody a front." },
     { "who": "Tomoshibi Fumi", "text": "Charms out, where I can hear them. Nobody is a hero tonight. Everybody is a wall." },
-    { "who": "Arai Sayo", "text": "He will come himself when he smells the metal. He never could leave a page alone." }
+    { "who": "Arai Kanae", "text": "He will come himself when he smells the metal. He never could leave a page alone." }
   ],
   "victory": [
     { "who": "Chancellor Uzen", "text": "My charm. I had forgotten what it sounds like. Nobody in my office will come for it. I made sure they only knew each other by number." },
     { "who": "Ishigane Gorou", "text": "Lean on me, sir. It is the law. Mind the step." },
     { "who": "Chancellor Uzen", "text": "You would carry me?" },
-    { "who": "Arai Sayo", "text": "Everyone gets carried. That was the whole point of the bells. Now sit where you can hear this one." }
+    { "who": "Arai Kanae", "text": "Everyone gets carried. That was the whole point of the bells. Now sit where you can hear this one." }
   ],
   "defeat": [
-    { "who": "Arai Sayo", "text": "The fire went out, and we did not. There is more charcoal, and he still has to walk back up that hill. Again." }
+    { "who": "Arai Kanae", "text": "The fire went out, and we did not. There is more charcoal, and he still has to walk back up that hill. Again." }
   ]
 }

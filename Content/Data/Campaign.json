@@ -2,9 +2,9 @@
   "chapters": ["Chapter01", "Chapter02", "Chapter03", "Chapter04", "Chapter05", "Chapter06", "Chapter07", "Chapter08", "Chapter09", "Chapter10"],
   "talks": [
     { "pair": ["sayo", "gorou"], "lines": [
-      { "who": "Arai Sayo", "text": "Gorou, when a bell cracks, the founder hears it first. Why did my father tell no one?" },
+      { "who": "Arai Kanae", "text": "Gorou, when a bell cracks, the founder hears it first. Why did my father tell no one?" },
       { "who": "Ishigane Gorou", "text": "Perhaps he did, miss. Perhaps he was told to be quiet." },
-      { "who": "Arai Sayo", "text": "Then I will be loud enough for both of us." },
+      { "who": "Arai Kanae", "text": "Then I will be loud enough for both of us." },
       { "who": "Ishigane Gorou", "text": "Very good. I shall bring a second shield for the replies." }
     ] },
     { "pair": ["nagi", "haruka"], "lines": [
@@ -20,9 +20,9 @@
       { "who": "Kurehana Itsuki", "text": "The red thread, then. If I must be carried off, I will at least match." }
     ] },
     { "pair": ["sayo", "fumi"], "lines": [
-      { "who": "Arai Sayo", "text": "Your lantern leans toward the graves. Do the names call to it?" },
+      { "who": "Arai Kanae", "text": "Your lantern leans toward the graves. Do the names call to it?" },
       { "who": "Tomoshibi Fumi", "text": "Something does. I trim the wick, and I do not answer until I know who is asking." },
-      { "who": "Arai Sayo", "text": "And if the one asking has no name left on any bell?" },
+      { "who": "Arai Kanae", "text": "And if the one asking has no name left on any bell?" },
       { "who": "Tomoshibi Fumi", "text": "Then we find it. Eat first." }
     ] },
     { "pair": ["gorou", "haruka"], "lines": [
@@ -75,9 +75,9 @@
     ] },
     { "pair": ["sayo", "hatsu"], "lines": [
       { "who": "Ishigane Hatsu", "text": "When did you last sleep, child? And do not say on the ferry." },
-      { "who": "Arai Sayo", "text": "I keep seeing that crest. He had it in his tool chest all my life, and I never asked." },
+      { "who": "Arai Kanae", "text": "I keep seeing that crest. He had it in his tool chest all my life, and I never asked." },
       { "who": "Ishigane Hatsu", "text": "You were small, and he was tired. That is not a crime, it is a family." },
-      { "who": "Arai Sayo", "text": "If I shut my eyes for an hour, will you wake me if the bell rings?" },
+      { "who": "Arai Kanae", "text": "If I shut my eyes for an hour, will you wake me if the bell rings?" },
       { "who": "Ishigane Hatsu", "text": "I will argue with it first." }
     ] },
     { "pair": ["fumi", "hatsu"], "lines": [
@@ -99,9 +99,9 @@
       { "who": "Ishigane Gorou", "text": "Then I shall be standing beside someone who saw it coming. A great comfort, truly." }
     ] },
     { "pair": ["jinpachi", "sayo"], "lines": [
-      { "who": "Arai Sayo", "text": "Jinpachi, do you think we can mend the bell?" },
+      { "who": "Arai Kanae", "text": "Jinpachi, do you think we can mend the bell?" },
       { "who": "Tomoshibi Jinpachi", "text": "No. I also thought the shrine would fall, the soup would keep, and you would be taller." },
-      { "who": "Arai Sayo", "text": "That is three wrong out of three." },
+      { "who": "Arai Kanae", "text": "That is three wrong out of three." },
       { "who": "Tomoshibi Jinpachi", "text": "Exactly. I find it very encouraging." }
     ] },
     { "pair": ["haruka", "suzu"], "lines": [
@@ -124,9 +124,9 @@
     ] },
     { "pair": ["sayo", "tsuzura"], "lines": [
       { "who": "Tsuzura", "text": "Your father wrote to the registry nine times. All nine letters were marked as never received." },
-      { "who": "Arai Sayo", "text": "Do you remember what they said?" },
+      { "who": "Arai Kanae", "text": "Do you remember what they said?" },
       { "who": "Tsuzura", "text": "I do not have to. I kept the copies. Paper does not soften things to be kind." },
-      { "who": "Arai Sayo", "text": "Then read them to me. All nine. I will put the kettle on." }
+      { "who": "Arai Kanae", "text": "Then read them to me. All nine. I will put the kettle on." }
     ] },
     { "pair": ["itsuki", "tsuzura"], "lines": [
       { "who": "Kurehana Itsuki", "text": "Is that my house seal you are drawing?" },
@@ -143,9 +143,9 @@
     ] },
     { "pair": ["sayo", "orie"], "lines": [
       { "who": "Naruko Orie", "text": "You hum while you work. Three notes, then you stop." },
-      { "who": "Arai Sayo", "text": "My father's tune. He never finished it. I thought he had forgotten the end." },
+      { "who": "Arai Kanae", "text": "My father's tune. He never finished it. I thought he had forgotten the end." },
       { "who": "Naruko Orie", "text": "It has a fourth note. My grandmother sang it to call us in for supper." },
-      { "who": "Arai Sayo", "text": "Sing it again. Slowly. I want to cast it." }
+      { "who": "Arai Kanae", "text": "Sing it again. Slowly. I want to cast it." }
     ] },
     { "pair": ["fumi", "orie"], "lines": [
       { "who": "Tomoshibi Fumi", "text": "You were awake all night again, muttering." },
@@ -162,11 +162,11 @@
       { "who": "Shiomi Nagi", "text": "Keep it, then. Just keep it quietly." }
     ] },
     { "pair": ["sayo", "orie"], "lines": [
-      { "who": "Arai Sayo", "text": "When the new bell is cast, you can stop carrying them all." },
+      { "who": "Arai Kanae", "text": "When the new bell is cast, you can stop carrying them all." },
       { "who": "Naruko Orie", "text": "I have thought about that. I do not know what I would do with so much room." },
-      { "who": "Arai Sayo", "text": "What did you want to do, before?" },
+      { "who": "Arai Kanae", "text": "What did you want to do, before?" },
       { "who": "Naruko Orie", "text": "Learn a song with no names in it. A silly one." },
-      { "who": "Arai Sayo", "text": "Gorou knows eleven. Do not ask him for the one about the goat." }
+      { "who": "Arai Kanae", "text": "Gorou knows eleven. Do not ask him for the one about the goat." }
     ] },
     { "pair": ["gorou", "kanbei"], "lines": [
       { "who": "Kanbei Roku", "text": "You left the mountain guard before I took command. They still tell stories about you." },
@@ -177,9 +177,9 @@
     ] },
     { "pair": ["sayo", "kanbei"], "lines": [
       { "who": "Kanbei Roku", "text": "I called you a liar in front of three houses. I will apologise in front of three houses." },
-      { "who": "Arai Sayo", "text": "You could just help me shovel charcoal." },
+      { "who": "Arai Kanae", "text": "You could just help me shovel charcoal." },
       { "who": "Kanbei Roku", "text": "That seems too small." },
-      { "who": "Arai Sayo", "text": "You have not seen the charcoal." }
+      { "who": "Arai Kanae", "text": "You have not seen the charcoal." }
     ] },
     { "pair": ["orie", "kanbei"], "lines": [
       { "who": "Kanbei Roku", "text": "Is there a name on your stair that my house scraped off?" },
@@ -198,13 +198,13 @@
     "after": "Chapter10",
     "title": "Six Bells",
     "lines": [
-      { "who": "Arai Sayo", "text": "It is only metal until somebody rings it. Orie, you first." },
+      { "who": "Arai Kanae", "text": "It is only metal until somebody rings it. Orie, you first." },
       { "who": "Naruko Orie", "text": "Naruko. There. That is the first time in ninety years anyone has said it that loudly." },
       { "who": "Tomoshibi Fumi", "text": "Listen. The graves have gone quiet. Not empty. Just asleep." },
       { "who": "Chancellor Uzen", "text": "I can hear the difference. I always could. That was the worst of it." },
-      { "who": "Arai Sayo", "text": "You kept the list of what was cut. So you will read it out, in every town with a bell, until they know it as well as you do." },
+      { "who": "Arai Kanae", "text": "You kept the list of what was cut. So you will read it out, in every town with a bell, until they know it as well as you do." },
       { "who": "Chancellor Uzen", "text": "That will take the rest of my life." },
-      { "who": "Arai Sayo", "text": "Yes. We will make sure somebody walks with you." },
+      { "who": "Arai Kanae", "text": "Yes. We will make sure somebody walks with you." },
       { "who": "Ishigane Gorou", "text": "Tea is ready, miss. I have made it for everyone. It took some arithmetic." }
     ],
     "metals": [
@@ -217,7 +217,7 @@
       { "house": "Naruko", "given": "Naruko gave one small chime, the last they had. It is the note you hear at the end.", "kept": "Orie kept her chime. She rings it herself, just after the bell." }
     ],
     "epilogues": [
-      { "hero": "sayo", "text": "Arai Sayo reopened the foundry. Above the door she wrote her father's name, and what he did, and why." },
+      { "hero": "sayo", "text": "Arai Kanae reopened the foundry. Above the door she wrote her father's name, and what he did, and why." },
       { "hero": "gorou", "text": "Ishigane Gorou retired. He now stands politely in front of the foundry instead, with a teapot." },
       { "hero": "nagi", "text": "Shiomi Nagi went home to the ferries, and charges nobody from Naruko a fare." },
       { "hero": "itsuki", "text": "Kurehana Itsuki became the realm's strictest judge of seals. Forgers complain about the standard." },

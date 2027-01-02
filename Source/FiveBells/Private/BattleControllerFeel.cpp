@@ -259,7 +259,7 @@ bool ABattleController::TourLook()
 	});
 }
 
-/** Sayo's art, by key; then the battle is put back as it was. */
+/** Kanae's art, by key; then the battle is put back as it was. */
 bool ABattleController::TourArt()
 {
 	return RunTour({

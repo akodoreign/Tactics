@@ -71,7 +71,7 @@
   "intro": [
     { "who": "Tsuzura", "text": "The entry gives a hill, a road and a tower. I can see a lake. One of these is a lie, and the lake is wet." },
     { "who": "Naruko Orie", "text": "The tower is underneath. They dammed the valley the year they struck it out. On still nights I sit here and say the names down to it." },
-    { "who": "Arai Sayo", "text": "You are of Naruko? We only learned the word three days ago." },
+    { "who": "Arai Kanae", "text": "You are of Naruko? We only learned the word three days ago." },
     { "who": "Naruko Orie", "text": "Naruko Orie. Say it again, please. I have not heard it in another person's mouth since my grandmother's." },
     { "who": "Sluicemaster Kuwano", "text": "The chancellor wants that stair wet and its walls worn blank. Hold both gates shut." },
     { "who": "Shiomi Nagi", "text": "Two gates, two winches. Hold each one until the turn is out and the lake goes home. Split up, and keep off the low stones when the bell tolls." }
@@ -79,8 +79,8 @@
   "victory": [
     { "who": "Sluicemaster Kuwano", "text": "I was told it was an empty tower. I have stood on that lid for eleven years. Nobody said there were names." },
     { "who": "Naruko Orie", "text": "Four hundred and twelve. Sit down, your charm is still ringing. I will read slowly." },
-    { "who": "Arai Sayo", "text": "Naruko Ume. Naruko Tahei. Naruko Shino, who cast the first bell and taught an Arai how." },
-    { "who": "Arai Sayo", "text": "So my father did crack it, and he meant to. He heard who was missing, and he would not let it ring on as if they were not." },
+    { "who": "Arai Kanae", "text": "Naruko Ume. Naruko Tahei. Naruko Shino, who cast the first bell and taught an Arai how." },
+    { "who": "Arai Kanae", "text": "So my father did crack it, and he meant to. He heard who was missing, and he would not let it ring on as if they were not." },
     { "who": "Naruko Orie", "text": "Then the dead who walk are mine. They are not angry. They are waiting to be called. I am coming with you." }
   ],
   "defeat": [

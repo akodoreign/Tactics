@@ -68,14 +68,14 @@
     { "who": "Ishigane Gorou", "text": "Aunt Hatsu. You look well." },
     { "who": "Ishigane Hatsu", "text": "I look ten days without a bath. You are thin. Who is feeding you?" },
     { "who": "Overseer Tokuma", "text": "This mine is to be sealed by order, with whatever is in it. Stand away from the gate." },
-    { "who": "Arai Sayo", "text": "There are people in there!" },
+    { "who": "Arai Kanae", "text": "There are people in there!" },
     { "who": "Tomoshibi Fumi", "text": "And others under it. Every third toll the graves open. They will not care whose side we are on." },
     { "who": "Ishigane Hatsu", "text": "The night crew digs through to the far side by the ninth round. Until then nobody passes this door. Eat something first." }
   ],
   "victory": [
     { "who": "Ishigane Hatsu", "text": "That is the last of them out, and the dead have sat down. Look at that. Like children after a tantrum." },
     { "who": "Tomoshibi Fumi", "text": "They were not after us. See the rock face. They have all been scratching the same crest." },
-    { "who": "Arai Sayo", "text": "Five houses, five crests. This is a sixth. My father had it on the inside of his tool chest." },
+    { "who": "Arai Kanae", "text": "Five houses, five crests. This is a sixth. My father had it on the inside of his tool chest." },
     { "who": "Ishigane Hatsu", "text": "Then somebody has some explaining to do. Fetch my shield, Gorou. I am coming to hear it." }
   ],
   "defeat": [

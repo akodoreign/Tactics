@@ -65,7 +65,7 @@ namespace FiveBells
 		FString GoalProgress() const;
 		/** What to point out on the board for this goal, as it stands now. */
 		TArray<FGoalMark> GoalMarks() const;
-		/** Which of these houses give metal: Sayo's own, and any with a hero bound to another house. */
+		/** Which of these houses give metal: Kanae's own, and any with a hero bound to another house. */
 		TArray<FString> MetalsGiven(const TArray<FString>& Houses) const;
 
 		/** The hero has an art left and it would do something now. */

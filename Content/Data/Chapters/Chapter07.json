@@ -68,7 +68,7 @@
   ],
   "intro": [
     { "who": "Tsuzura", "text": "You are late. The night ledger has you arriving at the ninth bell." },
-    { "who": "Arai Sayo", "text": "We are in the ledger?" },
+    { "who": "Arai Kanae", "text": "We are in the ledger?" },
     { "who": "Tsuzura", "text": "I wrote you in. People believe what is written, so the side door is unlocked. I copied files here for six years. I know what paper can do." },
     { "who": "Kurehana Itsuki", "text": "And why help us?" },
     { "who": "Tsuzura", "text": "In every old book, the line after the fifth house has been scraped clean. Someone did it with care. I want to know what it said." },
@@ -77,7 +77,7 @@
   ],
   "victory": [
     { "who": "Tsuzura", "text": "Forged accusations, all numbered, one for each house. He even kept the drafts. He is a monster, but he files well." },
-    { "who": "Arai Sayo", "text": "Here is the scraped line. My father pressed so hard that it still shows from behind. Naruko. There was a sixth house." },
+    { "who": "Arai Kanae", "text": "Here is the scraped line. My father pressed so hard that it still shows from behind. Naruko. There was a sixth house." },
     { "who": "Tomoshibi Fumi", "text": "So that is the name my lantern has been leaning toward." },
     { "who": "Tsuzura", "text": "There is one more entry: a bell tower, struck from the maps the same year. I am coming with you. I should like to be written down correctly." }
   ],

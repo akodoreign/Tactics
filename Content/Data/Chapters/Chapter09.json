@@ -70,17 +70,17 @@
     { "who": "Kanbei Roku", "text": "Ishigane holds the north bank. I have a letter, under seal, that says Shiomi cracked the bell." },
     { "who": "Shiomi Namiko", "text": "How odd. Mine says Kurehana. Same paper. Same seal." },
     { "who": "Kurehana Ritsu", "text": "Mine says Ishigane, in lovely handwriting. I was going to be civil until somebody called me a liar." },
-    { "who": "Arai Sayo", "text": "One hand wrote all three! Put them side by side and look!" },
+    { "who": "Arai Kanae", "text": "One hand wrote all three! Put them side by side and look!" },
     { "who": "Kanbei Roku", "text": "The founder's girl. The letters do agree on one thing: that you would come and say that." },
     { "who": "Ishigane Gorou", "text": "If one house leaves the field alone, miss, the other two will fall on its camp. Its captain would have to come back." },
-    { "who": "Arai Sayo", "text": "Then nobody leaves alone. All three captains, close together. After that they can shout at me sitting down." }
+    { "who": "Arai Kanae", "text": "Then nobody leaves alone. All three captains, close together. After that they can shout at me sitting down." }
   ],
   "victory": [
     { "who": "Kurehana Ritsu", "text": "Three letters on one blanket. The same blot on the same stroke. I dye cloth for a living and I missed that." },
     { "who": "Shiomi Namiko", "text": "He charged my house postage." },
     { "who": "Kanbei Roku", "text": "I saw the seal before I saw the sense. I marched two hundred people to a river for a blot of ink." },
     { "who": "Ishigane Gorou", "text": "You may be ashamed walking, Captain. We are going the same way." },
-    { "who": "Arai Sayo", "text": "I need metal. A little from every house, given freely. My father's foundry is cold, but it still stands." },
+    { "who": "Arai Kanae", "text": "I need metal. A little from every house, given freely. My father's foundry is cold, but it still stands." },
     { "who": "Kanbei Roku", "text": "Take my captain's plate for a start. And take me. I would like to hold a line I understand." }
   ],
   "defeat": [

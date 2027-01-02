@@ -11,7 +11,7 @@ using namespace FiveBells;
 
 namespace
 {
-	/** Sayo against a captain, with whatever else the chapter should say. */
+	/** Kanae against a captain, with whatever else the chapter should say. */
 	bool Load(const FString& Extra, FChapter& Out, FString& Error)
 	{
 		FString Units;

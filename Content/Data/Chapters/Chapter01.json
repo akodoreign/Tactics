@@ -49,14 +49,14 @@
   ],
   "intro": [
     { "who": "Captain Dogen", "text": "That is the founder's girl. Her father cracked the bell, and now my dead will not stay down." },
-    { "who": "Arai Sayo", "text": "My father cast bells for forty years. If he broke one, I mean to find out why." },
+    { "who": "Arai Kanae", "text": "My father cast bells for forty years. If he broke one, I mean to find out why." },
     { "who": "Ishigane Gorou", "text": "You can ask him politely, miss. I will stand in front while you do." },
     { "who": "Tomoshibi Fumi", "text": "Keep your charms where I can hear them. If yours rings, you leave the field. No heroics." },
     { "who": "Nobori Haruka", "text": "The bell tolls every third round. Watch the ford when it does. The water listens." }
   ],
   "victory": [
     { "who": "Captain Dogen", "text": "My charm has rung. The road is yours. But the order to stop you carried a chancellor's seal." },
-    { "who": "Arai Sayo", "text": "Then the chancellor knows something about my father. We take the ferry south." }
+    { "who": "Arai Kanae", "text": "Then the chancellor knows something about my father. We take the ferry south." }
   ],
   "defeat": [
     { "who": "Tomoshibi Fumi", "text": "Every charm rang at once. We are all here, and all breathing. Rest, then we try the road again." }

@@ -1,8 +1,8 @@
 {
   "porter":   { "name": "Porter", "role": "Porter", "house": "Unhoused", "stats": [18,3,3,5,3,3,4], "growth": [60,20,20,30,25,25], "unarmed": true },
 
-  "sayo":     { "name": "Arai Sayo",       "role": "Bell-founder", "house": "Arai",      "stats": [22,7,8,9,5,4,5], "growth": [80,45,55,55,35,30],  "weapon": { "name": "Founder's sword", "might": 5, "hit": 90, "crit": 5 },
-                "art": { "name": "Founder's Call", "kind": "rally", "range": 2, "text": "Sayo and heroes within 2 tiles deal 2 more damage this turn." } },
+  "sayo":     { "name": "Arai Kanae",       "role": "Bell-founder", "house": "Arai",      "stats": [22,7,8,9,5,4,5], "growth": [80,45,55,55,35,30],  "weapon": { "name": "Founder's sword", "might": 5, "hit": 90, "crit": 5 },
+                "art": { "name": "Founder's Call", "kind": "rally", "range": 2, "text": "Kanae and heroes within 2 tiles deal 2 more damage this turn." } },
   "gorou":    { "name": "Ishigane Gorou",  "role": "Guard",        "house": "Ishigane",  "stats": [28,9,5,4,8,1,4], "growth": [110,55,35,20,50,15], "weapon": { "name": "Iron club", "might": 7, "hit": 75, "crit": 0 },
                 "art": { "name": "Kindly Stand Behind Me", "kind": "brace", "amount": 4, "range": 1, "text": "Gorou and allies beside them take 4 less damage from each blow until your next turn." } },
   "nagi":     { "name": "Shiomi Nagi",     "role": "Spear",        "house": "Shiomi",    "stats": [23,7,7,7,6,3,5], "growth": [85,45,45,45,45,25],  "wader": true, "weapon": { "name": "Tide spear", "might": 6, "hit": 85, "crit": 0 },
