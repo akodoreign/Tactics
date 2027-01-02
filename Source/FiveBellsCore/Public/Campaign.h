@@ -20,12 +20,21 @@ namespace FiveBells
 		FString Kept; // empty for the founder's own bronze, which is always there
 	};
 
+	/** What became of two people who grew close. */
+	struct FTogether
+	{
+		FString A;
+		FString B;
+		FString Text;
+	};
+
 	struct FEnding
 	{
 		FString After; // the chapter that closes the story; empty while there is no ending
 		FString Title;
 		TArray<FLine> Lines; // the closing scene
 		TArray<FMetal> Metals;
+		TArray<FTogether> Together; // read only for pairs whose bond has reached rank 2
 		TArray<FLine> Epilogues; // Who is a hero's key; read only for heroes in the company
 		FString Last;
 	};

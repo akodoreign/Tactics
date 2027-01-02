@@ -303,6 +303,7 @@ private:
 	void PlayEnding();
 	/** Once, when the first line of the closing scene has been read. */
 	void RingNewBell();
+	void GatherEveryone();
 	void CampChanged(const FString& What);
 	bool Save();
 	void Select(int32 Unit);

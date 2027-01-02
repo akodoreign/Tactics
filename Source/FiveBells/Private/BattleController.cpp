@@ -417,6 +417,21 @@ void ABattleController::OpenCamp()
 	RefreshMarks();
 }
 
+/** For a look at the scenes with the largest company there can be. */
+void ABattleController::GatherEveryone()
+{
+	for (const TCHAR* Key : { TEXT("orie"), TEXT("kanbei"), TEXT("natsuko"), TEXT("rensei"), TEXT("gendo"), TEXT("shizue"), TEXT("haruki"), TEXT("mitsue"), TEXT("tamotsu"), TEXT("barge_sayo"), TEXT("yosai") })
+	{
+		if (!Campaign.Hero(Key))
+		{
+			FHeroRecord& H = Campaign.Heroes.AddDefaulted_GetRef();
+			H = Campaign.Heroes[0];
+			H.Key = Key;
+			H.bTraveler = Campaign.Heroes.Num() > 14;
+		}
+	}
+}
+
 /** After a camp action: save it, then show what it did. */
 void ABattleController::CampChanged(const FString& What)
 {
@@ -1988,16 +2003,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 			if (TouredSides == 4)
 			{
 				TourSave = CampaignToJson(Campaign);
-				for (const TCHAR* Key : { TEXT("orie"), TEXT("kanbei"), TEXT("natsuko"), TEXT("rensei"), TEXT("gendo"), TEXT("shizue"), TEXT("haruki"), TEXT("mitsue"), TEXT("tamotsu"), TEXT("barge_sayo"), TEXT("yosai") })
-				{
-					if (!Campaign.Hero(Key))
-					{
-						FHeroRecord& H = Campaign.Heroes.AddDefaulted_GetRef();
-						H = Campaign.Heroes[0];
-						H.Key = Key;
-						H.bTraveler = Campaign.Heroes.Num() > 14;
-					}
-				}
+				GatherEveryone();
 				OpenCamp();
 				Check(TEXT("a seat for everyone"), Roster.Num() == 23 && Stage->Figures.Num() == Roster.Num());
 			}

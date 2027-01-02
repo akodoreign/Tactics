@@ -330,6 +330,87 @@
       { "who": "Naruko Orie", "text": "Things written down were scraped off. Nobody ever thought to scrape me." },
       { "who": "Tsuzura", "text": "Hm. That is the first good argument against paper I have heard." },
       { "who": "Naruko Orie", "text": "Bring your ink. I will say them slowly, and then there will be two of us to rob." }
+    ] },
+    { "pair": ["sayo", "gorou"], "lines": [
+      { "who": "Ishigane Gorou", "text": "You have your hammer out again, miss. It is past midnight." },
+      { "who": "Arai Kanae", "text": "I keep making the same dent. He had a way of letting the hammer fall. I only hit things." },
+      { "who": "Ishigane Gorou", "text": "He told me once that he was afraid of the metal for the first ten years." },
+      { "who": "Arai Kanae", "text": "He never told me that." },
+      { "who": "Ishigane Gorou", "text": "I expect he was waiting for you to ask why your hands shake. Tea?" }
+    ] },
+    { "pair": ["nagi", "haruka"], "lines": [
+      { "who": "Nobori Haruka", "text": "I fell off eleven times today!" },
+      { "who": "Shiomi Nagi", "text": "Into the water. You are getting better at the water." },
+      { "who": "Nobori Haruka", "text": "Did you ride?" },
+      { "who": "Shiomi Nagi", "text": "I sat on him. We looked at each other. He is not as bad as people say." },
+      { "who": "Nobori Haruka", "text": "Nagi, that is riding! That is how it starts!" }
+    ] },
+    { "pair": ["hatsu", "suzu"], "lines": [
+      { "who": "Ishigane Hatsu", "text": "You gave your supper to the horse." },
+      { "who": "Nobori Suzu", "text": "He looked at me!" },
+      { "who": "Ishigane Hatsu", "text": "So did I, and I am the one who cooked it. Sit. Second bowl. He may have the peelings." },
+      { "who": "Nobori Suzu", "text": "Do you think he knows that we are in a war?" },
+      { "who": "Ishigane Hatsu", "text": "He knows who feeds him. That is most of what anybody knows, in a war." }
+    ] },
+    { "pair": ["hatsu", "kanbei"], "lines": [
+      { "who": "Kanbei Roku", "text": "Madam. The guard at the pass still uses your mine door as a table." },
+      { "who": "Ishigane Hatsu", "text": "I wondered where the other one went." },
+      { "who": "Kanbei Roku", "text": "I ate at it for nine years, and never asked who had carried it out." },
+      { "who": "Ishigane Hatsu", "text": "And now you have. Was it level?" },
+      { "who": "Kanbei Roku", "text": "No." },
+      { "who": "Ishigane Hatsu", "text": "No. We were in a hurry. Pass me that bowl, Captain, and sit down." }
+    ] },
+    { "pair": ["hatsu", "yosai"], "lines": [
+      { "who": "Ishigane Hatsu", "text": "That is my ladle." },
+      { "who": "Yosai", "text": "This? This has been in the temple for two hundred years." },
+      { "who": "Ishigane Hatsu", "text": "It has my mother's mark on the handle." },
+      { "who": "Yosai", "text": "So it does! What a coincidence. Or I was in your kitchen this morning. Is there any more of the barley?" },
+      { "who": "Ishigane Hatsu", "text": "Wash it first. And do not look at me like that, I am not giving you the good bowl." }
+    ] },
+    { "pair": ["rokuta", "mitsue"], "lines": [
+      { "who": "Shiomi Rokuta", "text": "You cried real tears at that toll gate. We went through for nothing." },
+      { "who": "Mitsue", "text": "Darling, I thought of the price of rope." },
+      { "who": "Shiomi Rokuta", "text": "Could you teach me?" },
+      { "who": "Mitsue", "text": "You have been doing it for years. I have never seen anyone so heartbroken over two coppers." }
+    ] },
+    { "pair": ["kanbei", "shizue"], "lines": [
+      { "who": "Kanbei Roku", "text": "Your plan puts my best people on the weak side." },
+      { "who": "Shizue", "text": "Yes! They will look so worried that nobody will wonder about the strong one." },
+      { "who": "Kanbei Roku", "text": "And if they truly are worried?" },
+      { "who": "Shizue", "text": "Then you will be standing there with them. That is the plan, Captain. The rest is only arrows." }
+    ] },
+    { "pair": ["tsuzura", "mitsue"], "lines": [
+      { "who": "Mitsue", "text": "You wrote that I am five feet four, with brown eyes. I was wearing the tall shoes." },
+      { "who": "Tsuzura", "text": "And the other eyes, I suppose." },
+      { "who": "Mitsue", "text": "What does it say under name?" },
+      { "who": "Tsuzura", "text": "I left it empty. It seemed the only honest thing on the page." },
+      { "who": "Mitsue", "text": "That is the kindest thing anyone has ever not written about me." }
+    ] },
+    { "pair": ["suzu", "tamotsu"], "lines": [
+      { "who": "Nobori Suzu", "text": "You sold me a whistle that horses cannot hear!" },
+      { "who": "Tamotsu", "text": "It is a very good whistle." },
+      { "who": "Nobori Suzu", "text": "I blew it all day!" },
+      { "who": "Tamotsu", "text": "And did he run off, even once?" },
+      { "who": "Nobori Suzu", "text": "No!" },
+      { "who": "Tamotsu", "text": "There you are. Most whistles, they run off." }
+    ] },
+    { "pair": ["tsuzura", "kanbei"], "lines": [
+      { "who": "Kanbei Roku", "text": "The order that sent my guard down the mountain. It was your hand." },
+      { "who": "Tsuzura", "text": "It was my hand. It was not my sentence. I have the draft, if you would like to see who wrote it." },
+      { "who": "Kanbei Roku", "text": "I would like to have asked who wrote it then." },
+      { "who": "Tsuzura", "text": "So would I. I was very proud of the lettering." }
+    ] },
+    { "pair": ["jinpachi", "yosai"], "lines": [
+      { "who": "Tomoshibi Jinpachi", "text": "I have read your fortune, and it is terrible. You will die on a road, at night, by a hand you do not know." },
+      { "who": "Yosai", "text": "Which time?" },
+      { "who": "Tomoshibi Jinpachi", "text": "It does not say which time!" },
+      { "who": "Yosai", "text": "They never do. Read me the part about lunch." }
+    ] },
+    { "pair": ["fumi", "orie"], "lines": [
+      { "who": "Naruko Orie", "text": "I slept last night. All of it. I was so frightened when I woke." },
+      { "who": "Tomoshibi Fumi", "text": "And?" },
+      { "who": "Naruko Orie", "text": "They were all still there. Every one. You had written them on the lantern." },
+      { "who": "Tomoshibi Fumi", "text": "On the inside. The light goes through them. I thought that they would like the company." }
     ] }
   ],
   "ending": {
@@ -353,6 +434,44 @@
       { "house": "Tomoshibi", "given": "Tomoshibi gave the brass of old lanterns, so that it is warm to the touch.", "kept": "No Tomoshibi brass. Somebody hangs a lantern beside it every night." },
       { "house": "Nobori", "given": "Nobori gave stirrup steel, and the note seems to lean forward.", "kept": "No Nobori steel. The riders say they will outrun the sound anyway." },
       { "house": "Naruko", "given": "Naruko gave one small chime, the last they had. It is the note you hear at the end.", "kept": "Orie kept her chime. She rings it herself, just after the bell." }
+    ],
+    "together": [
+      { "pair": ["sayo", "gorou"], "text": "The founder's hammer and the guard's teapot share a shelf at the foundry. Nobody else may dust it." },
+      { "pair": ["sayo", "fumi"], "text": "Every new bell is rung first at Fumi's shrine, at dusk, very softly, so that nobody there is startled." },
+      { "pair": ["sayo", "hatsu"], "text": "Hatsu still asks when Kanae last slept. Kanae has started to answer truthfully." },
+      { "pair": ["sayo", "orie"], "text": "Kanae cast the small bell in four notes. Orie says that the fourth one is exactly right, and then she has to go outside for a while." },
+      { "pair": ["sayo", "tsuzura"], "text": "They read the nine letters one each night. On the tenth night they wrote one back." },
+      { "pair": ["sayo", "jinpachi"], "text": "Jinpachi foretold that Kanae's first bell would crack. He has kept the piece that did not, for luck." },
+      { "pair": ["sayo", "kanbei"], "text": "Kanbei still comes down the mountain each autumn to shovel charcoal. He is not good at it. It is not about the charcoal." },
+      { "pair": ["nagi", "haruka"], "text": "Nagi owns a horse now, and Haruka owns a boat. Each of them is looked after by the other one." },
+      { "pair": ["nagi", "rokuta"], "text": "Nagi paid off the whole debt, in fish. Rokuta has framed the last one. Nobody visits him in summer." },
+      { "pair": ["nagi", "itsuki"], "text": "Once a year an arrow lands in a certain ferry post with a letter tied to it. The ferry sends back an eel." },
+      { "pair": ["nagi", "orie"], "text": "Orie writes to Minnow, care of the ferries. It always arrives." },
+      { "pair": ["itsuki", "fumi"], "text": "Itsuki wears a red cord on the charm now. Fumi ties it again every spring, and every spring complains about it." },
+      { "pair": ["itsuki", "sumire"], "text": "Sumire's book has one line crossed out. She shows it to Itsuki on his birthday, and then closes it again." },
+      { "pair": ["itsuki", "suzu"], "text": "Suzu aims now, sometimes. Itsuki has been seen to shoot without looking, when he thinks that nobody is watching." },
+      { "pair": ["gorou", "haruka"], "text": "When trouble is coming to the foundry road, Haruka rides ahead and tells it that Gorou is on his way. It often goes home." },
+      { "pair": ["gorou", "rokuta"], "text": "Rokuta asked about the club a third time. Gorou has given it to him to look after, on Tuesdays." },
+      { "pair": ["gorou", "hatsu"], "text": "Aunt and nephew hold the same door on feast days. They have let in everyone so far." },
+      { "pair": ["gorou", "kanbei"], "text": "The mountain guard has a new rule. Any order may be politely refused for six hours." },
+      { "pair": ["gorou", "jinpachi"], "text": "Jinpachi has a place behind Gorou's shield, with a cushion in it. He says that it will not last." },
+      { "pair": ["haruka", "sumire"], "text": "Haruka can now bow from a galloping horse. Sumire has written down the date." },
+      { "pair": ["haruka", "suzu"], "text": "The two riders sing in parts now. The horses have asked for nothing so far." },
+      { "pair": ["rokuta", "sumire"], "text": "One morning there were three coppers on Rokuta's table, and a note with a very neat tick on it." },
+      { "pair": ["fumi", "hatsu"], "text": "Fumi and Hatsu run a kitchen for the sick between them. People get well quickly. They are afraid not to." },
+      { "pair": ["fumi", "jinpachi"], "text": "They go on a picnic once a year. There have been no more wasps. Jinpachi is sure that they are planning something." },
+      { "pair": ["fumi", "orie"], "text": "The names hang in Fumi's window on paper lanterns. Orie lights them, and has learned a very silly song." },
+      { "pair": ["jinpachi", "suzu"], "text": "Suzu's horse has now thrown her thirty times. Jinpachi foretold thirty-one. She is very excited." },
+      { "pair": ["hatsu", "kanbei"], "text": "The mine door came home. It took six men, a captain, and a wedge under one corner." },
+      { "pair": ["itsuki", "tsuzura"], "text": "The flaw in the Kurehana seal is now a secret known to two people, and both are insufferable about it." },
+      { "pair": ["orie", "tsuzura"], "text": "There are two copies of the four hundred and twelve names. One is on paper. The other one hums while she works." },
+      { "pair": ["orie", "kanbei"], "text": "Kanbei brought a cushion for the long stair. Orie sat on it, and told him which step to mend first." },
+      { "pair": ["natsuko", "rensei"], "text": "Natsuko is teaching Rensei to sit in the middle of a room. They have got as far as the second row." },
+      { "pair": ["barge_sayo", "rensei"], "text": "Rensei came down the river with a scratch, a mile out of his way, to have it looked at. Sayo made it a pretty one." },
+      { "pair": ["gendo", "tamotsu"], "text": "Gendo has written down the story of the bandit in all its versions. He says that the truth is somewhere in the middle, at an inn." },
+      { "pair": ["mitsue", "haruki"], "text": "There is always one empty seat in the back row of Mitsue's theatre. She bows to it first." },
+      { "pair": ["shizue", "natsuko"], "text": "They have agreed on a signal. It is noodles." },
+      { "pair": ["yosai", "gendo"], "text": "Gendo keeps a folder on Yosai. It is very thick, and proves two different things completely." }
     ],
     "epilogues": [
       { "hero": "sayo", "text": "Arai Kanae reopened the foundry. Above the door she wrote her father's name, and what he did, and why." },

@@ -108,6 +108,10 @@ bool FMetalsTest::RunTest(const FString&)
 	Pages = EndingPages(C, Ending, Roster);
 	TestEqual(TEXT("One more point brings the iron"), Pages[0].Lines[1], FString(TEXT("iron")));
 	TestEqual(TEXT("A sixth epilogue needs a second page"), Pages.Num(), 4);
+
+	Ending.Together = { { TEXT("gorou"), TEXT("sayo"), TEXT("close") }, { TEXT("sayo"), TEXT("orie"), TEXT("not close") }, { TEXT("sayo"), TEXT("removed"), TEXT("gone") } };
+	Pages = EndingPages(C, Ending, Roster);
+	TestTrue(TEXT("Only a pair who grew close has a line together, whoever is named first"), Pages.Num() == 5 && Pages[3].Heading == TEXT("Together") && Pages[3].Lines == TArray<FString>{ TEXT("close") });
 	return true;
 }
 
@@ -145,6 +149,12 @@ bool FEndingTest::RunTest(const FString&)
 		{
 			TestNotEqual(TEXT("One epilogue each"), Data.Ending.Epilogues[I].Who, Data.Ending.Epilogues[J].Who);
 		}
+	}
+
+	TestTrue(TEXT("Many pairs have a line"), Data.Ending.Together.Num() >= 30);
+	for (const FTogether& Two : Data.Ending.Together)
+	{
+		TestTrue(Two.A + TEXT(" and ") + Two.B + TEXT(" can talk at camp"), Data.Talks.ContainsByPredicate([&Two](const FTalk& T) { return (T.A == Two.A && T.B == Two.B) || (T.A == Two.B && T.B == Two.A); }));
 	}
 
 	const TCHAR* Whole = TEXT("{\"chapters\":[\"A\",\"B\"],\"ending\":{\"after\":\"B\",\"title\":\"T\",\"last\":\"L\",\"lines\":[{\"who\":\"X\",\"text\":\"?\"}]}}");

@@ -247,6 +247,30 @@ bool ABattleController::TourEnding()
 		[this]() { TourCheck(TEXT("pad turns the page"), Screen == EScreen::Ending && Pages.Num() == TourPlace - 1); Shot(TEXT("18_ending_heroes")); },
 		[this]()
 		{
+			while (Pages.Num() > 1 && Pages[0].Heading != TEXT("Together")) { NextPage(); }
+			TourCheck(TEXT("somebody grew close on the way"), Pages[0].Heading == TEXT("Together") && Pages[0].Lines.Num() > 0);
+		},
+		[this]() { Shot(TEXT("19_ending_together")); },
+		[this]()
+		{
+			TourSave = CampaignToJson(Campaign);
+			GatherEveryone();
+			PlayEnding();
+			while (Screen == EScreen::Story) { NextLine(); }
+			TourCheck(TEXT("a place for everyone at the end"), Roster.Num() == 23 && Stage->Figures.Num() == Roster.Num());
+		},
+		[]() {},
+		[this]() { Shot(TEXT("20_ending_everyone")); },
+		[this]()
+		{
+			bool bNewer = false;
+			CampaignFromJson(TourSave, Campaign, bNewer);
+			PlayEnding();
+			while (Screen == EScreen::Story) { NextLine(); }
+			TourCheck(TEXT("back to the page"), Screen == EScreen::Ending);
+		},
+		[this]()
+		{
 			while (Pages.Num() > 1) { NextPage(); }
 			TourSave = CampaignToJson(Campaign);
 			TourPress(EKeys::Gamepad_FaceButton_Bottom);

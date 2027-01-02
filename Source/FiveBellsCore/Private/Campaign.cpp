@@ -474,6 +474,18 @@ namespace FiveBells
 			}
 			Pages.Last().Lines.Add(Epilogue.Text);
 		}
+		Told = 0;
+		for (const FTogether& Two : Ending.Together)
+		{
+			if (Seat(Two.A) != INDEX_NONE && Seat(Two.B) != INDEX_NONE && BondRankAt(Campaign.BondPoints(Two.A, Two.B)) >= 2)
+			{
+				if (Told++ % PerPage == 0)
+				{
+					Pages.Add({ TEXT("Together"), {} });
+				}
+				Pages.Last().Lines.Add(Two.Text);
+			}
+		}
 		Pages.Add({ Ending.Title, { Ending.Last } });
 		return Pages;
 	}
@@ -532,6 +544,14 @@ namespace FiveBells
 				const FObj Metal = R.Object(Value);
 				Ending.Metals.Add({ R.Str(Metal, TEXT("house")), R.Str(Metal, TEXT("given")), R.Str(Metal, TEXT("kept")) });
 				bWhole &= !Ending.Metals.Last().House.IsEmpty() && !Ending.Metals.Last().Given.IsEmpty();
+			}
+			for (const TSharedPtr<FJsonValue>& Value : R.Array(Entry, TEXT("together")))
+			{
+				const FObj Two = R.Object(Value);
+				const TArray<TSharedPtr<FJsonValue>> Pair = R.Array(Two, TEXT("pair"));
+				FTogether& New = Ending.Together.AddDefaulted_GetRef();
+				New.Text = R.Str(Two, TEXT("text"));
+				bWhole &= Pair.Num() == 2 && Pair[0]->TryGetString(New.A) && Pair[1]->TryGetString(New.B) && !New.Text.IsEmpty();
 			}
 			for (const TSharedPtr<FJsonValue>& Value : R.Array(Entry, TEXT("epilogues")))
 			{
