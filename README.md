@@ -1,4 +1,4 @@
-# Five Bells: Clan War Tactics
+# Five Rings: War of the Bells
 
 A turn-based tactics RPG in Unreal Engine 5.9, written in C++.
 
@@ -10,7 +10,7 @@ Five great bells kept the dead of the island realm asleep. One has cracked, and 
 - **Arts.** Each hero has one signature move, once in every battle.
 - **The Toll.** Every third round the cracked bell rings and changes the battlefield. You always see what is coming.
 
-The setting, houses, characters, maps and art are original to this project.
+The setting, houses, characters, maps and art are original to this project. It has nothing to do with Legend of the Five Rings. In the code the game still goes by its first name, FiveBells.
 
 ## Build and test
 
@@ -25,7 +25,7 @@ Needs Windows, Unreal Engine 5.9 and MSVC 14.44.35211 or newer. In PowerShell:
 
 The scripts find the engine from the registry. Set `UE_ROOT` to override that.
 
-The packaged game needs only the `Packaged\Windows` folder. It keeps its save and settings in `%LOCALAPPDATA%\FiveBells\Saved`, away from those of the editor build.
+The packaged game needs only the `Packaged\Windows` folder. Start `FiveRings.exe` in it. It keeps its save and settings in `%LOCALAPPDATA%\FiveBells\Saved`, away from those of the editor build.
 
 ## Controls
 

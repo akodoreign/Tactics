@@ -87,6 +87,6 @@ Chapters won at the first try. Gentle and Steady are as before.
 
 Careful play now pays on Merciless, and thinking ahead still pays more.
 
-Worth a look next: chapter 4 on Merciless is a wall for Scamper alone (28%), and chapter 7 is the hardest for Old Grey (80%).
+Worth a look next: chapter 4 on Merciless is steep for Scamper (28%), and chapter 7 is the hardest for Old Grey (80%).
 
 These are simulations. They say who wins, not whether it is fun.

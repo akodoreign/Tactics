@@ -17,8 +17,10 @@ if (-not $CheckOnly) {
         Write-Output "Packaging failed. See $Out\Package.log"
         exit 1
     }
+    # The small program that starts the game carries the name players know. The rest keeps its own.
+    Rename-Item "$Out\Windows\FiveBells.exe" 'FiveRings.exe'
 }
-$Exe = "$Out\Windows\FiveBells.exe"
+$Exe = "$Out\Windows\FiveRings.exe"
 if (-not (Test-Path $Exe)) { Write-Output "$Exe is missing"; exit 1 }
 $Size = (Get-ChildItem "$Out\Windows" -Recurse -File | Measure-Object Length -Sum).Sum / 1MB
 Write-Output ("{0} build, {1:N0} MB" -f $Config, $Size)

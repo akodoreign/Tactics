@@ -49,6 +49,7 @@ When all are done, say so and stop. Other ideas are parked in [IDEAS.md](IDEAS.m
 - Decided by the owner: the Android file server section in `Config/DefaultEngine.ini` stays, in case of a port later. Its token is public, so generate a new one before any Android build.
 
 ## Rules for the work
+- The owner named the game **Five Rings** on 1 January 2027. It was Five Bells before. Use the new name for whatever a player sees. Code, modules, folders, the repository and the save folder stay `FiveBells`, and so do the five bells of the story. Nothing may be taken from Legend of the Five Rings. The subtitle, War of the Bells, is a suggestion the owner has not confirmed.
 - Everything stays original: no names, characters, places, plots, art or music from any existing game or setting.
 - `FiveBellsCore` never includes Engine, actors or UI, and has no randomness outside `FBattle::Random`.
 - New rules come with tests. New chapters are data, not code: add the file to `Content/Data/Chapters` and its name to `Content/Data/Campaign.json`, which also holds the camp talks.

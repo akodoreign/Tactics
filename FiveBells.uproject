@@ -2,7 +2,7 @@
 	"FileVersion": 3,
 	"EngineAssociation": "5.9",
 	"Category": "Games",
-	"Description": "Five Bells: Clan War Tactics - an original turn-based tactics RPG.",
+	"Description": "Five Rings: War of the Bells - an original turn-based tactics RPG.",
 	"Modules": [
 		{ "Name": "FiveBellsCore", "Type": "Runtime", "LoadingPhase": "Default" },
 		{ "Name": "FiveBells", "Type": "Runtime", "LoadingPhase": "Default" }

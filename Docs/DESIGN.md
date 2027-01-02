@@ -6,7 +6,7 @@
 3. **The bell is the clock.** The map does not stay the same for long.
 
 ## World
-Five bells hold the dead by the names rung into them. Each house keeps one.
+Five bells hold the dead by the names rung into them. Each house keeps one. The five rings of the title are the sound of them.
 
 | House | Land and trade | On the field |
 |---|---|---|

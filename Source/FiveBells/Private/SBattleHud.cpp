@@ -492,8 +492,8 @@ void SBattleHud::Construct(const FArguments& Args)
 		SNew(SBox).WidthOverride(560.f).Visibility(ShowIf([](C X) { return X.Screen == EScreen::Title; }))
 		[
 			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[Label(64, Gold, [](C) { return FString(TEXT("Five Bells")); }, true)]
-			+ SVerticalBox::Slot().AutoHeight().Padding(4, 0, 0, 26)[Label(22, Paper, [](C) { return FString(TEXT("Clan War Tactics")); })]
+			+ SVerticalBox::Slot().AutoHeight()[Label(64, Gold, [](C) { return FString(TEXT("Five Rings")); }, true)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(4, 0, 0, 26)[Label(22, Paper, [](C) { return FString(TEXT("War of the Bells")); })]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
 			[
 				SNew(SBox).WidthOverride(320.f).Visibility(ShowIf([](C X) { return X.CanContinue() && !X.bAskNewGame; }))[Button(TEXT("Continue (Enter)"), Always, &ABattleController::ContinueGame)]
