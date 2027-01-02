@@ -64,6 +64,7 @@ namespace FiveBells
 		int32 XP = 0;
 		bool bBruised = false;
 		bool bTrained = false; // in this camp
+		bool bTraveler = false;
 	};
 
 	/** A scroll the company has found, and who carries it: a hero's key, or nobody. */
@@ -109,6 +110,7 @@ namespace FiveBells
 		bool bCamping = false;
 		int32 Actions = 0; // camp actions left
 		EDifficulty Difficulty = EDifficulty::Steady;
+		FString Companion; // the Traveler who comes along, or nobody
 		FString Side; // the side road being fought; the camp waits meanwhile
 
 		// Queries
@@ -131,6 +133,8 @@ namespace FiveBells
 		// Commands. Each returns false and changes nothing if it is not allowed.
 		/** Goes down a side road. Whatever is left of the evening is kept. */
 		bool TakeSide(const FCampaignData& Data, int32 Index);
+		/** Asks a Traveler in the company to come along to the chapters, or nobody. Side roads have companies of their own. */
+		bool AskAlong(const FString& Hero);
 		/** Hands a scroll to a hero, or to nobody. Each hero carries one at most, so two swap. It costs no action. */
 		bool GiveScroll(EScroll Kind, const FString& Hero);
 		EScroll ScrollOf(const FString& Hero) const;

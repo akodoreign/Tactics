@@ -216,6 +216,13 @@ TSharedRef<SWidget> SBattleHud::CampPanel(const ABattleController& C) const
 			Button(Fixed(FString::Printf(TEXT("+%d XP"), Camp.TrainXP(Key))), [Key](X_ X) { return X.Campaign.CanTrain(Key); }, [Key](ABattleController& X) { X.Train(Key); }));
 	}
 
+	if (Camp.Heroes.ContainsByPredicate([](const FHeroRecord& H) { return H.bTraveler; }))
+	{
+		Heading(TEXT("The Travelers"));
+		const FUnit* U = C.Roster.FindByPredicate([&Camp](const FUnit& X) { return !Camp.Companion.IsEmpty() && X.Key == FName(*Camp.Companion); });
+		Row(Label(12, Paper, Fixed(TEXT("One of them may come along to the next chapter")), false, 300.f),
+			Button(Fixed(U ? U->Short : FString(TEXT("Nobody"))), [](X_ X) { return X.Screen == EScreen::Camp; }, [](ABattleController& X) { X.PassCompanion(); }));
+	}
 	if (Camp.Scrolls.Num() > 0)
 	{
 		Heading(TEXT("Who carries which scroll"));

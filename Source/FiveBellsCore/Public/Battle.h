@@ -22,6 +22,7 @@ namespace FiveBells
 		FGoal Goal;
 		TArray<FGoal> Later; // the stages still to come; the battle is won with the last
 		TArray<FUnit> Units;
+		TArray<FUnit> Reserve; // Travelers who could come along, until FCampaign::Prepare has chosen. Not part of a saved battle
 		TArray<FBond> Bonds;
 		TArray<FTollEvent> Tolls;
 		FUnit UnrestedTemplate;
@@ -45,6 +46,8 @@ namespace FiveBells
 		int32 Holder = INDEX_NONE;   // the hero with the goal's item
 		FIntPoint ItemAt = FIntPoint(-1, -1); // where the item lies while nobody holds it
 
+		/** Puts a Traveler from the reserve on a free tile near the company. False if there is none of that name or no room. */
+		bool BringAlong(FName Key);
 		/** Reads or writes the whole state. In BattleSave.cpp. */
 		void Serialize(FArchive& Ar);
 

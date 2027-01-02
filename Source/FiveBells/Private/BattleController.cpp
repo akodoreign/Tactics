@@ -399,7 +399,7 @@ void ABattleController::OpenCamp()
 
 	// Seats round the fire, the closest first.
 	const FIntPoint Fire(5, 4);
-	const FIntPoint Seats[] = { { -1, -1 }, { 1, -1 }, { -2, 0 }, { 2, 0 }, { -1, 1 }, { 1, 1 }, { 0, -2 }, { 0, 2 }, { -2, -2 }, { 2, -2 }, { -2, 2 }, { 2, 2 }, { -3, -1 }, { 3, -1 } };
+	const FIntPoint Seats[] = { { -1, -1 }, { 1, -1 }, { -2, 0 }, { 2, 0 }, { -1, 1 }, { 1, 1 }, { 0, -2 }, { 0, 2 }, { -2, -2 }, { 2, -2 }, { -2, 2 }, { 2, 2 }, { -3, -1 }, { 3, -1 }, { -3, 1 }, { 3, 1 }, { 0, -3 }, { -1, 3 }, { 1, 3 }, { -4, 0 }, { 4, 0 }, { -2, -3 }, { 2, -3 } };
 	TArray<FUnit> Seated = Roster;
 	Seated.SetNum(FMath::Min(Seated.Num(), static_cast<int32>(UE_ARRAY_COUNT(Seats))));
 	for (FUnit& U : Seated)
@@ -510,6 +510,18 @@ void ABattleController::PassScroll(EScroll Kind)
 	{
 		const FUnit* U = Roster.FindByPredicate([&Next](const FUnit& X) { return X.Key == FName(*Next); });
 		CampChanged(U ? FString::Printf(TEXT("%s carries the %s"), *U->Short, ScrollName(Kind)) : FString::Printf(TEXT("The %s is put away"), ScrollName(Kind)));
+	}
+}
+
+void ABattleController::PassCompanion()
+{
+	const TArray<FHeroRecord> All = Campaign.Heroes.FilterByPredicate([](const FHeroRecord& H) { return H.bTraveler; });
+	const int32 Now = All.IndexOfByPredicate([this](const FHeroRecord& H) { return H.Key == Campaign.Companion; });
+	const FString Next = All.IsValidIndex(Now + 1) ? All[Now + 1].Key : FString();
+	if (Screen == EScreen::Camp && Campaign.AskAlong(Next))
+	{
+		const FUnit* U = Roster.FindByPredicate([&Next](const FUnit& X) { return X.Key == FName(*Next); });
+		CampChanged(U ? U->Short + TEXT(" will come along") : FString(TEXT("The Travelers will mind the camp")));
 	}
 }
 
@@ -1964,7 +1976,7 @@ void ABattleController::TakeShots(float DeltaSeconds)
 		{
 			if (!Campaign.OpenSides(Data).Contains(TouredSides))
 			{
-				Check(TEXT("the side roads were open"), TouredSides == 4);
+				Check(TEXT("the side roads were open"), TouredSides == 5);
 				ShotStep = 30;
 				ShotClock = 0.f;
 				break;

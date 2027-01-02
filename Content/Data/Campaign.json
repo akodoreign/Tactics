@@ -2,12 +2,25 @@
   "chapters": ["Chapter01", "Chapter02", "Chapter03", "Chapter04", "Chapter05", "Chapter06", "Chapter07", "Chapter08", "Chapter09", "Chapter10"],
   "sides": [
     { "chapter": "Side01", "after": "Chapter02", "text": "Rokuta would like to mention a small matter of a stolen fare box. Four go." },
+    { "chapter": "Side06", "after": "Chapter03", "text": "A woman at the crossroads will wrestle anyone for a bowl of noodles. Somebody has bet a great deal that she loses. Three go." },
     { "chapter": "Side02", "after": "Chapter04", "text": "Hatsu is feeding the miners tonight, and the whole valley can smell it. Five go." },
     { "chapter": "Side04", "after": "Chapter05", "text": "The last kiln in the valley has gone cold, and only Jinpachi can carry an ember there. Five go." },
     { "chapter": "Side03", "after": "Chapter07", "text": "Two couriers carry two copies of the same lie. Tsuzura wants both. Six go." },
     { "chapter": "Side05", "after": "Chapter08", "text": "Orie knows a room in the tower that nobody talks about. Only two fit through the door." }
   ],
   "talks": [
+    { "pair": ["natsuko", "gorou"], "lines": [
+      { "who": "Ishigane Gorou", "text": "I was told you once threw a man over a tea house." },
+      { "who": "Natsuko", "text": "Through. Over was the second time. I was younger, and it was a smaller tea house." },
+      { "who": "Ishigane Gorou", "text": "Would you consider a demonstration? I am told I am difficult to move." },
+      { "who": "Natsuko", "text": "Eat first. I never throw anyone on an empty stomach. Theirs, I mean." }
+    ] },
+    { "pair": ["natsuko", "haruka"], "lines": [
+      { "who": "Nobori Haruka", "text": "You were a scout? So how far did you get?" },
+      { "who": "Natsuko", "text": "To the edge of the map. Then I drew some more map." },
+      { "who": "Nobori Haruka", "text": "What is out there?" },
+      { "who": "Natsuko", "text": "Mostly knees, these days. Mine. They tell me about the weather. Ride while yours are quiet." }
+    ] },
     { "pair": ["sayo", "gorou"], "lines": [
       { "who": "Arai Kanae", "text": "Gorou, when a bell cracks, the founder hears it first. Why did my father tell no one?" },
       { "who": "Ishigane Gorou", "text": "Perhaps he did, miss. Perhaps he was told to be quiet." },
@@ -237,7 +250,8 @@
       { "hero": "suzu", "text": "Suzu keeps the three beacons. She lights them for weddings, birthdays, and once for a very good soup." },
       { "hero": "tsuzura", "text": "Tsuzura put the sixth line back in the registry, and signed it, so that somebody can be blamed." },
       { "hero": "orie", "text": "Naruko Orie mended the drowned stair. In the evenings she sings a silly song with no names in it." },
-      { "hero": "kanbei", "text": "Kanbei Roku carried the first stone, and apologised in front of three houses, and then of all six." }
+      { "hero": "kanbei", "text": "Kanbei Roku carried the first stone, and apologised in front of three houses, and then of all six." },
+      { "hero": "natsuko", "text": "Natsuko drew a ring in the dust outside the foundry. Nobody has put her out of it yet. She feeds everyone who tries." }
     ],
     "last": "Five Bells was the old name for the realm. The children, who have only ever counted six, find that very funny."
   }

@@ -120,6 +120,7 @@ namespace FiveBells
 		bool bLeader = false; // enemy captain, or the hero the enemy wants most
 		bool bRetreated = false; // carried from the field; never dead
 		bool bBruised = false;   // retreated in an earlier chapter and not rested since; max HP is lower
+		bool bTraveler = false;  // an optional recruit, who comes along only if asked
 		bool bAlly = false;      // a guest on the player's side: moves by itself, never joins the company
 		bool bInGoal = false;    // named by the goal, so both sides care about it
 		bool bArrived = false;   // escorted to safety and off the field

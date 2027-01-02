@@ -2,7 +2,7 @@
 # Python needs numpy and OpenCV. Set PORTRAIT_PYTHON and BLENDER if they are not found. -Draft is quick and coarse.
 # -Who Gorou,Nagi draws only those.
 param([string[]]$Who = @('Kanae', 'Gorou', 'Nagi', 'Itsuki', 'Fumi', 'Haruka', 'Rokuta', 'Sumire', 'Hatsu', 'Jinpachi', 'Suzu', 'Tsuzura', 'Orie', 'Kanbei', 'Uzen', 'Levy', 'Archer', 'Warden', 'Outrider', 'Wrecker', 'Smoke', 'Skirmisher', 'Reeve', 'Sealbow', 'RidgeGuard',
-    'RidgeCaptain', 'TideSpear', 'TideCaptain', 'SilkBow', 'SilkCaptain', 'Unrested'), [switch]$Draft)
+    'RidgeCaptain', 'TideSpear', 'TideCaptain', 'SilkBow', 'SilkCaptain', 'Unrested', 'Natsuko'), [switch]$Draft)
 $ErrorActionPreference = 'Stop'
 $Tools = Join-Path (Split-Path $PSScriptRoot) 'Tools\Portraits'
 $Out = Join-Path (Split-Path $PSScriptRoot) 'Content\Data\Portraits'
@@ -12,6 +12,7 @@ $People = @{
     Itsuki = @('company', 'kurehana_itsuki'); Fumi = @('company', 'tomoshibi_fumi'); Haruka = @('company', 'nobori_haruka')
     Rokuta = @('joined', 'shiomi_rokuta'); Sumire = @('joined', 'kurehana_sumire'); Hatsu = @('joined', 'ishigane_hatsu'); Jinpachi = @('joined', 'tomoshibi_jinpachi')
     Suzu = @('joined', 'nobori_suzu'); Tsuzura = @('joined', 'tsuzura'); Orie = @('joined', 'naruko_orie'); Kanbei = @('joined', 'kanbei_roku'); Uzen = @('joined', 'chancellor_uzen')
+    Natsuko = @('travelers', 'natsuko')
     # foes: named after their key in Units.json
     Levy = @('foes', 'levy'); Archer = @('foes', 'archer'); Warden = @('foes', 'warden'); Outrider = @('foes', 'outrider'); Wrecker = @('foes', 'wrecker'); Smoke = @('foes', 'smoke')
     Skirmisher = @('foes', 'skirmisher'); Reeve = @('foes', 'reeve'); Sealbow = @('foes', 'sealbow'); RidgeGuard = @('foes', 'ridge_guard'); RidgeCaptain = @('foes', 'ridge_captain')

@@ -1,0 +1,54 @@
+{
+  "title": "Side Road: A Bowl of Noodles",
+  "harsh_levels": 2,
+  "merciless_levels": 4,
+  "objective": "Force the Bookmaker out before he runs off with the stakes",
+  "goal": { "type": "defeat_leader" },
+  "reward_rounds": 6,
+  "map": [
+    "F...=...F....",
+    "...~~~~~...F.",
+    "..~~...~~....",
+    "..~.....~..##",
+    "===.....=====",
+    "..~.....~..##",
+    "..~~...~~....",
+    "...~~~~~...F.",
+    "F...=...F...."
+  ],
+  "heroes": [
+    { "unit": "natsuko", "at": [5,4], "level": 5 },
+    { "unit": "sumire",  "at": [2,4], "level": 4, "stance": "wind" },
+    { "unit": "nagi",    "at": [1,4], "level": 4, "stance": "tide" }
+  ],
+  "foes": [
+    { "unit": "warden",   "at": [7,4],  "level": 3, "stance": "wind", "mode": "charge", "name": "Mountain Tetsu" },
+    { "unit": "levy",     "at": [7,3],  "level": 3, "mode": "charge" },
+    { "unit": "levy",     "at": [7,5],  "level": 3, "stance": "tide", "mode": "charge" },
+    { "unit": "archer",   "at": [9,3],  "level": 3, "mode": "zone", "group": 1 },
+    { "unit": "outrider", "at": [10,4], "level": 5, "stance": "tide", "mode": "guard", "radius": 3, "leader": true, "name": "The Bookmaker" },
+    { "unit": "levy",     "at": [4,0],  "level": 3, "stance": "wind", "mode": "hold", "charge_round": 2 }
+  ],
+  "unrested_level": 3,
+  "tolls": [
+    { "round": 3, "effect": "rising_tide", "tiles": [[4,2],[5,2],[6,2],[4,6],[5,6],[6,6]] },
+    { "round": 6, "effect": "rising_tide", "tiles": [[3,3],[7,3],[3,5],[7,5]] },
+    { "round": 9, "effect": "deep_ring" }
+  ],
+  "intro": [
+    { "who": "Natsuko", "text": "That is eleven I have put in the moat, and nobody has paid me one noodle. I am starting to think this is not about wrestling." },
+    { "who": "The Bookmaker", "text": "The next four go in together. It is a new rule. It was always a rule." },
+    { "who": "Kurehana Sumire", "text": "He has bet against you, with money he is holding for other people. I have the figures here. They are quite insulting." },
+    { "who": "Natsuko", "text": "Ten years I walk past other people's trouble, and it still knows my name. You two. Can you swim?" },
+    { "who": "Shiomi Nagi", "text": "Better than they can." }
+  ],
+  "victory": [
+    { "who": "The Bookmaker", "text": "Double or nothing?" },
+    { "who": "Natsuko", "text": "Noodles. Six bowls. You are buying, and you are eating one, because you look terrible." },
+    { "who": "Shiomi Nagi", "text": "Where are you going after this?" },
+    { "who": "Natsuko", "text": "Nowhere. I was doing it rather well. But an old fool of a monk told me to wait at this crossroads for a girl with soot on her face. Do you happen to know one?" }
+  ],
+  "defeat": [
+    { "who": "Natsuko", "text": "In the moat. Me! Good for him. Help me up, and do not tell anyone over thirty. Again." }
+  ]
+}

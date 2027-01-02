@@ -125,4 +125,8 @@ Going pays: with the experience and the extra evenings, Hoarder wins 70 to 100% 
 
 Beginners ran into a wall on the first side road they met, so The Fare Box and Two Liars were eased, and the camp now says how strong the foes on a side road are. Won by Acorn on Steady at the first try: The Fare Box 7% > 57%, Two Liars 10% > 60%. One guard in The Fare Box was made stronger again after that count. Harsh and Merciless add more levels there instead. Chapter 8 with 6 more levels on Merciless has now been played: Forager and better win it 90 to 100% of the time, with the help of the side roads.
 
+## 1 January 2027: Natsuko
+
+600 campaigns in which she was met and came along. Her side road, won at the first try on Steady: Acorn 60%, everyone else 97 to 100%. On Merciless 7 to 67%. With side roads, scrolls and a Traveler, the later chapters are won nearly every time even on Merciless by everyone but Acorn. That is the reward for going, but if more Travelers and maps add to it, Merciless will need to grow with the company.
+
 These are simulations. They say who wins, not whether it is fun.

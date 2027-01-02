@@ -11,9 +11,9 @@ using namespace FiveBells;
 
 namespace
 {
-	constexpr int32 Steps = 8;      // of the ground, along one tile
-	constexpr float Rim = 12.f;     // how far the land runs on under the lip of the tray
-	constexpr float Bottom = -62.f;
+	constexpr int32 LandSteps = 8;      // of the ground, along one tile
+	constexpr float LandRim = 12.f;     // how far the land runs on under the lip of the tray
+	constexpr float LandBottom = -62.f;
 
 	float HeightOf(ETerrain T)
 	{
@@ -83,13 +83,13 @@ void ABattleStage::BuildLand(const FGrid& Grid)
 
 	const float Deep = Grid.Height * 100.f;
 	const float Wide = Grid.Width * 100.f;
-	const int32 Columns = Grid.Width * Steps + 1;
-	const int32 Rows = Grid.Height * Steps + 1;
+	const int32 Columns = Grid.Width * LandSteps + 1;
+	const int32 Rows = Grid.Height * LandSteps + 1;
 	const auto Place = [&](int32 C, int32 R)
 	{
 		// East is +Y and south is -X. The outermost points run on under the lip.
-		const float East = -50.f + C * 100.f / Steps + (C == 0 ? -Rim : C == Columns - 1 ? Rim : 0.f);
-		const float South = -50.f + R * 100.f / Steps + (R == 0 ? -Rim : R == Rows - 1 ? Rim : 0.f);
+		const float East = -50.f + C * 100.f / LandSteps + (C == 0 ? -LandRim : C == Columns - 1 ? LandRim : 0.f);
+		const float South = -50.f + R * 100.f / LandSteps + (R == 0 ? -LandRim : R == Rows - 1 ? LandRim : 0.f);
 		return FVector(-South, East, HeightAt(Grid, FVector2D(East, South) / 100.0));
 	};
 
@@ -131,7 +131,7 @@ void ABattleStage::BuildLand(const FGrid& Grid)
 		for (int32 I = 0; I < Count; ++I)
 		{
 			const FVector P = Points[From + I * Step];
-			Points.Append({ P, FVector(P.X, P.Y, Bottom) });
+			Points.Append({ P, FVector(P.X, P.Y, LandBottom) });
 			Normals.Append({ Out, Out });
 		}
 		for (int32 I = 0; I + 1 < Count; ++I)
@@ -150,5 +150,5 @@ void ABattleStage::BuildLand(const FGrid& Grid)
 
 	const bool bWet = Grid.Tiles.ContainsByPredicate([](ETerrain T) { return T == ETerrain::Shallows || T == ETerrain::DeepWater || T == ETerrain::Bridge; });
 	Water->SetVisibility(bWet);
-	Water->SetRelativeTransform(FTransform(FRotator::ZeroRotator, FVector((100.f - Deep) / 2.f, (Wide - 100.f) / 2.f, -12.f), FVector((Deep + 2 * Rim) / 100.f, (Wide + 2 * Rim) / 100.f, 1.f)));
+	Water->SetRelativeTransform(FTransform(FRotator::ZeroRotator, FVector((100.f - Deep) / 2.f, (Wide - 100.f) / 2.f, -12.f), FVector((Deep + 2 * LandRim) / 100.f, (Wide + 2 * LandRim) / 100.f, 1.f)));
 }

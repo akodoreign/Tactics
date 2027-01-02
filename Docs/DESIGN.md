@@ -28,7 +28,7 @@ The lead is Arai Kanae. In the data and in saved games her id is still `sayo`, h
 
 **The law of the charm.** Every warrior carries a small brass charm. When it rings, comrades carry them off the field. Striking a retreating warrior is the one law nobody breaks. It is why the war has lasted so long.
 
-**The Travelers** (planned). Eight wanderers of no house, heroes of the owner's earlier game, now more than ten years older. They can be found and asked along, one at a time, mostly in optional battles. Nobody needs them to finish the game, none of them leads a chapter, and the story stays with the new heroes. They come with given names only, and with new looks and new lives; nothing of the world they came from comes along.
+**The Travelers** (Natsuko is in the game, the others are planned). Eight wanderers of no house, heroes of the owner's earlier game, now more than ten years older. They can be found and asked along, one at a time, mostly in optional battles. Nobody needs them to finish the game, none of them leads a chapter, and the story stays with the new heroes. They come with given names only, and with new looks and new lives; nothing of the world they came from comes along.
 
 | Name | Was |
 |---|---|
@@ -40,6 +40,8 @@ The lead is Arai Kanae. In the data and in saved games her id is still `sayo`, h
 | Mitsue | actress and spy |
 | Tamotsu | emissary and trader |
 | Sayo | wandering herbalist, born on a rice barge |
+
+One of them at a time comes along to the chapters, chosen at camp, and stands beside the company wherever there is room. Side roads have companies of their own. `traveler` in `Units.json` marks them, `joins` or the heroes of a side road bring them in, and chapters are balanced without them.
 
 **Yosai** (planned, optional too). A monk who is never serious and has a habit of rounding up adventurers: he is why the Travelers are on the road again. He jokes, keeps count of the attempts on his life, and now and then mentions something from hundreds of years ago as if he had been there. His tattoos are the marks struck into bells. He goes by no other name taken from elsewhere.
 
@@ -100,6 +102,7 @@ Each hero has one art. It works once in a battle, is not an action, and needs no
 | Haruka | Second Wind | After moving, Haruka may move again. |
 | Rokuta | Hook and Line | A foe within 3 tiles cannot walk in its next phase. |
 | Sumire | Noted Grudge | Sumire's next attack this turn cannot miss and deals 4 more damage. |
+| Natsuko | Out of the Ring | Throws a foe beside Natsuko 3 tiles straight back. |
 | Hatsu | Mind the Door | Hatsu and allies within 2 tiles take 3 less damage from each blow until your next turn. |
 | Orie | Four Hundred Names | Orie and allies within 3 tiles recover 6 HP. |
 | Kanbei | Hold This Line | Kanbei and heroes within 3 tiles deal 2 more damage this turn. |
@@ -137,6 +140,7 @@ Battles that may be fought from camp, or left alone. `sides` in `Campaign.json` 
 | Side road | After | Who | Idea |
 |---|---|---|---|
 | The Fare Box | 2 | Rokuta, Nagi, Haruka, Itsuki | Fetch something from an island before the ford floods |
+| A Bowl of Noodles | 3 | Natsuko, Sumire, Nagi | Fight in a wrestling ring with a moat, and meet Natsuko |
 | A Very Good Soup | 4 | Hatsu, Gorou, Fumi, Rokuta, Itsuki | Guard three pots from every side at once, the hungry dead included |
 | Two Liars | 7 | Tsuzura, Sumire, Suzu, Jinpachi, Nagi, Hatsu | Split up over two bridges and catch both in the same moment |
 | Carry the Ember | 5 | Jinpachi, Kanae, Gorou, Sumire, Haruka | Bring one fragile person through narrow streets |

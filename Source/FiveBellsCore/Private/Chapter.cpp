@@ -26,6 +26,7 @@ namespace FiveBells
 		U.House = R.Str(Obj, TEXT("house"));
 		U.bMounted = R.Bool(Obj, TEXT("mounted"));
 		U.bWader = R.Bool(Obj, TEXT("wader"));
+		U.bTraveler = R.Bool(Obj, TEXT("traveler"));
 		U.Temper = Pick<ETemper>(R, R.Str(Obj, TEXT("temper")), { { TEXT("cunning"), ETemper::Cunning }, { TEXT("steadfast"), ETemper::Steadfast }, { TEXT("bold"), ETemper::Bold },
 			{ TEXT("wary"), ETemper::Wary }, { TEXT("drilled"), ETemper::Drilled } }, ETemper::Cunning);
 
@@ -576,6 +577,16 @@ namespace FiveBells
 		{
 			U.bLeader |= U.Key == FName(TEXT("sayo"));
 		}
+		for (const auto& Entry : Units->Values)
+		{
+			const FString Key(Entry.Key);
+			const FObj* Traveler = nullptr;
+			if (Units->TryGetObjectField(Key, Traveler) && R.Bool(*Traveler, TEXT("traveler")) && !B.Units.ContainsByPredicate([&Key](const FUnit& U) { return U.Key == FName(*Key); }))
+			{
+				B.Reserve.Add(ReadUnit(R, Units, Key));
+			}
+		}
+		B.Reserve.Sort([](const FUnit& A, const FUnit& C) { return A.Key.ToString() < C.Key.ToString(); });
 		if (!B.Units.ContainsByPredicate([](const FUnit& U) { return U.IsHero(); }))
 		{
 			R.Fail(TEXT("The chapter has no heroes"));

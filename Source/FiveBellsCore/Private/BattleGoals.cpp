@@ -50,6 +50,22 @@ namespace FiveBells
 		Out.AddDefaulted_GetRef().Type = EEvent::TilesChanged;
 	}
 
+	bool FBattle::BringAlong(FName Key)
+	{
+		const FUnit* Who = Reserve.FindByPredicate([Key](const FUnit& U) { return U.Key == Key; });
+		const FUnit* First = Units.FindByPredicate([](const FUnit& U) { return U.IsHero() && U.IsActive(); });
+		const int32 Tile = Who && First ? FreeTileNear(First->Pos) : INDEX_NONE;
+		if (Tile == INDEX_NONE || Units.ContainsByPredicate([Key](const FUnit& U) { return U.Key == Key; }))
+		{
+			return false;
+		}
+		FUnit New = *Who;
+		New.Id = Units.Num();
+		New.Pos = New.Post = Grid.Point(Tile);
+		Units.Add(New);
+		return true;
+	}
+
 	int32 FBattle::FreeTileNear(FIntPoint P) const
 	{
 		int32 Best = INDEX_NONE;

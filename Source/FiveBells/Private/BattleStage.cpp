@@ -26,6 +26,7 @@ namespace
 		if (House == TEXT("Tomoshibi")) { return FColor(232, 186, 92); }  // lantern light
 		if (House == TEXT("Nobori"))    { return FColor(92, 140, 66); }   // grassland
 		if (House == TEXT("Naruko"))    { return FColor(118, 92, 156); }  // dusk violet
+		if (House == TEXT("Travelers")) { return FColor(172, 122, 74); }  // road dust
 		if (House == TEXT("Registry"))  { return FColor(52, 50, 58); }    // ink
 		if (House == TEXT("Unrested"))  { return FColor(150, 176, 168); } // grave pale
 		return FColor(92, 60, 48);                                        // raiders

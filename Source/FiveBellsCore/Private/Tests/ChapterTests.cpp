@@ -279,7 +279,8 @@ bool FChapter10DataTest::RunTest(const FString&)
 	TestEqual(TEXT("The ending follows it"), Data.Ending.After, FString(TEXT("Chapter10")));
 	for (const FLine& Epilogue : Data.Ending.Epilogues)
 	{
-		TestTrue(Epilogue.Who + TEXT(" is here to have an epilogue"), Ch.Battle.Units.ContainsByPredicate([&](const FUnit& U) { return U.IsHero() && U.Key == FName(*Epilogue.Who); }));
+		TestTrue(Epilogue.Who + TEXT(" is here to have an epilogue"), Ch.Battle.Units.ContainsByPredicate([&](const FUnit& U) { return U.IsHero() && U.Key == FName(*Epilogue.Who); })
+			|| Ch.Battle.Reserve.ContainsByPredicate([&](const FUnit& U) { return U.Key == FName(*Epilogue.Who); })); // a Traveler may come along
 	}
 	return bSound;
 }

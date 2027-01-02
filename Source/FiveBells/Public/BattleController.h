@@ -138,6 +138,8 @@ public:
 	void TakeSide(int32 Index);
 	void GiveUpSide();
 	/** Hands a scroll to the next hero in line, and after the last to nobody. */
+	/** Asks the next Traveler along, and after the last nobody. */
+	void PassCompanion();
 	void PassScroll(FiveBells::EScroll Kind);
 	void PickStance(FiveBells::EStance Stance);
 	void NextLine();

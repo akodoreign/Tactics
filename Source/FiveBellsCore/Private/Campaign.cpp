@@ -224,6 +224,17 @@ namespace FiveBells
 		return true;
 	}
 
+	bool FCampaign::AskAlong(const FString& Key)
+	{
+		const FHeroRecord* H = Hero(Key);
+		if (!bCamping || Companion == Key || (!Key.IsEmpty() && !(H && H->bTraveler)))
+		{
+			return false;
+		}
+		Companion = Key;
+		return true;
+	}
+
 	EScroll FCampaign::ScrollOf(const FString& Key) const
 	{
 		const FScrollRecord* Carried = Scrolls.FindByPredicate([&Key](const FScrollRecord& S) { return !Key.IsEmpty() && S.Bearer == Key; });
@@ -286,6 +297,8 @@ namespace FiveBells
 			{
 				H = &Heroes.AddDefaulted_GetRef();
 				H->Key = Key;
+				H->bTraveler = U.bTraveler;
+				Companion = Companion.IsEmpty() && U.bTraveler ? Key : Companion; // whoever has just joined would like to see where this goes
 			}
 			H->Level = FMath::Min(U.Level, MaxLevel);
 			H->XP = U.XP;
@@ -297,6 +310,7 @@ namespace FiveBells
 			{
 				FHeroRecord& H = Heroes.AddDefaulted_GetRef();
 				H.Key = KeyOf(U);
+				H.bTraveler = U.bTraveler;
 				H.Level = FMath::Min(U.Level, MaxLevel);
 			}
 		}
@@ -385,6 +399,11 @@ namespace FiveBells
 			U.HP = U.Stats.MaxHP;
 			U.Weapon.Hit += Level.FoeHit;
 		};
+		if (!Companion.IsEmpty() && Side.IsEmpty())
+		{
+			Battle.BringAlong(FName(*Companion));
+		}
+		Battle.Reserve.Reset();
 		Harden(Battle.UnrestedTemplate);
 		TMap<FString, int32> Ids;
 		for (FUnit& U : Battle.Units)
@@ -591,6 +610,10 @@ namespace FiveBells
 			Obj->SetNumberField(TEXT("xp"), H.XP);
 			Obj->SetBoolField(TEXT("bruised"), H.bBruised);
 			Obj->SetBoolField(TEXT("trained"), H.bTrained);
+			if (H.bTraveler)
+			{
+				Obj->SetBoolField(TEXT("traveler"), true);
+			}
 			Heroes.Add(MakeShared<FJsonValueObject>(Obj));
 		}
 		for (const FBondRecord& Bond : Campaign.Bonds)
@@ -605,6 +628,10 @@ namespace FiveBells
 		Root->SetArrayField(TEXT("completed"), Completed);
 		Root->SetBoolField(TEXT("camping"), Campaign.bCamping);
 		Root->SetNumberField(TEXT("actions"), Campaign.Actions);
+		if (!Campaign.Companion.IsEmpty())
+		{
+			Root->SetStringField(TEXT("companion"), Campaign.Companion);
+		}
 		if (Campaign.Scrolls.Num() > 0)
 		{
 			FArr Scrolls;
@@ -693,6 +720,7 @@ namespace FiveBells
 			H.XP = R.Int(Obj, TEXT("xp"), 0, 99);
 			H.bBruised = R.Bool(Obj, TEXT("bruised"));
 			H.bTrained = R.Bool(Obj, TEXT("trained"));
+			H.bTraveler = Obj->HasField(TEXT("traveler")) && R.Bool(Obj, TEXT("traveler"));
 			R.bOk &= !C.Hero(H.Key);
 			C.Heroes.Add(H);
 		}
@@ -712,6 +740,11 @@ namespace FiveBells
 			Bond.bTalked = R.Bool(Obj, TEXT("talked"));
 			R.bOk &= Bond.A != Bond.B && !FindPair(C.Bonds, Bond.A, Bond.B);
 			C.Bonds.Add(Bond);
+		}
+		if (Root->HasField(TEXT("companion")))
+		{
+			C.Companion = R.Text(Root->TryGetField(TEXT("companion")));
+			R.bOk &= C.Hero(C.Companion) && C.Hero(C.Companion)->bTraveler;
 		}
 		if (R.bOk)
 		{

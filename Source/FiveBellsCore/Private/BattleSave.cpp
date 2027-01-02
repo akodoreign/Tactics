@@ -13,7 +13,7 @@ namespace FiveBells
 	namespace
 	{
 		// Raise this whenever a field below is added, removed or changes its meaning. Older files are then left aside.
-		constexpr int32 BattleVersion = 3;
+		constexpr int32 BattleVersion = 4;
 		constexpr uint32 Magic = 0x35524E47;
 		constexpr int32 HeaderSize = 12;
 		constexpr int32 TooMany = 4096; // of anything in one battle
@@ -72,7 +72,7 @@ namespace FiveBells
 			Plain(Ar, U.Art.Kind);
 			Plain(Ar, U.Pos);
 			Ar << U.Move << U.HP << U.Level << U.XP << U.ArriveStage << U.ResolvePhases << U.Braced << U.Keen << U.Group << U.GuardRadius << U.ChargeRound;
-			for (bool* Flag : { &U.bMounted, &U.bWader, &U.bLeader, &U.bRetreated, &U.bBruised, &U.bAlly, &U.bInGoal, &U.bArrived, &U.bWaiting, &U.bReturned,
+			for (bool* Flag : { &U.bMounted, &U.bWader, &U.bLeader, &U.bRetreated, &U.bBruised, &U.bTraveler, &U.bAlly, &U.bInGoal, &U.bArrived, &U.bWaiting, &U.bReturned,
 				&U.bMoved, &U.bActed, &U.bCarrying, &U.bCarryNext, &U.bArtUsed, &U.bArtReady, &U.bScrollUsed, &U.bPinned })
 			{
 				Plain(Ar, *Flag);
@@ -126,7 +126,7 @@ namespace FiveBells
 	void FBattle::Serialize(FArchive& Ar)
 	{
 		// A new field in one of these must be added here and in the functions above, and BattleVersion raised.
-		static_assert(sizeof(FBattle) == 632 && sizeof(FUnit) == 336 && sizeof(FGoal) == 104 && sizeof(FBond) == 16 && sizeof(FTollEvent) == 24 && sizeof(FFlood) == 12);
+		static_assert(sizeof(FBattle) == 656 && sizeof(FUnit) == 344 && sizeof(FGoal) == 104 && sizeof(FBond) == 16 && sizeof(FTollEvent) == 24 && sizeof(FFlood) == 12);
 
 		const auto Tile = [&Ar](FIntPoint& P) { Plain(Ar, P); };
 		Ar << Grid.Width << Grid.Height;

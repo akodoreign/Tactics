@@ -54,6 +54,45 @@ namespace
 	}
 }
 
+FB_CAMPAIGN_TEST(FTravelerTest, "Travelers")
+bool FTravelerTest::RunTest(const FString&)
+{
+	const FBattle Fresh = FirstChapter(*this).Battle;
+	if (!TestTrue(TEXT("A chapter knows who could come along"), Fresh.Reserve.Num() > 0))
+	{
+		return false;
+	}
+	const FString Key = Fresh.Reserve[0].Key.ToString().ToLower();
+	const int32 Before = Fresh.Units.Num();
+
+	FCampaign C = Camped();
+	TestFalse(TEXT("Nobody is asked who has not joined"), C.AskAlong(Key));
+	TestFalse(TEXT("and heroes need no asking"), C.AskAlong(TEXT("gorou")));
+	FBattle B = Fresh;
+	C.Prepare(B);
+	TestTrue(TEXT("Without a Traveler a chapter is as written"), B.Units.Num() == Before && B.Reserve.IsEmpty());
+
+	B = Fresh;
+	B.Outcome = EOutcome::Victory;
+	TestTrue(TEXT("A Traveler joins"), C.CompleteChapter(TEXT("Two"), B, { Fresh.Reserve[0] }) && C.Hero(Key) && C.Hero(Key)->bTraveler);
+	TestTrue(TEXT("and is asked along"), C.Companion == Key || C.AskAlong(Key));
+	FCampaign Back;
+	bool bNewer = false;
+	TestTrue(TEXT("A save keeps it"), CampaignFromJson(CampaignToJson(C), Back, bNewer) && Back.Companion == Key && Back.Hero(Key)->bTraveler);
+
+	B = Fresh;
+	C.Prepare(B);
+	TestTrue(TEXT("One more in the line"), B.Units.Num() == Before + 1 && B.Units.Last().Key == FName(*Key) && B.Units.Last().IsHero() && B.Units.Last().Id == Before);
+	TestTrue(TEXT("on a tile of their own, near the others"), B.UnitAt(B.Units.Last().Pos) == &B.Units.Last() && Distance(B.Units.Last().Pos, B.Units[0].Pos) <= 4);
+	C.Side = TEXT("Somewhere");
+	B = Fresh;
+	C.Prepare(B);
+	TestEqual(TEXT("Side roads have their own company"), B.Units.Num(), Before);
+	C.Side.Reset();
+	TestTrue(TEXT("They can stay behind"), C.AskAlong(FString()) && C.Companion.IsEmpty());
+	return true;
+}
+
 FB_CAMPAIGN_TEST(FScrollCampTest, "Scrolls")
 bool FScrollCampTest::RunTest(const FString&)
 {

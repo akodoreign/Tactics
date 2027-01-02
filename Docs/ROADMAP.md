@@ -31,7 +31,7 @@ The owner will play when the game feels finished, and is busy until then. So do 
 
 Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is small enough to push by itself. Look at the screenshots before and after, and compare the time a frame takes with the one under Known gaps.
 
-- [ ] **22. The Travelers.** Optional older recruits: see DESIGN.md. Make one, get them right, then the next.
+- [ ] **22. The Travelers.** Optional older recruits: see DESIGN.md. Make one, get them right, then the next. Done: Natsuko, and the way one of them comes along. Left: Rensei, Gendo, Shizue, Haruki, Mitsue, Tamotsu, Sayo (her id must not be `sayo`), and Yosai.
 - [ ] **24. A company worth knowing.** Camp talks in a sensible order, more of them for the later heroes, and an ending page that depends on the bonds formed.
 - [ ] **25. Looks: movement.** Hair that moves, blinking, walking and striking, effects, light, and a small map in the corner.
 - [ ] **26. Sound.** Levels that suit each other as measured, a theme for each house, and more variety in long battles.
@@ -40,7 +40,7 @@ Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is
 - [ ] **29. Last pass.** Every screen looked at, every text read, every chapter played in the packaged game, a version number and a list of credits. Then tell the owner it is ready to play.
 
 ### Round after round
-**Maps: 15 of about 100.** The owner's standing order: whenever this list is done, start another round that expands everything, until the game has about 100 maps. There is no need to ask before each round.
+**Maps: 16 of about 100.** The owner's standing order: whenever this list is done, start another round that expands everything, until the game has about 100 maps. There is no need to ask before each round.
 - Write the next round's milestones, then build them in order. Each round grows every side: story, heroes, foes, goals, terrain, camp, looks, sound and how well it plays.
 - A map counts when it has its own layout and its own idea and has passed the check. A mirrored or recoloured copy does not.
 - About five maps at a time, each batch finished and pushed. Mix main chapters with optional battles, so the story does not become a hundred battles long. Plan the larger story before writing a batch, and keep what DESIGN.md promises.
@@ -70,6 +70,7 @@ Other ideas are parked in [IDEAS.md](IDEAS.md).
 - Nobody has listened to the sound. It was only measured, and the music may be too quiet at the default volumes. The console command `FiveBells.WriteSounds` writes every clip to `Saved/Sounds`.
 - A real gamepad, full screen in a visible window, and the packaged game on a computer without Unreal have not been tried. Only chapter 1 was played in the packaged build.
 - The lessons were written without watching a new player. The play-through logs how long a frame takes: about 6 ms on the computer it was made on. Slower ones have not been tried.
+- Hair pokes through the straw hats of levies and Shiomi spears in a few places.
 - Beacons and sluice gates stand at the north side of their tile, so with the camera turned they can stand in front of a figure.
 - Average players and better almost never lose on Steady, and seldom on Harsh. That may be right, since heroes are still forced out, but only people can say whether it feels too safe.
 - With 14 heroes, scrolls and side roads, the camp is one long list. Milestone 24 should give it tabs.

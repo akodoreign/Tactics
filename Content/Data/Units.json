@@ -35,6 +35,9 @@
   "tsuzura":  { "name": "Tsuzura",         "role": "Scout",        "house": "Unhoused", "stats": [20,6,9,10,3,4,6], "growth": [70,40,55,60,25,30], "weapon": { "name": "Paper knife", "might": 5, "hit": 90, "crit": 15 },
                 "art": { "name": "Misfiled Order", "kind": "pin", "range": 4, "text": "A foe within 4 tiles cannot walk in its next phase." } },
 
+  "natsuko":  { "name": "Natsuko", "role": "Wrestler", "house": "Travelers", "traveler": true, "stats": [26,8,7,8,6,3,6], "growth": [95,50,40,45,40,25], "weapon": { "name": "Bare hands", "might": 5, "hit": 95, "crit": 5 },
+                "art": { "name": "Out of the Ring", "kind": "shove", "amount": 3, "range": 1, "text": "Throws a foe beside Natsuko 3 tiles straight back." } },
+
   "levy":     { "name": "Levy", "temper": "steadfast",     "role": "Spear",  "house": "Raiders", "stats": [20,6,4,5,4,1,5], "growth": [70,40,30,30,30,15], "weapon": { "name": "Levy spear", "might": 7, "hit": 80, "crit": 0 } },
   "archer":   { "name": "Archer", "temper": "wary",   "role": "Bow",    "house": "Raiders", "stats": [17,5,6,6,3,2,5], "growth": [60,40,45,40,20,20], "weapon": { "name": "Short bow", "might": 7, "hit": 80, "crit": 0, "range": [2,2] } },
   "warden":   { "name": "Warden", "temper": "steadfast",   "role": "Maul",   "house": "Raiders", "stats": [24,7,4,3,6,0,4], "growth": [100,50,25,15,45,10], "weapon": { "name": "Maul", "might": 8, "hit": 70, "crit": 0 },

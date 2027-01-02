@@ -235,7 +235,7 @@ class Haruka(Person):
         self.robe(body, robe)
         self.collar(body, (244, 240, 226), (54, 84, 42), robe)
         for i, (high, off, color) in enumerate(((98.1, 1.5, scarf), (97.0, 1.9, (206, 120, 54)))):       # a scarf against the dust, wound twice
-            t = np.linspace(0, 2 * np.pi, 40)
+            t = np.linspace(np.pi, 3 * np.pi, 40)
             body.rod(np.stack((.3 + (3.2 + off) * np.cos(t), high - 1.5 * np.clip(np.cos(t), 0, 1) - .2 * np.sin(t + i), (3.3 + off) * np.sin(t)), 1), .95, color, 14)
         self.band(body, ((-5.3, 95.4, .6), (-3.0, 92.4, .95), (-.2, 88.6, 1.0), (2.8, 84.0, 1.0)), .9, .2, (126, 84, 50))
         self.charm(body, 90.6)
