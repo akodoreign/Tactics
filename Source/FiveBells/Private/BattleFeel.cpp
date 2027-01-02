@@ -58,6 +58,7 @@ namespace FiveBells
 		case EEvent::Beacon:
 		case EEvent::Metals:       Out = ESound::Flame; return true;
 		case EEvent::Gate:         Out = ESound::Drop; return true;
+		case EEvent::ArtReady:
 		case EEvent::Stage:        Out = ESound::Alarm; return true;
 		case EEvent::ItemTaken:    Out = ESound::Alarm; return true;
 		case EEvent::ItemDropped:  Out = ESound::Drop; return true;

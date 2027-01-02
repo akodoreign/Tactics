@@ -396,6 +396,63 @@ bool FDangerTest::RunTest(const FString&)
 	return true;
 }
 
+FB_TEST(FCaptainArtTest, "Rules.CaptainsAnnounceTheirArts")
+bool FCaptainArtTest::RunTest(const FString&)
+{
+	const auto Scene = [](EArt Kind, int32 Amount, int32 Range, int32 At)
+	{
+		FBattle B = Duel(16, 3);
+		B.Units[0].Stats.MaxHP = B.Units[0].HP = 90;
+		FUnit& Captain = B.Units[1];
+		Captain.Stats.MaxHP = Captain.HP = 90;
+		Captain.Pos = Captain.Post = FIntPoint(At, 1);
+		Captain.bLeader = true;
+		Captain.Mode = EMode::Hold;
+		Captain.Art.Name = TEXT("Test");
+		Captain.Art.Kind = Kind;
+		Captain.Art.Amount = Amount;
+		Captain.Art.Range = Range;
+		return B;
+	};
+	const auto EnemyPhase = [](FBattle& B)
+	{
+		TArray<FBattleEvent> Out;
+		B.EndPlayerPhase(Out);
+		while (B.StepEnemyPhase(Out)) {}
+		return Out;
+	};
+	const auto Has = [](const TArray<FBattleEvent>& Out, EEvent Type) { return Out.ContainsByPredicate([Type](const FBattleEvent& E) { return E.Type == Type; }); };
+
+	FBattle B = Scene(EArt::Brace, 4, 2, 13);
+	TestFalse(TEXT("Far from everyone, a captain keeps quiet"), Has(EnemyPhase(B), EEvent::ArtReady));
+	B = Scene(EArt::Brace, 4, 2, 5);
+	TArray<FBattleEvent> Out = EnemyPhase(B);
+	TestTrue(TEXT("With a hero near, it is announced"), Has(Out, EEvent::ArtReady) && !Has(Out, EEvent::Art) && B.Units[1].bArtReady);
+	TestEqual(TEXT("and does nothing yet"), B.Units[1].Braced, 0);
+	Out = EnemyPhase(B);
+	TestTrue(TEXT("A round later it comes"), Has(Out, EEvent::Art) && B.Units[1].bArtUsed && !B.Units[1].bArtReady && B.Units[1].Braced == 4);
+	Out = EnemyPhase(B);
+	TestFalse(TEXT("once"), Has(Out, EEvent::Art) || Has(Out, EEvent::ArtReady));
+
+	B = Scene(EArt::Brace, 4, 2, 5);
+	EnemyPhase(B);
+	B.Units[1].bRetreated = true;
+	TestFalse(TEXT("Forced out in time, it never comes"), Has(EnemyPhase(B), EEvent::Art));
+
+	B = Scene(EArt::Pin, 0, 3, 3);
+	EnemyPhase(B);
+	EnemyPhase(B);
+	TestTrue(TEXT("A hero can be pinned"), B.Units[0].bPinned && B.MoveOf(B.Units[0]) == 0);
+	TArray<FBattleEvent> Ended;
+	B.EndPlayerPhase(Ended);
+	TestFalse(TEXT("for their own next turn"), B.Units[0].bPinned);
+
+	B = Scene(EArt::Brace, 4, 2, 5);
+	B.Units[1].bLeader = false;
+	TestFalse(TEXT("Only captains have arts"), Has(EnemyPhase(B), EEvent::ArtReady));
+	return true;
+}
+
 FB_TEST(FShrineRestTest, "Rules.ShrinesTireOfFoes")
 bool FShrineRestTest::RunTest(const FString&)
 {

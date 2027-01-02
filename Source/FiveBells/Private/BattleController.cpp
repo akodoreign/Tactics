@@ -1175,6 +1175,16 @@ bool ABattleController::ShowEvent(const FBattleEvent& Event, bool bFirst)
 		}
 		return EventTime > 0.6f;
 
+	case EEvent::ArtReady:
+		if (bFirst)
+		{
+			Stage->FocusOn(Battle().Units[Event.Unit].Pos);
+			Stage->Burst(EMote::Spark, Figure->Home + FVector(0, 0, 60), 18);
+			Float(Event.Unit, TEXT("Readies an art"), FLinearColor(1.f, 0.55f, 0.2f));
+			Announce(FString::Printf(TEXT("%s: %s, next turn"), *Battle().Units[Event.Unit].Name, *Event.Text));
+		}
+		return EventTime > 1.6f;
+
 	case EEvent::Art:
 		if (bFirst)
 		{

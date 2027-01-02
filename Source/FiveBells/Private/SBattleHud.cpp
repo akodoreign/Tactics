@@ -354,6 +354,10 @@ void SBattleHud::Construct(const FArguments& Args)
 				S += U->Keen > 0 ? FString::Printf(TEXT("\nKeen: the next attack cannot miss, +%d damage"), U->Keen) : FString();
 				S += U->Braced > 0 ? FString::Printf(TEXT("\nBraced: %d less damage taken"), U->Braced) : FString();
 				S += U->bPinned ? TEXT("\nPinned: cannot walk") : TEXT("");
+				if (U->Team == ETeam::Enemy && U->bLeader && U->Art.Kind != EArt::None && !U->bArtUsed)
+				{
+					S += FString::Printf(TEXT("\n%s%s: %s"), U->bArtReady ? TEXT("NEXT TURN, ") : TEXT(""), *U->Art.Name, *U->Art.Text);
+				}
 				if (U->IsHero() && U->Art.Kind != EArt::None)
 				{
 					S += U->bArtUsed ? FString::Printf(TEXT("\n%s: used"), *U->Art.Name) : FString::Printf(TEXT("\n%s: %s"), *U->Art.Name, *U->Art.Text);
@@ -722,7 +726,11 @@ int32 SBattleHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, con
 			Bar(FVector2D(-Size.X / 2 - 19, -9), FVector2D(17, 17), StanceColor(Figure.Stance) * 0.4f, Layer);
 			Text(Layer + 1, FString(StanceName(Figure.Stance)).Left(1), At + FVector2D(-Size.X / 2 - 9, -1), 10, FLinearColor::White);
 			const int32 Id = static_cast<int32>(&Figure - Figures.GetData());
-			if (C->Battle().Units.IsValidIndex(Id) && C->Battle().Units[Id].bInGoal)
+			if (C->Battle().Units.IsValidIndex(Id) && C->Battle().Units[Id].bArtReady)
+			{
+				Text(Layer + 1, C->Battle().Units[Id].Art.Name + TEXT("!"), At + FVector2D(0, 14), 11, FLinearColor(1.f, 0.5f, 0.15f));
+			}
+			else if (C->Battle().Units.IsValidIndex(Id) && C->Battle().Units[Id].bInGoal)
 			{
 				Text(Layer + 1, Id == C->Battle().Holder ? C->Battle().Goal.ItemName : C->Battle().Units[Id].Name, At + FVector2D(0, 14), 10, FLinearColor(1.f, 0.7f, 0.35f));
 			}

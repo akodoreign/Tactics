@@ -494,7 +494,7 @@ namespace FiveBells
 			}
 		}
 
-		// Units that can force a retreat go first, then ranged units, then the rest, then by id.
+		// A captain with an announced art goes first, so that it helps the rest. Then units that can force a retreat, then ranged units, then the rest, then by id.
 		int32 Actor = INDEX_NONE;
 		int32 ActorRank = 0;
 		FPlan Plan;
@@ -505,7 +505,7 @@ namespace FiveBells
 				continue;
 			}
 			const FPlan Candidate = BestPlan(U, Threat);
-			const int32 Rank = Candidate.bValid && Candidate.bLethal ? 3 : U.Weapon.MaxRange > 1 ? 2 : 1;
+			const int32 Rank = U.bArtReady ? 4 : Candidate.bValid && Candidate.bLethal ? 3 : U.Weapon.MaxRange > 1 ? 2 : 1;
 			if (Rank > ActorRank)
 			{
 				Actor = U.Id;
@@ -527,6 +527,11 @@ namespace FiveBells
 			return false;
 		}
 
+		if (Units[Actor].bArtReady)
+		{
+			UseReadyArt(Actor, Out);
+			Plan = BestPlan(Units[Actor], Threat);
+		}
 		if (Plan.bValid)
 		{
 			MoveUnit(Actor, Plan.Tile, Out);
@@ -537,6 +542,7 @@ namespace FiveBells
 			MoveUnit(Actor, ApproachTile(Units[Actor]), Out);
 			Wait(Actor);
 		}
+		ReadyArt(Actor, Out);
 		return true;
 	}
 

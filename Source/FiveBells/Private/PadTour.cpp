@@ -118,6 +118,20 @@ bool ABattleController::TourBattle()
 		},
 		[]() {},
 		[this]() { Shot(TEXT("2g_foe_temper")); },
+		[this]()
+		{
+			// A captain about to use an art, for the picture only.
+			FUnit* Captain = Chapter.Battle.Units.FindByPredicate([](const FUnit& U) { return U.Team == ETeam::Enemy && U.bLeader; });
+			TourCheck(TEXT("the captain has an art"), Captain && Captain->Art.Kind != EArt::None);
+			Captain->bArtReady = true;
+			PadTo(Captain->Pos);
+		},
+		[]() {},
+		[this]() { Shot(TEXT("2h_captain_ready")); },
+		[this]()
+		{
+			for (FUnit& U : Chapter.Battle.Units) { U.bArtReady = false; }
+		},
 		[this, Goal]() { PadTo(Goal); },
 		[this]() { TourPress(EKeys::Gamepad_FaceButton_Bottom); },
 		[this, Goal]() { TourCheck(TEXT("pad moves a hero"), Battle().Units[0].Pos == Goal && CanUndo()); TourPress(EKeys::Gamepad_FaceButton_Right); },

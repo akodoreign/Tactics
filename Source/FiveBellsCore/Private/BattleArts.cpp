@@ -1,4 +1,5 @@
-// Signature arts: one for each hero, once in a battle, and free to use before acting.
+// Signature arts: one for each hero and each enemy captain, once in a battle, and free to use before acting.
+// A hero uses theirs at once. A captain has to announce it a round ahead, so that there is time to answer.
 #include "Battle.h"
 
 namespace FiveBells
@@ -10,7 +11,7 @@ namespace FiveBells
 
 	bool FBattle::CanUseArt(int32 Id) const
 	{
-		if (!CanAct(Id) || !Units[Id].IsHero() || Units[Id].bArtUsed)
+		if (!CanAct(Id) || Units[Id].bArtUsed || !(Units[Id].IsHero() || Units[Id].bArtReady))
 		{
 			return false;
 		}
@@ -78,6 +79,7 @@ namespace FiveBells
 		FUnit& U = Units[Id];
 		const FArt& Art = U.Art;
 		U.bArtUsed = true;
+		U.bArtReady = false;
 		FBattleEvent& E = Out.AddDefaulted_GetRef();
 		E.Type = EEvent::Art;
 		E.Unit = Id;
@@ -136,5 +138,51 @@ namespace FiveBells
 			break;
 		}
 		return true;
+	}
+
+	void FBattle::ReadyArt(int32 Id, TArray<FBattleEvent>& Out)
+	{
+		FUnit& U = Units[Id];
+		constexpr int32 Near = 5;
+		if (U.Team != ETeam::Enemy || !U.bLeader || !U.IsActive() || U.Art.Kind == EArt::None || U.bArtUsed || U.bArtReady
+			|| (U.HP >= U.Stats.MaxHP && !Units.ContainsByPredicate([&U](const FUnit& X) { return X.IsActive() && U.IsHostileTo(X) && Distance(X.Pos, U.Pos) <= Near; })))
+		{
+			return;
+		}
+		U.bArtReady = true;
+		FBattleEvent& E = Out.AddDefaulted_GetRef();
+		E.Type = EEvent::ArtReady;
+		E.Unit = Id;
+		E.Text = U.Art.Name;
+	}
+
+	void FBattle::UseReadyArt(int32 Id, TArray<FBattleEvent>& Out)
+	{
+		const FUnit& U = Units[Id];
+		if (!U.bArtReady || !CanUseArt(Id))
+		{
+			return;
+		}
+		int32 Target = INDEX_NONE;
+		if (U.Art.NeedsTarget())
+		{
+			// Whoever matters most to the company, or else whoever is nearest.
+			int32 Best = MIN_int32;
+			for (const int32 Hero : ArtTargets(Id))
+			{
+				const FUnit& X = Units[Hero];
+				const int32 Worth = (X.bLeader || X.Weapon.bHeals || X.bInGoal ? 10 : 0) - Distance(X.Pos, U.Pos);
+				if (Worth > Best)
+				{
+					Best = Worth;
+					Target = Hero;
+				}
+			}
+		}
+		else if (!Units.ContainsByPredicate([&U, this](const FUnit& X) { return X.IsActive() && U.IsHostileTo(X) && Distance(X.Pos, U.Pos) <= MoveOf(U) + U.Weapon.MaxRange; }))
+		{
+			return; // nobody is there to feel it, so it can wait
+		}
+		UseArt(Id, Target, Out);
 	}
 }

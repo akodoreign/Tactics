@@ -89,4 +89,18 @@ Careful play now pays on Merciless, and thinking ahead still pays more.
 
 Worth a look next: chapter 4 on Merciless is steep for Scamper (28%), and chapter 7 is the hardest for Old Grey (80%).
 
+## 1 January 2027: captains with arts
+
+1,000 more campaigns. Captains used their art in half to nearly all of their battles. The squirrels do not read the announcement, so people can do better than this. Chapters won at the first try, before and after:
+
+| | Steady | Harsh | Merciless |
+|---|---|---|---|
+| Acorn | 87% > 85% | 41% > 42% | 9% > 8% |
+| Scamper | 100% | 97% | 68% > 60% |
+| Forager | 100% | 99% | 75% > 72% |
+| Hoarder | 100% | 99% > 98% | 82% > 78% |
+| Old Grey | 100% | 100% | 94% > 92% |
+
+A few points on Merciless and hardly anything elsewhere, so no level was changed. The longest battle was 25 rounds.
+
 These are simulations. They say who wins, not whether it is fun.

@@ -20,13 +20,13 @@ Work top to bottom. A milestone is done when `Scripts\Check.ps1` passes, the scr
 - [x] **15. Looks: one face.** Arai Kanae as a painted bust, in dialogue and in the forecast, made by formula in `Tools/Portraits`.
 - [x] **16. Save anywhere.** A battle is written down after every action. Leave at any moment, or lose power, and Continue goes back to the same turn with the same luck and rewinds.
 - [x] **17. Looks: every face.** Painted busts for all fourteen heroes, Uzen and every kind of foe, each with bones and a temper of their own. Both people are there in a camp talk. The forecast stands between whoever strikes and whoever is struck, with HP before and after.
+- [x] **18. Captains with arts.** Every kind of captain and Uzen have one, announced a round before it comes. The squirrels found the levels could stay as they were.
 
 ## Next: a finished game, growing as it goes
 The owner will play when the game feels finished, and is busy until then. So do not wait: take these from the top, one at a time, and finish each before the next. This is a marathon. The owner wants everything to expand along the way, the graphics too: start small and work up. After any change to rules, foes or chapters, send the squirrels (`Scripts\Squirrels.ps1`) and compare with [PLAYTEST.md](PLAYTEST.md).
 
 Milestones marked **Looks** aim at "The look" in [DESIGN.md](DESIGN.md). Each is small enough to push by itself. Look at the screenshots before and after, and compare the time a frame takes with the one under Known gaps.
 
-- [ ] **18. Captains with arts.** Each house's captain and Uzen get one art, announced before it can hurt, and shown on their card. Set the levels again from the squirrels.
 - [ ] **19. Looks: real ground.** No checkerboard: tiles show only when they matter. Worn, ragged edges where grounds meet, better trees, houses and props. Shrines and graves no longer stand in front of a figure when the camera turns.
 - [ ] **20. A longer road.** Chapter 8 gets a second half. Two or three optional battles between chapters, each with its own idea, a small story and a reason to go.
 - [ ] **21. The five scrolls.** Lost scrolls to find, most of them in optional battles. Each teaches a way of fighting: Earth holds ground, Water changes stance freely, Fire strikes first, Wind reads what foes will do, Void acts out of turn. The idea is from Miyamoto Musashi's Book of Five Rings. Our own words only: modern translations are not free to quote. They are scrolls that teach a technique, never rings and never stats.

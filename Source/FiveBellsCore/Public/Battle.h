@@ -71,7 +71,7 @@ namespace FiveBells
 		/** Which of these houses give metal: Kanae's own, and any with a hero bound to another house. */
 		TArray<FString> MetalsGiven(const TArray<FString>& Houses) const;
 
-		/** The hero has an art left and it would do something now. */
+		/** The hero has an art left, or the captain has announced theirs, and it would do something now. */
 		bool CanUseArt(int32 Id) const;
 		/** Foes the art could be used on. Empty for arts that need no target. */
 		TArray<int32> ArtTargets(int32 Id) const;
@@ -142,6 +142,12 @@ namespace FiveBells
 		void Enter(FUnit& U, bool bBack, TArray<FBattleEvent>& Out);
 		/** The nearest tile someone can stand on, or INDEX_NONE. Ties go to the lowest tile index. */
 		int32 FreeTileNear(FIntPoint P) const;
+
+		// Captains' arts, in BattleArts.cpp
+		/** As a captain's turn begins: uses the art they announced last round, if there is any use in it now. */
+		void UseReadyArt(int32 Id, TArray<FBattleEvent>& Out);
+		/** As a captain's turn ends: announces their art once they are hurt or a hero has come near. */
+		void ReadyArt(int32 Id, TArray<FBattleEvent>& Out);
 
 		// Enemy decisions
 		void UpdateModes();

@@ -120,7 +120,8 @@ namespace FiveBells
 		int32 ResolvePhases = 0;   // +2 damage while above zero; counts down at the end of own phase
 
 		// Arts
-		bool bArtUsed = false;     // each hero's art works once in a battle
+		bool bArtUsed = false;     // each art works once in a battle
+		bool bArtReady = false;    // a captain has announced theirs; it comes as their next turn begins
 		int32 Braced = 0;          // extra defence until the unit's next phase starts
 		int32 Keen = 0;            // extra damage for the next attack this phase, which cannot miss
 		bool bPinned = false;      // cannot walk until the end of its next phase
@@ -198,7 +199,7 @@ namespace FiveBells
 
 	enum class EEvent : uint8
 	{
-		Move, Strike, Miss, Retreat, Heal, XP, LevelUp, Stance, Toll, TilesChanged, Spawn, PhaseStart, Arrive, Beacon, ItemTaken, ItemDropped, Gate, Enter, Stage, Metals, BondRank, Art, Victory, Defeat
+		Move, Strike, Miss, Retreat, Heal, XP, LevelUp, Stance, Toll, TilesChanged, Spawn, PhaseStart, Arrive, Beacon, ItemTaken, ItemDropped, Gate, Enter, Stage, Metals, BondRank, ArtReady, Art, Victory, Defeat
 	};
 
 	/** What happened, in order, for the presentation layer to play back. */

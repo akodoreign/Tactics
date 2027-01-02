@@ -107,6 +107,18 @@ Each hero has one art. It works once in a battle, is not an action, and needs no
 | Suzu | Never Stop | After moving, Suzu may move again. |
 | Tsuzura | Misfiled Order | A foe within 4 tiles cannot walk in its next phase. |
 
+**Captains** have one too, in the same fields, but have to announce it. As their turn ends, once they are hurt or a hero is within 5 tiles, they ready it: the banner, the board and their card all say so. It comes as their next turn begins, before any other foe moves, so there is one turn to spread out, step back or force them out. If nobody would feel it, it waits. Only foes marked `leader` do this.
+
+| Captain | Art | What it does |
+|---|---|---|
+| Warden | Nobody Passes | They and foes within 2 tiles take 3 less damage until their next turn |
+| Outrider | One More Pass | Foes within 3 tiles deal 2 more damage in that turn |
+| Reeve | By Order | The same |
+| Ishigane Captain | The Ridge Stands | They and foes within 3 tiles take 4 less damage until their next turn |
+| Shiomi Captain | Slack Water | One hero within 4 tiles cannot walk in your next turn |
+| Kurehana Captain | The Last Word | Their next attack cannot miss and deals 4 more damage |
+| Chancellor Uzen | Struck From the Record | As Slack Water |
+
 - Kinds: `rally`, `brace`, `keen`, `swift`, `mend`, `pin`, `shove`. A shove stops at the first blocked tile, and is refused if there is no room at all.
 - Foes have none. The two simulated players do not use them either, so every balance number is for a company that never does: arts make each chapter somewhat easier than those numbers say.
 
