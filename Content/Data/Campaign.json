@@ -5,7 +5,7 @@
     { "chapter": "Side06", "after": "Chapter03", "text": "A woman at the crossroads will wrestle anyone for a bowl of noodles. Somebody has bet a great deal that she loses. Three go." },
     { "chapter": "Side02", "after": "Chapter04", "text": "Hatsu is feeding the miners tonight, and the whole valley can smell it. Five go." },
     { "chapter": "Side04", "after": "Chapter05", "text": "The last kiln in the valley has gone cold, and only Jinpachi can carry an ember there. Five go." },
-    { "chapter": "Side08", "after": "Chapter05", "text": "A village says the company stole its offering box. An old magistrate says nobody leaves until he has looked into it. Five go." },
+    { "chapter": "Side08", "after": "Chapter05", "text": "A village says the company stole its offering box. A magistrate who has given it up says nobody leaves until he has looked into it. Five go." },
     { "chapter": "Side07", "after": "Chapter06", "text": "A swordsman has stood by the same palanquin for three days, and lets nobody look inside. Tonight somebody means to. Four go." },
     { "chapter": "Side09", "after": "Chapter07", "text": "A woman in a lake teahouse is losing a board game by letter to the general who is about to attack her. She would like a few more rounds. Five go." },
     { "chapter": "Side03", "after": "Chapter07", "text": "Two couriers carry two copies of the same lie. Tsuzura wants both. Six go." },
@@ -44,7 +44,7 @@
       { "who": "Rensei", "text": "People paid me for the sword. This part I always did for nothing. They never asked, so I never said." }
     ] },
     { "pair": ["rensei", "natsuko"], "lines": [
-      { "who": "Natsuko", "text": "You got old." },
+      { "who": "Natsuko", "text": "You got tall." },
       { "who": "Rensei", "text": "You got loud." },
       { "who": "Natsuko", "text": "I was always loud. You were always facing the other way, watching the door." },
       { "who": "Rensei", "text": "Somebody had to hear them coming over you." }
@@ -59,7 +59,7 @@
       { "who": "Nobori Haruka", "text": "You were a scout? So how far did you get?" },
       { "who": "Natsuko", "text": "To the edge of the map. Then I drew some more map." },
       { "who": "Nobori Haruka", "text": "What is out there?" },
-      { "who": "Natsuko", "text": "Mostly knees, these days. Mine. They tell me about the weather. Ride while yours are quiet." }
+      { "who": "Natsuko", "text": "Mostly knees. Mine. I have been thrown into a great many ditches, and now they tell me about the weather. Ride while yours are quiet." }
     ] },
     { "pair": ["sayo", "gorou"], "lines": [
       { "who": "Arai Kanae", "text": "Gorou, when a bell cracks, the founder hears it first. Why did my father tell no one?" },

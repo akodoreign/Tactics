@@ -1,4 +1,4 @@
-"""The Travelers: optional recruits, more than ten years on the road since anyone wrote about them. Drawn anew, all of them."""
+"""The Travelers: optional recruits, some twelve years older than when anyone last wrote about them, and in their prime. Drawn anew, all of them."""
 import numpy as np
 
 from head_model import oval
@@ -9,7 +9,7 @@ WORN = ((0, 113.5), (22, 113.5), (40, 112.5), (56, 111.0), (68, 108.6), (80, 107
 
 
 class Natsuko(Person):
-    """A wrestler past forty who has stopped counting: weathered, broad, cropped black hair, a nose broken twice and a grin that was not."""
+    """A wrestler of thirty-two who has lost count: weathered, broad, cropped black hair, a nose broken twice and a grin that was not."""
     SKIN, SHADE = np.array((206., 150., 110.)), np.array((150., 92., 66.))
     SKULL = jaw(.26, .10, .05)
     FORM = {**nose(.10, .20, .12), "chin": .18}
@@ -24,7 +24,7 @@ class Natsuko(Person):
     BROW, BROW_WIDE, BROW_COLOR, UNEVEN = ((1.0, 109.2), (2.1, 109.8), (3.6, 109.95), (5.0, 109.3)), (.18, .42, .44, .28, .03), (48, 40, 42), .35
     BLUSH, FRINGE = ((214, 118, 88), .36), 111.0
     MOUTH = ((1.45, 104.02), (.60, 103.44), (-.60, 103.44), (-1.45, 104.02))
-    CREASES = ((((1.42, 104.85), (1.85, 104.35), (1.95, 103.85)), (.01, .08, .01)), (((4.65, 107.15), (5.05, 106.85), (5.35, 106.4)), (.07, .05, .01)), (((4.7, 107.5), (5.15, 107.3), (5.5, 107.0)), (.05, .04, .01)))
+    CREASES = ((((1.42, 104.85), (1.85, 104.35), (1.95, 103.85)), (.01, .06, .01)),)
     ROBE, TRIM, LEGS = (172, 122, 74), (74, 52, 44), (92, 78, 70)
 
     def marks(self, c):
@@ -55,10 +55,10 @@ class Natsuko(Person):
 
 
 class Rensei(Person):
-    """A bodyguard of fifty who listens more than he looks: lean, unshaven, long white hair tied back, a small mole on the left cheek, a cut through one brow, and a coat slept in."""
+    """A bodyguard of twenty-nine who listens more than he looks: lean, badly shaven, long white hair tied back, a small mole on the left cheek, a cut through one brow, and a coat slept in."""
     SKIN, SHADE = np.array((218., 172., 136.)), np.array((160., 104., 84.))
-    SKULL = jaw(.10, .42, -.12)
-    FORM = {**nose(.24, .30, .04), "cheek": .26, "brow": .22, "chin": .18}
+    SKULL = jaw(.02, .36, -.10)
+    FORM = {**nose(.24, .30, .04), "cheek": .18, "brow": .12, "chin": .14}
     NECK = (.6, 3.0, 3.1, .18, .1)
     SHOULDERS = tuple((y, side * (1.0 + .10 * min(1, (98 - y) / 3)), front * 1.05, back * 1.05) for y, side, front, back in Person.SHOULDERS)
     SCALP, INK = (186, 186, 192), (34, 32, 40)
@@ -66,22 +66,22 @@ class Rensei(Person):
     HAIR_INK, SHINE, RIM = (104, 106, 122), {"light": ((255, 255, 255), .55)}, .5
     HAIRLINE = WORN
     EYES = (46, 56, 62), (108, 130, 136), (62, 78, 86), (184, 204, 206)
-    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = .94, .64, -.02, .84, .42
-    BROW, BROW_WIDE, BROW_COLOR = ((.95, 108.85), (2.0, 109.35), (3.6, 109.65), (5.0, 109.0)), (.22, .46, .46, .28, .03), (112, 112, 124)
+    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = 1.04, .80, .04, 1.0, .62
+    BROW, BROW_WIDE, BROW_COLOR = ((.95, 108.85), (2.0, 109.35), (3.6, 109.65), (5.0, 109.0)), (.16, .38, .38, .22, .02), (132, 132, 146)
     BLUSH, FRINGE = ((204, 126, 100), .16), 111.6
     MOUTH = ((1.10, 103.56), (.45, 103.42), (-.45, 103.42), (-1.15, 103.46))
-    CREASES = ((((1.35, 104.9), (1.72, 104.3), (1.80, 103.6)), (.01, .09, .01)), (((1.7, 105.75), (2.7, 105.45), (3.7, 105.8)), (.01, .07, .01)), (((4.65, 107.05), (5.05, 106.75), (5.35, 106.3)), (.06, .04, .01)))
+    CREASES = ((((1.9, 105.7), (2.7, 105.5), (3.5, 105.75)), (.01, .05, .01)),)
 
     def marks(self, c):
         dice = np.random.default_rng(3)
         for s in (1, -1):                                       # three nights unshaven
-            c.fill(np.array(((0, 102.8), (1.2, 102.8), (2.3, 103.4), (3.8, 103.6), (5.3, 105.2), (5.8, 105.2), (4.8, 102.6), (3.0, 100.8), (0, 100.2))) * (s, 1), (112, 92, 88), .5, .34)
-            c.fill(np.array(((.15, 104.35), (1.3, 104.15), (1.7, 103.6), (1.2, 103.85), (.15, 104.0))) * (s, 1), (112, 92, 88), .12, .42)
-        for _ in range(90):
+            c.fill(np.array(((0, 102.8), (1.2, 102.8), (2.3, 103.4), (3.8, 103.6), (5.3, 105.2), (5.8, 105.2), (4.8, 102.6), (3.0, 100.8), (0, 100.2))) * (s, 1), (132, 106, 100), .5, .16)
+            c.fill(np.array(((.15, 104.35), (1.3, 104.15), (1.7, 103.6), (1.2, 103.85), (.15, 104.0))) * (s, 1), (132, 106, 100), .12, .14)
+        for _ in range(34):
             z, k = dice.uniform(-4.6, 4.6), dice.uniform(0, 1)
             low, high = 100.5 + max(0, abs(z) - 2) * .8, 102.5 + max(0, abs(z) - 1.5) * .55
             y = low + k * (high - low)
-            c.stroke(np.array(((z, y + .12), (z, y), (z * .99, y - .12))), (.01, .05, .01), (74, 66, 72), .7)
+            c.stroke(np.array(((z, y + .12), (z, y), (z * .99, y - .12))), (.01, .04, .01), (112, 98, 100), .6)
         c.fill(oval(2.55, 104.75, .17, .17), (74, 46, 42), .03)
         c.stroke(np.array(((-3.5, 110.9), (-3.1, 109.5), (-3.3, 108.4))), (.03, .24, .03), (236, 192, 164))      # the cut through the brow
 
@@ -116,31 +116,28 @@ class Rensei(Person):
 
 
 class Gendo(Person):
-    """A magistrate past sixty who has retired twice: round and unhurried, hair still black and a moustache like a snowdrift, thin round spectacles of gold, a soft green cap, and eyes that have already counted the spoons."""
+    """A magistrate of forty who has given it up twice: round and unhurried, black hair with the first grey in it, a small exact beard, thin round spectacles of gold, a soft green cap, and eyes that have already counted the spoons."""
     SKIN, SHADE = np.array((228., 184., 152.)), np.array((178., 118., 94.))
-    SKULL = jaw(.42, .05, .16)
-    FORM = {**nose(.10, .26, .24), "chin": .10, "cheek": .24}
-    NECK = (1.1, 3.4, 3.5, .24, 0.)
+    SKULL = jaw(.24, .12, .08)
+    FORM = {**nose(.10, .22, .12), "chin": .14, "cheek": .18}
+    NECK = (.7, 3.05, 3.15, .2, .1)
     SHOULDERS = tuple((y, side * (1.0 + .14 * min(1, (98 - y) / 3)), front * (1.1 + .03 * max(0, 94 - y)), back * 1.1) for y, side, front, back in Person.SHOULDERS)
     SCALP, INK = (36, 34, 38), (30, 26, 30)
-    HAIR = tones((66, 64, 72), (52, 50, 58), (42, 40, 47), (30, 28, 34), (21, 20, 25))
+    HAIR = tones((92, 90, 98), (50, 48, 56), (42, 40, 47), (30, 28, 34), (21, 20, 25))
     HAIR_INK, SHINE = (12, 11, 15), {"light": ((178, 180, 196), .45)}
     HAIRLINE = WORN
     EYES = (40, 48, 36), (96, 116, 76), (54, 68, 46), (176, 194, 138)
-    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = .90, .66, -.08, .70, .34
-    BROW, BROW_WIDE, BROW_COLOR, UNEVEN = ((.95, 109.15), (2.1, 109.85), (3.7, 109.95), (5.4, 108.9)), (.34, .74, .72, .50, .06), (226, 224, 220), .55
-    BLUSH, FRINGE = ((226, 132, 108), .34), 112.4
-    MOUTH = ((.55, 103.05), (.25, 102.98), (-.25, 102.98), (-.55, 103.05))
-    CREASES = ((((1.55, 105.3), (2.15, 104.7), (2.5, 103.9)), (.01, .09, .01)), (((1.5, 105.75), (2.7, 105.3), (3.9, 105.75)), (.02, .10, .02)), (((4.7, 107.4), (5.15, 107.2), (5.5, 106.8)), (.07, .05, .01)),
-               (((4.65, 107.05), (5.05, 106.7), (5.3, 106.3)), (.06, .04, .01)), (((.5, 111.3), (1.7, 111.5), (3.0, 111.2)), (.02, .07, .02)))
+    EYE_SIZE, EYE_HIGH, EYE_TILT, LASH, WING = .98, .74, -.02, .86, .46
+    BROW, BROW_WIDE, BROW_COLOR, UNEVEN = ((.95, 109.15), (2.1, 109.85), (3.7, 109.95), (5.4, 108.9)), (.20, .46, .46, .28, .03), (44, 42, 48), .45
+    BLUSH, FRINGE = ((222, 134, 110), .22), 112.4
+    MOUTH = ((1.10, 103.62), (.45, 103.42), (-.45, 103.42), (-1.05, 103.52))
+    CREASES = ((((1.42, 104.9), (1.82, 104.3), (1.9, 103.7)), (.01, .07, .01)), (((.5, 111.2), (1.7, 111.4), (2.9, 111.1)), (.01, .05, .01)))
 
     def marks(self, c):
-        white, grey = (240, 238, 234), (176, 170, 168)
-        for s in (1, -1):                                       # the moustache
-            c.fill(np.array(((0, 104.55), (.8, 104.72), (1.9, 104.35), (2.9, 103.3), (3.35, 101.9), (3.1, 101.7), (2.3, 102.5), (1.3, 103.05), (.5, 103.2), (0, 103.35))) * (s, 1), white, .06)
-            for k in np.linspace(.12, 1, 8):
-                c.stroke(np.array(((.35 * k, 104.5 - .1 * k), (1.5 * k, 104.25 - .55 * (1 - k)), (2.5 * k + .2, 103.1 - .5 * (1 - k)), (3.0 * k + .15, 102.0 + .7 * (1 - k)))) * (s, 1), (.02, .07, .07, .01), grey, .8)
-        c.fill(oval(0, 101.7, .5, .5), white, .2, .8)
+        black = (50, 46, 52)
+        for s in (1, -1):                                       # trimmed each morning against a ruler
+            c.fill(np.array(((.12, 104.32), (.9, 104.26), (1.55, 103.8), (1.75, 103.25), (1.4, 103.6), (.8, 103.92), (.12, 104.0))) * (s, 1), black, .05, .85)
+        c.fill(np.array(((-.62, 102.65), (.62, 102.65), (.7, 101.7), (.3, 100.9), (-.3, 100.9), (-.7, 101.7))), black, .08, .85)
 
     def make_hair(self):
         hair = self.start_hair(181)
@@ -172,7 +169,7 @@ class Gendo(Person):
 
 
 class Shizue(Person):
-    """A tactician near fifty with the friendliest round face on the road: brown hair to the jaw with a first thread of grey, laughing eyes, and a game stone always within reach."""
+    """A tactician of thirty with the friendliest round face on the road: brown hair to the jaw, laughing eyes, and a game stone always within reach."""
     SKIN, SHADE = np.array((242., 204., 174.)), np.array((198., 134., 108.))
     SKULL = jaw(.20, -.30, .15)
     FORM = nose(-.05, -.06, .08)
@@ -185,7 +182,7 @@ class Shizue(Person):
     BROW, BROW_WIDE, BROW_COLOR, UNEVEN = ((1.05, 109.45), (2.2, 110.15), (3.6, 110.3), (4.9, 109.55)), (.10, .28, .28, .18, .02), (98, 64, 46), .18
     BLUSH, FRINGE = ((240, 142, 120), .46), 111.2
     MOUTH = ((1.45, 104.0), (.62, 103.46), (-.62, 103.46), (-1.45, 104.0))
-    CREASES = ((((1.55, 104.75), (1.90, 104.35), (1.98, 103.95)), (.01, .06, .01)), (((4.7, 107.35), (5.1, 107.1), (5.45, 106.75)), (.06, .04, .01)), (((4.65, 107.05), (5.0, 106.75), (5.25, 106.4)), (.05, .03, .01)))
+    CREASES = ()
 
     def make_hair(self):
         on, hair = self.lie.on, self.start_hair(193)
